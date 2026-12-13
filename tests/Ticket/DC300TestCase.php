@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC300_TestCase
+ * Doctrine_Ticket_DC300TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC300_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC300TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -61,7 +62,7 @@ class Doctrine_Ticket_DC300_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testRefTableEntriesOnManyToManyRelationsWithSynchronizeWithArray()
+    public function testRefTableEntriesOnManyToManyRelationsWithSynchronizeWithArray(): void
     {
         $u1 = Doctrine::getTable('Ticket_DC300_User')->find(1);
 
@@ -78,7 +79,7 @@ class Doctrine_Ticket_DC300_TestCase extends Doctrine_UnitTestCase
         $u1->loadReference('Groups');
 
         // check wether the two database-entries in RefTable exists
-        $this->assertEqual(count($u1->Groups), 2);
+        $this->assertCount(2, $u1->Groups);
     }
 }
 

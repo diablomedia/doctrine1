@@ -6,7 +6,7 @@ use Eris\Generators;
 use Eris\TestTrait;
 use PHPUnit\Framework\TestCase;
 
-final class ValidatorTest extends TestCase
+final class ValidatorPropertyTest extends TestCase
 {
     use TestTrait;
 

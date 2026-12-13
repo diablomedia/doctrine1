@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Connection_Pgsql_TestCase
+ * Doctrine_Connection_PgsqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,187 +30,190 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Connection_Pgsql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('driver')]
+class Doctrine_Connection_PgsqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testNoSuchTableErrorIsSupported()
+    protected const MOCK_DRIVER = 'Pgsql';
+
+    public function testNoSuchTableErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'table test does not exist')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchTableErrorIsSupported2()
+    public function testNoSuchTableErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'relation does not exist')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchTableErrorIsSupported3()
+    public function testNoSuchTableErrorIsSupported3(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'sequence does not exist')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchTableErrorIsSupported4()
+    public function testNoSuchTableErrorIsSupported4(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'class xx not found')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testSyntaxErrorIsSupported()
+    public function testSyntaxErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'parser: parse error at or near')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_SYNTAX);
+        $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
-    public function testSyntaxErrorIsSupported2()
+    public function testSyntaxErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'syntax error at')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_SYNTAX);
+        $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
-    public function testSyntaxErrorIsSupported3()
+    public function testSyntaxErrorIsSupported3(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'column reference r.r is ambiguous')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_SYNTAX);
+        $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
-    public function testInvalidNumberErrorIsSupported()
+    public function testInvalidNumberErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'pg_atoi: error in somewhere: can\'t parse ')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_INVALID_NUMBER);
+        $this->assertEquals(Doctrine_Core::ERR_INVALID_NUMBER, $this->exc->getPortableCode());
     }
 
-    public function testInvalidNumberErrorIsSupported2()
+    public function testInvalidNumberErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'value unknown is out of range for type bigint')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_INVALID_NUMBER);
+        $this->assertEquals(Doctrine_Core::ERR_INVALID_NUMBER, $this->exc->getPortableCode());
     }
 
-    public function testInvalidNumberErrorIsSupported3()
+    public function testInvalidNumberErrorIsSupported3(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'integer out of range')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_INVALID_NUMBER);
+        $this->assertEquals(Doctrine_Core::ERR_INVALID_NUMBER, $this->exc->getPortableCode());
     }
 
-    public function testInvalidNumberErrorIsSupported4()
+    public function testInvalidNumberErrorIsSupported4(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 0, 'invalid input syntax for type integer')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_INVALID_NUMBER);
+        $this->assertEquals(Doctrine_Core::ERR_INVALID_NUMBER, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported()
+    public function testNoSuchFieldErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'column name (of relation xx) does not exist'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported2()
+    public function testNoSuchFieldErrorIsSupported2(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'attribute xx not found'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported3()
+    public function testNoSuchFieldErrorIsSupported3(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'relation xx does not have attribute'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported4()
+    public function testNoSuchFieldErrorIsSupported4(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'column xx specified in USING clause does not exist in left table'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported5()
+    public function testNoSuchFieldErrorIsSupported5(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'column xx specified in USING clause does not exist in right table'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNotFoundErrorIsSupported()
+    public function testNotFoundErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'index xx does not exist/'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOT_FOUND);
+        $this->assertEquals(Doctrine_Core::ERR_NOT_FOUND, $this->exc->getPortableCode());
     }
 
-    public function testNotNullConstraintErrorIsSupported()
+    public function testNotNullConstraintErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'violates not-null constraint'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT_NOT_NULL);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT_NOT_NULL, $this->exc->getPortableCode());
     }
 
-    public function testConstraintErrorIsSupported()
+    public function testConstraintErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'referential integrity violation'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testConstraintErrorIsSupported2()
+    public function testConstraintErrorIsSupported2(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'violates xx constraint'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testInvalidErrorIsSupported()
+    public function testInvalidErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'value too long for type character'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_INVALID);
+        $this->assertEquals(Doctrine_Core::ERR_INVALID, $this->exc->getPortableCode());
     }
 
-    public function testAlreadyExistsErrorIsSupported()
+    public function testAlreadyExistsErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'relation xx already exists'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_ALREADY_EXISTS);
+        $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
-    public function testDivZeroErrorIsSupported()
+    public function testDivZeroErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'division by zero'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_DIVZERO);
+        $this->assertEquals(Doctrine_Core::ERR_DIVZERO, $this->exc->getPortableCode());
     }
 
-    public function testDivZeroErrorIsSupported2()
+    public function testDivZeroErrorIsSupported2(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'divide by zero'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_DIVZERO);
+        $this->assertEquals(Doctrine_Core::ERR_DIVZERO, $this->exc->getPortableCode());
     }
 
-    public function testAccessViolationErrorIsSupported()
+    public function testAccessViolationErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'permission denied'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_ACCESS_VIOLATION);
+        $this->assertEquals(Doctrine_Core::ERR_ACCESS_VIOLATION, $this->exc->getPortableCode());
     }
 
-    public function testValueCountOnRowErrorIsSupported()
+    public function testValueCountOnRowErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0, 0, 'more expressions than target columns'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_VALUE_COUNT_ON_ROW);
+        $this->assertEquals(Doctrine_Core::ERR_VALUE_COUNT_ON_ROW, $this->exc->getPortableCode());
     }
 }

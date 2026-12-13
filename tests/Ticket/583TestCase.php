@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_583_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_583TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -24,7 +25,7 @@ class Doctrine_Ticket_583_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testBug()
+    public function testBug(): void
     {
         $entity       = new Entity();
         $entity->name = 'myname';
@@ -32,10 +33,10 @@ class Doctrine_Ticket_583_TestCase extends Doctrine_UnitTestCase
 
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->select('id')->from('Entity')->fetchOne();
-        $this->assertEqual($user->name, 'myname');
+        $this->assertEquals('myname', $user->name);
 
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->select('*')->from('Entity')->fetchOne();
-        $this->assertEqual($user->name, 'myname');
+        $this->assertEquals('myname', $user->name);
     }
 }

@@ -31,7 +31,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Update_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,60 +42,60 @@ class Doctrine_Query_Update_TestCase extends Doctrine_UnitTestCase
         $this->tables = array('Entity', 'User', 'EnumTest');
         parent::prepareTables();
     }
-    public function testUpdateAllWithColumnAggregationInheritance()
+    public function testUpdateAllWithColumnAggregationInheritance(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("UPDATE User u SET u.name = 'someone'");
 
-        $this->assertEqual($q->getSqlQuery(), "UPDATE entity SET name = 'someone' WHERE (type = 0)");
+        $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (type = 0)", $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->update('User u')->set('u.name', "'someone'");
 
-        $this->assertEqual($q->getSqlQuery(), "UPDATE entity SET name = 'someone' WHERE (type = 0)");
+        $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (type = 0)", $q->getSqlQuery());
     }
 
-    public function testUpdateWorksWithMultipleColumns()
+    public function testUpdateWorksWithMultipleColumns(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("UPDATE User u SET u.name = 'someone', u.email_id = 5");
 
-        $this->assertEqual($q->getSqlQuery(), "UPDATE entity SET name = 'someone', email_id = 5 WHERE (type = 0)");
+        $this->assertEquals("UPDATE entity SET name = 'someone', email_id = 5 WHERE (type = 0)", $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->update('User u')->set('u.name', "'someone'")->set('u.email_id', 5);
 
-        $this->assertEqual($q->getSqlQuery(), "UPDATE entity SET name = 'someone', email_id = 5 WHERE (type = 0)");
+        $this->assertEquals("UPDATE entity SET name = 'someone', email_id = 5 WHERE (type = 0)", $q->getSqlQuery());
     }
 
-    public function testUpdateSupportsConditions()
+    public function testUpdateSupportsConditions(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("UPDATE User u SET u.name = 'someone' WHERE u.id = 5");
 
-        $this->assertEqual($q->getSqlQuery(), "UPDATE entity SET name = 'someone' WHERE (id = 5 AND (type = 0))");
+        $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (id = 5 AND (type = 0))", $q->getSqlQuery());
     }
-    public function testUpdateSupportsColumnReferencing()
+    public function testUpdateSupportsColumnReferencing(): void
     {
         $q = new Doctrine_Query();
 
         $q->update('User u')->set('u.id', 'u.id + 1');
 
-        $this->assertEqual($q->getSqlQuery(), 'UPDATE entity SET id = id + 1 WHERE (type = 0)');
+        $this->assertEquals('UPDATE entity SET id = id + 1 WHERE (type = 0)', $q->getSqlQuery());
     }
-    public function testUpdateSupportsComplexExpressions()
+    public function testUpdateSupportsComplexExpressions(): void
     {
         $q = new Doctrine_Query();
         $q->update('User u')->set('u.name', "CONCAT(?, CONCAT(':', SUBSTRING(u.name, LOCATE(':', u.name)+1, LENGTH(u.name) - LOCATE(':', u.name)+1)))", array('gblanco'))
               ->where('u.id IN (SELECT u2.id FROM User u2 WHERE u2.name = ?) AND u.email_id = ?', array('guilhermeblanco', 5));
-        $this->assertEqual($q->getSqlQuery(), "UPDATE entity SET name = CONCAT(?, CONCAT(':', SUBSTRING(name, LOCATE(':', name)+1, LENGTH(name) - LOCATE(':', name)+1))) WHERE (id IN (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.name = ? AND (e2.type = 0))) AND email_id = ?) AND (type = 0)");
+        $this->assertEquals("UPDATE entity SET name = CONCAT(?, CONCAT(':', SUBSTRING(name, LOCATE(':', name)+1, LENGTH(name) - LOCATE(':', name)+1))) WHERE (id IN (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.name = ? AND (e2.type = 0))) AND email_id = ?) AND (type = 0)", $q->getSqlQuery());
     }
-    public function testUpdateSupportsNullSetting()
+    public function testUpdateSupportsNullSetting(): void
     {
         $user            = new User();
         $user->name      = 'jon';
@@ -110,7 +111,7 @@ class Doctrine_Query_Update_TestCase extends Doctrine_UnitTestCase
                 ->set('u.name', 'NULL')
                 ->where('u.id = ?', $id);
 
-        $this->assertEqual($q->getSqlQuery(), 'UPDATE entity SET name = NULL WHERE (id = ? AND (type = 0))');
+        $this->assertEquals('UPDATE entity SET name = NULL WHERE (id = ? AND (type = 0))', $q->getSqlQuery());
 
         $q->execute();
 
@@ -119,9 +120,9 @@ class Doctrine_Query_Update_TestCase extends Doctrine_UnitTestCase
                     ->where('u.id = ?', $id)
                     ->fetchOne();
 
-        $this->assertEqual($user->name, '');
+        $this->assertEquals('', $user->name);
     }
-    public function testEnumAndAnotherColumnUpdate()
+    public function testEnumAndAnotherColumnUpdate(): void
     {
         $enumTest         = new EnumTest();
         $enumTest->status = 'open';
@@ -138,14 +139,14 @@ class Doctrine_Query_Update_TestCase extends Doctrine_UnitTestCase
                 ->where('t.id = ?', $id);
         $q->execute();
 
-        $this->assertEqual($q->getSqlQuery(), 'UPDATE enum_test SET status = ?, text = ? WHERE (id = ?)');
+        $this->assertEquals('UPDATE enum_test SET status = ?, text = ? WHERE (id = ?)', $q->getSqlQuery());
 
         $enumTest = Doctrine_Query::create()
                         ->from('EnumTest t')
                         ->where('t.id = ?', $id)
                         ->fetchOne();
 
-        $this->assertEqual($enumTest->status, 'closed');
-        $this->assertEqual($enumTest->text, 'test2');
+        $this->assertEquals('closed', $enumTest->status);
+        $this->assertEquals('test2', $enumTest->text);
     }
 }

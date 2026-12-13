@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_Mssql_TestCase
+ * Doctrine_Import_MssqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,43 +30,47 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_Mssql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_MssqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testListSequencesExecutesSql()
+    protected const MOCK_DRIVER = 'Mssql';
+    protected const MODULE = 'import';
+
+    public function testListSequencesExecutesSql(): void
     {
         $this->import->listSequences('table');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT name FROM sysobjects WHERE xtype = 'U'");
+        $this->assertEquals("SELECT name FROM sysobjects WHERE xtype = 'U'", $this->adapter->pop());
     }
-    public function testListTableColumnsExecutesSql()
+    public function testListTableColumnsExecutesSql(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
         $this->import->listTableColumns('table');
 
-        $this->assertEqual($this->adapter->pop(), 'EXEC sp_columns @table_name = table');
+        $this->assertEquals('EXEC sp_columns @table_name = table', $this->adapter->pop());
     }
-    public function testListTablesExecutesSql()
+    public function testListTablesExecutesSql(): void
     {
         $this->import->listTables();
 
-        $this->assertEqual($this->adapter->pop(), "SELECT name FROM sysobjects WHERE type = 'U' AND name <> 'dtproperties' AND name <> 'sysdiagrams' ORDER BY name");
+        $this->assertEquals("SELECT name FROM sysobjects WHERE type = 'U' AND name <> 'dtproperties' AND name <> 'sysdiagrams' ORDER BY name", $this->adapter->pop());
     }
-    public function testListTriggersExecutesSql()
+    public function testListTriggersExecutesSql(): void
     {
         $this->import->listTriggers();
 
-        $this->assertEqual($this->adapter->pop(), "SELECT name FROM sysobjects WHERE xtype = 'TR'");
+        $this->assertEquals("SELECT name FROM sysobjects WHERE xtype = 'TR'", $this->adapter->pop());
     }
-    public function testListTableTriggersExecutesSql()
+    public function testListTableTriggersExecutesSql(): void
     {
         $this->import->listTableTriggers('table');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT name FROM sysobjects WHERE xtype = 'TR' AND object_name(parent_obj) = 'table'");
+        $this->assertEquals("SELECT name FROM sysobjects WHERE xtype = 'TR' AND object_name(parent_obj) = 'table'", $this->adapter->pop());
     }
-    public function testListViewsExecutesSql()
+    public function testListViewsExecutesSql(): void
     {
         $this->import->listViews();
 
-        $this->assertEqual($this->adapter->pop(), "SELECT name FROM sysobjects WHERE xtype = 'V'");
+        $this->assertEquals("SELECT name FROM sysobjects WHERE xtype = 'V'", $this->adapter->pop());
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Migration_Base_TestCase
+ * Doctrine_Migration_BaseTestCase
  *
  * @package     Doctrine
  * @author      Dan Bettles <danbettles@yahoo.co.uk>
@@ -30,24 +30,25 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Migration_Base_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('migration')]
+class Doctrine_Migration_BaseTestCase extends Doctrine_UnitTestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
     }
 
-    public function testIsAbstract()
+    public function testIsAbstract(): void
     {
         $reflectionClass = new ReflectionClass('Doctrine_Migration_Base');
         $this->assertTrue($reflectionClass->isAbstract());
     }
 
-    public function testByDefaultHasNoDefaultTableOptions()
+    public function testByDefaultHasNoDefaultTableOptions(): void
     {
-        $this->assertEqual(array(), Doctrine_Migration_Base::getDefaultTableOptions());
+        $this->assertEquals(array(), Doctrine_Migration_Base::getDefaultTableOptions());
     }
 
-    public function testGetdefaulttableoptionsReturnsTheOptionsSetWithSetdefaulttableoptions()
+    public function testGetdefaulttableoptionsReturnsTheOptionsSetWithSetdefaulttableoptions(): void
     {
         $fixtures = array(
             array(array('charset' => 'utf8')),
@@ -57,16 +58,16 @@ class Doctrine_Migration_Base_TestCase extends Doctrine_UnitTestCase
 
         foreach ($fixtures as $fixture) {
             Doctrine_Migration_Base::setDefaultTableOptions($fixture);
-            $this->assertEqual($fixture, Doctrine_Migration_Base::getDefaultTableOptions());
+            $this->assertEquals($fixture, Doctrine_Migration_Base::getDefaultTableOptions());
         }
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         Doctrine_Migration_Base::setDefaultTableOptions(array());
     }
 
-    public function testCreatetableMergesTheDefaultTableOptionsWithTheSpecifiedOptions()
+    public function testCreatetableMergesTheDefaultTableOptionsWithTheSpecifiedOptions(): void
     {
         $fixtures = array(
             array(
@@ -85,7 +86,7 @@ class Doctrine_Migration_Base_TestCase extends Doctrine_UnitTestCase
             Doctrine_Migration_Base_TestCase_TestBase01::setDefaultTableOptions($fixture['default']);
             $migration = new Doctrine_Migration_Base_TestCase_TestBase01();
             $migration->createTable('anything', array(), $fixture['user']);
-            $this->assertEqual($fixture['expected'], $migration->mergedOptions);
+            $this->assertEquals($fixture['expected'], $migration->mergedOptions);
         }
     }
 }

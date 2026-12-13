@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1133_TestCase
+ * Doctrine_Ticket_1133TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1133_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1133TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_1133_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $foo            = new Ticket_1133_Foo();
         $foo->name      = 'test';
@@ -51,15 +52,17 @@ class Doctrine_Ticket_1133_TestCase extends Doctrine_UnitTestCase
                 ->innerJoin('f.Bar b ON b.id = ?', $foo->Bar->id)
                 ->addWhere('f.name = ?', 'test');
 
-        $this->assertEqual($q->count(), 1);
+        $this->assertEquals(1, $q->count());
     }
 
-    public function testTest2()
+    public function testTest2(): void
     {
-        $foo            = new Ticket_1133_Foo();
-        $foo->name      = 'test';
-        $foo->Bar->name = 'test2';
-        $foo->save();
+        for ($i = 0; $i < 2; ++$i) {
+            $foo            = new Ticket_1133_Foo();
+            $foo->name      = 'test';
+            $foo->Bar->name = 'test2';
+            $foo->save();
+        }
 
         $q = Doctrine_Query::create()
                 ->from('Ticket_1133_Foo f')
@@ -68,8 +71,8 @@ class Doctrine_Ticket_1133_TestCase extends Doctrine_UnitTestCase
                 ->limit(1)
                 ->offset(1);
 
-        $this->assertEqual($q->count(), 2);
-        $this->assertEqual($q->execute()->count(), 1);
+        $this->assertEquals(2, $q->count());
+        $this->assertEquals(1, $q->execute()->count());
     }
 }
 

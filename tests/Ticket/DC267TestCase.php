@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC267_TestCase
+ * Doctrine_Ticket_DC267TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC267_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC267TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Query::create()
             ->select('u.*, COUNT(e.id) as num_emails')
@@ -41,7 +42,7 @@ class Doctrine_Ticket_DC267_TestCase extends Doctrine_UnitTestCase
             ->groupBy('u.id');
 
         $res = $q->fetchArray();
-        $this->assertEqual($res[0]['num_emails'], '1');
+        $this->assertEquals('1', $res[0]['num_emails']);
 
         $q = Doctrine_Query::create()
             ->select('u.*, e.*, e.address as my_address')
@@ -50,8 +51,8 @@ class Doctrine_Ticket_DC267_TestCase extends Doctrine_UnitTestCase
 
         $res = $q->fetchArray();
 
-        $this->assertEqual($res[0]['Email']['my_address'], 'zYne@example.com');
-        $this->assertEqual($res[0]['my_address'], 'zYne@example.com');
-        $this->assertEqual($res[1]['my_address'], 'arnold@example.com');
+        $this->assertEquals('zYne@example.com', $res[0]['Email']['my_address']);
+        $this->assertEquals('zYne@example.com', $res[0]['my_address']);
+        $this->assertEquals('arnold@example.com', $res[1]['my_address']);
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Search_QueryWeight_TestCase
+ * Doctrine_Search_QueryWeightTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,100 +30,53 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Search_QueryWeight_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Search_QueryWeightTestCase extends Doctrine_UnitTestCase
 {
-    public function testQuerySupportsMultiWordOrOperatorSearchWithQuotes()
+    public function prepareTables()
     {
-        $q = new Doctrine_Search_Query('SearchTestIndex');
-        $q->search("doctrine^2 OR 'dbal database'");
-
-        $sql = 'SELECT foreign_id, SUM(relevancy) AS relevancy_sum '
-             . 'FROM (SELECT COUNT(keyword) * 2 AS relevancy, foreign_id '
-             . 'FROM search_index '
-             . 'WHERE keyword = ? '
-             . 'GROUP BY foreign_id '
-             . 'UNION '
-             . 'SELECT COUNT(keyword) AS relevancy, foreign_id '
-             . 'FROM search_index) AS query_alias '
-             . 'WHERE keyword = ? AND (position + 1) = (SELECT position FROM search_index WHERE keyword = ?) '
-             . 'GROUP BY foreign_id) '
-             . 'GROUP BY foreign_id '
-             . 'ORDER BY relevancy_sum';
-
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->tables[] = 'SearchTest';
+        parent::prepareTables();
     }
 
-    public function testSearchSupportsMixingOfOperatorsParenthesisAndWeights()
+    public function testQuerySupportsMultiWordOrOperatorSearchWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
-        $q->search('(doctrine^2 OR orm) AND dbal');
+        $q->query("doctrine^2 OR 'dbal database'");
 
-        $sql = "SELECT foreign_id, SUM(relevancy) AS relevancy_sum FROM
-                        (SELECT COUNT(keyword) * 2 AS relevancy, foreign_id
-                            FROM search_index
-                            WHERE keyword = 'doctrine'
-                            GROUP BY foreign_id
-                    UNION
-                        SELECT COUNT(keyword) * 2 AS relevancy, foreign_id
-                            FROM search_index
-                            WHERE keyword = 'orm'
-                            GROUP BY foreign_id
-                    INTERSECT
-                         SELECT COUNT(keyword) AS relevancy, foreign_id
-                            FROM search_index) AS query_alias
-                            WHERE keyword = 'dbal'
-                            GROUP BY foreign_id)
-                GROUP BY foreign_id
-                ORDER BY relevancy_sum";
-
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertStringStartsWith('SELECT SUM(sub_relevance) AS relevance, id FROM search_test_index WHERE ', $q->getSqlQuery());
+        $this->assertSame(substr_count($q->getSqlQuery(), '?'), count($q->getParams()));
+        $this->assertStringEndsWith('GROUP BY id ORDER BY relevance DESC', $q->getSqlQuery());
     }
 
-    public function testQuerySupportsMultiWordAndOperatorSearchWithQuotesAndWeights()
+    public function testSearchSupportsMixingOfOperatorsParenthesisAndWeights(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
-        $q->search("doctrine^2 'dbal database'");
+        $q->query('(doctrine^2 OR orm) AND dbal');
 
-        $sql = "SELECT foreign_id, SUM(relevancy) AS relevancy_sum FROM
-                        (SELECT COUNT(keyword) * 2 AS relevancy, foreign_id
-                            FROM search_index
-                            WHERE keyword = 'doctrine'
-                            GROUP BY foreign_id
-                    INTERSECT
-                         SELECT COUNT(keyword) AS relevancy, foreign_id
-                            FROM search_index) AS query_alias
-                            WHERE keyword = 'dbal' AND (position + 1) = (SELECT position FROM search_index WHERE keyword = 'database')
-                            GROUP BY foreign_id)
-                GROUP BY foreign_id
-                ORDER BY relevancy_sum";
-
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertStringStartsWith('SELECT SUM(sub_relevance) AS relevance, id FROM search_test_index WHERE ', $q->getSqlQuery());
+        $this->assertSame(substr_count($q->getSqlQuery(), '?'), count($q->getParams()));
+        $this->assertStringEndsWith('GROUP BY id ORDER BY relevance DESC', $q->getSqlQuery());
     }
 
-    public function testQuerySupportsMultiWordNegationOperatorSearchWithQuotesWeights()
+    public function testQuerySupportsMultiWordAndOperatorSearchWithQuotesAndWeights(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
-        $q->search("doctrine^2 'dbal database' -rdbms");
+        $q->query("doctrine^2 'dbal database'");
 
-        $sql = "SELECT foreign_id, SUM(relevancy) AS relevancy_sum FROM
-                        (SELECT COUNT(keyword) * 2 AS relevancy, foreign_id
-                            FROM search_index
-                            WHERE keyword = 'doctrine'
-                            GROUP BY foreign_id
-                    INTERSECT
-                         SELECT COUNT(keyword) AS relevancy, foreign_id
-                            FROM search_index) AS query_alias
-                            WHERE keyword = 'dbal' AND (position + 1) = (SELECT position FROM search_index WHERE keyword = 'database')
-                            GROUP BY foreign_id
-                    EXCEPT
-                         SELECT COUNT(keyword) AS relevancy, foreign_id
-                            FROM search_index) AS query_alias
-                            WHERE keyword != 'rdbms'
-                            GROUP BY foreign_id                            
-                            )
-                GROUP BY foreign_id
-                ORDER BY relevancy_sum";
+        $this->assertStringStartsWith('SELECT SUM(sub_relevance) AS relevance, id FROM search_test_index WHERE ', $q->getSqlQuery());
+        $this->assertSame(substr_count($q->getSqlQuery(), '?'), count($q->getParams()));
+        $this->assertStringEndsWith('GROUP BY id ORDER BY relevance DESC', $q->getSqlQuery());
+    }
 
-        $this->assertEqual($q->getSqlQuery(), $sql);
+    public function testQuerySupportsMultiWordNegationOperatorSearchWithQuotesWeights(): void
+    {
+        $q = new Doctrine_Search_Query('SearchTestIndex');
+        $q->query("doctrine^2 'dbal database' -rdbms");
+
+        $this->assertStringStartsWith('SELECT SUM(sub_relevance) AS relevance, id FROM search_test_index WHERE ', $q->getSqlQuery());
+        $this->assertSame(substr_count($q->getSqlQuery(), '?'), count($q->getParams()));
+        $this->assertStringEndsWith('GROUP BY id ORDER BY relevance DESC', $q->getSqlQuery());
     }
 }

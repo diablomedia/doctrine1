@@ -1,204 +1,79 @@
 <?php
 
-class Transaction_TestLogger implements Doctrine_Overloadable
+class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
 {
-    private $messages = array();
+    private Doctrine_Connection_Profiler $events;
 
-    public function __call($m, $a)
-    {
-        $this->messages[] = $m;
-    }
-
-    public function pop()
-    {
-        return array_pop($this->messages);
-    }
-
-    public function clear()
-    {
-        $this->messages = array();
-    }
-
-    public function getAll()
-    {
-        return $this->messages;
-    }
-}
-
-class Doctrine_Connection_Transaction_TestCase extends Doctrine_UnitTestCase
-{
     public function prepareData()
     {
+        $this->events = new Doctrine_Connection_Profiler();
+        $this->conn->setListener($this->events);
     }
 
-    public function testInsert()
+    private function commitAndCheckEvents(): void
     {
-        $count = count($this->dbh);
+        $this->conn->commit();
+        $this->assertSame(Doctrine_Event::TX_COMMIT, $this->events->lastEvent()->getCode());
+        $this->assertSame(0, $this->conn->getTransactionLevel());
+        $this->conn->clear();
+    }
 
+    private function insertUsers(array $names): void
+    {
+        $this->conn->beginTransaction();
+        $this->assertSame(Doctrine_Event::TX_BEGIN, $this->events->lastEvent()->getCode());
+        foreach ($names as $name) {
+            $user = new User();
+            $user->name = $name;
+            $user->save();
+            $this->assertTrue($user->exists());
+            $this->assertSame(1, $this->conn->getTransactionLevel());
+        }
+        $this->commitAndCheckEvents();
+    }
 
-        $listener = new Transaction_TestLogger();
+    public function testInsert(): void
+    {
+        $this->insertUsers(['John']);
+        $this->assertSame('John', $this->conn->getTable('User')->find(1)->name);
+    }
 
-        $user = new User();
-        $user->getTable()->getConnection()->setListener($listener);
+    public function testInsertMultiple(): void
+    {
+        $this->insertUsers(['John', 'Jane']);
+        $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
 
-        $this->connection->beginTransaction();
-
-        $user->name = 'John';
-
+    public function testUpdate(): void
+    {
+        $this->insertUsers(['John']);
+        $user = $this->conn->getTable('User')->find(1);
+        $this->conn->beginTransaction();
+        $user->name = 'Jane';
         $user->save();
-
-        $this->assertEqual($listener->pop(), 'onSave');
-        $this->assertEqual($listener->pop(), 'onInsert');
-        $this->assertEqual($listener->pop(), 'onPreInsert');
-        $this->assertEqual($listener->pop(), 'onPreSave');
-        $this->assertEqual($listener->pop(), 'onSetProperty');
-        $this->assertEqual($listener->pop(), 'onTransactionBegin');
-        $this->assertEqual($listener->pop(), 'onPreTransactionBegin');
-
-        $this->assertEqual($user->id, 1);
-
-        $this->assertTrue($count < count($this->dbh));
-
-        $this->connection->commit();
-
-        $this->assertEqual($listener->pop(), 'onTransactionCommit');
-        $this->assertEqual($listener->pop(), 'onPreTransactionCommit');
+        $this->commitAndCheckEvents();
+        $this->assertSame('Jane', $this->conn->getTable('User')->find(1)->name);
     }
 
-    public function testInsertMultiple()
+    public function testUpdateMultiple(): void
     {
-        $count = count($this->dbh);
-
-
-        $listener = new Transaction_TestLogger();
-
-        $users = new Doctrine_Collection('User');
-        $users->getTable()->getConnection()->setListener($listener);
-
-        $this->connection->beginTransaction();
-
-        $users[0]->name = 'Arnold';
-        $users[1]->name = 'Vincent';
-
-        $users[0]->save();
-        $users[1]->save();
-
-
-        $this->assertEqual($listener->pop(), 'onSave');
-        $this->assertEqual($listener->pop(), 'onInsert');
-        $this->assertEqual($listener->pop(), 'onPreInsert');
-        $this->assertEqual($listener->pop(), 'onPreSave');
-        $this->assertEqual($listener->pop(), 'onSave');
-        $this->assertEqual($listener->pop(), 'onInsert');
-        $this->assertEqual($listener->pop(), 'onPreInsert');
-        $this->assertEqual($listener->pop(), 'onPreSave');
-
-        $this->assertEqual($users[0]->id, 2);
-
-        $this->assertEqual($users[1]->id, 3);
-
-        $this->assertTrue($count < count($this->dbh));
-
-        $this->connection->commit();
-
-        $this->assertEqual($listener->pop(), 'onTransactionCommit');
-        $this->assertEqual($listener->pop(), 'onPreTransactionCommit');
+        $this->insertUsers(['John', 'Jane']);
+        $users = $this->conn->query('FROM User ORDER BY id');
+        $this->conn->beginTransaction();
+        $users[0]->name = 'Jack';
+        $users[1]->name = 'Jill';
+        $users->save();
+        $this->commitAndCheckEvents();
+        $this->assertSame(['Jack', 'Jill'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    public function testUpdate()
+    public function testDelete(): void
     {
-        $count = count($this->dbh);
-
-
-        $user = $this->connection->getTable('User')->find(1);
-
-        $listener = new Transaction_TestLogger();
-        $user->getTable()->getConnection()->setListener($listener);
-        $this->connection->beginTransaction();
-
-        $user->name = 'Jack';
-
-        $user->save();
-
-        $this->assertEqual($listener->pop(), 'onSave');
-        $this->assertEqual($listener->pop(), 'onUpdate');
-        $this->assertEqual($listener->pop(), 'onPreUpdate');
-        $this->assertEqual($listener->pop(), 'onPreSave');
-        $this->assertEqual($listener->pop(), 'onSetProperty');
-        $this->assertEqual($listener->pop(), 'onTransactionBegin');
-        $this->assertEqual($listener->pop(), 'onPreTransactionBegin');
-
-        $this->assertEqual($user->id, 1);
-
-        $this->assertTrue($count < count($this->dbh));
-
-        $this->connection->commit();
-
-        $this->assertEqual($listener->pop(), 'onTransactionCommit');
-        $this->assertEqual($listener->pop(), 'onPreTransactionCommit');
-    }
-
-    public function testUpdateMultiple()
-    {
-        $count = count($this->dbh);
-
-        $listener = new Transaction_TestLogger();
-
-        $users = $this->connection->query('FROM User');
-        $users->getTable()->getConnection()->setListener($listener);
-
-        $this->connection->beginTransaction();
-
-        $users[1]->name = 'Arnold';
-        $users[2]->name = 'Vincent';
-
-        $users[1]->save();
-        $users[2]->save();
-
-
-        $this->assertEqual($listener->pop(), 'onSave');
-        $this->assertEqual($listener->pop(), 'onUpdate');
-        $this->assertEqual($listener->pop(), 'onPreUpdate');
-        $this->assertEqual($listener->pop(), 'onPreSave');
-        $this->assertEqual($listener->pop(), 'onSave');
-        $this->assertEqual($listener->pop(), 'onUpdate');
-        $this->assertEqual($listener->pop(), 'onPreUpdate');
-        $this->assertEqual($listener->pop(), 'onPreSave');
-
-        $this->assertEqual($users[1]->id, 2);
-
-        $this->assertEqual($users[2]->id, 3);
-
-        $this->assertTrue($count < count($this->dbh));
-
-        $this->connection->commit();
-
-        $this->assertEqual($listener->pop(), 'onTransactionCommit');
-        $this->assertEqual($listener->pop(), 'onPreTransactionCommit');
-    }
-
-    public function testDelete()
-    {
-        $count = count($this->dbh);
-
-        $listener = new Transaction_TestLogger();
-        $listener->clear();
-        $users = $this->connection->query('FROM User');
-        $users->getTable()->getConnection()->setListener($listener);
-
-        $this->connection->beginTransaction();
-
+        $this->insertUsers(['John', 'Jane']);
+        $users = $this->conn->query('FROM User');
+        $this->conn->beginTransaction();
         $users->delete();
-
-        $this->assertEqual($listener->pop(), 'onDelete');
-
-        $this->assertTrue($count, count($this->dbh));
-
-        $this->connection->commit();
-
-        $this->assertTrue(($count + 1), count($this->dbh));
-
-        $this->assertEqual($listener->pop(), 'onTransactionCommit');
-        $this->assertEqual($listener->pop(), 'onPreTransactionCommit');
+        $this->commitAndCheckEvents();
+        $this->assertCount(0, $this->conn->query('FROM User'));
     }
 }

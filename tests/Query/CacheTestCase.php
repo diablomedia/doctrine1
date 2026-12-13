@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Cache_TestCase
+ * Doctrine_Query_CacheTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,11 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+class Doctrine_Query_CacheTestCase extends Doctrine_UnitTestCase
 {
-    public function testQueryCacheAddsQueryIntoCache()
+    public function testQueryCacheAddsQueryIntoCache(): void
     {
         $cache = $this->_getCacheDriver();
 
@@ -46,15 +48,15 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateQueryCacheHash()));
-        $this->assertEqual(count($coll), 0);
+        $this->assertCount(0, $coll);
 
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateQueryCacheHash()));
-        $this->assertEqual(count($coll), 0);
+        $this->assertCount(0, $coll);
     }
 
-    public function testQueryCacheWorksWithGlobalConfiguration()
+    public function testQueryCacheWorksWithGlobalConfiguration(): void
     {
         $cache = $this->_getCacheDriver();
 
@@ -68,15 +70,15 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateQueryCacheHash()));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
 
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateQueryCacheHash()));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
     }
 
-    public function testResultSetCacheAddsResultSetsIntoCache()
+    public function testResultSetCacheAddsResultSetsIntoCache(): void
     {
         $q = new Doctrine_Query();
 
@@ -85,15 +87,15 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateResultCacheHash()));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
 
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateResultCacheHash()));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
     }
 
-    public function testResultSetCacheSupportsQueriesWithJoins()
+    public function testResultSetCacheSupportsQueriesWithJoins(): void
     {
         $q = new Doctrine_Query();
 
@@ -103,15 +105,15 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateResultCacheHash()));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
 
         $coll = $q->execute();
 
         $this->assertTrue($cache->contains($q->calculateResultCacheHash()));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
     }
 
-    public function testResultSetCacheSupportsPreparedStatements()
+    public function testResultSetCacheSupportsPreparedStatements(): void
     {
         $q = new Doctrine_Query();
 
@@ -122,29 +124,29 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
 
         $coll = $q->execute(array(5));
 
-        $this->assertTrue($coll instanceof Doctrine_Collection);
-        $this->assertEqual(5, $coll[0]->id);
-        $this->assertTrue($coll[0] instanceof Doctrine_Record);
-        $this->assertTrue($coll[0]->Phonenumber[0] instanceof Doctrine_Record);
+        $this->assertInstanceOf(Doctrine_Collection::class, $coll);
+        $this->assertEquals(5, $coll[0]->id);
+        $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
+        $this->assertInstanceOf(Doctrine_Record::class, $coll[0]->Phonenumber[0]);
         $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
-        $this->assertEqual(count($coll), 1);
+        $this->assertCount(1, $coll);
         $coll->free(true);
 
         $coll = $q->execute(array(5));
 
-        $this->assertTrue($coll instanceof Doctrine_Collection);
-        $this->assertEqual(5, $coll[0]->id);
-        $this->assertTrue($coll[0] instanceof Doctrine_Record);
+        $this->assertInstanceOf(Doctrine_Collection::class, $coll);
+        $this->assertEquals(5, $coll[0]->id);
+        $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
         // references to related objects are not serialized/unserialized, so the following
         // would trigger an additional query (lazy-load).
         //echo $this->conn->count() . "<br/>";
         //$this->assertTrue($coll[0]->Phonenumber[0] instanceof Doctrine_Record);
         //echo $this->conn->count() . "<br/>"; // count is increased => lazy load
         $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
-        $this->assertEqual(count($coll), 1);
+        $this->assertCount(1, $coll);
     }
 
-    public function testUseCacheSupportsBooleanTrueAsParameter()
+    public function testUseCacheSupportsBooleanTrueAsParameter(): void
     {
         $q = new Doctrine_Query();
 
@@ -158,81 +160,81 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute(array(5));
 
         $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
-        $this->assertEqual(count($coll), 1);
+        $this->assertCount(1, $coll);
 
         $coll = $q->execute(array(5));
 
         $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
-        $this->assertEqual(count($coll), 1);
+        $this->assertCount(1, $coll);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_CACHE, null);
     }
 
-    public function testResultCacheLifeSpan()
+    public function testResultCacheLifeSpan(): void
     {
         // initially NULL = not cached
         $q = new Doctrine_Query();
-        $this->assertIdentical(null, $q->getResultCacheLifeSpan());
+        $this->assertSame(null, $q->getResultCacheLifeSpan());
         $q->free();
 
         // 0 = cache forever
         $this->manager->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE_LIFESPAN, 0);
         $q = new Doctrine_Query();
-        $this->assertIdentical(0, $q->getResultCacheLifeSpan());
+        $this->assertSame(0, $q->getResultCacheLifeSpan());
         $q->free();
 
         $this->manager->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE_LIFESPAN, 3600);
         $q = new Doctrine_Query();
-        $this->assertIdentical(3600, $q->getResultCacheLifeSpan());
+        $this->assertSame(3600, $q->getResultCacheLifeSpan());
         $q->free();
 
         // test that value set on connection level has precedence
         $this->conn->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE_LIFESPAN, 42);
         $q = new Doctrine_Query();
-        $this->assertIdentical(42, $q->getResultCacheLifeSpan());
+        $this->assertSame(42, $q->getResultCacheLifeSpan());
         $q->free();
 
         // test that value set on the query has highest precedence
         $q = new Doctrine_Query();
         $q->useResultCache(true, 1234);
-        $this->assertIdentical(1234, $q->getResultCacheLifeSpan());
+        $this->assertSame(1234, $q->getResultCacheLifeSpan());
         $q->setResultCacheLifeSPan(4321);
-        $this->assertIdentical(4321, $q->getResultCacheLifeSpan());
+        $this->assertSame(4321, $q->getResultCacheLifeSpan());
         $q->free();
     }
 
-    public function testQueryCacheLifeSpan()
+    public function testQueryCacheLifeSpan(): void
     {
         // initially NULL = not cached
         $q = new Doctrine_Query();
-        $this->assertIdentical(null, $q->getQueryCacheLifeSpan());
+        $this->assertSame(null, $q->getQueryCacheLifeSpan());
         $q->free();
 
         // 0 = forever
         $this->manager->setAttribute(Doctrine_Core::ATTR_QUERY_CACHE_LIFESPAN, 0);
         $q = new Doctrine_Query();
-        $this->assertIdentical(0, $q->getQueryCacheLifeSpan());
+        $this->assertSame(0, $q->getQueryCacheLifeSpan());
         $q->free();
 
         $this->manager->setAttribute(Doctrine_Core::ATTR_QUERY_CACHE_LIFESPAN, 3600);
         $q = new Doctrine_Query();
-        $this->assertIdentical(3600, $q->getQueryCacheLifeSpan());
+        $this->assertSame(3600, $q->getQueryCacheLifeSpan());
         $q->free();
 
         // test that value set on connection level has precedence
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUERY_CACHE_LIFESPAN, 42);
         $q = new Doctrine_Query();
-        $this->assertIdentical(42, $q->getQueryCacheLifeSpan());
+        $this->assertSame(42, $q->getQueryCacheLifeSpan());
         $q->free();
 
         // test that value set on the query has highest precedence
         $q = new Doctrine_Query();
         $q->setQueryCacheLifeSpan(4321);
-        $this->assertIdentical(4321, $q->getQueryCacheLifeSpan());
+        $this->assertSame(4321, $q->getQueryCacheLifeSpan());
         $q->free();
     }
 
-    public function testQueryCacheCanBeDisabledForSingleQuery()
+    public function testQueryCacheCanBeDisabledForSingleQuery(): void
     {
         $cache = $this->_getCacheDriver();
         $q     = new Doctrine_Query();
@@ -242,12 +244,12 @@ class Doctrine_Query_Cache_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute();
 
         $this->assertFalse($cache->contains($q->calculateQueryCacheHash()));
-        $this->assertEqual(count($coll), 0);
+        $this->assertCount(0, $coll);
 
         $coll = $q->execute();
 
         $this->assertFalse($cache->contains($q->calculateQueryCacheHash()));
-        $this->assertEqual(count($coll), 0);
+        $this->assertCount(0, $coll);
     }
 
     protected function _getCacheDriver()

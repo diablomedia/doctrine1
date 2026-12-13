@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Hydrate_CollectionInitialization_TestCase
+ * Doctrine_Hydrate_CollectionInitializationTestCase
  *
  * @package     Doctrine
  * @author      Roman Borschel <roman@code-factory.org>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Hydrate_CollectionInitialization_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -49,7 +50,7 @@ class Doctrine_Hydrate_CollectionInitialization_TestCase extends Doctrine_UnitTe
         parent::prepareTables();
     }
 
-    public function testCollectionsAreReinitializedOnHydration()
+    public function testCollectionsAreReinitializedOnHydration(): void
     {
         // query for user with first phonenumber.
         $q = Doctrine_Query::create();
@@ -57,35 +58,35 @@ class Doctrine_Hydrate_CollectionInitialization_TestCase extends Doctrine_UnitTe
                 ->where("p.phonenumber = '112'");
 
         $users = $q->execute();
-        $this->assertEqual(1, count($users));
-        $this->assertEqual(1, count($users[0]->Phonenumber));
-        $this->assertEqual('112', $users[0]->Phonenumber[0]->phonenumber);
+        $this->assertCount(1, $users);
+        $this->assertCount(1, $users[0]->Phonenumber);
+        $this->assertEquals('112', $users[0]->Phonenumber[0]->phonenumber);
 
         // now query again. this time for the other phonenumber. collection should be re-initialized.
         $q = Doctrine_Query::create();
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p')
                 ->where("p.phonenumber = '110'");
         $users = $q->execute();
-        $this->assertEqual(1, count($users));
-        $this->assertEqual(1, count($users[0]->Phonenumber));
-        $this->assertEqual('110', $users[0]->Phonenumber[0]->phonenumber);
+        $this->assertCount(1, $users);
+        $this->assertCount(1, $users[0]->Phonenumber);
+        $this->assertEquals('110', $users[0]->Phonenumber[0]->phonenumber);
 
         // now query again. this time for both phonenumbers. collection should be re-initialized.
         $q = Doctrine_Query::create();
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p');
         $users = $q->execute();
-        $this->assertEqual(1, count($users));
-        $this->assertEqual(2, count($users[0]->Phonenumber));
-        $this->assertEqual('112', $users[0]->Phonenumber[0]->phonenumber);
-        $this->assertEqual('110', $users[0]->Phonenumber[1]->phonenumber);
+        $this->assertCount(1, $users);
+        $this->assertCount(2, $users[0]->Phonenumber);
+        $this->assertEquals('112', $users[0]->Phonenumber[0]->phonenumber);
+        $this->assertEquals('110', $users[0]->Phonenumber[1]->phonenumber);
 
         // now query AGAIN for both phonenumbers. collection should be re-initialized (2 elements, not 4).
         $q = Doctrine_Query::create();
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p');
         $users = $q->execute();
-        $this->assertEqual(1, count($users));
-        $this->assertEqual(2, count($users[0]->Phonenumber));
-        $this->assertEqual('112', $users[0]->Phonenumber[0]->phonenumber);
-        $this->assertEqual('110', $users[0]->Phonenumber[1]->phonenumber);
+        $this->assertCount(1, $users);
+        $this->assertCount(2, $users[0]->Phonenumber);
+        $this->assertEquals('112', $users[0]->Phonenumber[0]->phonenumber);
+        $this->assertEquals('110', $users[0]->Phonenumber[1]->phonenumber);
     }
 }

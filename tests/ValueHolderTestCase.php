@@ -1,64 +1,54 @@
 <?php
-require_once('UnitTestCase.php');
 
-class Doctrine_ValueHolder_TestCase extends Doctrine_UnitTestCase
+// Hydrated records provide the property and array access formerly offered by value holders.
+class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
 {
-    public function testGetSet()
+    public function testGetSet(): void
     {
-        $this->valueHolder->data[0] = 'first';
-
-        $this->assertEqual($this->valueHolder->data[0], 'first');
-        $this->assertEqual($this->valueHolder[0], 'first');
-        $this->assertEqual($this->valueHolder->get(0), 'first');
-
-        $this->valueHolder->data['key'] = 'second';
-
-        $this->assertEqual($this->valueHolder->data['key'], 'second');
-        $this->assertEqual($this->valueHolder->key, 'second');
-        $this->assertEqual($this->valueHolder['key'], 'second');
-        $this->assertEqual($this->valueHolder->get('key'), 'second');
+        $user = new User();
+        $user['name'] = 'first';
+        $this->assertSame('first', $user->name);
+        $user->name = 'second';
+        $this->assertSame('second', $user['name']);
+        $this->assertSame('second', $user->get('name'));
     }
-    public function testSimpleQuery()
+
+    public function testSimpleQuery(): void
     {
         $q = new Doctrine_Query($this->connection);
         $q->from('User');
-        $users = $q->execute(array(), Doctrine_Core::FETCH_VHOLDER);
-        $this->assertEqual($users->count(), 8);
+        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $this->assertCount(8, $users);
     }
-    public function testQueryWithOneToManyRelation()
+    public function testQueryWithOneToManyRelation(): void
     {
         $q = new Doctrine_Query($this->connection);
         $q->from('User.Phonenumber');
-        $users = $q->execute(array(), Doctrine_Core::FETCH_VHOLDER);
-        $this->assertEqual($users->count(), 8);
-        $this->assertTrue($users[0] instanceof Doctrine_ValueHolder);
-        $this->assertTrue($users[3] instanceof Doctrine_ValueHolder);
-        $this->assertTrue($users[7] instanceof Doctrine_ValueHolder);
+        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $this->assertCount(8, $users);
+        $this->assertInstanceOf(User::class, $users[0]);
+        $this->assertInstanceOf(User::class, $users[3]);
+        $this->assertInstanceOf(User::class, $users[7]);
 
-        $this->assertEqual(count($users[0]->Phonenumber), 1);
-        $this->assertEqual(count($users[1]->Phonenumber), 3);
-        $this->assertEqual(count($users[2]->Phonenumber), 1);
-        $this->assertEqual(count($users[3]->Phonenumber), 1);
-        $this->assertEqual(count($users[4]->Phonenumber), 3);
+        $this->assertCount(1, $users[0]->Phonenumber);
+        $this->assertCount(3, $users[1]->Phonenumber);
+        $this->assertCount(1, $users[2]->Phonenumber);
+        $this->assertCount(1, $users[3]->Phonenumber);
+        $this->assertCount(3, $users[4]->Phonenumber);
     }
-    public function testDelete()
+
+    public function testDelete(): void
     {
-        $f = false;
-        try {
-            $this->valueHolder->delete();
-        } catch (Doctrine_Exception $e) {
-            $f = true;
-        }
-        $this->assertTrue($f);
+        $row = Doctrine_Query::create()->from('User')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertIsArray($row);
+        $this->assertFalse(is_callable([$row, 'delete']));
     }
-    public function testSave()
+
+    public function testSave(): void
     {
-        $f = false;
-        try {
-            $this->valueHolder->save();
-        } catch (Doctrine_Exception $e) {
-            $f = true;
-        }
-        $this->assertTrue($f);
+        $row = Doctrine_Query::create()->from('User')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        $row['name'] = 'changed';
+        $this->assertFalse(is_callable([$row, 'save']));
+        $this->assertSame('zYne', $this->objTable->find($row['id'])->name);
     }
 }

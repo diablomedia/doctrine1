@@ -12,7 +12,19 @@ A fork of the old school Doctrine1 repo that is maintained to the point that maj
 
 This fork is based on the final release of the original project (version 1.2.5), and releases will follow [semantic versioning](https://semver.org/). The first release of this fork is version 2.0.0.
 
-Run `composer test` for the full suite or `composer test-properties` for the Eris property tests. To reproduce a property failure, run the command Eris prints with its `ERIS_SEED`.
+## Tests
+
+Run `composer install`, then `composer test` from the repository root. PHPUnit runs both the Doctrine and Eris suites. The tests use in-memory SQLite and mock adapters, so no database server is required. Install PDO SQLite and APCu to run the full suite. Composer enables APCu for the CLI process. The legacy APC and XCache driver tests use isolated substitutes for missing extension functions.
+
+| Command | What it runs |
+| --- | --- |
+| `composer test -- --testsuite Doctrine` | Doctrine tests only |
+| `composer test-properties` | Eris properties only |
+| `composer test -- --group cache` | A PHPUnit group |
+| `composer test -- --filter testUnknownConnectionThrows` | A single test |
+| `composer test-with-coverage` | Both suites with a combined Clover report at `tests/coverage/clover.xml` (requires Xdebug or PCOV) |
+
+PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `tests/Property/*Test.php`. Use `Doctrine_UnitTestCase` for the shared Doctrine fixtures or `PHPUnit\Framework\TestCase` for standalone tests. Each database test gets a fresh connection. To reproduce a property failure, use the `ERIS_SEED` printed by Eris.
 
 Development checks use Psalm 6 or Psalm 7.0.5. PHP 8.6 requires Psalm 7; the 7.0 maintenance line is used because Psalm 7.11 crashes on PHP 8.6 when its analyzer reads the deprecated `SORT_LOCALE_STRING` constant.
 

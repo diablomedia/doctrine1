@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1865_TestCase
+ * Doctrine_Ticket_1865TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1865_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1865TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,7 +43,7 @@ class Doctrine_Ticket_1865_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSaveWithRelated()
+    public function testSaveWithRelated(): void
     {
         $user            = new Ticket_1865_User();
         $user->name      = 'hello';
@@ -51,11 +52,11 @@ class Doctrine_Ticket_1865_TestCase extends Doctrine_UnitTestCase
         $user->Profile;
         $user->save();
 
-        $this->assertNotEqual($user->Profile->id, null); // Ticket_1865_Profile is saved
+        $this->assertNotEquals(null, $user->Profile->id); // Ticket_1865_Profile is saved
         $user->delete();
     }
 
-    public function testSaveWithRelatedWithPreInsert()
+    public function testSaveWithRelatedWithPreInsert(): void
     {
         $user            = new Ticket_1865_User();
         $user->name      = 'hello';
@@ -63,7 +64,7 @@ class Doctrine_Ticket_1865_TestCase extends Doctrine_UnitTestCase
         $user->password  = '!';
         $user->save(); // $user->Ticket_1865_Profile must be called in Ticket_1865_User::preInsert
 
-        $this->assertNotEqual($user->Profile->id, null); // Ticket_1865_Profile is NOT saved - test failure
+        $this->assertNotEquals(null, $user->Profile->id); // Ticket_1865_Profile is NOT saved - test failure
         $user->delete();
     }
 }

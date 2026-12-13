@@ -1,42 +1,37 @@
 <?php
 
-class Doctrine_Cache_Query_SqliteTestCase extends Doctrine_UnitTestCase
+class Doctrine_Cache_QuerySqliteTestCase extends Doctrine_UnitTestCase
 {
-    public function setUp()
+    private Doctrine_Cache_Db $cache;
+
+    protected function setUp(): void
     {
         parent::setUp();
-
-        $dir = $this->connection->getAttribute(Doctrine_Core::ATTR_CACHE_DIR);
-
-        if (file_exists($dir . DIRECTORY_SEPARATOR . 'stats.cache')) {
-            unlink($dir . DIRECTORY_SEPARATOR . 'stats.cache');
-        }
-
-        $this->cache = new Doctrine_Cache_Query_Sqlite($this->connection);
-        $this->cache->deleteAll();
+        $this->cache = new Doctrine_Cache_Db(['connection' => $this->conn, 'tableName' => 'queries']);
+        $this->cache->createTable();
     }
 
-    public function testStore()
+    public function testStore(): void
     {
-        $this->cache->store('SELECT * FROM user', array(array('name' => 'Jack Daniels')), 60);
-        $this->assertEqual($this->cache->count(), 1);
+        $this->cache->save(md5('SELECT * FROM user'), array(array('name' => 'Jack Daniels')), 60);
+        $this->assertEquals(1, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
 
-        $this->cache->store('SELECT * FROM group', array(array('name' => 'Drinkers club')), 60);
+        $this->cache->save(md5('SELECT * FROM group'), array(array('name' => 'Drinkers club')), 60);
 
         $md5    = md5('SELECT * FROM user');
         $result = $this->cache->fetch($md5);
-        $this->assertEqual($result, array(array('name' => 'Jack Daniels')));
+        $this->assertEquals(array(array('name' => 'Jack Daniels')), $result);
 
         $md5    = md5('SELECT * FROM group');
         $result = $this->cache->fetch($md5);
-        $this->assertEqual($result, array(array('name' => 'Drinkers club')));
+        $this->assertEquals(array(array('name' => 'Drinkers club')), $result);
 
-        $this->assertEqual($this->cache->count(), 2);
+        $this->assertEquals(2, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
 
         $this->cache->delete($md5);
-        $this->assertEqual($this->cache->count(), 1);
+        $this->assertEquals(1, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
 
         $this->cache->deleteAll();
-        $this->assertEqual($this->cache->count(), 0);
+        $this->assertEquals(0, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
     }
 }

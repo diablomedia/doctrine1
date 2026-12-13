@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1250_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1250TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -37,23 +38,19 @@ class Doctrine_Ticket_1250_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            $r = new Doctrine_Ticket_1250_i18n();
-            // This is needed since all fields are internationalized.
-            // Reason for not fixing that is BC. Manual describes this behavior very well
-            $r->state('TDIRTY');
-            $r->Translation['en']->title   = 'Title in english';
-            $r->Translation['en']->content = 'Content in english';
-            $r->Translation['fr']->title   = 'Titre en français';
-            $r->Translation['en']->content = 'Contenu en français';
-            $r->save();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $r = new Doctrine_Ticket_1250_i18n();
+        // This is needed since all fields are internationalized.
+        // Reason for not fixing that is BC. Manual describes this behavior very well
+        $r->state('TDIRTY');
+        $r->Translation['en']->title   = 'Title in english';
+        $r->Translation['en']->content = 'Content in english';
+        $r->Translation['fr']->title   = 'Titre en français';
+        $r->Translation['en']->content = 'Contenu en français';
+        $r->save();
 
-        $this->assertEqual(1, $r->id);
+        $this->assertEquals(1, $r->id);
     }
 }
 

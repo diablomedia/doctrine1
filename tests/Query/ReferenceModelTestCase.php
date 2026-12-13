@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_ReferenceModel_TestCase
+ * Doctrine_Query_ReferenceModelTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -44,10 +45,6 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
     }
     public function prepareData()
-    {
-    }
-
-    public function testInitializeData()
     {
         $this->connection->clear();
         $query = new Doctrine_Query($this->connection);
@@ -65,20 +62,24 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
         $this->connection->flush();
         $this->connection->clear();
 
-        $category = $category->getTable()->find($category->id);
+    }
 
-        $this->assertEqual($category->name, 'Root');
-        $this->assertEqual($category->Subcategory[0]->name, 'Sub 1');
-        $this->assertEqual($category->Subcategory[1]->name, 'Sub 2');
-        $this->assertEqual($category->Subcategory[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
-        $this->assertEqual($category->Subcategory[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
+    public function testInitializeData(): void
+    {
+        $category = $this->conn->getTable('Forum_Category')->find(1);
+
+        $this->assertEquals('Root', $category->name);
+        $this->assertEquals('Sub 1', $category->Subcategory[0]->name);
+        $this->assertEquals('Sub 2', $category->Subcategory[1]->name);
+        $this->assertEquals('Sub 1 Sub 1', $category->Subcategory[0]->Subcategory[0]->name);
+        $this->assertEquals('Sub 1 Sub 2', $category->Subcategory[0]->Subcategory[1]->name);
+        $this->assertEquals('Sub 2 Sub 1', $category->Subcategory[1]->Subcategory[0]->name);
+        $this->assertEquals('Sub 2 Sub 2', $category->Subcategory[1]->Subcategory[1]->name);
 
         $this->connection->clear();
     }
 
-    public function testSelfReferencingWithNestedOrderBy()
+    public function testSelfReferencingWithNestedOrderBy(): void
     {
         $query = new Doctrine_Query();
 
@@ -89,13 +90,13 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
 
         $category = $coll[0];
 
-        $this->assertEqual($category->name, 'Root');
-        $this->assertEqual($category->Subcategory[0]->name, 'Sub 2');
-        $this->assertEqual($category->Subcategory[1]->name, 'Sub 1');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[0]->name, 'Sub 1 Sub 1');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[1]->name, 'Sub 1 Sub 2');
-        $this->assertEqual($category->Subcategory[0]->Subcategory[0]->name, 'Sub 2 Sub 1');
-        $this->assertEqual($category->Subcategory[0]->Subcategory[1]->name, 'Sub 2 Sub 2');
+        $this->assertEquals('Root', $category->name);
+        $this->assertEquals('Sub 2', $category->Subcategory[0]->name);
+        $this->assertEquals('Sub 1', $category->Subcategory[1]->name);
+        $this->assertEquals('Sub 1 Sub 1', $category->Subcategory[1]->Subcategory[0]->name);
+        $this->assertEquals('Sub 1 Sub 2', $category->Subcategory[1]->Subcategory[1]->name);
+        $this->assertEquals('Sub 2 Sub 1', $category->Subcategory[0]->Subcategory[0]->name);
+        $this->assertEquals('Sub 2 Sub 2', $category->Subcategory[0]->Subcategory[1]->name);
 
         $this->connection->clear();
     }
@@ -111,18 +112,18 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
 
         $count = count($this->dbh);
 
-        $this->assertEqual($category->name, 'Root');
+        $this->assertEquals($category->name, 'Root');
 
-        $this->assertEqual($count, count($this->dbh));
-        $this->assertEqual($category->Subcategory[0]->name, 'Sub 1');
-        $this->assertEqual($category->Subcategory[1]->name, 'Sub 2');
+        $this->assertEquals($count, count($this->dbh));
+        $this->assertEquals($category->Subcategory[0]->name, 'Sub 1');
+        $this->assertEquals($category->Subcategory[1]->name, 'Sub 2');
 
-        $this->assertEqual($count, count($this->dbh));
-        $this->assertEqual($category->Subcategory[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
-        $this->assertEqual($category->Subcategory[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
+        $this->assertEquals($category->Subcategory[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
+        $this->assertEquals($category->Subcategory[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
+        $this->assertEquals($category->Subcategory[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
+        $this->assertEquals($category->Subcategory[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
+        $this->assertEquals($count, count($this->dbh));
 
         $this->connection->clear();
     }
@@ -133,27 +134,27 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
 
 
         $count = count($this->dbh);
-        $this->assertEqual($coll->count(), 4);
-        $this->assertEqual($coll[0]->name, 'Sub 1 Sub 1');
-        $this->assertEqual($coll[1]->name, 'Sub 1 Sub 2');
-        $this->assertEqual($coll[2]->name, 'Sub 2 Sub 1');
-        $this->assertEqual($coll[3]->name, 'Sub 2 Sub 2');
+        $this->assertEquals($coll->count(), 4);
+        $this->assertEquals($coll[0]->name, 'Sub 1 Sub 1');
+        $this->assertEquals($coll[1]->name, 'Sub 1 Sub 2');
+        $this->assertEquals($coll[2]->name, 'Sub 2 Sub 1');
+        $this->assertEquals($coll[3]->name, 'Sub 2 Sub 2');
 
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
 
-        $this->assertEqual($coll[0]->Parent->name, 'Sub 1');
-        $this->assertEqual($coll[1]->Parent->name, 'Sub 1');
-        $this->assertEqual($coll[2]->Parent->name, 'Sub 2');
-        $this->assertEqual($coll[3]->Parent->name, 'Sub 2');
+        $this->assertEquals($coll[0]->Parent->name, 'Sub 1');
+        $this->assertEquals($coll[1]->Parent->name, 'Sub 1');
+        $this->assertEquals($coll[2]->Parent->name, 'Sub 2');
+        $this->assertEquals($coll[3]->Parent->name, 'Sub 2');
 
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
 
-        $this->assertEqual($coll[0]->Parent->Parent->name, 'Root');
-        $this->assertEqual($coll[1]->Parent->Parent->name, 'Root');
-        $this->assertEqual($coll[2]->Parent->Parent->name, 'Root');
-        $this->assertEqual($coll[3]->Parent->Parent->name, 'Root');
+        $this->assertEquals($coll[0]->Parent->Parent->name, 'Root');
+        $this->assertEquals($coll[1]->Parent->Parent->name, 'Root');
+        $this->assertEquals($coll[2]->Parent->Parent->name, 'Root');
+        $this->assertEquals($coll[3]->Parent->Parent->name, 'Root');
 
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
     }
     public function testSelfReferencingWithNestingAndMultipleConditions() {
         $query = new Doctrine_Query();
@@ -164,23 +165,23 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
 
         $count = count($this->dbh);
 
-        $this->assertEqual($coll->count(), 2);
-        $this->assertEqual($coll[0]->name, 'Sub 1');
-        $this->assertEqual($coll[1]->name, 'Sub 2');
+        $this->assertEquals($coll->count(), 2);
+        $this->assertEquals($coll[0]->name, 'Sub 1');
+        $this->assertEquals($coll[1]->name, 'Sub 2');
 
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
 
-        $this->assertEqual($coll[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
-        $this->assertEqual($coll[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
-        $this->assertEqual($coll[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
-        $this->assertEqual($coll[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
+        $this->assertEquals($coll[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
+        $this->assertEquals($coll[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
+        $this->assertEquals($coll[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
+        $this->assertEquals($coll[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
 
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
 
-        $this->assertEqual($coll[0]->Parent->name, 'Root');
-        $this->assertEqual($coll[1]->Parent->name, 'Root');
+        $this->assertEquals($coll[0]->Parent->name, 'Root');
+        $this->assertEquals($coll[1]->Parent->name, 'Root');
 
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
 
         $this->connection->clear();
     }
@@ -188,22 +189,22 @@ class Doctrine_Query_ReferenceModel_TestCase extends Doctrine_UnitTestCase
         $query = new Doctrine_Query();
         $query->from('Forum_Category.Subcategory.Subcategory')->where('Forum_Category.parent_category_id IS NULL');
         $coll = $query->execute();
-        $this->assertEqual($coll->count(), 1);
+        $this->assertEquals($coll->count(), 1);
 
         $count = count($this->dbh);
         $category = $coll[0];
-        $this->assertEqual($category->name, 'Root');
+        $this->assertEquals($category->name, 'Root');
 
-        $this->assertEqual($count, count($this->dbh));
-        $this->assertEqual($category->Subcategory[0]->name, 'Sub 1');
-        $this->assertEqual($category->Subcategory[1]->name, 'Sub 2');
+        $this->assertEquals($count, count($this->dbh));
+        $this->assertEquals($category->Subcategory[0]->name, 'Sub 1');
+        $this->assertEquals($category->Subcategory[1]->name, 'Sub 2');
 
-        $this->assertEqual($count, count($this->dbh));
-        $this->assertEqual($category->Subcategory[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
-        $this->assertEqual($category->Subcategory[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
-        $this->assertEqual($category->Subcategory[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
-        $this->assertEqual($count, count($this->dbh));
+        $this->assertEquals($count, count($this->dbh));
+        $this->assertEquals($category->Subcategory[0]->Subcategory[0]->name, 'Sub 1 Sub 1');
+        $this->assertEquals($category->Subcategory[0]->Subcategory[1]->name, 'Sub 1 Sub 2');
+        $this->assertEquals($category->Subcategory[1]->Subcategory[0]->name, 'Sub 2 Sub 1');
+        $this->assertEquals($category->Subcategory[1]->Subcategory[1]->name, 'Sub 2 Sub 2');
+        $this->assertEquals($count, count($this->dbh));
     }
     */
 }

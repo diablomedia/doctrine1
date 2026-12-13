@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Record_Hook_TestCase
+ * Doctrine_Record_HookTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_Hook_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,63 +43,67 @@ class Doctrine_Record_Hook_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testInsertHooksGetInvoked()
+    public function testInsertHooksGetInvoked(): void
     {
         $r = new RecordHookTest();
 
         $r->name = 'record';
         $r->save();
 
-        $this->assertEqual($r->pop(), 'postSave');
-        $this->assertEqual($r->pop(), 'postInsert');
-        $this->assertEqual($r->pop(), 'preInsert');
-        $this->assertEqual($r->pop(), 'preSave');
+        $this->assertEquals('postSave', $r->pop());
+        $this->assertEquals('postInsert', $r->pop());
+        $this->assertEquals('preInsert', $r->pop());
+        $this->assertEquals('preSave', $r->pop());
     }
 
-    public function testUpdateHooksGetInvoked()
+    public function testUpdateHooksGetInvoked(): void
     {
+        $record = new RecordHookTest();
+        $record->name = 'record';
+        $record->save();
+        $this->conn->clear();
         $records = Doctrine_Query::create()->from('RecordHookTest t')->where("t.name = 'record'")->execute();
         $r       = $records[0];
 
         $r->name = 'record 2';
         $r->save();
 
-        $this->assertEqual($r->pop(), 'postSave');
-        $this->assertEqual($r->pop(), 'postUpdate');
-        $this->assertEqual($r->pop(), 'preUpdate');
-        $this->assertEqual($r->pop(), 'preSave');
+        $this->assertEquals('postSave', $r->pop());
+        $this->assertEquals('postUpdate', $r->pop());
+        $this->assertEquals('preUpdate', $r->pop());
+        $this->assertEquals('preSave', $r->pop());
     }
 
-    public function testDeleteHooksGetInvoked()
+    public function testDeleteHooksGetInvoked(): void
     {
+        $record = new RecordHookTest();
+        $record->name = 'record 2';
+        $record->save();
+        $this->conn->clear();
         $records = Doctrine_Query::create()->from('RecordHookTest t')->where("t.name = 'record 2'")->execute();
         $r       = $records[0];
 
         $r->delete();
 
-        $this->assertEqual($r->pop(), 'postDelete');
-        $this->assertEqual($r->pop(), 'preDelete');
+        $this->assertEquals('postDelete', $r->pop());
+        $this->assertEquals('preDelete', $r->pop());
     }
 
-    public function testSoftDelete()
+    public function testSoftDelete(): void
     {
         $r            = new SoftDeleteTest();
         $r->name      = 'something';
         $r->something = 'something';
         $r->save();
 
-        $this->assertEqual($r->name, 'something');
-        $this->assertEqual($r->something, 'something');
+        $this->assertEquals('something', $r->name);
+        $this->assertEquals('something', $r->something);
 
-        $this->assertEqual($r->deleted_at, null);
-        $this->assertEqual($r->state(), Doctrine_Record::STATE_CLEAN);
+        $this->assertEquals(null, $r->deleted_at);
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $r->state());
 
-        try {
-            $r->delete();
-            $this->assertEqual($r->state(), Doctrine_Record::STATE_CLEAN);
-            $this->assertTrue(strtotime($r->deleted_at) > 0);
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $r->delete();
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $r->state());
+        $this->assertTrue(strtotime($r->deleted_at) > 0);
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_EventListener_Chain_TestCase
+ * Doctrine_EventListener_ChainTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_EventListener_Chain_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('event_listener')]
+class Doctrine_EventListener_ChainTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -40,9 +41,10 @@ class Doctrine_EventListener_Chain_TestCase extends Doctrine_UnitTestCase
         $this->tables = array('EventListenerChainTest');
         parent::prepareTables();
     }
-    public function testAccessorInvokerChain()
+    public function testAccessorInvokerChain(): void
     {
         $e       = new EventListenerChainTest;
         $e->name = 'something';
+        $this->assertSame('something', $e->name);
     }
 }

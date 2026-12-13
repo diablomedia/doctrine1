@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_AuditLog_TestCase
+ * Doctrine_AuditLogTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_AuditLog_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_AuditLogTestCase extends Doctrine_UnitTestCase
 {
     protected $profiler;
 
@@ -47,64 +50,61 @@ class Doctrine_AuditLog_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testVersioningListenerListensAllManipulationOperations()
+    public function testVersioningListenerListensAllManipulationOperations(): void
     {
         $entity = new VersioningTest();
 
         $entity->name = 'zYne';
         $entity->save();
-        $this->assertEqual($entity->version, 1);
+        $this->assertEquals(1, $entity->version);
 
         $entity->name = 'zYne 2';
         $entity->save();
-        $this->assertEqual($entity->name, 'zYne 2');
-        $this->assertEqual($entity->version, 2);
+        $this->assertEquals('zYne 2', $entity->name);
+        $this->assertEquals(2, $entity->version);
         $this->conn->clear();
 
         $entity = $this->conn->getTable('VersioningTest')->find(1);
 
-        $this->assertEqual($entity->name, 'zYne 2');
-        $this->assertEqual($entity->version, 2);
+        $this->assertEquals('zYne 2', $entity->name);
+        $this->assertEquals(2, $entity->version);
 
         $entity->revert(1);
 
-        $this->assertEqual($entity->name, 'zYne');
-        $this->assertEqual($entity->version, 1);
+        $this->assertEquals('zYne', $entity->name);
+        $this->assertEquals(1, $entity->version);
         $entity->save(); // new Version 3 should be created
     }
 
-    public function testRevertThrowsExceptionForTransientRecords()
+    public function testRevertThrowsExceptionForTransientRecords(): void
     {
         $entity = new VersioningTest();
 
-        try {
-            $entity->revert(1);
-            $this->fail();
-        } catch (Doctrine_Record_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Record_Exception::class);
+        $entity->revert(1);
     }
 
-    public function testNoAuditLog()
+    public function testNoAuditLog(): void
     {
         $entity       = new VersioningTest2();
         $entity->name = 'test';
         $entity->save();
-        $this->assertTrue($entity->version, 1);
+        $this->assertEquals(1, $entity->version);
         $entity->name = 'test2';
         $entity->save();
-        $this->assertTrue($entity->version, 2);
+        // With audit logging off, updates leave the initial version unchanged.
+        $this->assertEquals(1, $entity->version);
     }
 
-    public function testTableName()
+    public function testTableName(): void
     {
         $entity = new VersioningTest3();
-        $this->assertEqual($entity->getAuditLog()->getTable()->getTableName(), 'tbl_prefix_comments_version');
-        $this->assertEqual($entity->getAuditLog()->getTable()->getComponentName(), 'VersioningTestClass');
+        $this->assertEquals('tbl_prefix_comments_version', $entity->getAuditLog()->getTable()->getTableName());
+        $this->assertEquals('VersioningTestClass', $entity->getAuditLog()->getTable()->getComponentName());
     }
 
 
-    public function testNoAuditLogThrowsExceptions()
+    public function testNoAuditLogThrowsExceptions(): void
     {
         $entity       = new VersioningTest2();
         $entity->name = 'test';
@@ -116,8 +116,8 @@ class Doctrine_AuditLog_TestCase extends Doctrine_UnitTestCase
             $entity->revert(1);
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
-            $this->assertEqual($e->getMessage(), 'Audit log is turned off, no version history is recorded.');
+            $this->assertInstanceOf(Exception::class, $e);
+            $this->assertEquals('Audit log is turned off, no version history is recorded.', $e->getMessage());
         }
     }
 }

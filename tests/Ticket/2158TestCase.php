@@ -1,6 +1,7 @@
 <?php
 
-class Doctrine_Ticket_2158_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2158TestCase extends Doctrine_UnitTestCase
 {
     protected $myModel;
 
@@ -17,15 +18,16 @@ class Doctrine_Ticket_2158_TestCase extends Doctrine_UnitTestCase
         $this->myModel->save();
     }
 
-    public function testInit()
+    public function testInit(): void
     {
+        $this->assertTrue($this->myModel->exists());
     }
 
     // This produces a failing test
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Core::getTable('T2158_Model2')->createQuery('m2')->leftJoin('m2.Relation m1 ON m2.id    = m1.m2_id');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.id AS t__id, t2.id AS t2__id, t2.title AS t2__title, t2.m2_id AS t2__m2_id FROM t2158__model2 t LEFT JOIN t2158__model1 t2 ON (t.id = t2.m2_id)');
+        $this->assertEquals('SELECT t.id AS t__id, t2.id AS t2__id, t2.title AS t2__title, t2.m2_id AS t2__m2_id FROM t2158__model2 t LEFT JOIN t2158__model1 t2 ON (t.id = t2.m2_id)', $q->getSqlQuery());
         //$rs = $q->execute();
     }
 }

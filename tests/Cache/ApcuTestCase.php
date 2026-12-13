@@ -32,16 +32,15 @@
  * @since       1.2
  * @version     $Revision$
  */
-class Doctrine_Cache_Apcu_TestCase extends Doctrine_Cache_Abstract_TestCase
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+class Doctrine_Cache_ApcuTestCase extends Doctrine_Cache_AbstractTestCase
 {
     protected function _clearCache()
     {
+        if (!function_exists('apcu_enabled') || !apcu_enabled()) {
+            $this->markTestSkipped('APCu requires apc.enable_cli=1. Run composer test to enable it.');
+        }
         apcu_clear_cache();
-    }
-
-    protected function _isEnabled()
-    {
-        return extension_loaded('apcu');
     }
 
     protected function _getCacheDriver()

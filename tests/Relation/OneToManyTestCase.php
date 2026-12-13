@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Relation_OneToMany_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_OneToManyTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,37 +42,37 @@ class Doctrine_Relation_OneToMany_TestCase extends Doctrine_UnitTestCase
 
         parent::prepareTables();
     }
-    public function testRelationParsing()
+    public function testRelationParsing(): void
     {
         $table = $this->conn->getTable('Entity');
 
         $rel = $table->getRelation('Phonenumber');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $rel);
 
         $rel = $table->getRelation('Email');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_LocalKey);
+        $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $rel);
     }
 
-    public function testRelationParsing2()
+    public function testRelationParsing2(): void
     {
         $table = $this->conn->getTable('Phonenumber');
 
         $rel = $table->getRelation('Entity');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_LocalKey);
+        $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $rel);
     }
 
-    public function testRelationParsing3()
+    public function testRelationParsing3(): void
     {
         $table = $this->conn->getTable('Policy');
 
         $rel = $table->getRelation('PolicyAssets');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $rel);
     }
-    public function testRelationSaving()
+    public function testRelationSaving(): void
     {
         $p                = new Policy();
         $p->policy_number = '123';
@@ -82,9 +83,9 @@ class Doctrine_Relation_OneToMany_TestCase extends Doctrine_UnitTestCase
         $p->PolicyAssets[] = $a;
         $p->save();
 
-        $this->assertEqual($a->policy_number, '123');
+        $this->assertEquals('123', $a->policy_number);
     }
-    public function testRelationSaving2()
+    public function testRelationSaving2(): void
     {
         $e       = new Entity();
         $e->name = 'test';
@@ -94,8 +95,9 @@ class Doctrine_Relation_OneToMany_TestCase extends Doctrine_UnitTestCase
         $nr->phonenumber = '1234556';
         $nr->save();
         $nr->Entity = $e;
+        $this->assertSame($e, $nr->Entity);
     }
-    public function testRelationSaving3()
+    public function testRelationSaving3(): void
     {
         // create roles and user with role1 and role2
         $this->conn->beginTransaction();
@@ -114,6 +116,6 @@ class Doctrine_Relation_OneToMany_TestCase extends Doctrine_UnitTestCase
 
         $auths = $this->conn->query('FROM Auth a LEFT JOIN a.Role r');
 
-        $this->assertEqual($auths[0]->Role->name, 'role1');
+        $this->assertEquals('role1', $auths[0]->Role->name);
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_SelectExpression_TestCase
+ * Doctrine_Query_SelectExpressionTestCase
  * This test case is used for testing DQL SELECT expressions functionality
  *
  * @package     Doctrine
@@ -31,84 +31,68 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_SelectExpression_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_SelectExpressionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
+        $user = new User();
+        $user->name = 'Test';
+        $user->save();
     }
     public function prepareTables()
     {
         $this->tables = array('User');
         parent::prepareTables();
     }
-    public function testAdditionExpression()
+    public function testAdditionExpression(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, (u.id + u.id) addition');
         $query->from('User u');
 
-        try {
-            $users = $query->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $users = $query->execute();
+        $this->assertEquals(2, $users[0]->addition);
     }
 
-    public function testSubtractionExpression()
+    public function testSubtractionExpression(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, (u.id - u.id) subtraction');
         $query->from('User u');
 
-        try {
-            $users = $query->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $users = $query->execute();
+        $this->assertEquals(0, $users[0]->subtraction);
     }
 
-    public function testDivisionExpression()
+    public function testDivisionExpression(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, (u.id/u.id) division');
         $query->from('User u');
 
-        try {
-            $users = $query->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $users = $query->execute();
+        $this->assertEquals(1, $users[0]->division);
     }
 
-    public function testMultiplicationExpression()
+    public function testMultiplicationExpression(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, (u.id * u.id) multiplication');
         $query->from('User u');
 
-        try {
-            $users = $query->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $users = $query->execute();
+        $this->assertEquals(1, $users[0]->multiplication);
     }
 
-    public function testOrderByExpression()
+    public function testOrderByExpression(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, (u.id * u.id) multiplication');
         $query->from('User u');
         $query->orderby('multiplication asc');
 
-        try {
-            $users = $query->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $users = $query->execute();
+        $this->assertEquals(1, $users[0]->multiplication);
     }
 }

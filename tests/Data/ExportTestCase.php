@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Data_Export_TestCase
+ * Doctrine_Data_ExportTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Data_Export_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('data_fixtures')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +41,7 @@ class Doctrine_Data_Export_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testI18nExport()
+    public function testI18nExport(): void
     {
         try {
             $i                           = new I18nTestExport();
@@ -67,15 +70,12 @@ class Doctrine_Data_Export_TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('e.Translation t');
 
             $results = $q->execute();
-            $this->assertEqual(get_class($results[0]->test_object), 'stdClass');
+            $this->assertEquals('stdClass', get_class($results[0]->test_object));
 
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
-
-        if (file_exists('test.yml')) {
-            unlink('test.yml');
+        } finally {
+            if (file_exists('test.yml')) {
+                unlink('test.yml');
+            }
         }
     }
 }

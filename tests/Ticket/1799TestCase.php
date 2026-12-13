@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1799_TestCase
+ * Doctrine_Ticket_1799TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1799_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1799TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,20 +39,16 @@ class Doctrine_Ticket_1799_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
-        try {
-            $test            = new Ticket_1799_Test();
-            $test->name      = 'test';
-            $test->latitude  = '49.3583848';
-            $test->longitude = '49.3583848';
-            $test->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $test            = new Ticket_1799_Test();
+        $test->name      = 'test';
+        $test->latitude  = '49.3583848';
+        $test->longitude = '49.3583848';
+        $test->save();
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $this->assertTrue($test->exists());
     }
 }
 

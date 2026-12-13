@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Cache_Apc_TestCase
+ * Doctrine_Cache_ApcTestCase
  *
  * @package     Doctrine
  * @subpackage  Doctrine_Cache
@@ -31,20 +31,40 @@
  * @since       1.2
  * @version     $Revision$
  */
-class Doctrine_Cache_Apc_TestCase extends Doctrine_Cache_Abstract_TestCase
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Cache_ApcTestCase extends Doctrine_Cache_AbstractTestCase
 {
-    protected function _clearCache()
+    public function testExtensionRequirement(): void
     {
-        apc_clear_cache('user');
+        if (!extension_loaded('apc')) {
+            $this->expectException(Doctrine_Cache_Exception::class);
+        }
+        $this->assertInstanceOf(Doctrine_Cache_Driver::class, new Doctrine_Cache_Apc());
     }
 
-    protected function _isEnabled()
+    protected function _clearCache()
     {
-        return extension_loaded('apc');
+        if (!extension_loaded('apc')) {
+            require_once __DIR__ . '/fixtures/apc.php';
+        }
+        apc_clear_cache('user');
     }
 
     protected function _getCacheDriver()
     {
-        return new Doctrine_Cache_Apc();
+        if (extension_loaded('apc')) {
+            return new Doctrine_Cache_Apc();
+        }
+
+        // Only the constructor checks for the extension. Exercise the real driver
+        // against the process-local substitute for the extension's functions.
+        return new class extends Doctrine_Cache_Apc {
+            public function __construct()
+            {
+                Doctrine_Cache_Driver::__construct();
+            }
+        };
     }
 }

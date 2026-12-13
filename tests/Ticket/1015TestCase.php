@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1015_TestCase
+ * Doctrine_Ticket_1015TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1015_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1015TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -49,7 +50,7 @@ class Doctrine_Ticket_1015_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testDoctrineQueryJoinSelect()
+    public function testDoctrineQueryJoinSelect(): void
     {
         $q = new Doctrine_Query();
         $q->select('person.id, points.total')
@@ -61,10 +62,10 @@ class Doctrine_Ticket_1015_TestCase extends Doctrine_UnitTestCase
         $person = $results[0];
 
         // number of points for person id of 1 should be 15
-        $this->assertEqual(15, $person['T1015_Points']['total']); //THIS WILL FAIL
+        $this->assertEquals(15, $person['T1015_Points']['total']); //THIS WILL FAIL
     }
 
-    public function testDoctrineRawSQLJoinSelect()
+    public function testDoctrineRawSQLJoinSelect(): void
     {
         $q = new Doctrine_RawSql();
         $q->select('{person.id}, {points.total}')
@@ -77,7 +78,7 @@ class Doctrine_Ticket_1015_TestCase extends Doctrine_UnitTestCase
         $person = $results[0];
 
         // number of points for person id of 1 should be 15
-        $this->assertEqual(15, $person['T1015_Points']['total']);
+        $this->assertEquals(15, $person['T1015_Points']['total']);
     }
 }
 

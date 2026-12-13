@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1160_TestCase
+ * Doctrine_Ticket_1160TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,15 +30,16 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1160_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1160TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $this->dbh  = new Doctrine_Adapter_Mock('mysql');
         $this->conn = $this->manager->openConnection($this->dbh);
 
         $sql = $this->conn->export->exportClassesSql(array('Ticket_1160_Test'));
-        $this->assertEqual($sql[0], 'CREATE TABLE ticket_1160__test (id BIGINT AUTO_INCREMENT, name VARCHAR(255), PRIMARY KEY(id)) COLLATE latin1_german2_ci ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE ticket_1160__test (id BIGINT AUTO_INCREMENT, name VARCHAR(255), PRIMARY KEY(id)) COLLATE latin1_german2_ci ENGINE = MYISAM', $sql[0]);
     }
 }
 

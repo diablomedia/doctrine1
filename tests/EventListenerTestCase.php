@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_EventListener_TestCase
+ * Doctrine_EventListenerTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('event_listener')]
+class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
 {
     private $logger;
 
@@ -44,7 +45,7 @@ class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSetListener()
+    public function testSetListener(): void
     {
         $this->logger = new Doctrine_EventListener_TestLogger();
 
@@ -55,22 +56,22 @@ class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
         $e->name = 'listener';
         $e->save();
 
-        $this->assertEqual($e->getTable()->getListener(), $this->logger);
+        $this->assertEquals($e->getTable()->getListener(), $this->logger);
     }
 
     /**
     public function testOnLoad() {
         $this->logger->clear();
-        $this->assertEqual($this->connection->getTable('EventListenerTest')->getListener(), $this->logger);
+        $this->assertEquals($this->connection->getTable('EventListenerTest')->getListener(), $this->logger);
         $this->connection->clear();
 
         $e = $this->connection->getTable('EventListenerTest')->find(1);
 
 
-        $this->assertEqual($e->getTable()->getListener(), $this->logger);
+        $this->assertEquals($e->getTable()->getListener(), $this->logger);
 
-        $this->assertEqual($this->logger->pop(), 'onLoad');
-        $this->assertEqual($this->logger->pop(), 'onPreLoad');
+        $this->assertEquals($this->logger->pop(), 'onLoad');
+        $this->assertEquals($this->logger->pop(), 'onPreLoad');
     }
 
     public function testOnCreate() {
@@ -81,9 +82,9 @@ class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
         $this->logger->clear();
         $e = new EventListenerTest;
 
-        $this->assertEqual($this->logger->pop(), 'onCreate');
-        $this->assertEqual($this->logger->pop(), 'onPreCreate');
-        $this->assertEqual($this->logger->count(), 0);
+        $this->assertEquals($this->logger->pop(), 'onCreate');
+        $this->assertEquals($this->logger->pop(), 'onPreCreate');
+        $this->assertEquals($this->logger->count(), 0);
     }
     public function testOnSleepAndOnWakeUp() {
         $e = new EventListenerTest;
@@ -92,13 +93,13 @@ class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
 
         $s = serialize($e);
 
-        $this->assertEqual($this->logger->pop(), 'onSleep');
-        $this->assertEqual($this->logger->count(), 0);
+        $this->assertEquals($this->logger->pop(), 'onSleep');
+        $this->assertEquals($this->logger->count(), 0);
 
         $e = unserialize($s);
 
-        $this->assertEqual($this->logger->pop(), 'onWakeUp');
-        $this->assertEqual($this->logger->count(), 0);
+        $this->assertEquals($this->logger->pop(), 'onWakeUp');
+        $this->assertEquals($this->logger->count(), 0);
     }
     public function testTransaction() {
         $e = new EventListenerTest();
@@ -108,26 +109,26 @@ class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
 
         $e->save();
 
-        $this->assertEqual($this->logger->pop(), 'onSave');
-        $this->assertEqual($this->logger->pop(), 'onInsert');
-        $this->assertEqual($this->logger->pop(), 'onPreInsert');
-        $this->assertEqual($this->logger->pop(), 'onPreSave');
+        $this->assertEquals($this->logger->pop(), 'onSave');
+        $this->assertEquals($this->logger->pop(), 'onInsert');
+        $this->assertEquals($this->logger->pop(), 'onPreInsert');
+        $this->assertEquals($this->logger->pop(), 'onPreSave');
 
         $e->name = "test 2";
 
         $e->save();
 
-        $this->assertEqual($this->logger->pop(), 'onSave');
-        $this->assertEqual($this->logger->pop(), 'onUpdate');
-        $this->assertEqual($this->logger->pop(), 'onPreUpdate');
-        $this->assertEqual($this->logger->pop(), 'onPreSave');
+        $this->assertEquals($this->logger->pop(), 'onSave');
+        $this->assertEquals($this->logger->pop(), 'onUpdate');
+        $this->assertEquals($this->logger->pop(), 'onPreUpdate');
+        $this->assertEquals($this->logger->pop(), 'onPreSave');
 
         $this->logger->clear();
 
         $e->delete();
 
-        $this->assertEqual($this->logger->pop(), 'onDelete');
-        $this->assertEqual($this->logger->pop(), 'onPreDelete');
+        $this->assertEquals($this->logger->pop(), 'onDelete');
+        $this->assertEquals($this->logger->pop(), 'onPreDelete');
     }
     public function testTransactionWithConnectionListener() {
         $e = new EventListenerTest();
@@ -139,41 +140,41 @@ class Doctrine_EventListener_TestCase extends Doctrine_UnitTestCase
 
         $e->save();
 
-        $this->assertEqual($this->logger->pop(), 'onTransactionCommit');
-        $this->assertEqual($this->logger->pop(), 'onPreTransactionCommit');
-        $this->assertEqual($this->logger->pop(), 'onSave');
-        $this->assertEqual($this->logger->pop(), 'onInsert');
-        $this->assertEqual($this->logger->pop(), 'onPreInsert');
-        $this->assertEqual($this->logger->pop(), 'onPreSave');
+        $this->assertEquals($this->logger->pop(), 'onTransactionCommit');
+        $this->assertEquals($this->logger->pop(), 'onPreTransactionCommit');
+        $this->assertEquals($this->logger->pop(), 'onSave');
+        $this->assertEquals($this->logger->pop(), 'onInsert');
+        $this->assertEquals($this->logger->pop(), 'onPreInsert');
+        $this->assertEquals($this->logger->pop(), 'onPreSave');
 
-        $this->assertEqual($this->logger->pop(), 'onTransactionBegin');
-        $this->assertEqual($this->logger->pop(), 'onPreTransactionBegin');
+        $this->assertEquals($this->logger->pop(), 'onTransactionBegin');
+        $this->assertEquals($this->logger->pop(), 'onPreTransactionBegin');
 
         $e->name = "test 1";
 
         $e->save();
 
-        $this->assertEqual($this->logger->pop(), 'onTransactionCommit');
-        $this->assertEqual($this->logger->pop(), 'onPreTransactionCommit');
-        $this->assertEqual($this->logger->pop(), 'onSave');
-        $this->assertEqual($this->logger->pop(), 'onUpdate');
-        $this->assertEqual($this->logger->pop(), 'onPreUpdate');
-        $this->assertEqual($this->logger->pop(), 'onPreSave');
+        $this->assertEquals($this->logger->pop(), 'onTransactionCommit');
+        $this->assertEquals($this->logger->pop(), 'onPreTransactionCommit');
+        $this->assertEquals($this->logger->pop(), 'onSave');
+        $this->assertEquals($this->logger->pop(), 'onUpdate');
+        $this->assertEquals($this->logger->pop(), 'onPreUpdate');
+        $this->assertEquals($this->logger->pop(), 'onPreSave');
 
-        $this->assertEqual($this->logger->pop(), 'onTransactionBegin');
-        $this->assertEqual($this->logger->pop(), 'onPreTransactionBegin');
+        $this->assertEquals($this->logger->pop(), 'onTransactionBegin');
+        $this->assertEquals($this->logger->pop(), 'onPreTransactionBegin');
 
         $this->logger->clear();
 
         $e->delete();
 
-        $this->assertEqual($this->logger->pop(), 'onTransactionCommit');
-        $this->assertEqual($this->logger->pop(), 'onPreTransactionCommit');
-        $this->assertEqual($this->logger->pop(), 'onDelete');
+        $this->assertEquals($this->logger->pop(), 'onTransactionCommit');
+        $this->assertEquals($this->logger->pop(), 'onPreTransactionCommit');
+        $this->assertEquals($this->logger->pop(), 'onDelete');
 
-        $this->assertEqual($this->logger->pop(), 'onPreDelete');
-        $this->assertEqual($this->logger->pop(), 'onTransactionBegin');
-        $this->assertEqual($this->logger->pop(), 'onPreTransactionBegin');
+        $this->assertEquals($this->logger->pop(), 'onPreDelete');
+        $this->assertEquals($this->logger->pop(), 'onTransactionBegin');
+        $this->assertEquals($this->logger->pop(), 'onPreTransactionBegin');
 
         $this->connection->setListener(new Doctrine_EventListener());
     }

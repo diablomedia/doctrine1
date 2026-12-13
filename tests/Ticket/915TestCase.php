@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_915_TestCase
+ * Doctrine_Ticket_915TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_915_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_915TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,7 +42,7 @@ class Doctrine_Ticket_915_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testBug()
+    public function testBug(): void
     {
         $yml = <<<END
 ---
@@ -67,11 +68,7 @@ END;
         // try to import garbled records (with incorrect field names,
         // e.g. "Amount" instead of "amount") and expect that doctrine
         // will raise an exception.
-        try {
-            $import->doImport();
-            $this->fail('Doctrine did not raise any exceptions when were importing garbled records.');
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Exception::class);
+        $import->doImport();
     }
 }

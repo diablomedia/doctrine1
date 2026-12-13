@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -82,15 +83,15 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testOneToOneAggregateRelationFetching()
+    public function testOneToOneAggregateRelationFetching(): void
     {
         $coll = $this->connection->query("FROM File_Owner.Data_File WHERE File_Owner.name = 'owner1'");
         $this->assertTrue(count($coll) == 1);
-        $this->assertTrue($coll[0] instanceof Doctrine_Record);
+        $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
 
-        $this->assertEqual($coll[0]->id, 1);
+        $this->assertEquals(1, $coll[0]->id);
     }
-    public function testAccessOneToOneFromForeignSide()
+    public function testAccessOneToOneFromForeignSide(): void
     {
         $check  = $this->connection->query("FROM File_Owner WHERE File_Owner.name = 'owner1'");
         $owner1 = $this->connection->query("FROM File_Owner.Data_File WHERE File_Owner.name = 'owner1'");
@@ -102,22 +103,22 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
         $check  = $check[0];
         $owner1 = $owner1[0];
         $owner2 = $owner2[0];
-        $this->assertEqual($owner1->name, 'owner1');
-        $this->assertEqual($owner1->id, 1);
+        $this->assertEquals('owner1', $owner1->name);
+        $this->assertEquals(1, $owner1->id);
 
         $check2 = $this->connection->query('FROM File_Owner WHERE File_Owner.id = ' . $owner1->get('id'));
-        $this->assertEqual(1, count($check2));
+        $this->assertCount(1, $check2);
         $check2 = $check2[0];
-        $this->assertEqual('owner1', $check2->get('name'));
+        $this->assertEquals('owner1', $check2->get('name'));
 
         $this->assertTrue(isset($owner1->Data_File));
         $this->assertFalse(isset($owner2->Data_File));
         ;
-        $this->assertIdentical($check, $owner1);
-        $this->assertEqual($owner1->get('id'), $check->get('id'));
+        $this->assertSame($check, $owner1);
+        $this->assertEquals($owner1->get('id'), $check->get('id'));
     }
 
-    public function testIssetAndEmptyLazyLoadChainedOneToOneRelation()
+    public function testIssetAndEmptyLazyLoadChainedOneToOneRelation(): void
     {
         $this->connection->clear();
 
@@ -130,10 +131,10 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
         $queryCount = $this->connection->count();
         $this->assertTrue(isset($owner->Data_File->filename));
         $this->assertTrue($owner->hasReference('Data_File'));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $this->assertTrue(isset($owner->Data_File->filename));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $owner->clearRelated('Data_File');
 
@@ -141,10 +142,10 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
         $queryCount = $this->connection->count();
         $this->assertFalse(empty($owner->Data_File->filename));
         $this->assertTrue($owner->hasReference('Data_File'));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $this->assertFalse(empty($owner->Data_File->filename));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $this->connection->clear();
 
@@ -155,10 +156,10 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
 
         $queryCount = $this->connection->count();
         $this->assertFalse(isset($owner->Data_File->filename));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
     }
 
-    public function testIssetAndEmptyLazyLoadChainedLocalKeyRelation()
+    public function testIssetAndEmptyLazyLoadChainedLocalKeyRelation(): void
     {
         $this->connection->clear();
 
@@ -171,16 +172,16 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
         $queryCount = $this->connection->count();
         $this->assertTrue(isset($file->File_Owner->name));
         $this->assertTrue($file->hasReference('File_Owner'));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $this->assertTrue(isset($file->File_Owner->name));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $file->clearRelated('File_Owner');
 
         $queryCount = $this->connection->count();
         $this->assertFalse(empty($file->File_Owner->name));
-        $this->assertEqual($queryCount + 1, $this->connection->count());
+        $this->assertEquals($queryCount + 1, $this->connection->count());
 
         $this->connection->clear();
 
@@ -191,10 +192,10 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
 
         $queryCount = $this->connection->count();
         $this->assertFalse(isset($file->File_Owner->name));
-        $this->assertEqual($queryCount, $this->connection->count());
+        $this->assertEquals($queryCount, $this->connection->count());
     }
 
-    public function testAccessOneToOneFromLocalSide()
+    public function testAccessOneToOneFromLocalSide(): void
     {
         $check = $this->connection->query("FROM Data_File WHERE Data_File.filename = 'file4'");
         $file1 = $this->connection->query("FROM Data_File.File_Owner WHERE Data_File.filename = 'file4'");
@@ -208,17 +209,17 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
         $file2 = $file2[0];
 
         $check2 = $this->connection->query('FROM Data_File WHERE Data_File.id = ' . $file1->get('id'));
-        $this->assertEqual(1, count($check2));
+        $this->assertCount(1, $check2);
         $check2 = $check2[0];
-        $this->assertEqual('file4', $check2->get('filename'));
+        $this->assertEquals('file4', $check2->get('filename'));
 
         $this->assertTrue(isset($file1->File_Owner));
         $this->assertFalse(isset($file2->File_Owner));
-        $this->assertIdentical($check, $file1);
-        $this->assertEqual($file1->get('id'), $check->get('id'));
+        $this->assertSame($check, $file1);
+        $this->assertEquals($file1->get('id'), $check->get('id'));
     }
 
-    public function testMultipleLeftJoinBranches()
+    public function testMultipleLeftJoinBranches(): void
     {
         $query  = 'FROM MyUserOtherThing';
         $other  = $this->connection->query($query);
@@ -246,19 +247,19 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
             a4.MyUserOtherThing a5';
         $users = $this->connection->query($query);
         foreach ($users as $u) {
-            $this->assertEqual($u->MyOtherThing->count(), 6, 'incorrect count of MyOtherThing');
+            $this->assertEquals(6, $u->MyOtherThing->count(), 'incorrect count of MyOtherThing');
             foreach ($u->MyOtherThing as $o) {
                 $in_check                = array_key_exists($o->id, $check1);
                 $wanted_user_thing_count = $in_check ? count($check1[$o->id]) : 0;
-                $this->assertEqual($o->MyUserOtherThing->count(), $wanted_user_thing_count, 'incorrect count of MyUserOtherThing on MyOtherThing');
+                $this->assertEquals($wanted_user_thing_count, $o->MyUserOtherThing->count(), 'incorrect count of MyUserOtherThing on MyOtherThing');
                 foreach ($o->MyUserOtherThing as $uo) {
-                    $this->assertEqual($uo->other_thing_id, $o->id, 'incorrectly assigned MyOtherThing.id on MyUserOtherThing');
+                    $this->assertEquals($uo->other_thing_id, $o->id, 'incorrectly assigned MyOtherThing.id on MyUserOtherThing');
                     if ($in_check) {
                         $wanted_user_thing_exists = array_key_exists($uo->id, $check1[$o->id]);
                         $this->assertTrue($wanted_user_thing_exists, 'MyUserOtherThing incorrectly assigned to MyOtherThing.');
                         if ($wanted_user_thing_exists) {
-                            $this->assertEqual($uo->other_thing_id, $check1[$o->id][$uo->id]->user_id, 'incorrect value of MyUserOtherThing.user_id');
-                            $this->assertEqual($uo->other_thing_id, $check1[$o->id][$uo->id]->other_thing_id, 'incorrect value of MyUserOtherThing.other_thing_id');
+                            $this->assertEquals($uo->other_thing_id, $check1[$o->id][$uo->id]->user_id, 'incorrect value of MyUserOtherThing.user_id');
+                            $this->assertEquals($uo->other_thing_id, $check1[$o->id][$uo->id]->other_thing_id, 'incorrect value of MyUserOtherThing.other_thing_id');
                         }
                     }
                 }
@@ -272,19 +273,19 @@ class Doctrine_Relation_Access_TestCase extends Doctrine_UnitTestCase
             a4.MyUserOneThing a5';
         $users = $this->connection->query($query);
         foreach ($users as $u) {
-            $this->assertEqual($u->MyOneThing->count(), 6, 'incorrect count of MyOneThing');
+            $this->assertEquals(6, $u->MyOneThing->count(), 'incorrect count of MyOneThing');
             foreach ($u->MyOneThing as $o) {
                 $in_check                = array_key_exists($o->id, $check2);
                 $wanted_user_thing_count = $in_check ? count($check2[$o->id]) : 0;
-                $this->assertEqual($o->MyUserOneThing->count(), $wanted_user_thing_count, 'incorrect count of MyUserOneThing on MyOneThing');
+                $this->assertEquals($wanted_user_thing_count, $o->MyUserOneThing->count(), 'incorrect count of MyUserOneThing on MyOneThing');
                 foreach ($o->MyUserOneThing as $uo) {
-                    $this->assertEqual($uo->one_thing_id, $o->id, 'incorrectly assigned MyOneThing.id on MyUserOneThing');
+                    $this->assertEquals($uo->one_thing_id, $o->id, 'incorrectly assigned MyOneThing.id on MyUserOneThing');
                     if ($in_check) {
                         $wanted_user_thing_exists = array_key_exists($uo->id, $check2[$o->id]);
                         $this->assertTrue($wanted_user_thing_exists, 'MyUserOneThing incorrectly assigned to MyOneThing.');
                         if ($wanted_user_thing_exists) {
-                            $this->assertEqual($uo->one_thing_id, $check2[$o->id][$uo->id]->user_id, 'incorrect value of MyUserOneThing.user_id');
-                            $this->assertEqual($uo->one_thing_id, $check2[$o->id][$uo->id]->one_thing_id, 'incorrect value of MyUserOneThing.one_thing_id');
+                            $this->assertEquals($uo->one_thing_id, $check2[$o->id][$uo->id]->user_id, 'incorrect value of MyUserOneThing.user_id');
+                            $this->assertEquals($uo->one_thing_id, $check2[$o->id][$uo->id]->one_thing_id, 'incorrect value of MyUserOneThing.one_thing_id');
                         }
                     }
                 }

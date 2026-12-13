@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_AggregateValue_TestCase
+ * Doctrine_Query_AggregateValueTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,13 +30,15 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
     }
-    public function testInitData()
+    protected function setUp(): void
     {
+        parent::setUp();
         $users = new Doctrine_Collection('User');
 
         $users[0]->name                        = 'John';
@@ -54,7 +56,12 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
         $users->save();
     }
 
-    public function testRecordSupportsValueMapping()
+    public function testInitData(): void
+    {
+        $this->assertCount(4, $this->conn->query('FROM User'));
+    }
+
+    public function testRecordSupportsValueMapping(): void
     {
         $record = new User();
 
@@ -62,36 +69,32 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
             $record->get('count');
             $this->fail();
         } catch (Doctrine_Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Doctrine_Exception::class, $e);
         }
 
         $record->mapValue('count', 3);
 
-        try {
-            $i = $record->get('count');
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertEqual($i, 3);
+        $i = $record->get('count');
+        $this->assertEquals(3, $i);
     }
 
-    public function testAggregateValueIsMappedToNewRecordOnEmptyResultSet()
+    public function testAggregateValueIsMappedToNewRecordOnEmptyResultSet(): void
     {
         $this->connection->clear();
 
         $q = new Doctrine_Query();
 
         $q->select('COUNT(u.id) count')->from('User u');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
 
         $users = $q->execute();
 
-        $this->assertEqual(count($users), 1);
+        $this->assertCount(1, $users);
 
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_TCLEAN);
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $users[0]->state());
     }
 
-    public function testAggregateValueIsMappedToRecord()
+    public function testAggregateValueIsMappedToRecord(): void
     {
         $q = new Doctrine_Query();
 
@@ -99,16 +102,16 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 2);
+        $this->assertCount(2, $users);
 
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_PROXY);
-        $this->assertEqual($users[1]->state(), Doctrine_Record::STATE_PROXY);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $users[0]->state());
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $users[1]->state());
 
-        $this->assertEqual($users[0]->count, 2);
-        $this->assertEqual($users[1]->count, 2);
+        $this->assertEquals(2, $users[0]->count);
+        $this->assertEquals(2, $users[1]->count);
     }
 
-    public function testAggregateOrder()
+    public function testAggregateOrder(): void
     {
         $q = new Doctrine_Query();
 
@@ -116,16 +119,16 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 2);
+        $this->assertCount(2, $users);
 
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_PROXY);
-        $this->assertEqual($users[1]->state(), Doctrine_Record::STATE_PROXY);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $users[0]->state());
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $users[1]->state());
 
-        $this->assertEqual($users[0]->count, 2);
-        $this->assertEqual($users[1]->count, 2);
+        $this->assertEquals(2, $users[0]->count);
+        $this->assertEquals(2, $users[1]->count);
     }
 
-    public function testAggregateValueMappingSupportsLeftJoins()
+    public function testAggregateValueMappingSupportsLeftJoins(): void
     {
         $q = new Doctrine_Query();
 
@@ -133,38 +136,38 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual(count($users), 4);
+        $this->assertCount(4, $users);
 
-        $this->assertEqual($users[0]['count'], 3);
-        $this->assertEqual($users[1]['count'], 0);
-        $this->assertEqual($users[2]['count'], 2);
-        $this->assertEqual($users[3]['count'], 1);
+        $this->assertEquals(3, $users[0]['count']);
+        $this->assertEquals(0, $users[1]['count']);
+        $this->assertEquals(2, $users[2]['count']);
+        $this->assertEquals(1, $users[3]['count']);
     }
 
-    public function testAggregateValueMappingSupportsLeftJoins2()
+    public function testAggregateValueMappingSupportsLeftJoins2(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('MAX(u.name), u.*, p.*')->from('User u')->leftJoin('u.Phonenumber p')->groupby('u.id');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id, MAX(e.name) AS e__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) GROUP BY e.id');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id, MAX(e.name) AS e__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) GROUP BY e.id', $q->getSqlQuery());
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 4);
+        $this->assertCount(4, $users);
     }
 
-    public function testAggregateValueMappingSupportsMultipleValues()
+    public function testAggregateValueMappingSupportsMultipleValues(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('u.name, COUNT(p.id) count, MAX(p.id) max')->from('User u')->innerJoin('u.Phonenumber p')->groupby('u.id');
 
         $users = $q->execute();
-        $this->assertEqual($users[0]->max, 3);
-        $this->assertEqual($users[0]->count, 3);
+        $this->assertEquals(3, $users[0]->max);
+        $this->assertEquals(3, $users[0]->count);
     }
 
-    public function testAggregateValueMappingSupportsMultipleValues2()
+    public function testAggregateValueMappingSupportsMultipleValues2(): void
     {
         $q = new Doctrine_Query();
 
@@ -172,11 +175,11 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users[0]['max'], 3);
-        $this->assertEqual($users[0]['count'], 3);
+        $this->assertEquals(3, $users[0]['max']);
+        $this->assertEquals(3, $users[0]['count']);
     }
 
-    public function testAggregateValueMappingSupportsInnerJoins()
+    public function testAggregateValueMappingSupportsInnerJoins(): void
     {
         $q = new Doctrine_Query();
 
@@ -184,46 +187,46 @@ class Doctrine_Query_AggregateValue_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 3);
+        $this->assertCount(3, $users);
 
-        $this->assertEqual($users[0]->count, 3);
-        $this->assertEqual($users[1]->count, 2);
-        $this->assertEqual($users[2]->count, 1);
+        $this->assertEquals(3, $users[0]->count);
+        $this->assertEquals(2, $users[1]->count);
+        $this->assertEquals(1, $users[2]->count);
     }
-    public function testAggregateFunctionParser()
+    public function testAggregateFunctionParser(): void
     {
         $q = new Doctrine_Query();
         $q->select('SUM(i.price)')->from('QueryTest_Item i');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT SUM(q.price) AS q__0 FROM query_test__item q');
+        $this->assertEquals('SELECT SUM(q.price) AS q__0 FROM query_test__item q', $q->getSqlQuery());
     }
-    public function testAggregateFunctionParser2()
+    public function testAggregateFunctionParser2(): void
     {
         $q = new Doctrine_Query();
         $q->select('SUM(i.price * i.quantity)')->from('QueryTest_Item i');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT SUM(q.price * q.quantity) AS q__0 FROM query_test__item q');
+        $this->assertEquals('SELECT SUM(q.price * q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
     }
-    public function testAggregateFunctionParser3()
+    public function testAggregateFunctionParser3(): void
     {
         $q = new Doctrine_Query();
         $q->select('MOD(i.price, i.quantity)')->from('QueryTest_Item i');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT MOD(q.price, q.quantity) AS q__0 FROM query_test__item q');
+        $this->assertEquals('SELECT MOD(q.price, q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
     }
-    public function testAggregateFunctionParser4()
+    public function testAggregateFunctionParser4(): void
     {
         $q = new Doctrine_Query();
         $q->select('CONCAT(i.price, i.quantity)')->from('QueryTest_Item i');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT CONCAT(q.price, q.quantity) AS q__0 FROM query_test__item q');
+        $this->assertEquals('SELECT CONCAT(q.price, q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
     }
-    public function testAggregateFunctionParsingSupportsMultipleComponentReferences()
+    public function testAggregateFunctionParsingSupportsMultipleComponentReferences(): void
     {
         $q = new Doctrine_Query();
         $q->select('SUM(i.price * i.quantity)')
           ->from('QueryTest_Item i');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT SUM(q.price * q.quantity) AS q__0 FROM query_test__item q');
+        $this->assertEquals('SELECT SUM(q.price * q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
     }
 }

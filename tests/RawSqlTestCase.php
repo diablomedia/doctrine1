@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_RawSql_TestCase
+ * Doctrine_RawSqlTestCase
  * This class tests the functinality of Doctrine_RawSql component
  *
  * @package     Doctrine
@@ -31,26 +31,27 @@
  * @version     $Revision: 1181 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('unsorted')]
+class Doctrine_RawSqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testQueryParser()
+    public function testQueryParser(): void
     {
         $sql   = 'SELECT {p.*} FROM photos p';
         $query = new Doctrine_RawSql($this->connection);
         $query->parseDqlQuery($sql);
 
-        $this->assertEqual($query->getSqlQueryPart('from'), array('photos p'));
+        $this->assertEquals(array('photos p'), $query->getSqlQueryPart('from'));
 
 
         $sql = 'SELECT {p.*} FROM (SELECT p.* FROM photos p LEFT JOIN photos_tags t ON t.photo_id = p.id WHERE t.tag_id = 65) p LEFT JOIN photos_tags t ON t.photo_id = p.id WHERE p.can_see = -1 AND t.tag_id = 62 LIMIT 200';
         $query->parseDqlQuery($sql);
 
-        $this->assertEqual($query->getSqlQueryPart('from'), array('(SELECT p.* FROM photos p LEFT JOIN photos_tags t ON t.photo_id = p.id WHERE t.tag_id = 65) p LEFT JOIN photos_tags t ON t.photo_id = p.id'));
-        $this->assertEqual($query->getSqlQueryPart('where'), array('p.can_see = -1 AND t.tag_id = 62'));
-        $this->assertEqual($query->getSqlQueryPart('limit'), array(200));
+        $this->assertEquals(array('(SELECT p.* FROM photos p LEFT JOIN photos_tags t ON t.photo_id = p.id WHERE t.tag_id = 65) p LEFT JOIN photos_tags t ON t.photo_id = p.id'), $query->getSqlQueryPart('from'));
+        $this->assertEquals(array('p.can_see = -1 AND t.tag_id = 62'), $query->getSqlQueryPart('where'));
+        $this->assertEquals(array(200), $query->getSqlQueryPart('limit'));
     }
 
-    public function testAsteriskOperator()
+    public function testAsteriskOperator(): void
     {
         // Selecting with *
 
@@ -58,16 +59,16 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->parseDqlQuery('SELECT {entity.*} FROM entity');
         $fields = $query->getFields();
 
-        $this->assertEqual($fields, array('entity.*'));
+        $this->assertEquals(array('entity.*'), $fields);
 
         $query->addComponent('entity', 'Entity');
 
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 11);
+        $this->assertCount(11, $coll);
     }
 
-    public function testLazyPropertyLoading()
+    public function testLazyPropertyLoading(): void
     {
         $query = new Doctrine_RawSql($this->connection);
         $this->connection->clear();
@@ -77,17 +78,17 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->parseDqlQuery('SELECT {entity.name}, {entity.id} FROM entity');
         $fields = $query->getFields();
 
-        $this->assertEqual($fields, array('entity.name', 'entity.id'));
+        $this->assertEquals(array('entity.name', 'entity.id'), $fields);
         $query->addComponent('entity', 'Entity');
 
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 11);
+        $this->assertCount(11, $coll);
 
-        $this->assertEqual($coll[0]->state(), Doctrine_Record::STATE_PROXY);
-        $this->assertEqual($coll[3]->state(), Doctrine_Record::STATE_PROXY);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $coll[0]->state());
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $coll[3]->state());
     }
-    public function testSmartMapping()
+    public function testSmartMapping(): void
     {
         $query = new Doctrine_RawSql($this->connection);
         // smart component mapping (no need for additional addComponent call
@@ -95,17 +96,17 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->parseDqlQuery('SELECT {entity.name}, {entity.id} FROM entity');
         $fields = $query->getFields();
 
-        $this->assertEqual($fields, array('entity.name', 'entity.id'));
+        $this->assertEquals(array('entity.name', 'entity.id'), $fields);
 
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 11);
+        $this->assertCount(11, $coll);
 
-        $this->assertEqual($coll[0]->state(), Doctrine_Record::STATE_PROXY);
-        $this->assertEqual($coll[3]->state(), Doctrine_Record::STATE_PROXY);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $coll[0]->state());
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $coll[3]->state());
     }
 
-    public function testMultipleComponents()
+    public function testMultipleComponents(): void
     {
         $query = new Doctrine_RawSql($this->connection);
         // multi component fetching
@@ -117,18 +118,18 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->addComponent('phonenumber', 'Entity.Phonenumber');
 
         $coll = $query->execute();
-        $this->assertEqual($coll->count(), 11);
+        $this->assertCount(11, $coll);
 
         $count = $this->conn->count();
 
         $coll[4]->Phonenumber[0]->phonenumber;
-        $this->assertEqual($count, $this->conn->count());
+        $this->assertEquals($count, $this->conn->count());
 
         $coll[5]->Phonenumber[0]->phonenumber;
-        $this->assertEqual($count, $this->conn->count());
+        $this->assertEquals($count, $this->conn->count());
     }
 
-    public function testAliasesAreSupportedInAddComponent()
+    public function testAliasesAreSupportedInAddComponent(): void
     {
         $query = new Doctrine_RawSql();
         $query->parseDqlQuery('SELECT {entity.name}, {entity.id}, {phonenumber.*} FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id');
@@ -136,20 +137,20 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->addComponent('entity', 'Entity e');
         $query->addComponent('phonenumber', 'e.Phonenumber');
 
-        $this->assertEqual(array_keys($query->getQueryComponents()), array('e', 'e.Phonenumber'));
+        $this->assertEquals(array('e', 'e.Phonenumber'), array_keys($query->getQueryComponents()));
 
         $coll = $query->execute();
-        $this->assertEqual($coll->count(), 11);
+        $this->assertCount(11, $coll);
 
         $count = $this->conn->count();
 
         $coll[4]['Phonenumber'][0]['phonenumber'];
-        $this->assertEqual($count, $this->conn->count());
+        $this->assertEquals($count, $this->conn->count());
 
         $coll[5]['Phonenumber'][0]['phonenumber'];
-        $this->assertEqual($count, $this->conn->count());
+        $this->assertEquals($count, $this->conn->count());
     }
-    public function testPrimaryKeySelectForcing()
+    public function testPrimaryKeySelectForcing(): void
     {
         // forcing the select of primary key fields
 
@@ -159,13 +160,13 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
 
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 11);
+        $this->assertCount(11, $coll);
         $this->assertTrue(is_numeric($coll[0]->id));
         $this->assertTrue(is_numeric($coll[3]->id));
         $this->assertTrue(is_numeric($coll[7]->id));
     }
 
-    public function testConvenienceMethods()
+    public function testConvenienceMethods(): void
     {
         $query = new Doctrine_RawSql($this->connection);
         $query->select('{entity.name}')->from('entity');
@@ -173,13 +174,13 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
 
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
         $this->assertTrue(is_numeric($coll[0]->id));
         $this->assertTrue(is_numeric($coll[3]->id));
         $this->assertTrue(is_numeric($coll[7]->id));
     }
 
-    public function testColumnAggregationInheritance()
+    public function testColumnAggregationInheritance(): void
     {
         // forcing the select of primary key fields
 
@@ -189,13 +190,13 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->addComponent('entity', 'User');
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
         $this->assertTrue(is_numeric($coll[0]->id));
         $this->assertTrue(is_numeric($coll[3]->id));
         $this->assertTrue(is_numeric($coll[7]->id));
     }
 
-    public function testColumnAggregationInheritanceWithOrderBy()
+    public function testColumnAggregationInheritanceWithOrderBy(): void
     {
         // forcing the select of primary key fields
 
@@ -204,56 +205,56 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $query->parseDqlQuery('SELECT {entity.name} FROM entity ORDER BY entity.name');
         $query->addComponent('entity', 'User');
 
-        $this->assertEqual($query->getSqlQuery(), 'SELECT entity.name AS entity__name, entity.id AS entity__id FROM entity WHERE entity.type = 0 ORDER BY entity.name');
+        $this->assertEquals('SELECT entity.name AS entity__name, entity.id AS entity__id FROM entity WHERE entity.type = 0 ORDER BY entity.name', $query->getSqlQuery());
 
 
         $coll = $query->execute();
 
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
         $this->assertTrue(is_numeric($coll[0]->id));
         $this->assertTrue(is_numeric($coll[3]->id));
         $this->assertTrue(is_numeric($coll[7]->id));
     }
 
-    public function testQueryParser2()
+    public function testQueryParser2(): void
     {
         $query = new Doctrine_RawSql();
 
         $query->parseDqlQuery("SELECT {entity.name} FROM (SELECT entity.name FROM entity WHERE entity.name = 'something') WHERE entity.id = 2 ORDER BY entity.name");
 
-        $this->assertEqual(
-            $query->getSqlQuery(),
-            "SELECT entity.name AS entity__name, entity.id AS entity__id FROM (SELECT entity.name FROM entity WHERE entity.name = 'something') WHERE entity.id = 2 ORDER BY entity.name"
+        $this->assertEquals(
+            "SELECT entity.name AS entity__name, entity.id AS entity__id FROM (SELECT entity.name FROM entity WHERE entity.name = 'something') WHERE entity.id = 2 ORDER BY entity.name",
+            $query->getSqlQuery()
         );
     }
 
-    public function testSelectingWithoutIdentifiersOnRootComponent()
+    public function testSelectingWithoutIdentifiersOnRootComponent(): void
     {
         $query = new Doctrine_RawSql();
 
         $query->parseDqlQuery('SELECT {entity.name}, {phonenumber.*} FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id LIMIT 3');
         $query->addComponent('entity', 'Entity');
         $query->addComponent('phonenumber', 'Entity.Phonenumber');
-        $this->assertEqual($query->getSqlQuery(), 'SELECT entity.name AS entity__name, entity.id AS entity__id, phonenumber.id AS phonenumber__id, phonenumber.phonenumber AS phonenumber__phonenumber, phonenumber.entity_id AS phonenumber__entity_id FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id LIMIT 3');
+        $this->assertEquals('SELECT entity.name AS entity__name, entity.id AS entity__id, phonenumber.id AS phonenumber__id, phonenumber.phonenumber AS phonenumber__phonenumber, phonenumber.entity_id AS phonenumber__entity_id FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id LIMIT 3', $query->getSqlQuery());
         $coll = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($coll), 3);
+        $this->assertCount(3, $coll);
     }
 
-    public function testSwitchingTheFieldOrder()
+    public function testSwitchingTheFieldOrder(): void
     {
         $query = new Doctrine_RawSql();
 
         $query->parseDqlQuery('SELECT {phonenumber.*}, {entity.name} FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id LIMIT 3');
         $query->addComponent('entity', 'Entity');
         $query->addComponent('phonenumber', 'Entity.Phonenumber');
-        $this->assertEqual($query->getSqlQuery(), 'SELECT entity.name AS entity__name, entity.id AS entity__id, phonenumber.id AS phonenumber__id, phonenumber.phonenumber AS phonenumber__phonenumber, phonenumber.entity_id AS phonenumber__entity_id FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id LIMIT 3');
+        $this->assertEquals('SELECT entity.name AS entity__name, entity.id AS entity__id, phonenumber.id AS phonenumber__id, phonenumber.phonenumber AS phonenumber__phonenumber, phonenumber.entity_id AS phonenumber__entity_id FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id LIMIT 3', $query->getSqlQuery());
         $coll = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($coll), 3);
+        $this->assertCount(3, $coll);
     }
 
-    public function testParseQueryPartShouldAddPartIfNotSelectAndAppend()
+    public function testParseQueryPartShouldAddPartIfNotSelectAndAppend(): void
     {
         $query = new Doctrine_Rawsql();
         $query->parseDqlQueryPart('test', 'test', true);
@@ -261,18 +262,18 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(isset($parts['test']));
         $this->assertTrue(is_array($parts['test']));
         $this->assertTrue(isset($parts['test'][0]));
-        $this->assertEqual('test', $parts['test'][0]);
+        $this->assertEquals('test', $parts['test'][0]);
     }
 
-    public function testParseQueryShouldExtractGroupBy()
+    public function testParseQueryShouldExtractGroupBy(): void
     {
         $query = new Doctrine_RawSql();
         $query->parseDqlQuery('having group');
         $parts = $query->getSqlParts();
-        $this->assertEqual($parts['having'][0], 'group');
+        $this->assertEquals('group', $parts['having'][0]);
     }
 
-    public function testThrowExceptionIfFieldNameIsOnWrongForm()
+    public function testThrowExceptionIfFieldNameIsOnWrongForm(): void
     {
         $query = new Doctrine_RawSql();
         $query->parseDqlQueryPart('select', '{test}');
@@ -280,11 +281,11 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
             $query->getSqlQuery();
             $this->fail('Should throw exception');
         } catch (Doctrine_RawSql_Exception $exception) {
-            $this->assertEqual($exception->getMessage(), 'All selected fields in Sql query must be in format tableAlias.fieldName');
+            $this->assertEquals('All selected fields in Sql query must be in format tableAlias.fieldName', $exception->getMessage());
         }
     }
 
-    public function testThrowExceptionIfAliasDoesNotExist()
+    public function testThrowExceptionIfAliasDoesNotExist(): void
     {
         $query = new Doctrine_RawSql();
         $query->parseDqlQueryPart('select', '{test.test}');
@@ -292,7 +293,7 @@ class Doctrine_RawSql_TestCase extends Doctrine_UnitTestCase
             $query->getSqlQuery();
             $this->fail('Should throw exception');
         } catch (Doctrine_RawSql_Exception $exception) {
-            $this->assertEqual($exception->getMessage(), "The associated component for table alias test couldn't be found.");
+            $this->assertEquals("The associated component for table alias test couldn't be found.", $exception->getMessage());
         }
     }
 }

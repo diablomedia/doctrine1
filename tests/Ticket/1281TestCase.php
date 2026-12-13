@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1281_TestCase
+ * Doctrine_Ticket_1281TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,18 +30,19 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1281_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1281TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $users      = Doctrine_Core::getTable('User')->findAll();
         $user       = $users->getFirst();
         $user->name = 'zYne-';
 
         // new values
-        $this->assertEqual($user->getModified(), array('name' => 'zYne-'));
+        $this->assertEquals(array('name' => 'zYne-'), $user->getModified());
 
         // old values
-        $this->assertEqual($user->getModified(true), array('name' => 'zYne'));
+        $this->assertEquals(array('name' => 'zYne'), $user->getModified(true));
     }
 }

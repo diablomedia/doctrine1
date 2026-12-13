@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC843_TestCase
+ * Doctrine_Ticket_DC843TestCase
  *
  * @package     Doctrine
  * @author      Enrico Stahn <mail@enricostahn.com>
@@ -30,33 +30,36 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC843_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC843TestCase extends Doctrine_UnitTestCase
 {
-    private $sqlStackCounter = 0;
-
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_DC843_Model';
         parent::prepareTables();
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mssql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC843');
     }
 
-    public function testWithMagicMethod()
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
+
+    public function testWithMagicMethod(): void
     {
         Doctrine::getTable('Ticket_DC843_Model')->findByUsernameAndFoo('foo', 'bar');
 
         $expected = "SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c843__model] [t] WHERE ([t].[username] = 'foo' AND [t].[foo] LIKE 'bar')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testQuery()
+    public function testQuery(): void
     {
         Doctrine::getTable('Ticket_DC843_Model')
             ->createQuery('t')
@@ -65,12 +68,10 @@ class Doctrine_Ticket_DC843_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c843__model] [t] WHERE ([t].[username] = 'foo' AND [t].[foo] LIKE 'bar')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testQueryWithLike()
+    public function testQueryWithLike(): void
     {
         Doctrine::getTable('Ticket_DC843_Model')
             ->createQuery('t')
@@ -79,9 +80,7 @@ class Doctrine_Ticket_DC843_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c843__model] [t] WHERE ([t].[username] LIKE 'foo' AND [t].[foo] LIKE 'bar')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 }
 

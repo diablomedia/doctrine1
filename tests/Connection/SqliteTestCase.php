@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Connection_Sqlite_TestCase
+ * Doctrine_Connection_SqliteTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,82 +30,85 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Connection_Sqlite_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('driver')]
+class Doctrine_Connection_SqliteTestCase extends Doctrine_UnitTestCase
 {
-    public function testNoSuchTableErrorIsSupported()
+    protected const MOCK_DRIVER = 'Sqlite';
+
+    public function testNoSuchTableErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'no such table: test1'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchIndexErrorIsSupported()
+    public function testNoSuchIndexErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'no such index: test1'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOT_FOUND);
+        $this->assertEquals(Doctrine_Core::ERR_NOT_FOUND, $this->exc->getPortableCode());
     }
 
-    public function testUniquePrimaryKeyErrorIsSupported()
+    public function testUniquePrimaryKeyErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'PRIMARY KEY must be unique'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testIsNotUniqueErrorIsSupported()
+    public function testIsNotUniqueErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'is not unique'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testColumnsNotUniqueErrorIsSupported()
+    public function testColumnsNotUniqueErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'columns name, id are not unique'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testUniquenessConstraintErrorIsSupported()
+    public function testUniquenessConstraintErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'uniqueness constraint failed'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testNotNullConstraintErrorIsSupported()
+    public function testNotNullConstraintErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'may not be NULL'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT_NOT_NULL);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT_NOT_NULL, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported()
+    public function testNoSuchFieldErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'no such column: column1'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testColumnNotPresentInTablesErrorIsSupported2()
+    public function testColumnNotPresentInTablesErrorIsSupported2(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'column not present in both tables'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNearSyntaxErrorIsSupported()
+    public function testNearSyntaxErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, 'near "SELECT FROM": syntax error'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_SYNTAX);
+        $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
-    public function testValueCountOnRowErrorIsSupported()
+    public function testValueCountOnRowErrorIsSupported(): void
     {
         $this->exc->processErrorInfo(array(0,0, '3 values for 2 columns'));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_VALUE_COUNT_ON_ROW);
+        $this->assertEquals(Doctrine_Core::ERR_VALUE_COUNT_ON_ROW, $this->exc->getPortableCode());
     }
 }

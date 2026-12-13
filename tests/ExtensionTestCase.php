@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Extension_TestCase
+ * Doctrine_ExtensionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Extension_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_ExtensionTestCase extends Doctrine_UnitTestCase
 {
     protected $tables = array('ExtensionBehaviorTest');
 
@@ -45,19 +46,19 @@ class Doctrine_Extension_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testExtensionAutoload()
+    public function testExtensionAutoload(): void
     {
         $this->assertTrue(class_exists('Doctrine_Test'));
     }
 
-    public function testBehaviorExtension()
+    public function testBehaviorExtension(): void
     {
         $test = Doctrine_Core::getTable('ExtensionBehaviorTest');
         $this->assertTrue($test->hasColumn('testing'));
         $this->assertTrue($test->hasColumn('test'));
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         spl_autoload_unregister(array('Doctrine', 'extensionsAutoload'));
         Doctrine_Manager::getInstance()->deRegisterExtension('TestExtension');

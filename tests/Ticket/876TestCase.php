@@ -12,7 +12,8 @@
  *
  */
 
-class Doctrine_Ticket_876_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_876TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -57,7 +58,7 @@ class Doctrine_Ticket_876_TestCase extends Doctrine_UnitTestCase
         return $profile;
     }
 
-    public function testBug()
+    public function testBug(): void
     {
         $person  = $this->newPerson('Fixe');
         $profile = $this->newProfile('Work', $person);
@@ -78,8 +79,8 @@ class Doctrine_Ticket_876_TestCase extends Doctrine_UnitTestCase
         $user  = $query->fetchOne();
         $array = $user->toArray(true);
 
-        $this->assertEqual($array['id'], 1);
-        $this->assertEqual($array['name'], 'Fixe');
+        $this->assertEquals(1, $array['id']);
+        $this->assertEquals('Fixe', $array['name']);
         $this->assertTrue(isset($array['Person']['Profiles'][0]));
     }
 }

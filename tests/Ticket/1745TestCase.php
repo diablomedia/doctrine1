@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1745_TestCase
+ * Doctrine_Ticket_1745TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1745_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1745TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -56,25 +57,25 @@ class Doctrine_Ticket_1745_TestCase extends Doctrine_UnitTestCase
         $locality->save();
     }
 
-    public function testSearchable()
+    public function testSearchable(): void
     {
         $query = Doctrine_Query::create()
           ->from('Locality l');
         $query   = Doctrine_Core::getTable('Locality')->search('martigny', $query);
         $results = $query->fetchArray();
-        $this->assertEqual($results[0]['city'], 'Martigny');
+        $this->assertEquals('Martigny', $results[0]['city']);
 
         $query = Doctrine_Query::create()
           ->from('Locality l');
         $query   = Doctrine_Core::getTable('Locality')->search('saviese', $query);
         $results = $query->fetchArray();
-        $this->assertEqual($results[0]['city'], 'Savièse');
+        $this->assertEquals('Savièse', $results[0]['city']);
 
         $query = Doctrine_Query::create()
           ->from('Locality l');
         $query   = Doctrine_Core::getTable('Locality')->search('neuchatel', $query);
         $results = $query->fetchArray();
-        $this->assertEqual($results[0]['city'], 'Neuchâtel');
+        $this->assertEquals('Neuchâtel', $results[0]['city']);
     }
 }
 

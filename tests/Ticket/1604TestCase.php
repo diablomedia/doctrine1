@@ -29,9 +29,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1604_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1604TestCase extends Doctrine_UnitTestCase
 {
-    public function testExport()
+    public function testExport(): void
     {
         $conn = Doctrine_Manager::connection('mysql://root@localhost/test');
         $sql  = $conn->export->exportClassesSql(array('Ticket_1604_User', 'Ticket_1604_EmailAdresses'));
@@ -42,7 +43,7 @@ class Doctrine_Ticket_1604_TestCase extends Doctrine_UnitTestCase
             'ALTER TABLE ticket_1604__email_adresses ADD CONSTRAINT ticket_1604__email_adresses_user_id_ticket_1604__user_id FOREIGN KEY (user_id) REFERENCES ticket_1604__user(id)'
         );
 
-        $this->assertEqual($sql, $def);
+        $this->assertEquals($sql, $def);
     }
 }
 

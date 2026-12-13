@@ -1,6 +1,7 @@
 <?php
 
-class Doctrine_Ticket_1124_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1124TestCase extends Doctrine_UnitTestCase
 {
     const NO_ALIAS         = 5;
     const SOMETHING_ELSE   = 8;
@@ -30,129 +31,79 @@ class Doctrine_Ticket_1124_TestCase extends Doctrine_UnitTestCase
     private function assertIsSampleRecord($record)
     {
         $this->assertNotNull($record);
-        $this->assertEqual($record->no_alias, self::NO_ALIAS);
-        $this->assertEqual($record->somethingElse, self::SOMETHING_ELSE);
-        $this->assertEqual($record->tableizedAlias, self::TABLEIZED_ALIAS);
-        $this->assertEqual($record->ClassifiedAlias, self::CLASSIFIED_ALIAS);
+        $this->assertEquals(self::NO_ALIAS, $record->no_alias);
+        $this->assertEquals(self::SOMETHING_ELSE, $record->somethingElse);
+        $this->assertEquals(self::TABLEIZED_ALIAS, $record->tableizedAlias);
+        $this->assertEquals(self::CLASSIFIED_ALIAS, $record->ClassifiedAlias);
     }
 
-    public function testFindByUnaliasedColumnWorks()
+    public function testFindByUnaliasedColumnWorks(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByNoAlias(self::NO_ALIAS);
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByNoAlias(self::NO_ALIAS);
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByDisjointlyAliasedColumnWorks()
+    public function testFindByDisjointlyAliasedColumnWorks(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBysomethingElse(self::SOMETHING_ELSE);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBysomethingElse(self::SOMETHING_ELSE);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByDisjointlyAliasedColumnWorks2()
+    public function testFindByDisjointlyAliasedColumnWorks2(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBydisjoint_alias(self::SOMETHING_ELSE);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBydisjoint_alias(self::SOMETHING_ELSE);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByDisjointlyAliasedColumnWorks3()
+    public function testFindByDisjointlyAliasedColumnWorks3(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByDisjointAlias(self::SOMETHING_ELSE);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByDisjointAlias(self::SOMETHING_ELSE);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByTableizedAliasedColumnWorks()
+    public function testFindByTableizedAliasedColumnWorks(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBytableizedAlias(self::TABLEIZED_ALIAS);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBytableizedAlias(self::TABLEIZED_ALIAS);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByTableizedAliasedColumnWorks2()
+    public function testFindByTableizedAliasedColumnWorks2(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBytableized_alias(self::TABLEIZED_ALIAS);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBytableized_alias(self::TABLEIZED_ALIAS);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByClassifiedAliasedColumnWorks()
+    public function testFindByClassifiedAliasedColumnWorks(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByClassifiedAlias(self::CLASSIFIED_ALIAS);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByClassifiedAlias(self::CLASSIFIED_ALIAS);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByAnotherAliasedColumnWorks()
+    public function testFindByAnotherAliasedColumnWorks(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByTest(self::ANOTHER_ALIAS);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByTest(self::ANOTHER_ALIAS);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByAnotherAliasedColumnWorks2()
+    public function testFindByAnotherAliasedColumnWorks2(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBytest(self::ANOTHER_ALIAS);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneBytest(self::ANOTHER_ALIAS);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 
-    public function testFindByAnotherAliasedColumnWorks3()
+    public function testFindByAnotherAliasedColumnWorks3(): void
     {
-        try {
-            $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByanother_Alias(self::ANOTHER_ALIAS);	// test currently fails
+        $r = Doctrine_Core::getTable('Ticket_1124_Record')->findOneByanother_Alias(self::ANOTHER_ALIAS);	// test currently fails
 
-            $this->assertIsSampleRecord($r);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertIsSampleRecord($r);
     }
 }
 

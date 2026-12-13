@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1652_TestCase
+ * Doctrine_Ticket_1652TestCase
  *
  * @package     Doctrine
  * @author      floriank
@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1652_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1652TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -47,7 +48,7 @@ class Doctrine_Ticket_1652_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testValidate()
+    public function testValidate(): void
     {
         $doctrine = new ReflectionClass('Doctrine');
         if ($doctrine->hasConstant('VALIDATE_USER')) {
@@ -72,7 +73,7 @@ class Doctrine_Ticket_1652_TestCase extends Doctrine_UnitTestCase
 
         $user = Doctrine_Core::getTable('Ticket_1652_User')->findOneById(1);
 
-        $this->assertNotEqual($user->name, 'test');
+        $this->assertNotEquals('test', $user->name);
         //reset validation to default for further testcases
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }

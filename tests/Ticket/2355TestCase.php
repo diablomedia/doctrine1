@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2355_TestCase
+ * Doctrine_Ticket_2355TestCase
  *
  * @package     Doctrine
  * @author      Fabien Pennequin <fabien.pennequin@gmail.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2355_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2355TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,7 +44,7 @@ class Doctrine_Ticket_2355_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testImport()
+    public function testImport(): void
     {
         $yml = <<<END
 Director:
@@ -75,41 +76,35 @@ Episode:
     Directors: [david_nutter]
     Writers: [alfred_gough, miles_millar]
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('Episode e, e.Directors, e.Writers');
+        $query = new Doctrine_Query();
+        $query->from('Episode e, e.Directors, e.Writers');
 
-            $e = $query->execute();
+        $e = $query->execute();
 
-            $this->assertEqual($e->count(), 1);
-            $this->assertEqual($e[0]->season, 1);
-            $this->assertEqual($e[0]->number, 1);
-            $this->assertEqual($e[0]->title_us, 'Pilot');
-            $this->assertEqual($e[0]->title_fr, 'Bienvenue sur Terre');
-            $this->assertEqual($e[0]->Directors->count(), 1);
-            $this->assertEqual($e[0]->Directors[0]->name, 'David Nutter');
-            $this->assertEqual($e[0]->Writers->count(), 2);
-            $this->assertEqual($e[0]->Writers[0]->name, 'Alfred Gough');
-            $this->assertEqual($e[0]->Writers[1]->name, 'Miles Millar');
+        $this->assertEquals(1, $e->count());
+        $this->assertEquals(1, $e[0]->season);
+        $this->assertEquals(1, $e[0]->number);
+        $this->assertEquals('Pilot', $e[0]->title_us);
+        $this->assertEquals('Bienvenue sur Terre', $e[0]->title_fr);
+        $this->assertEquals(1, $e[0]->Directors->count());
+        $this->assertEquals('David Nutter', $e[0]->Directors[0]->name);
+        $this->assertEquals(2, $e[0]->Writers->count());
+        $this->assertEquals('Alfred Gough', $e[0]->Writers[0]->name);
+        $this->assertEquals('Miles Millar', $e[0]->Writers[1]->name);
 
-            $query = new Doctrine_Query();
-            $query->from('News n');
+        $query = new Doctrine_Query();
+        $query->from('News n');
 
-            $n = $query->execute();
+        $n = $query->execute();
 
-            $this->assertEqual($n->count(), 2);
-            $this->assertEqual($n[0]->title, 'Date de retour de Smallville aux Etats-Unis');
-            $this->assertEqual($n[1]->title, 'Audiences de l\'épisode 8.22 Doomsday aux Etats-Unis');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals(2, $n->count());
+        $this->assertEquals('Date de retour de Smallville aux Etats-Unis', $n[0]->title);
+        $this->assertEquals('Audiences de l\'épisode 8.22 Doomsday aux Etats-Unis', $n[1]->title);
 
         unlink('test.yml');
     }

@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1251_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1251TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,13 +40,13 @@ class Doctrine_Ticket_1251_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testAccessDataNamedField()
+    public function testAccessDataNamedField(): void
     {
         $t       = new Ticket_1251_Record();
         $t->data = 'Foo';
         $t->save();
 
-        $this->assertEqual($t->data, 'Foo');
+        $this->assertEquals('Foo', $t->data);
     }
 }
 

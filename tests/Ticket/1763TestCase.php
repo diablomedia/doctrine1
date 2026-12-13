@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1763_TestCase
+ * Doctrine_Ticket_1763TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1763_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1763TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1763_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $user  = new Ticket_1763_User();
@@ -51,7 +52,7 @@ class Doctrine_Ticket_1763_TestCase extends Doctrine_UnitTestCase
             $user->save();
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Exception::class, $e);
             $this->_validateErrorString($e->getMessage());
         }
 
@@ -60,11 +61,11 @@ class Doctrine_Ticket_1763_TestCase extends Doctrine_UnitTestCase
 
     protected function _validateErrorString($string)
     {
-        $this->assertTrue(strstr($string, 'Validation failed in class Ticket_1763_User'));
-        $this->assertTrue(strstr($string, '3 fields had validation errors:'));
-        $this->assertTrue(strstr($string, '* 1 validator failed on email_address (notnull)'));
-        $this->assertTrue(strstr($string, '* 1 validator failed on username (notnull)'));
-        $this->assertTrue(strstr($string, '* 1 validator failed on ip_address (notnull)'));
+        $this->assertStringContainsString('Validation failed in class Ticket_1763_User', $string);
+        $this->assertStringContainsString('3 fields had validation errors:', $string);
+        $this->assertStringContainsString('* 1 validator failed on email_address (notnull)', $string);
+        $this->assertStringContainsString('* 1 validator failed on username (notnull)', $string);
+        $this->assertStringContainsString('* 1 validator failed on ip_address (notnull)', $string);
     }
 }
 

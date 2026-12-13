@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1289_TestCase
+ * Doctrine_Ticket_1289TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1289_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1289TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1289_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $test           = new Ticket_1289_User();
         $test->username = 'jwage';
@@ -47,8 +48,8 @@ class Doctrine_Ticket_1289_TestCase extends Doctrine_UnitTestCase
         $test->save();
         $version1 = $test->getAuditLog()->getVersion($test, 1);
         $version2 = $test->getAuditLog()->getVersion($test, 2);
-        $this->assertEqual($version1[0]['username'], 'jwage');
-        $this->assertEqual($version2[0]['username'], 'jonwage');
+        $this->assertEquals('jwage', $version1[0]['username']);
+        $this->assertEquals('jonwage', $version2[0]['username']);
     }
 }
 

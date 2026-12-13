@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Search_File_TestCase
+ * Doctrine_Search_FileTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Search_File_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('search')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Search_FileTestCase extends Doctrine_UnitTestCase
 {
     protected $_search;
 
@@ -41,19 +44,25 @@ class Doctrine_Search_File_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testSearchFileAutoCreatesFileTable()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->_search = new Doctrine_Search_File();
 
         $this->conn->export->exportClasses(array('FileIndex'));
     }
 
-    public function testIndexDirectoryIndexesAllFiles()
+    public function testSearchFileAutoCreatesFileTable(): void
+    {
+        $this->assertContains('file_index', $this->conn->import->listTables());
+    }
+
+    public function testIndexDirectoryIndexesAllFiles(): void
     {
         $this->_search->indexDirectory(dirname(__FILE__) . DIRECTORY_SEPARATOR . '_files');
 
         $resultSet = $this->_search->search('dbms');
 
-        $this->assertEqual(count($resultSet), 1);
+        $this->assertCount(1, $resultSet);
     }
 }

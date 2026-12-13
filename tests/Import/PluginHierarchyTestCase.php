@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_PluginHierarchy_TestCase
+ * Doctrine_Import_PluginHierarchyTestCase
  *
  * @package     Doctrine
  * @subpackage  Doctrine_Import_Builder
@@ -31,9 +31,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_PluginHierarchy_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_PluginHierarchyTestCase extends Doctrine_UnitTestCase
 {
-    public function testImportOfHieriarchyOfPluginGeneration()
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'import';
+
+    public function testImportOfHieriarchyOfPluginGeneration(): void
     {
         $yml = <<<END
 ---
@@ -76,7 +80,7 @@ END;
         );
 
         foreach ($sql as $idx => $req) {
-            $this->assertEqual($req, $result[$idx]);
+            $this->assertEquals($req, $result[$idx]);
         }
 
         Doctrine_Lib::removeDirectories($path);

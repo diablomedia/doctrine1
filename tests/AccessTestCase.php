@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Access_TestCase
+ * Doctrine_AccessTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Access_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,11 +43,15 @@ class Doctrine_Access_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testUnset()
+    public function testUnset(): void
     {
+        $collection = new Doctrine_Collection('User');
+        $collection[0] = new User();
+        unset($collection[0]);
+        $this->assertArrayNotHasKey(0, $collection);
     }
 
-    public function testIsset()
+    public function testIsset(): void
     {
         $user = new User();
 
@@ -68,60 +73,60 @@ class Doctrine_Access_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(isset($coll[0]));
     }
 
-    public function testOffsetMethods()
+    public function testOffsetMethods(): void
     {
         $user = new User();
-        $this->assertEqual($user['name'], null);
+        $this->assertEquals(null, $user['name']);
 
         $user['name'] = 'Jack';
-        $this->assertEqual($user['name'], 'Jack');
+        $this->assertEquals('Jack', $user['name']);
 
         $user->save();
 
         $user = $this->connection->getTable('User')->find($user->identifier());
-        $this->assertEqual($user->name, 'Jack');
+        $this->assertEquals('Jack', $user->name);
 
         $user['name'] = 'Jack';
-        $this->assertEqual($user['name'], 'Jack');
+        $this->assertEquals('Jack', $user['name']);
         $user['name'] = 'zYne';
-        $this->assertEqual($user['name'], 'zYne');
+        $this->assertEquals('zYne', $user['name']);
     }
 
-    public function testOverload()
+    public function testOverload(): void
     {
         $user = new User();
-        $this->assertEqual($user->name, null);
+        $this->assertEquals(null, $user->name);
 
         $user->name = 'Jack';
 
-        $this->assertEqual($user->name, 'Jack');
+        $this->assertEquals('Jack', $user->name);
 
         $user->save();
 
         $user = $this->connection->getTable('User')->find($user->identifier());
-        $this->assertEqual($user->name, 'Jack');
+        $this->assertEquals('Jack', $user->name);
 
         $user->name = 'Jack';
-        $this->assertEqual($user->name, 'Jack');
+        $this->assertEquals('Jack', $user->name);
         $user->name = 'zYne';
-        $this->assertEqual($user->name, 'zYne');
+        $this->assertEquals('zYne', $user->name);
     }
 
-    public function testSet()
+    public function testSet(): void
     {
         $user = new User();
-        $this->assertEqual($user->get('name'), null);
+        $this->assertEquals(null, $user->get('name'));
 
         $user->set('name', 'Jack');
-        $this->assertEqual($user->get('name'), 'Jack');
+        $this->assertEquals('Jack', $user->get('name'));
 
         $user->save();
 
         $user = $this->connection->getTable('User')->find($user->identifier());
 
-        $this->assertEqual($user->get('name'), 'Jack');
+        $this->assertEquals('Jack', $user->get('name'));
 
         $user->set('name', 'Jack');
-        $this->assertEqual($user->get('name'), 'Jack');
+        $this->assertEquals('Jack', $user->get('name'));
     }
 }

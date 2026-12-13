@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Parser_TestCase
+ * Doctrine_ParserTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,29 +30,26 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Parser_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('parser')]
+class Doctrine_ParserTestCase extends Doctrine_UnitTestCase
 {
-    public function testGetParserInstance()
+    public function testGetParserInstance(): void
     {
         $instance = Doctrine_Parser::getParser('Yml');
 
-        if ($instance instanceof Doctrine_Parser_Yml) {
-            $this->pass();
-        } else {
-            $this->fail();
-        }
+        $this->assertInstanceOf(Doctrine_Parser_Yml::class, $instance);
     }
 
-    public function testFacadeLoadAndDump()
+    public function testFacadeLoadAndDump(): void
     {
         Doctrine_Parser::dump(array('test' => 'good job', 'test2' => true, array('testing' => false)), 'yml', 'test.yml');
         $array = Doctrine_Parser::load('test.yml', 'yml');
 
-        $this->assertEqual($array, array('test' => 'good job', 'test2' => true, array('testing' => false)));
+        $this->assertEquals(array('test' => 'good job', 'test2' => true, array('testing' => false)), $array);
         unlink('test.yml');
     }
 
-    public function testParserSupportsEmbeddingPhpSyntax()
+    public function testParserSupportsEmbeddingPhpSyntax(): void
     {
         $parser = Doctrine_Parser::getParser('Yml');
         $yml    = "---
@@ -65,31 +62,31 @@ w00t: not now
 
         $array = $parser->loadData($data);
 
-        $this->assertEqual($array, array('test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'));
+        $this->assertEquals(array('test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'), $array);
     }
 
-    public function testParserWritingToDisk()
+    public function testParserWritingToDisk(): void
     {
         $parser = Doctrine_Parser::getParser('Yml');
         $parser->doDump('test', 'test.yml');
 
-        $this->assertEqual('test', file_get_contents('test.yml'));
+        $this->assertEquals('test', file_get_contents('test.yml'));
         unlink('test.yml');
     }
 
-    public function testParserReturningLoadedData()
+    public function testParserReturningLoadedData(): void
     {
         $parser = Doctrine_Parser::getParser('Yml');
         $result = $parser->doDump('test');
 
-        $this->assertEqual('test', $result);
+        $this->assertEquals('test', $result);
     }
 
-    public function testXmlParserHandlesNestedAndRepeatedElements()
+    public function testXmlParserHandlesNestedAndRepeatedElements(): void
     {
         $xml = '<data><user><name>Alice</name><role>admin</role><role>editor</role><role>author</role></user><empty/></data>';
 
-        $this->assertEqual(array(
+        $this->assertEquals(array(
             'user' => array(
                 'name' => 'Alice',
                 'role' => array('admin', 'editor', 'author'),
@@ -98,7 +95,7 @@ w00t: not now
         ), Doctrine_Parser::load($xml, 'xml'));
     }
 
-    public function testLoadFromString()
+    public function testLoadFromString(): void
     {
         $yml = "---
 test: good job
@@ -109,6 +106,6 @@ w00t: not now
 
         $array = Doctrine_Parser::load($yml, 'yml');
 
-        $this->assertEqual($array, array('test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'));
+        $this->assertEquals(array('test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'), $array);
     }
 }

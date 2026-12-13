@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1228_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1228TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -108,7 +109,7 @@ class Doctrine_Ticket_1228_TestCase extends Doctrine_UnitTestCase
         $a3->save();
     }
 
-    public function testHydrationSkippingRelationIfNotSetOnSiblingDepth3()
+    public function testHydrationSkippingRelationIfNotSetOnSiblingDepth3(): void
     {
         $q = new Doctrine_Query();
         $q->from('RelA a');
@@ -120,12 +121,12 @@ class Doctrine_Ticket_1228_TestCase extends Doctrine_UnitTestCase
 
         //var_dump($res/*->toArray(true)*/);
 
-        $this->assertEqual('a 1', $res->getFirst()->get('name'));
+        $this->assertEquals('a 1', $res->getFirst()->get('name'));
         $this->assertTrue($res->getFirst()->get('b')->exists());
         $this->assertTrue($res->getFirst()->get('b')->get('c')->exists());
     }
 
-    public function testHydrationSkippingRelationIfNotSetOnSiblingDepth4()
+    public function testHydrationSkippingRelationIfNotSetOnSiblingDepth4(): void
     {
         $q = new Doctrine_Query();
         $q->from('RelA a');
@@ -138,13 +139,13 @@ class Doctrine_Ticket_1228_TestCase extends Doctrine_UnitTestCase
 
         //var_dump($res/*->toArray(true)*/);
 
-        $this->assertEqual('a 1', $res->getFirst()->get('name'));
+        $this->assertEquals('a 1', $res->getFirst()->get('name'));
         $this->assertTrue($res->getFirst()->get('b')->exists());
         $this->assertTrue($res->getFirst()->get('b')->get('c')->exists());
         $this->assertTrue($res->getFirst()->get('b')->get('c')->get('d')->exists());
     }
 
-    public function testHydrationSkippingRelationIfNotSetOnSiblingDepth5()
+    public function testHydrationSkippingRelationIfNotSetOnSiblingDepth5(): void
     {
         $q = new Doctrine_Query();
         $q->from('RelA a');
@@ -158,7 +159,7 @@ class Doctrine_Ticket_1228_TestCase extends Doctrine_UnitTestCase
 
         //var_dump($res/*->toArray(true)*/);
 
-        $this->assertEqual('a 1', $res->getFirst()->get('name'));
+        $this->assertEquals('a 1', $res->getFirst()->get('name'));
         $this->assertTrue($res->getFirst()->get('b')->exists());
         $this->assertTrue($res->getFirst()->get('b')->get('c')->exists());
         $this->assertTrue($res->getFirst()->get('b')->get('c')->get('d')->exists());

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1044_TestCase
+ * Doctrine_Ticket_1044TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,18 +30,15 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1044_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1044TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
-        try {
-            $this->tables[] = 'Ticket_1044_User';
-            $this->tables[] = 'Ticket_1044_UserProfile';
-            parent::prepareTables();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->tables[] = 'Ticket_1044_User';
+        $this->tables[] = 'Ticket_1044_UserProfile';
+        parent::prepareTables();
+        $this->assertTrue(Doctrine_Core::getTable('Ticket_1044_User')->hasRelation('UserProfile'));
     }
 }
 

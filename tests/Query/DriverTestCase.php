@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Driver_TestCase
+ * Doctrine_Query_DriverTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_DriverTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -39,7 +40,7 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testLimitQueriesForPgsql()
+    public function testLimitQueriesForPgsql(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('pgsql');
 
@@ -49,10 +50,10 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
 
         $q->from('User u')->limit(5);
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) LIMIT 5');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) LIMIT 5', $q->getSqlQuery());
     }
 
-    public function testLimitQueriesForSqlite()
+    public function testLimitQueriesForSqlite(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('sqlite');
 
@@ -62,10 +63,10 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
 
         $q->from('User u')->limit(5);
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) LIMIT 5');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) LIMIT 5', $q->getSqlQuery());
     }
 
-    public function testLimitQueriesForMysql()
+    public function testLimitQueriesForMysql(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('mysql');
 
@@ -75,10 +76,10 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
 
         $q->from('User u')->limit(5);
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) LIMIT 5');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) LIMIT 5', $q->getSqlQuery());
     }
 
-    public function testLimitQueriesForOracle()
+    public function testLimitQueriesForOracle(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('oracle');
 
@@ -88,10 +89,10 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
 
         $q->from('User u')->limit(5);
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT a.* FROM ( SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) ) a WHERE ROWNUM <= 5');
+        $this->assertEquals('SELECT a.* FROM ( SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) ) a WHERE ROWNUM <= 5', $q->getSqlQuery());
     }
 
-    public function testLimitOffsetQueriesForOracle()
+    public function testLimitOffsetQueriesForOracle(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('oracle');
 
@@ -101,10 +102,10 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
 
         $q->from('User u')->limit(5)->offset(2);
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT b.* FROM ( SELECT a.*, ROWNUM AS doctrine_rownum FROM ( SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) ) a  ) b WHERE doctrine_rownum BETWEEN 3 AND 7');
+        $this->assertEquals('SELECT b.* FROM ( SELECT a.*, ROWNUM AS doctrine_rownum FROM ( SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0) ) a  ) b WHERE doctrine_rownum BETWEEN 3 AND 7', $q->getSqlQuery());
     }
 
-    public function testLimitOffsetLimitSubqueriesForOracle()
+    public function testLimitOffsetLimitSubqueriesForOracle(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('oracle');
         $conn      = $this->manager->openConnection($this->dbh);
@@ -130,13 +131,13 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
                         . 'WHERE doctrine_rownum BETWEEN 3 AND 7'
                     . ') AND (e.type = 0)';
 
-        $this->assertEqual($q->getSqlQuery(), $correctSql);
+        $this->assertEquals($correctSql, $q->getSqlQuery());
     }
 
     /**
     * Ticket #1038
      */
-    public function testLimitOffsetLimitSubqueriesForOracleWithGroupByOrderBy()
+    public function testLimitOffsetLimitSubqueriesForOracleWithGroupByOrderBy(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('oracle');
         $conn      = $this->manager->openConnection($this->dbh);
@@ -170,6 +171,6 @@ class Doctrine_Query_Driver_TestCase extends Doctrine_UnitTestCase
                               . 'WHERE doctrine_rownum BETWEEN 3 AND 7'
                           . ') AND (e.type = 0) GROUP BY e.name ORDER BY p.id';
 
-        $this->assertEqual($q->getSqlQuery(), $correctSql);
+        $this->assertEquals($correctSql, $q->getSqlQuery());
     }
 }

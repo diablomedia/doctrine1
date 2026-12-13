@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Doctrine_Ticket_626D_TestCase
+ * Doctrine_Ticket_626DTestCase
  *
  * @package     Doctrine
  * @author      Tamcy <7am.online@gmail.com>
@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_626D_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_626DTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -33,16 +34,12 @@ class Doctrine_Ticket_626D_TestCase extends Doctrine_UnitTestCase
         return $u;
     }
 
-    public function testFieldNames()
+    public function testFieldNames(): void
     {
         $student1 = $this->newStudent('T626D_Student1', '07090002', 'First Student');
 
-        try {
-            $student = Doctrine_Core::getTable('T626D_Student1')->find('07090002');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $student = Doctrine_Core::getTable('T626D_Student1')->find('07090002');
+        $this->assertInstanceOf(T626D_Student1::class, $student);
     }
 }
 

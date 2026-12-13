@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1808_TestCase
+ * Doctrine_Ticket_1808TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,16 +30,17 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1808_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1808TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $userTable = Doctrine_Core::getTable('User');
 
-        $this->assertEqual($userTable->buildFindByWhere('NameAndPassword'), 'dctrn_find.name = ? AND dctrn_find.password = ?');
-        $this->assertEqual($userTable->buildFindByWhere('NameOrLoginname'), '(dctrn_find.name = ? OR dctrn_find.loginname = ?)');
-        $this->assertEqual($userTable->buildFindByWhere('NameAndPasswordOrLoginname'), 'dctrn_find.name = ? AND (dctrn_find.password = ? OR dctrn_find.loginname = ?)');
-        $this->assertEqual($userTable->buildFindByWhere('NameAndPasswordOrLoginnameAndName'), 'dctrn_find.name = ? AND (dctrn_find.password = ? OR dctrn_find.loginname = ?) AND dctrn_find.name = ?');
+        $this->assertEquals('dctrn_find.name = ? AND dctrn_find.password = ?', $userTable->buildFindByWhere('NameAndPassword'));
+        $this->assertEquals('(dctrn_find.name = ? OR dctrn_find.loginname = ?)', $userTable->buildFindByWhere('NameOrLoginname'));
+        $this->assertEquals('dctrn_find.name = ? AND (dctrn_find.password = ? OR dctrn_find.loginname = ?)', $userTable->buildFindByWhere('NameAndPasswordOrLoginname'));
+        $this->assertEquals('dctrn_find.name = ? AND (dctrn_find.password = ? OR dctrn_find.loginname = ?) AND dctrn_find.name = ?', $userTable->buildFindByWhere('NameAndPasswordOrLoginnameAndName'));
 
         $user                 = new User();
         $user->name           = 'bigtest';
@@ -48,7 +49,7 @@ class Doctrine_Ticket_1808_TestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $user2 = $userTable->findOneByNameAndLoginnameAndEmailId($user->name, $user->loginname, $user->email_id);
-        $this->assertIdentical($user, $user2);
+        $this->assertSame($user, $user2);
 
         $test = $userTable->findOneByNameAndLoginnameAndEmailId($user->name, $user->loginname, $user->email_id, Doctrine_Core::HYDRATE_ARRAY);
         $this->assertTrue(is_array($test));

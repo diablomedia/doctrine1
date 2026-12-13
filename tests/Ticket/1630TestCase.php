@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1630_TestCase
+ * Doctrine_Ticket_1630TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1630_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -52,7 +53,7 @@ class Doctrine_Ticket_1630_TestCase extends Doctrine_UnitTestCase
         $test->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $cacheConn   = Doctrine_Manager::getInstance()->openConnection('sqlite::memory:', 'cache', false);
         $cacheDriver = new Doctrine_Cache_Db(array('tableName' => 'cache', 'connection' => $cacheConn));
@@ -61,19 +62,14 @@ class Doctrine_Ticket_1630_TestCase extends Doctrine_UnitTestCase
         $currentCacheDriver = $this->conn->getAttribute(Doctrine_Core::ATTR_QUERY_CACHE);
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUERY_CACHE, $cacheDriver);
 
-        try {
-            $q = Doctrine_Query::create()
-                ->from('Ticket_1630_BlogPost p')
-                ->leftJoin('p.Translation t INDEXBY t.lang');
-            $results = $q->execute();
-            $results = $q->execute();
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $q = Doctrine_Query::create()
+            ->from('Ticket_1630_BlogPost p')
+            ->leftJoin('p.Translation t INDEXBY t.lang');
+        $results = $q->execute();
+        $results = $q->execute();
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUERY_CACHE, $currentCacheDriver);
+        $this->assertCount(2, $results);
     }
 }
 

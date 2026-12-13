@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Delete_TestCase
+ * Doctrine_Query_DeleteTestCase
  * This test case is used for testing DQL DELETE queries
  *
  * @package     Doctrine
@@ -31,7 +31,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Delete_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,91 +40,91 @@ class Doctrine_Query_Delete_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testDeleteAllWithColumnAggregationInheritance()
+    public function testDeleteAllWithColumnAggregationInheritance(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('DELETE FROM User');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity WHERE (type = 0)');
+        $this->assertEquals('DELETE FROM entity WHERE (type = 0)', $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->delete()->from('User');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity WHERE (type = 0)');
+        $this->assertEquals('DELETE FROM entity WHERE (type = 0)', $q->getSqlQuery());
     }
 
-    public function testDeleteAll()
+    public function testDeleteAll(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('DELETE FROM Entity');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity');
+        $this->assertEquals('DELETE FROM entity', $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->delete()->from('Entity');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity');
+        $this->assertEquals('DELETE FROM entity', $q->getSqlQuery());
     }
 
-    public function testDeleteWithCondition()
+    public function testDeleteWithCondition(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('DELETE FROM Entity WHERE id = 3');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity WHERE (id = 3)');
+        $this->assertEquals('DELETE FROM entity WHERE (id = 3)', $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->delete()->from('Entity')->where('id = 3');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity WHERE (id = 3)');
+        $this->assertEquals('DELETE FROM entity WHERE (id = 3)', $q->getSqlQuery());
     }
 
-    public function testDeleteWithLimit()
+    public function testDeleteWithLimit(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('DELETE FROM Entity LIMIT 20');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity LIMIT 20');
+        $this->assertEquals('DELETE FROM entity LIMIT 20', $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->delete()->from('Entity')->limit(20);
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity LIMIT 20');
+        $this->assertEquals('DELETE FROM entity LIMIT 20', $q->getSqlQuery());
     }
 
-    public function testDeleteWithLimitAndOffset()
+    public function testDeleteWithLimitAndOffset(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('DELETE FROM Entity LIMIT 10 OFFSET 20');
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity LIMIT 10 OFFSET 20');
+        $this->assertEquals('DELETE FROM entity LIMIT 10 OFFSET 20', $q->getSqlQuery());
 
         $q = new Doctrine_Query();
 
         $q->delete()->from('Entity')->limit(10)->offset(20);
 
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM entity LIMIT 10 OFFSET 20');
+        $this->assertEquals('DELETE FROM entity LIMIT 10 OFFSET 20', $q->getSqlQuery());
     }
 
-    public function testDeleteWithFromInDeleteFunction()
+    public function testDeleteWithFromInDeleteFunction(): void
     {
         $q = Doctrine_Core::getTable('Entity')->createQuery()->delete();
-        $this->assertEqual($q->getDql(), 'DELETE FROM Entity');
+        $this->assertEquals('DELETE FROM Entity', $q->getDql());
         $q = Doctrine_Query::create()->delete('Entity');
-        $this->assertEqual($q->getDql(), 'DELETE FROM Entity');
+        $this->assertEquals('DELETE FROM Entity', $q->getDql());
 
         $q = Doctrine_Core::getTable('DeleteTestModel')->createQuery()->delete('DeleteTestModel');
-        $this->assertEqual($q->getDql(), 'DELETE FROM DeleteTestModel');
-        $this->assertEqual($q->getSqlQuery(), 'DELETE FROM delete_test_model');
+        $this->assertEquals('DELETE FROM DeleteTestModel', $q->getDql());
+        $this->assertEquals('DELETE FROM delete_test_model', $q->getSqlQuery());
         $q->execute();
     }
 }

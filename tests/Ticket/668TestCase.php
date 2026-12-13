@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_668_TestCase
+ * Doctrine_Ticket_668TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_668_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_668TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -45,14 +46,14 @@ class Doctrine_Ticket_668_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $query = Doctrine_Query::create()
                 ->select('u.id')
                 ->from('T668_User u')
                 ->where("u.name LIKE '%foo OR bar%'");
-        $this->assertEqual("SELECT u.id FROM T668_User u WHERE u.name LIKE '%foo OR bar%'", $query->getDql());
-        $this->assertEqual($query->getSqlQuery(), "SELECT t.id AS t__id FROM t668_user t WHERE (t.name LIKE '%foo OR bar%')");
+        $this->assertEquals("SELECT u.id FROM T668_User u WHERE u.name LIKE '%foo OR bar%'", $query->getDql());
+        $this->assertEquals("SELECT t.id AS t__id FROM t668_user t WHERE (t.name LIKE '%foo OR bar%')", $query->getSqlQuery());
     }
 }
 

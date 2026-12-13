@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1123_TestCase
+ * Doctrine_Ticket_1123TestCase
  *
  * @package     Doctrine
  * @author      Jfung
@@ -30,22 +30,29 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1123_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1123TestCase extends Doctrine_UnitTestCase
 {
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mysql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
     }
 
-    public function testExportSql()
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
+
+    public function testExportSql(): void
     {
         $sql = $this->conn->export->exportClassesSql(array('Ticket_1123_User', 'Ticket_1123_UserReference'));
-        $this->assertEqual(count($sql), 4);
-        $this->assertEqual($sql[0], 'CREATE TABLE ticket_1123__user_reference (user1 BIGINT, user2 BIGINT, PRIMARY KEY(user1, user2)) ENGINE = INNODB');
-        $this->assertEqual($sql[1], 'CREATE TABLE ticket_1123__user (id BIGINT AUTO_INCREMENT, name VARCHAR(30), PRIMARY KEY(id)) ENGINE = INNODB');
-        $this->assertEqual($sql[2], 'ALTER TABLE ticket_1123__user_reference ADD CONSTRAINT ticket_1123__user_reference_user2_ticket_1123__user_id FOREIGN KEY (user2) REFERENCES ticket_1123__user(id) ON DELETE CASCADE');
-        $this->assertEqual($sql[3], 'ALTER TABLE ticket_1123__user_reference ADD CONSTRAINT ticket_1123__user_reference_user1_ticket_1123__user_id FOREIGN KEY (user1) REFERENCES ticket_1123__user(id) ON DELETE CASCADE');
+        $this->assertCount(4, $sql);
+        $this->assertEquals('CREATE TABLE ticket_1123__user_reference (user1 BIGINT, user2 BIGINT, PRIMARY KEY(user1, user2)) ENGINE = INNODB', $sql[0]);
+        $this->assertEquals('CREATE TABLE ticket_1123__user (id BIGINT AUTO_INCREMENT, name VARCHAR(30), PRIMARY KEY(id)) ENGINE = INNODB', $sql[1]);
+        $this->assertEquals('ALTER TABLE ticket_1123__user_reference ADD CONSTRAINT ticket_1123__user_reference_user2_ticket_1123__user_id FOREIGN KEY (user2) REFERENCES ticket_1123__user(id) ON DELETE CASCADE', $sql[2]);
+        $this->assertEquals('ALTER TABLE ticket_1123__user_reference ADD CONSTRAINT ticket_1123__user_reference_user1_ticket_1123__user_id FOREIGN KEY (user1) REFERENCES ticket_1123__user(id) ON DELETE CASCADE', $sql[3]);
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Relation_Parser_TestCase
+ * Doctrine_Relation_ParserTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
 {
-    public function testPendingRelations()
+    public function testPendingRelations(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -41,25 +42,21 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
 
         $r->bind('Email', $p);
 
-        $this->assertEqual($r->getPendingRelation('Email'), array('type'  => Doctrine_Relation::ONE,
+        $this->assertEquals(array('type'  => Doctrine_Relation::ONE,
                                                                   'local' => 'email_id',
                                                                   'class' => 'Email',
                                                                   'alias' => 'Email'
-                                                                  ));
+                                                                  ), $r->getPendingRelation('Email'));
     }
-    public function testBindThrowsExceptionIfTypeNotSet()
+    public function testBindThrowsExceptionIfTypeNotSet(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
         $p = array('local' => 'email_id');
-        try {
-            $r->bind('Email', $p);
-            $this->fail('should throw exception');
-        } catch (Doctrine_Relation_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Relation_Exception::class);
+        $r->bind('Email', $p);
     }
-    public function testRelationParserSupportsLocalColumnGuessing()
+    public function testRelationParserSupportsLocalColumnGuessing(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -67,9 +64,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
                                           'type'    => Doctrine_Relation::MANY,
                                           'foreign' => 'entity_id'));
 
-        $this->assertEqual($d['local'], 'id');
+        $this->assertEquals('id', $d['local']);
     }
-    public function testRelationParserSupportsLocalColumnGuessing2()
+    public function testRelationParserSupportsLocalColumnGuessing2(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -77,9 +74,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
                                           'type'    => Doctrine_Relation::ONE,
                                           'foreign' => 'id'));
 
-        $this->assertEqual($d['local'], 'email_id');
+        $this->assertEquals('email_id', $d['local']);
     }
-    public function testRelationParserSupportsForeignColumnGuessing()
+    public function testRelationParserSupportsForeignColumnGuessing(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -87,9 +84,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
                                           'type'  => Doctrine_Relation::MANY,
                                           'local' => 'id'));
 
-        $this->assertEqual($d['foreign'], 'entity_id');
+        $this->assertEquals('entity_id', $d['foreign']);
     }
-    public function testRelationParserSupportsForeignColumnGuessing2()
+    public function testRelationParserSupportsForeignColumnGuessing2(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -97,30 +94,30 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
                                           'type'  => Doctrine_Relation::ONE,
                                           'local' => 'email_id'));
 
-        $this->assertEqual($d['foreign'], 'id');
+        $this->assertEquals('id', $d['foreign']);
     }
-    public function testRelationParserSupportsGuessingOfBothColumns()
+    public function testRelationParserSupportsGuessingOfBothColumns(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
         $d = $r->completeDefinition(array('class' => 'Email',
                                           'type'  => Doctrine_Relation::ONE));
 
-        $this->assertEqual($d['foreign'], 'id');
-        $this->assertEqual($d['local'], 'email_id');
+        $this->assertEquals('id', $d['foreign']);
+        $this->assertEquals('email_id', $d['local']);
     }
 
-    public function testRelationParserSupportsGuessingOfBothColumns2()
+    public function testRelationParserSupportsGuessingOfBothColumns2(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
         $d = $r->completeDefinition(array('class' => 'Phonenumber',
                                           'type'  => Doctrine_Relation::MANY));
 
-        $this->assertEqual($d['foreign'], 'entity_id');
-        $this->assertEqual($d['local'], 'id');
+        $this->assertEquals('entity_id', $d['foreign']);
+        $this->assertEquals('id', $d['local']);
     }
-    public function testRelationParserSupportsForeignColumnGuessingForAssociations()
+    public function testRelationParserSupportsForeignColumnGuessingForAssociations(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -129,9 +126,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
                                                'local'    => 'user_id',
                                                'refClass' => 'GroupUser'));
 
-        $this->assertEqual($d['foreign'], 'group_id');
+        $this->assertEquals('group_id', $d['foreign']);
     }
-    public function testRelationParserSupportsLocalColumnGuessingForAssociations()
+    public function testRelationParserSupportsLocalColumnGuessingForAssociations(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
@@ -140,9 +137,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
                                                'foreign'  => 'group_id',
                                                'refClass' => 'GroupUser'));
 
-        $this->assertEqual($d['local'], 'user_id');
+        $this->assertEquals('user_id', $d['local']);
     }
-    public function testGetRelationReturnsForeignKeyObjectForOneToOneRelation()
+    public function testGetRelationReturnsForeignKeyObjectForOneToOneRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
         $p = array('type'  => Doctrine_Relation::ONE,
@@ -152,9 +149,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
 
         $rel = $r->getRelation('Email');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_LocalKey);
+        $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $rel);
     }
-    public function testGetRelationReturnsForeignKeyObjectForOneToManyRelation()
+    public function testGetRelationReturnsForeignKeyObjectForOneToManyRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
         $p = array('type' => Doctrine_Relation::MANY);
@@ -163,9 +160,9 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
 
         $rel = $r->getRelation('Phonenumber');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $rel);
     }
-    public function testGetRelationReturnsForeignKeyObjectForManytToManyRelation()
+    public function testGetRelationReturnsForeignKeyObjectForManytToManyRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
         $p = array('type'     => Doctrine_Relation::MANY,
@@ -175,11 +172,11 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
 
         $rel = $r->getRelation('Group');
 
-        $this->assertTrue($rel instanceof Doctrine_Relation_Association);
+        $this->assertInstanceOf(Doctrine_Relation_Association::class, $rel);
         $rel = $r->getRelation('GroupUser');
-        $this->assertTrue($rel instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $rel);
     }
-    public function testGetRelationReturnsForeignKeyObjectForNestRelation()
+    public function testGetRelationReturnsForeignKeyObjectForNestRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('Entity'));
         $p = array('type'     => Doctrine_Relation::MANY,
@@ -190,10 +187,10 @@ class Doctrine_Relation_Parser_TestCase extends Doctrine_UnitTestCase
         $r->bind('Entity', $p);
 
         $rel = $r->getRelation('Entity');
-        $this->assertTrue($rel instanceof Doctrine_Relation_Nest);
+        $this->assertInstanceOf(Doctrine_Relation_Nest::class, $rel);
 
         $rel = $r->getRelation('EntityReference');
-        $this->assertTrue($rel instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $rel);
     }
 
     // TODO: BETTER ASSOCIATION TABLE GUESSING

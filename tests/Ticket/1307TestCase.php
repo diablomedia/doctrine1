@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1307_TestCase
+ * Doctrine_Ticket_1307TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1307_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1307TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $charset = 'test_charset';
         $collate = 'test_collate';
@@ -41,8 +42,8 @@ class Doctrine_Ticket_1307_TestCase extends Doctrine_UnitTestCase
         $conn->setCollate($collate);
 
         $userTable = Doctrine_Core::getTable('Ticket_1307_User');
-        $this->assertEqual($charset, $userTable->getOption('charset'));
-        $this->assertEqual($collate, $userTable->getOption('collate'));
+        $this->assertEquals($charset, $userTable->getOption('charset'));
+        $this->assertEquals($collate, $userTable->getOption('collate'));
     }
 }
 

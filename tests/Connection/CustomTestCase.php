@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Connection_Custom_TestCase
+ * Doctrine_Connection_CustomTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,12 +30,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Connection_Custom_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('driver')]
+class Doctrine_Connection_CustomTestCase extends Doctrine_UnitTestCase
 {
     protected $_conn;
     protected $_dbh;
 
-    public function setUp()
+    public function setUp(): void
     {
         $manager = Doctrine_Manager::getInstance();
         $manager->registerConnectionDriver('test', 'Doctrine_Connection_Test');
@@ -43,10 +44,10 @@ class Doctrine_Connection_Custom_TestCase extends Doctrine_UnitTestCase
         $this->_dbh  = $this->_conn->getDbh();
     }
 
-    public function testConnection()
+    public function testConnection(): void
     {
-        $this->assertTrue($this->_conn instanceof Doctrine_Connection_Test);
-        $this->assertTrue($this->_dbh instanceof Doctrine_Adapter_Test);
+        $this->assertInstanceOf(Doctrine_Connection_Test::class, $this->_conn);
+        $this->assertInstanceOf(Doctrine_Adapter_Test::class, $this->_dbh);
     }
 }
 

@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1131_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1131TestCase extends Doctrine_UnitTestCase
 {
     protected $role_one;
     protected $role_two;
@@ -75,17 +76,17 @@ class Doctrine_Ticket_1131_TestCase extends Doctrine_UnitTestCase
         $user->free();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $user = Doctrine_Query::create()
             ->from('Ticket_1131_User u')
             ->where('u.id = ?')->fetchOne(array(1));
 
-        $this->assertEqual($user->Group->id, 1);
+        $this->assertEquals(1, $user->Group->id);
         $this->assertFalse($user->get('group_id') instanceof Doctrine_Record);
     }
 
-    public function testTicketWithOverloadingAndTwoQueries()
+    public function testTicketWithOverloadingAndTwoQueries(): void
     {
         $orig = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
@@ -100,7 +101,7 @@ class Doctrine_Ticket_1131_TestCase extends Doctrine_UnitTestCase
             ->leftJoin('u.Role r')
             ->addWhere('u.id = ?')->fetchOne(array(1));
 
-        $this->assertEqual($user->Role->id, 1);
+        $this->assertEquals(1, $user->Role->id);
         $this->assertFalse($user->role_id instanceof Doctrine_Record);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, $orig);

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_DataType_Enum_TestCase
+ * Doctrine_DataType_EnumTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_DataType_Enum_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('data_types')]
+class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,194 +42,169 @@ class Doctrine_DataType_Enum_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testParameterConversion()
+    public function testParameterConversion(): void
     {
         $test         = new EnumTest();
         $test->status = 'open';
-        $this->assertEqual($test->status, 'open');
+        $this->assertEquals('open', $test->status);
         $test->save();
 
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->query("FROM EnumTest WHERE EnumTest.status = 'open'");
-            $this->assertEqual(count($ret), 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->query("FROM EnumTest WHERE EnumTest.status = 'open'");
+        $this->assertCount(1, $ret);
     }
 
-    public function testUpdate()
+    public function testUpdate(): void
     {
         $test         = new EnumTest2();
         $test->status = 'open';
-        $this->assertEqual($test->status, 'open');
+        $this->assertEquals('open', $test->status);
         $test->save();
 
         $test_update         = Doctrine_Core::getTable('EnumTest2')->find(1);
         $test_update->status = 'verified';
-        $this->assertEqual($test_update->status, 'verified');
+        $this->assertEquals('verified', $test_update->status);
         $test_update->save();
     }
 
-    public function testDqlUpdate()
+    private function insertOpenRecord(EnumTest|EnumTest2 $record): void
     {
+        $record->status = 'open';
+        $record->save();
+        $this->connection->clear();
+    }
+
+    public function testDqlUpdate(): void
+    {
+        $this->insertOpenRecord(new EnumTest2());
         $query = new Doctrine_Query($this->connection);
         $query->update('EnumTest2 u')
             ->set('u.status', '?', 'verified');
 
-        $this->assertEqual($query->getSqlQuery(), 'UPDATE enum_test2 SET status = ?');
+        $this->assertEquals('UPDATE enum_test2 SET status = ?', $query->getSqlQuery());
 
         $query->execute();
 
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->query("FROM EnumTest2 WHERE EnumTest2.status = 'verified'");
-            $this->assertEqual(count($ret), 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->query("FROM EnumTest2 WHERE EnumTest2.status = 'verified'");
+        $this->assertCount(1, $ret);
     }
 
-    public function testParameterConversionInCount()
+    public function testParameterConversionInCount(): void
     {
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->parseDqlQuery("FROM EnumTest WHERE EnumTest.status = 'open'")
-              ->count();
-            $this->assertEqual($ret, 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->insertOpenRecord(new EnumTest());
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->parseDqlQuery("FROM EnumTest WHERE EnumTest.status = 'open'")
+          ->count();
+        $this->assertEquals(1, $ret);
 
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->parseDqlQuery('FROM EnumTest WHERE EnumTest.status = ?')
-              ->count(array('open'));
-            $this->assertEqual($ret, 1);
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->parseDqlQuery('FROM EnumTest WHERE EnumTest.status = ?')
+          ->count(array('open'));
+        $this->assertEquals(1, $ret);
     }
 
-    public function testInAndNotIn()
+    public function testInAndNotIn(): void
     {
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->query("FROM EnumTest WHERE EnumTest.status IN ('open')");
-            $this->assertEqual(count($ret), 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->insertOpenRecord(new EnumTest());
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->query("FROM EnumTest WHERE EnumTest.status IN ('open')");
+        $this->assertCount(1, $ret);
 
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->query("FROM EnumTest WHERE EnumTest.status NOT IN ('verified', 'closed')");
-            $this->assertEqual(count($ret), 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->query("FROM EnumTest WHERE EnumTest.status NOT IN ('verified', 'closed')");
+        $this->assertCount(1, $ret);
     }
 
-    public function testExpressionComposition()
+    public function testExpressionComposition(): void
     {
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->query("FROM EnumTest e WHERE e.id > 0 AND (e.status != 'closed' OR e.status = 'verified')");
-            $this->assertEqual(count($ret), 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->insertOpenRecord(new EnumTest());
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->query("FROM EnumTest e WHERE e.id > 0 AND (e.status != 'closed' OR e.status = 'verified')");
+        $this->assertCount(1, $ret);
     }
 
-    public function testNotEqual()
+    public function testNotEqual(): void
     {
-        try {
-            $query = new Doctrine_Query($this->connection);
-            $ret   = $query->query("FROM EnumTest WHERE EnumTest.status != 'closed'");
-            $this->assertEqual(count($ret), 1);
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->insertOpenRecord(new EnumTest());
+        $query = new Doctrine_Query($this->connection);
+        $ret   = $query->query("FROM EnumTest WHERE EnumTest.status != 'closed'");
+        $this->assertCount(1, $ret);
     }
 
-    public function testEnumType()
+    public function testEnumType(): void
     {
         $enum         = new EnumTest();
         $enum->status = 'open';
-        $this->assertEqual($enum->status, 'open');
+        $this->assertEquals('open', $enum->status);
         $enum->save();
-        $this->assertEqual($enum->status, 'open');
+        $this->assertEquals('open', $enum->status);
         $enum->refresh();
-        $this->assertEqual($enum->status, 'open');
+        $this->assertEquals('open', $enum->status);
 
         $enum->status = 'closed';
 
-        $this->assertEqual($enum->status, 'closed');
+        $this->assertEquals('closed', $enum->status);
 
         $enum->save();
-        $this->assertEqual($enum->status, 'closed');
+        $this->assertEquals('closed', $enum->status);
         $this->assertTrue(is_numeric($enum->id));
         $enum->refresh();
-        $this->assertEqual($enum->status, 'closed');
+        $this->assertEquals('closed', $enum->status);
     }
 
-    public function testEnumTypeWithCaseConversion()
+    public function testEnumTypeWithCaseConversion(): void
     {
         $this->conn->setAttribute(PDO::ATTR_CASE, PDO::CASE_UPPER);
 
         $enum = new EnumTest();
 
         $enum->status = 'open';
-        $this->assertEqual($enum->status, 'open');
+        $this->assertEquals('open', $enum->status);
 
         $enum->save();
-        $this->assertEqual($enum->status, 'open');
+        $this->assertEquals('open', $enum->status);
 
         $enum->refresh();
-        $this->assertEqual($enum->status, 'open');
+        $this->assertEquals('open', $enum->status);
 
         $enum->status = 'closed';
 
-        $this->assertEqual($enum->status, 'closed');
+        $this->assertEquals('closed', $enum->status);
 
         $enum->save();
-        $this->assertEqual($enum->status, 'closed');
+        $this->assertEquals('closed', $enum->status);
 
         $enum->refresh();
-        $this->assertEqual($enum->status, 'closed');
+        $this->assertEquals('closed', $enum->status);
 
         $this->conn->setAttribute(PDO::ATTR_CASE, PDO::CASE_NATURAL);
     }
 
-    public function testFailingRefresh()
+    public function testFailingRefresh(): void
     {
+        $this->insertOpenRecord(new EnumTest());
         $enum = $this->connection->getTable('EnumTest')->find(1);
 
         $this->conn->exec('DELETE FROM enum_test WHERE id = 1');
 
-        try {
-            $enum->refresh();
-
-            $this->fail();
-        } catch (Doctrine_Record_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Record_Exception::class);
+        $enum->refresh();
     }
 
-    public function testEnumFetchArray()
+    public function testEnumFetchArray(): void
     {
+        $this->insertOpenRecord(new EnumTest());
         $q = new Doctrine_Query();
         $q->select('e.*')
           ->from('EnumTest e')
           ->limit(1);
         $ret = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        if (is_numeric($ret[0]['status'])) {
-            $this->fail();
-        }
+        $this->assertSame('open', $ret[0]['status']);
     }
 
-    public function testLiteralEnumValueConversionSupportsJoins()
+    public function testLiteralEnumValueConversionSupportsJoins(): void
     {
         $q = new Doctrine_Query($this->connection);
         $q->addSelect('e.*')
@@ -238,10 +214,10 @@ class Doctrine_DataType_Enum_TestCase extends Doctrine_UnitTestCase
           ->where("e.status = 'verified'")
           ->execute();
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id, e.status AS e__status, e.text AS e__text, e2.text AS e2__text FROM enum_test e LEFT JOIN enum_test3 e2 ON e.text = e2.text WHERE (e.status = 'verified')");
+        $this->assertEquals("SELECT e.id AS e__id, e.status AS e__status, e.text AS e__text, e2.text AS e2__text FROM enum_test e LEFT JOIN enum_test3 e2 ON e.text = e2.text WHERE (e.status = 'verified')", $q->getSqlQuery());
     }
 
-    public function testInvalidValueErrors()
+    public function testInvalidValueErrors(): void
     {
         $orig = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_VALIDATE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -251,7 +227,7 @@ class Doctrine_DataType_Enum_TestCase extends Doctrine_UnitTestCase
             $test->save();
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Exception::class, $e);
         }
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, $orig);
     }

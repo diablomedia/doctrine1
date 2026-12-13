@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1372_TestCase
+ * Doctrine_Ticket_1372TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,10 +30,11 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1372_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1372TestCase extends Doctrine_UnitTestCase
 {
     /* Test array of SQL queries to ensure uniqueness of queries */
-    public function testExportSql()
+    public function testExportSql(): void
     {
         $drivers = array('mysql',
                          'sqlite',
@@ -48,7 +49,7 @@ class Doctrine_Ticket_1372_TestCase extends Doctrine_UnitTestCase
 
             $sql = $conn->export->exportSortedClassesSql(array('Ticket_1372_ParentClass', 'Ticket_1372_Child_1', 'Ticket_1372_Child_2'), false);
 
-            $this->assertEqual($sql, array_unique($sql));
+            $this->assertEquals($sql, array_unique($sql));
 
             $conn = null;
 

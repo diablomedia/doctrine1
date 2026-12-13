@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_DataType_Boolean_TestCase
+ * Doctrine_DataType_BooleanTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_DataType_Boolean_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('data_types')]
+class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,87 +42,100 @@ class Doctrine_DataType_Boolean_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSetFalse()
+    public function testSetFalse(): void
     {
         $test             = new BooleanTest();
         $test->is_working = false;
 
-        $this->assertIdentical($test->is_working, false);
-        $this->assertEqual($test->state(), Doctrine_Record::STATE_TDIRTY);
+        $this->assertSame(false, $test->is_working);
+        $this->assertEquals(Doctrine_Record::STATE_TDIRTY, $test->state());
         $test->save();
 
         $test->refresh();
-        $this->assertIdentical($test->is_working, false);
+        $this->assertSame(false, $test->is_working);
     }
 
-    public function testSetTrue()
+    public function testSetTrue(): void
     {
         $test             = new BooleanTest();
         $test->is_working = true;
-        $this->assertIdentical($test->is_working, true);
+        $this->assertSame(true, $test->is_working);
         $test->save();
 
         $test->refresh();
-        $this->assertIdentical($test->is_working, true);
+        $this->assertSame(true, $test->is_working);
 
         $this->connection->clear();
 
         $test = $test->getTable()->find($test->id);
-        $this->assertIdentical($test->is_working, true);
+        $this->assertSame(true, $test->is_working);
     }
-    public function testNormalQuerying()
+    private function insertBooleans(): void
     {
+        foreach ([true, false] as $value) {
+            $test = new BooleanTest();
+            $test->is_working = $value;
+            $test->save();
+        }
+        $this->connection->clear();
+    }
+
+    public function testNormalQuerying(): void
+    {
+        $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = 0');
-        $this->assertEqual(count($ret), 1);
+        $this->assertCount(1, $ret);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = 1');
 
-        $this->assertEqual(count($ret), 1);
+        $this->assertCount(1, $ret);
     }
-    public function testPreparedQueries()
+    public function testPreparedQueries(): void
     {
+        $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(false));
-        $this->assertEqual(count($ret), 1);
+        $this->assertCount(1, $ret);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(true));
-        $this->assertEqual(count($ret), 1);
+        $this->assertCount(1, $ret);
     }
-    public function testFetchingWithSmartConversion()
+    public function testFetchingWithSmartConversion(): void
     {
+        $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = false');
-        $this->assertEqual(count($ret), 1);
+        $this->assertCount(1, $ret);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = true');
 
-        $this->assertEqual(count($ret), 1);
+        $this->assertCount(1, $ret);
     }
 
-    public function testSavingNullValue()
+    public function testSavingNullValue(): void
     {
         $test             = new BooleanTest();
         $test->is_working = null;
 
-        $this->assertIdentical($test->is_working, null);
-        $this->assertEqual($test->state(), Doctrine_Record::STATE_TDIRTY);
+        $this->assertSame(null, $test->is_working);
+        $this->assertEquals(Doctrine_Record::STATE_TDIRTY, $test->state());
         $test->save();
 
         $test->refresh();
-        $this->assertIdentical($test->is_working, null);
+        $this->assertSame(null, $test->is_working);
 
         $test                     = new BooleanTest();
         $test->is_working_notnull = null;
 
-        $this->assertIdentical($test->is_working_notnull, false);
-        $this->assertEqual($test->state(), Doctrine_Record::STATE_TDIRTY);
+        $this->assertSame(false, $test->is_working_notnull);
+        $this->assertEquals(Doctrine_Record::STATE_TDIRTY, $test->state());
         $test->save();
 
         $test->refresh();
-        $this->assertIdentical($test->is_working_notnull, false);
+        $this->assertSame(false, $test->is_working_notnull);
     }
 }

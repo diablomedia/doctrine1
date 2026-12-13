@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2160_TestCase
+ * Doctrine_Ticket_2160TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,16 +30,17 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2160_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2160TestCase extends Doctrine_UnitTestCase
 {
-    public function testGermanCharactersAreConvertedCorrectly()
+    public function testGermanCharactersAreConvertedCorrectly(): void
     {
-        $this->assertEqual(Doctrine_Inflector::urlize('Ästhetik'), 'aesthetik');
-        $this->assertEqual(Doctrine_Inflector::urlize('ästhetisch'), 'aesthetisch');
-        $this->assertEqual(Doctrine_Inflector::urlize('Übung'), 'uebung');
-        $this->assertEqual(Doctrine_Inflector::urlize('über'), 'ueber');
-        $this->assertEqual(Doctrine_Inflector::urlize('Öl'), 'oel');
-        $this->assertEqual(Doctrine_Inflector::urlize('ölig'), 'oelig');
-        $this->assertEqual(Doctrine_Inflector::urlize('Fuß'), 'fuss');
+        $this->assertEquals('aesthetik', Doctrine_Inflector::urlize('Ästhetik'));
+        $this->assertEquals('aesthetisch', Doctrine_Inflector::urlize('ästhetisch'));
+        $this->assertEquals('uebung', Doctrine_Inflector::urlize('Übung'));
+        $this->assertEquals('ueber', Doctrine_Inflector::urlize('über'));
+        $this->assertEquals('oel', Doctrine_Inflector::urlize('Öl'));
+        $this->assertEquals('oelig', Doctrine_Inflector::urlize('ölig'));
+        $this->assertEquals('fuss', Doctrine_Inflector::urlize('Fuß'));
     }
 }

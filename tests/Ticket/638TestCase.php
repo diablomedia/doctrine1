@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Doctrine_Ticket_638_TestCase
+ * Doctrine_Ticket_638TestCase
  *
  * @package     Doctrine
  * @author      Tamcy <7am.online@gmail.com>
@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_638_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_638TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -52,7 +53,7 @@ class Doctrine_Ticket_638_TestCase extends Doctrine_UnitTestCase
         return $sc;
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $student1 = $this->newStudent('07090002', 'First Student');
         $course1  = $this->newCourse('MATH001', 'Maths');
@@ -62,34 +63,12 @@ class Doctrine_Ticket_638_TestCase extends Doctrine_UnitTestCase
         $sc->set('Student', $student1);
         $sc->set('Course', $course1);
 
-        if ($student1->get('id') instanceof T638_StudentCourse) {
-            $this->fail('Student Id incorrectly replaced!');
-        } else {
-            $this->pass();
-        }
-
-        if ($student1->get('id') != '07090002') {
-            $this->fail('Student Id is not correct after assignment!');
-        } else {
-            $this->pass();
-        }
-
-        if ($course1->get('id') instanceof T638_StudentCourse) {
-            $this->fail('Course Id incorrectly replaced!');
-        } else {
-            $this->pass();
-        }
-
-        if ($course1->get('id') != 'MATH001') {
-            $this->fail('Course Id is not correct after assignment!');
-        } else {
-            $this->pass();
-        }
-
-        $this->assertEqual($sc->get('student_id'), '07090002');
-        $this->assertEqual($sc->get('course_id'), 'MATH001');
-        $this->assertIdentical($sc->get('Student'), $student1);
-        $this->assertIdentical($sc->get('Course'), $course1);
+        $this->assertSame('07090002', $student1->get('id'));
+        $this->assertSame('MATH001', $course1->get('id'));
+        $this->assertEquals('07090002', $sc->get('student_id'));
+        $this->assertEquals('MATH001', $sc->get('course_id'));
+        $this->assertSame($student1, $sc->get('Student'));
+        $this->assertSame($course1, $sc->get('Course'));
     }
 }
 

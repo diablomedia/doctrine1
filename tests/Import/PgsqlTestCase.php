@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_Pgsql_TestCase
+ * Doctrine_Import_PgsqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,25 +30,29 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_Pgsql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_PgsqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testListSequencesExecutesSql()
+    protected const MOCK_DRIVER = 'Pgsql';
+    protected const MODULE = 'import';
+
+    public function testListSequencesExecutesSql(): void
     {
         $this->import->listSequences('table');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT
+        $this->assertEquals("SELECT
                                                 regexp_replace(relname, '_seq$', '')
                                             FROM
                                                 pg_class
                                             WHERE relkind = 'S' AND relnamespace IN
                                                 (SELECT oid FROM pg_namespace
-                                                 WHERE nspname NOT LIKE 'pg_%' AND nspname != 'information_schema')");
+                                                 WHERE nspname NOT LIKE 'pg_%' AND nspname != 'information_schema')", $this->adapter->pop());
     }
-    public function testListTableColumnsExecutesSql()
+    public function testListTableColumnsExecutesSql(): void
     {
         $this->import->listTableColumns('table');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT
+        $this->assertEquals("SELECT
                                                      ordinal_position as attnum,
                                                      column_name as field,
                                                      udt_name as type,
@@ -66,13 +70,13 @@ class Doctrine_Import_Pgsql_TestCase extends Doctrine_UnitTestCase
                                                      character_maximum_length as length
                                                    FROM information_schema.COLUMNS
                                                    WHERE table_name = 'table'
-                                                   ORDER BY ordinal_position");
+                                                   ORDER BY ordinal_position", $this->adapter->pop());
     }
-    public function testListTableIndexesExecutesSql()
+    public function testListTableIndexesExecutesSql(): void
     {
         $this->import->listTableIndexes('table');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT
+        $this->assertEquals("SELECT
                                                         relname
                                                    FROM
                                                         pg_class
@@ -83,9 +87,9 @@ class Doctrine_Import_Pgsql_TestCase extends Doctrine_UnitTestCase
                                                             AND pg_class.oid=pg_index.indrelid
                                                             AND indisunique != 't'
                                                             AND indisprimary != 't'
-                                                        )");
+                                                        )", $this->adapter->pop());
     }
-    public function testListTablesExecutesSql()
+    public function testListTablesExecutesSql(): void
     {
         $this->import->listTables();
 
@@ -103,30 +107,30 @@ class Doctrine_Import_Pgsql_TestCase extends Doctrine_UnitTestCase
                                                 AND NOT EXISTS (SELECT 1 FROM pg_views WHERE viewname = c.relname)
                                                 AND NOT EXISTS (SELECT 1 FROM pg_user WHERE usesysid = c.relowner)
                                                 AND c.relname !~ '^pg_'";
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListDatabasesExecutesSql()
+    public function testListDatabasesExecutesSql(): void
     {
         $this->import->listDatabases();
 
         $q = 'SELECT datname FROM pg_database';
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListUsersExecutesSql()
+    public function testListUsersExecutesSql(): void
     {
         $this->import->listUsers();
 
         $q = 'SELECT usename FROM pg_user';
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListViewsExecutesSql()
+    public function testListViewsExecutesSql(): void
     {
         $this->import->listViews();
 
         $q = 'SELECT viewname FROM pg_views';
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListFunctionsExecutesSql()
+    public function testListFunctionsExecutesSql(): void
     {
         $this->import->listFunctions();
 
@@ -142,9 +146,9 @@ class Doctrine_Import_Pgsql_TestCase extends Doctrine_UnitTestCase
                                                 AND pr.pronamespace IN
                                                     (SELECT oid FROM pg_namespace
                                                      WHERE nspname NOT LIKE 'pg_%' AND nspname != 'information_schema'";
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListTableConstraintsExecutesSql()
+    public function testListTableConstraintsExecutesSql(): void
     {
         $this->import->listTableConstraints('table');
 
@@ -160,6 +164,6 @@ class Doctrine_Import_Pgsql_TestCase extends Doctrine_UnitTestCase
                                                             AND pg_class.oid = pg_index.indrelid
                                                             AND (indisunique = 't' OR indisprimary = 't')
                                                         )";
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
 }

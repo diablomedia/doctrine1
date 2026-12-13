@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1992_TestCase
+ * Doctrine_Ticket_1992TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1992_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1992TestCase extends Doctrine_UnitTestCase
 {
     protected $person;
     protected $profile1;
@@ -57,7 +58,7 @@ class Doctrine_Ticket_1992_TestCase extends Doctrine_UnitTestCase
         $this->person->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -65,8 +66,8 @@ class Doctrine_Ticket_1992_TestCase extends Doctrine_UnitTestCase
             ->from('Ticket_1992_Person p')
             ->innerJoin('p.Profile pr')
             ->fetchOne();
-        $this->assertEqual($person['nummer'], 1);
-        $this->assertEqual(count($person['Profile']), 2);
+        $this->assertEquals(1, $person['nummer']);
+        $this->assertCount(2, $person['Profile']);
 
         $this->profile1->delete();
 
@@ -74,8 +75,8 @@ class Doctrine_Ticket_1992_TestCase extends Doctrine_UnitTestCase
             ->from('Ticket_1992_Person p')
             ->innerJoin('p.Profile pr')
             ->fetchOne();
-        $this->assertEqual($person['nummer'], 1);
-        $this->assertEqual(count($person['Profile']), 1);
+        $this->assertEquals(1, $person['nummer']);
+        $this->assertCount(1, $person['Profile']);
 
         $this->profile2->delete();
 
@@ -83,21 +84,21 @@ class Doctrine_Ticket_1992_TestCase extends Doctrine_UnitTestCase
             ->from('Ticket_1992_Person p')
             ->innerJoin('p.Profile pr')
             ->fetchOne();
-        $this->assertEqual($person, false);
+        $this->assertEquals(false, $person);
 
         $person = Doctrine_Query::create()
             ->from('Ticket_1992_Person p')
             ->leftJoin('p.Profile pr')
             ->fetchOne();
-        $this->assertEqual($person['nummer'], 1);
-        $this->assertEqual(count($person['Profile']), 0);
+        $this->assertEquals(1, $person['nummer']);
+        $this->assertCount(0, $person['Profile']);
 
         $this->person->delete();
 
         $person = Doctrine_Query::create()
             ->from('Ticket_1992_Person p')
             ->fetchOne();
-        $this->assertEqual($person, false);
+        $this->assertEquals(false, $person);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

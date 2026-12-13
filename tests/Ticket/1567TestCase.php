@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1567_TestCase
+ * Doctrine_Ticket_1567TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1567_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1567TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1567_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $project          = new Ticket_1567_Project();
         $project->name    = 'test';
@@ -51,8 +52,8 @@ class Doctrine_Ticket_1567_TestCase extends Doctrine_UnitTestCase
         $query->addWhere('p.user_id = ?', 1);
         $query->addWhere('p.deleted = ?', true);
 
-        $this->assertEqual($query->count(), 1);
-        $this->assertEqual($query->execute()->count(), 1);
+        $this->assertEquals(1, $query->count());
+        $this->assertEquals(1, $query->execute()->count());
     }
 }
 

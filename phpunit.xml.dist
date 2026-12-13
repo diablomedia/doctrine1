@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="tests/bootstrap.php"
          cacheResult="false">
+    <php>
+        <ini name="date.timezone" value="UTC"/>
+        <ini name="memory_limit" value="-1"/>
+    </php>
+    <source>
+        <include>
+            <directory>lib</directory>
+        </include>
+    </source>
     <testsuites>
-        <testsuite name="Property Tests">
+        <testsuite name="Doctrine">
+            <directory suffix="TestCase.php">tests</directory>
+        </testsuite>
+        <testsuite name="Properties">
             <directory>tests/Property</directory>
         </testsuite>
     </testsuites>

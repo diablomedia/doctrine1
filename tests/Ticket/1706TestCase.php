@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1706_TestCase
+ * Doctrine_Ticket_1706TestCase
  *
  * @package     Doctrine
  * @author      David Abdemoulaie <doctrine@hobodave.com>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1706_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1706TestCase extends Doctrine_UnitTestCase
 {
-    public function testCachedResultsAreSpecificToDsn()
+    public function testCachedResultsAreSpecificToDsn(): void
     {
         $cacheDriver = new Doctrine_Cache_Array();
 
@@ -41,11 +42,11 @@ class Doctrine_Ticket_1706_TestCase extends Doctrine_UnitTestCase
 
         $conn2 = Doctrine_Manager::connection('sqlite::memory:', 'conn_2');
         $conn2->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE, $cacheDriver);
-        $this->assertNotEqual($conn1, $conn2);
+        $this->assertNotEquals($conn1, $conn2);
 
         $manager = Doctrine_Manager::getInstance();
         $manager->setCurrentConnection('conn_1');
-        $this->assertEqual($conn1, Doctrine_Manager::connection());
+        $this->assertEquals($conn1, Doctrine_Manager::connection());
 
         Doctrine_Core::createTablesFromArray(array('Ticket_1706_User'));
 
@@ -54,7 +55,7 @@ class Doctrine_Ticket_1706_TestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $manager->setCurrentConnection('conn_2');
-        $this->assertEqual($conn2, Doctrine_Manager::connection());
+        $this->assertEquals($conn2, Doctrine_Manager::connection());
 
         Doctrine_Core::createTablesFromArray(array('Ticket_1706_User'));
 
@@ -68,8 +69,8 @@ class Doctrine_Ticket_1706_TestCase extends Doctrine_UnitTestCase
             ->useResultCache()
             ->execute();
 
-        $this->assertEqual(1, count($u1));
-        $this->assertEqual('Allen', $u1[0]->name);
+        $this->assertCount(1, $u1);
+        $this->assertEquals('Allen', $u1[0]->name);
 
         $manager->setCurrentConnection('conn_2');
         $u2 = Doctrine_Query::create()
@@ -77,8 +78,8 @@ class Doctrine_Ticket_1706_TestCase extends Doctrine_UnitTestCase
             ->useResultCache()
             ->execute();
 
-        $this->assertEqual(1, count($u2));
-        $this->assertEqual('Bob', $u2[0]->name);
+        $this->assertCount(1, $u2);
+        $this->assertEquals('Bob', $u2[0]->name);
     }
 }
 

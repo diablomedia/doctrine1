@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2295_TestCase
+ * Doctrine_Ticket_2295TestCase
  *
  * @package     Doctrine
  * @author      Miloslav Kmeť <miloslav.kmet@gmail.com>
@@ -30,20 +30,21 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2295_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2295TestCase extends Doctrine_UnitTestCase
 {
-    public function testMappedValueFromArray()
+    public function testMappedValueFromArray(): void
     {
         $test = new Doctrine_Ticket_2295_Record();
         $test->fromArray(array('test' => 'mapped value'));
-        $this->assertEqual($test->test, 'mapped value');
+        $this->assertEquals('mapped value', $test->test);
     }
 
-    public function testMappedValueSynchronizeWithArray()
+    public function testMappedValueSynchronizeWithArray(): void
     {
         $test = new Doctrine_Ticket_2295_Record();
         $test->synchronizeWithArray(array('test' => 'mapped value'));
-        $this->assertEqual($test->test, 'mapped value');
+        $this->assertEquals('mapped value', $test->test);
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC141_TestCase
+ * Doctrine_Ticket_DC141TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,14 +30,15 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC141_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC141TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine::getTable('User')
             ->createQuery('u')
             ->where('u.name LIKE :name OR u.email_id = :email_id', array(':email_id' => 2, ':name' => '%zYne%'));
         $users = $q->fetchArray();
-        $this->assertEqual(count($users), 2);
+        $this->assertCount(2, $users);
     }
 }

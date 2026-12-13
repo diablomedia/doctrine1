@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Relation_ManyToMany2_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,51 +43,7 @@ class Doctrine_Relation_ManyToMany2_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testManyToManyCreateSelectAndUpdate()
-    {
-        $user         = new TestUser();
-        $user['name'] = 'tester';
-        $user->save();
-
-        $data                      = new TestMovie();
-        $data['name']              = 'movie';
-        $data['User']              = $user;
-        $data['MovieBookmarks'][0] = $user;
-        $data['MovieVotes'][0]     = $user;
-        $data->save(); //All ok here
-
-        $this->conn->clear();
-
-        $q       = new Doctrine_Query();
-        $newdata = $q->select('m.*')
-                      ->from('TestMovie m')
-                      ->execute()
-                      ->getFirst();
-        $newdata['name'] = 'movie2';
-        try {
-            $newdata->save(); //big failure here
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-    }
-    public function testManyToManyJoinsandSave()
-    {
-        $q       = new Doctrine_Query();
-        $newdata = $q->select('d.*, i.*, u.*, c.*')
-                       ->from('TestMovie d, d.MovieBookmarks i, i.UserVotes u, u.User c')
-                       ->execute()
-                       ->getFirst();
-        $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name'] = 'user2';
-        try {
-            $newdata->save();
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-    }
-
-    public function testInitMoreData()
+    private function insertMovies(): void
     {
         $user       = new TestUser();
         $user->name = 'test user';
@@ -103,27 +60,76 @@ class Doctrine_Relation_ManyToMany2_TestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
     }
 
-    public function testManyToManyDirectLinksUpdating()
+    private function insertBookmarkedMovie(): void
     {
+        $user         = new TestUser();
+        $user['name'] = 'tester';
+        $user->save();
+
+        $data                      = new TestMovie();
+        $data['name']              = 'movie';
+        $data['User']              = $user;
+        $data['MovieBookmarks'][0] = $user;
+        $data['MovieVotes'][0]     = $user;
+        $data->save(); //All ok here
+
+        $this->conn->clear();
+    }
+
+    public function testManyToManyCreateSelectAndUpdate(): void
+    {
+        $this->insertBookmarkedMovie();
+
+        $q       = new Doctrine_Query();
+        $newdata = $q->select('m.*')
+                      ->from('TestMovie m')
+                      ->execute()
+                      ->getFirst();
+        $newdata['name'] = 'movie2';
+        $newdata->save();
+        $this->assertSame('movie2', $newdata->name);
+    }
+    public function testManyToManyJoinsandSave(): void
+    {
+        $this->insertBookmarkedMovie();
+        $q       = new Doctrine_Query();
+        $newdata = $q->select('d.*, i.*, u.*, c.*')
+                       ->from('TestMovie d, d.MovieBookmarks i, i.UserVotes u, u.User c')
+                       ->execute()
+                       ->getFirst();
+        $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name'] = 'user2';
+        $newdata->save();
+        $this->assertSame('user2', $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name']);
+    }
+
+    public function testInitMoreData(): void
+    {
+        $this->insertMovies();
+        $this->assertCount(2, $this->conn->query('FROM TestMovie'));
+    }
+
+    public function testManyToManyDirectLinksUpdating(): void
+    {
+        $this->insertMovies();
         $users = $this->conn->query("FROM TestUser u WHERE u.name = 'test user'");
 
-        $this->assertEqual($users->count(), 1);
+        $this->assertCount(1, $users);
 
         $movies = $this->conn->query("FROM TestMovie m WHERE m.name IN ('test movie', 'test movie 2')");
 
-        $this->assertEqual($movies->count(), 2);
+        $this->assertCount(2, $movies);
 
         $profiler = new Doctrine_Connection_Profiler();
 
         $this->conn->addListener($profiler);
 
-        $this->assertEqual($users[0]->UserBookmarks->count(), 0);
+        $this->assertEquals(0, $users[0]->UserBookmarks->count());
         $users[0]->UserBookmarks = $movies;
-        $this->assertEqual($users[0]->UserBookmarks->count(), 2);
+        $this->assertEquals(2, $users[0]->UserBookmarks->count());
 
         $users[0]->save();
 
-        $this->assertEqual($users[0]->UserBookmarks->count(), 2);
+        $this->assertEquals(2, $users[0]->UserBookmarks->count());
         /**
         foreach ($profiler->getAll() as $event) {
             print $event->getQuery() . "<br>";

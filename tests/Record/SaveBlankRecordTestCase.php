@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_SaveBlankRecord_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_SaveBlankRecordTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -44,7 +45,7 @@ class Doctrine_Record_SaveBlankRecord_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testSaveBlankRecord()
+    public function testSaveBlankRecord(): void
     {
         $user = new MyUser();
         $user->state('TDIRTY');
@@ -53,7 +54,7 @@ class Doctrine_Record_SaveBlankRecord_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(isset($user['id']) && $user['id']);
     }
 
-    public function testSaveBlankRecord2()
+    public function testSaveBlankRecord2(): void
     {
         $group = new MyUserGroup();
         $group->state('TDIRTY');

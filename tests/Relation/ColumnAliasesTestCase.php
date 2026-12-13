@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Relation_ColumnAliases_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -15,7 +16,7 @@ class Doctrine_Relation_ColumnAliases_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testCompoundSave()
+    public function testCompoundSave(): void
     {
         $c2                           = new ColumnAliasTest2();
         $c2->alias1                   = 'foo';
@@ -26,7 +27,7 @@ class Doctrine_Relation_ColumnAliases_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testHasOneCompoundSave2()
+    public function testHasOneCompoundSave2(): void
     {
         $c3                           = new ColumnAliasTest3();
         $c3->alias1                   = 'foo';

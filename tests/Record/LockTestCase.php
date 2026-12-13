@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Record_Lock_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_LockTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -12,7 +13,7 @@ class Doctrine_Record_Lock_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testDeleteRecords()
+    public function testDeleteRecords(): void
     {
         $rec1                   = new Rec1();
         $rec1->first_name       = 'Some name';
@@ -21,6 +22,6 @@ class Doctrine_Record_Lock_TestCase extends Doctrine_UnitTestCase
         $rec1->save();
 
         $rec1->delete();
-        $this->pass();
+        $this->assertFalse($rec1->exists());
     }
 }

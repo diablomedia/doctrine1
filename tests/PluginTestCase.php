@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Plugin_TestCase
+ * Doctrine_PluginTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Plugin_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -38,24 +41,22 @@ class Doctrine_Plugin_TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
+        $this->conn->export->exportClasses(['Wiki']);
     }
 
-    public function testNestedPluginsGetExportedRecursively()
+    public function testNestedPluginsGetExportedRecursively(): void
     {
         $sql = $this->conn->export->exportSortedClassesSql(array('Wiki'));
         $sql = current($sql);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE wiki_translation_version (id INTEGER, lang CHAR(2), title VARCHAR(255), content TEXT, version INTEGER, PRIMARY KEY(id, lang, version))');
-        $this->assertEqual($sql[1], 'CREATE TABLE wiki_translation_index (keyword VARCHAR(200), field VARCHAR(50), position INTEGER, id INTEGER, lang CHAR(2), PRIMARY KEY(keyword, field, position, id, lang))');
-        $this->assertEqual($sql[2], 'CREATE TABLE wiki_translation (id INTEGER, title VARCHAR(255), content TEXT, lang CHAR(2), version INTEGER, slug VARCHAR(255), PRIMARY KEY(id, lang))');
-        $this->assertEqual($sql[3], 'CREATE TABLE wiki (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)');
+        $this->assertEquals('CREATE TABLE wiki_translation_version (id INTEGER, lang CHAR(2), title VARCHAR(255), content TEXT, version INTEGER, PRIMARY KEY(id, lang, version))', $sql[0]);
+        $this->assertEquals('CREATE TABLE wiki_translation_index (keyword VARCHAR(200), field VARCHAR(50), position INTEGER, id INTEGER, lang CHAR(2), PRIMARY KEY(keyword, field, position, id, lang))', $sql[1]);
+        $this->assertEquals('CREATE TABLE wiki_translation (id INTEGER, title VARCHAR(255), content TEXT, lang CHAR(2), version INTEGER, slug VARCHAR(255), PRIMARY KEY(id, lang))', $sql[2]);
+        $this->assertEquals('CREATE TABLE wiki (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)', $sql[3]);
 
-        foreach ($sql as $query) {
-            $this->conn->exec($query);
-        }
     }
 
-    public function testCreatingNewRecordsInvokesAllPlugins()
+    private function insertWiki(): void
     {
         $wiki = new Wiki();
         $wiki->state(Doctrine_Record::STATE_TDIRTY);
@@ -66,27 +67,44 @@ class Doctrine_Plugin_TestCase extends Doctrine_UnitTestCase
         $fi->content = 'Michael Jeffrey Jordan (s. 17. helmikuuta 1963, Brooklyn, New York) on yhdysvaltalainen entinen NBA-koripalloilija, jota pidet��n yleisesti kaikkien aikojen parhaana pelaajana.';
 
         $fi->save();
-        $this->assertEqual($fi->version, 1);
+        $fi->title = 'Micheal Jordan';
+        $fi->save();
+    }
+
+    public function testCreatingNewRecordsInvokesAllPlugins(): void
+    {
+        $wiki = new Wiki();
+        $wiki->state(Doctrine_Record::STATE_TDIRTY);
+        $wiki->save();
+
+        $fi          = $wiki->Translation['FI'];
+        $fi->title   = 'Michael Jeffrey Jordan';
+        $fi->content = 'Michael Jeffrey Jordan (s. 17. helmikuuta 1963, Brooklyn, New York) on yhdysvaltalainen entinen NBA-koripalloilija, jota pidet��n yleisesti kaikkien aikojen parhaana pelaajana.';
+
+        $fi->save();
+        $this->assertEquals(1, $fi->version);
 
         $fi->title = 'Micheal Jordan';
         $fi->save();
 
-        $this->assertEqual($fi->version, 2);
+        $this->assertEquals(2, $fi->version);
     }
 
-    public function testSavingUnmodifiedRecordsDoesNotInvokeTimestampableListener()
+    public function testSavingUnmodifiedRecordsDoesNotInvokeTimestampableListener(): void
     {
+        $this->insertWiki();
         $this->conn->clear();
 
         $wiki = Doctrine_Query::create()->from('Wiki w')->where('w.id = 1')->fetchOne();
 
         $wiki->save();
 
-        $this->assertEqual($wiki->Translation['FI']->version, 2);
+        $this->assertEquals(2, $wiki->Translation['FI']->version);
     }
 
-    public function testSearchableChildTemplate()
+    public function testSearchableChildTemplate(): void
     {
+        $this->insertWiki();
         $this->conn->clear();
 
         $wiki = new Wiki();
@@ -103,13 +121,13 @@ class Doctrine_Plugin_TestCase extends Doctrine_UnitTestCase
         $oQuery->query('jordan');
         $out = $this->conn->fetchAll($oQuery->getSqlQuery(), $oQuery->getParams());
 
-        $this->assertEqual($out[0]['relevance'], 2);
-        $this->assertEqual($out[1]['relevance'], 1);
-        $this->assertEqual($out[0]['id'], 1);
-        $this->assertEqual($out[1]['id'], 2);
+        $this->assertEquals(2, $out[0]['relevance']);
+        $this->assertEquals(1, $out[1]['relevance']);
+        $this->assertEquals(1, $out[0]['id']);
+        $this->assertEquals(2, $out[1]['id']);
     }
 
-    public function testSluggableChildTemplate()
+    public function testSluggableChildTemplate(): void
     {
         $this->conn->clear();
 
@@ -121,7 +139,7 @@ class Doctrine_Plugin_TestCase extends Doctrine_UnitTestCase
         $fi->content = 'Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Nulla sed.';
 
         $fi->save();
-        $this->assertEqual($fi->slug, 'this-is-the-title');
+        $this->assertEquals('this-is-the-title', $fi->slug);
     }
 }
 

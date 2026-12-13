@@ -510,18 +510,24 @@ requiring needless code duplication.</description>
     <file name="Doctrine.php" role="php" />
    </dir> <!-- /lib -->
    <dir name="tests">
+    <dir name="Property">
+     <file name="CollectionTest.php" role="test" />
+     <file name="InflectorTest.php" role="test" />
+     <file name="QueryTest.php" role="test" />
+     <file name="QueryTokenizerTest.php" role="test" />
+     <file name="RecordTest.php" role="test" />
+     <file name="ValidatorPropertyTest.php" role="test" />
+    </dir> <!-- /tests/Property -->
     <dir name="Cache">
-     <dir name="Query">
-      <file name="SqliteTestCase.php" role="test" />
-     </dir> <!-- /tests/Cache/Query -->
-     <file name="AbstractTestCase.php" role="test" />
+     <dir name="fixtures">
+      <file name="apc.php" role="test" />
+      <file name="xcache.php" role="test" />
+     </dir> <!-- /tests/Cache/fixtures -->
      <file name="ApcTestCase.php" role="test" />
      <file name="ApcuTestCase.php" role="test" />
      <file name="ArrayTestCase.php" role="test" />
      <file name="DbTestCase.php" role="test" />
-     <file name="MemcacheTestCase.php" role="test" />
      <file name="QuerySqliteTestCase.php" role="test" />
-     <file name="SqliteTestCase.php" role="test" />
      <file name="XcacheTestCase.php" role="test" />
     </dir> <!-- /tests/Cache -->
     <dir name="CliTestCase">
@@ -554,7 +560,7 @@ requiring needless code duplication.</description>
      <file name="PgsqlTestCase.php" role="test" />
      <file name="ProfilerTestCase.php" role="test" />
      <file name="SqliteTestCase.php" role="test" />
-     <file name="UnitOfWork.php" role="test" />
+     <file name="UnitOfWorkTestCase.php" role="test" />
     </dir> <!-- /tests/Connection -->
     <dir name="Data">
      <file name="ExportTestCase.php" role="test" />
@@ -574,17 +580,11 @@ requiring needless code duplication.</description>
     <dir name="Db">
      <file name="ProfilerTestCase.php" role="test" />
     </dir> <!-- /tests/Db -->
-    <dir name="DoctrineTest">
-     <dir name="Reporter">
-      <file name="Cli.php" role="test" />
-      <file name="Html.php" role="test" />
-     </dir> <!-- /tests/DoctrineTest/Reporter -->
-     <file name="Coverage.php" role="test" />
-     <file name="Doctrine_UnitTestCase.php" role="test" />
-     <file name="GroupTest.php" role="test" />
-     <file name="Reporter.php" role="test" />
-     <file name="UnitTestCase.php" role="test" />
-    </dir> <!-- /tests/DoctrineTest -->
+    <dir name="Support">
+     <file name="CacheTestBase.php" role="test" />
+     <file name="DoctrineTestBase.php" role="test" />
+     <file name="ProfilerTests.php" role="test" />
+    </dir> <!-- /tests/Support -->
     <dir name="EventListener">
      <file name="ChainTestCase.php" role="test" />
     </dir> <!-- /tests/EventListener -->
@@ -600,11 +600,6 @@ requiring needless code duplication.</description>
     </dir> <!-- /tests/Export -->
     <dir name="Expression">
      <file name="DriverTestCase.php" role="test" />
-     <file name="MssqlTestCase.php" role="test" />
-     <file name="MysqlTestCase.php" role="test" />
-     <file name="OracleTestCase.php" role="test" />
-     <file name="PgsqlTestCase.php" role="test" />
-     <file name="SqliteTestCase.php" role="test" />
     </dir> <!-- /tests/Expression -->
     <dir name="Extension">
      <dir name="TestExtension">
@@ -628,7 +623,6 @@ requiring needless code duplication.</description>
     <dir name="Import">
      <file name="BuilderTestCase.php" role="test" />
      <file name="MssqlTestCase.php" role="test" />
-     <file name="MysqlTestCase.php" role="test" />
      <file name="OracleTestCase.php" role="test" />
      <file name="PgsqlTestCase.php" role="test" />
      <file name="PluginHierarchyTestCase.php" role="test" />
@@ -843,6 +837,7 @@ requiring needless code duplication.</description>
      <file name="TreeLeaf.php" role="test" />
      <file name="UnderscoreColumn.php" role="test" />
      <file name="User.php" role="test" />
+     <file name="UserTemplate.php" role="test" />
      <file name="ValidatorTest.php" role="test" />
      <file name="ValidatorTest_AddressModel.php" role="test" />
      <file name="ValidatorTest_ClientModel.php" role="test" />
@@ -993,7 +988,6 @@ requiring needless code duplication.</description>
      <file name="438TestCase.php" role="test" />
      <file name="480TestCase.php" role="test" />
      <file name="486TestCase.php" role="test" />
-     <file name="565TestCase.php" role="test" />
      <file name="574TestCase.php" role="test" />
      <file name="576TestCase.php" role="test" />
      <file name="583TestCase.php" role="test" />
@@ -1214,7 +1208,6 @@ requiring needless code duplication.</description>
      <file name="DC24TestCase.php" role="test" />
      <file name="DC25TestCase.php" role="test" />
      <file name="DC28TestCase.php" role="test" />
-     <file name="DC36TestCase.php" role="test" />
      <file name="DC39TestCase.php" role="test" />
      <file name="DC56TestCase.php" role="test" />
      <file name="DC57TestCase.php" role="test" />
@@ -1285,12 +1278,7 @@ requiring needless code duplication.</description>
     <file name="CtiColumnAggregationInheritanceTestCase.php" role="test" />
     <file name="CustomPrimaryKeyTestCase.php" role="test" />
     <file name="CustomResultSetOrderTestCase.php" role="test" />
-    <file name="DataDictSqliteTestCase.php" role="test" />
-    <file name="DataDictTestCase.php" role="test" />
     <file name="DbProfilerTestCase.php" role="test" />
-    <file name="DBTestCase.php" role="test" />
-    <file name="DoctrineTest.php" role="test" />
-    <file name="DriverTestCase.php" role="test" />
     <file name="EventListenerTestCase.php" role="test" />
     <file name="ExportTestCase.php" role="test" />
     <file name="ExpressionTestCase.php" role="test" />
@@ -1300,7 +1288,6 @@ requiring needless code duplication.</description>
     <file name="HydrateTestCase.php" role="test" />
     <file name="I18nTestCase.php" role="test" />
     <file name="ImportTestCase.php" role="test" />
-    <file name="index.php" role="test" />
     <file name="IntegrityActionTestCase.php" role="test" />
     <file name="ManagerTestCase.php" role="test" />
     <file name="MigrationTestCase.php" role="test" />
@@ -1315,7 +1302,6 @@ requiring needless code duplication.</description>
     <file name="RecordTestCase.php" role="test" />
     <file name="RelationTestCase.php" role="test" />
     <file name="RepositoryTestCase.php" role="test" />
-    <file name="run.php" role="test" />
     <file name="schema.xml" role="test" />
     <file name="schema.yml" role="test" />
     <file name="SearchTestCase.php" role="test" />
@@ -1325,18 +1311,17 @@ requiring needless code duplication.</description>
     <file name="SoftDeleteTestCase.php" role="test" />
     <file name="TableTestCase.php" role="test" />
     <file name="TaskTestCase.php" role="test" />
-    <file name="template.tpl" role="test" />
     <file name="TemplateTestCase.php" role="test" />
     <file name="TokenizerTestCase.php" role="test" />
     <file name="TransactionTestCase.php" role="test" />
     <file name="TreeStructureTestCase.php" role="test" />
     <file name="UnitOfWorkTestCase.php" role="test" />
-    <file name="unsolved.php" role="test" />
     <file name="UnsortedTestCase.php" role="test" />
     <file name="ValidatorTestCase.php" role="test" />
     <file name="ValueHolderTestCase.php" role="test" />
     <file name="ViewTestCase.php" role="test" />
    </dir> <!-- /tests -->
+   <file name="phpunit.xml.dist" role="test" />
    <file name="CHANGELOG" role="doc" />
    <file name="COPYRIGHT" role="doc" />
    <file name="LICENSE" role="doc" />

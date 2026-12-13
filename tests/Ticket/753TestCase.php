@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_753_TestCase
+ * Doctrine_Ticket_753TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_753_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_753TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $origOptions = $this->conn->getAttribute(Doctrine_Core::ATTR_DEFAULT_COLUMN_OPTIONS);
         $this->conn->setAttribute(Doctrine_Core::ATTR_DEFAULT_COLUMN_OPTIONS, array('type' => 'string', 'length' => 255, 'notnull' => true));
@@ -43,10 +44,10 @@ class Doctrine_Ticket_753_TestCase extends Doctrine_UnitTestCase
         $userTable = Doctrine_Core::getTable('Ticket_753_User');
 
         $definition = $userTable->getDefinitionOf('username');
-        $this->assertEqual($definition, array('type' => 'string', 'length' => 255, 'notnull' => true));
+        $this->assertEquals(array('type' => 'string', 'length' => 255, 'notnull' => true), $definition);
 
         $definition = $userTable->getDefinitionOf('ticket_753__user_id');
-        $this->assertEqual($definition, array('type' => 'string', 'length' => 25, 'autoincrement' => false, 'primary' => true, 'notnull' => true));
+        $this->assertEquals(array('type' => 'string', 'length' => 25, 'autoincrement' => false, 'primary' => true, 'notnull' => true), $definition);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_DEFAULT_COLUMN_OPTIONS, $origOptions);
         $this->conn->setAttribute(Doctrine_Core::ATTR_DEFAULT_IDENTIFIER_OPTIONS, $origIdOptions);

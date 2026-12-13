@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1028_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Ticket_1028TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -43,29 +46,20 @@ class Doctrine_Ticket_1028_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testRelationIsNotInOriginalTableAnymore()
+    public function testRelationIsNotInOriginalTableAnymore(): void
     {
         $i18n     = Doctrine_Core::getTable('I18nRelationTest');
         $relation = null;
-        try {
-            $relation = $i18n->getRelation('I18nAuthorTest');
-            $this->fail();
-        } catch (Doctrine_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Exception::class);
+        $relation = $i18n->getRelation('I18nAuthorTest');
     }
 
 
-    public function testRelationsAreMovedToTranslationTable()
+    public function testRelationsAreMovedToTranslationTable(): void
     {
         $translation = Doctrine_Core::getTable('I18nRelationTestTranslation');
         $relation    = null;
-        try {
-            $relation = $translation->getRelation('I18nAuthorTest');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($relation instanceof Doctrine_Relation_LocalKey);
+        $relation = $translation->getRelation('I18nAuthorTest');
+        $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $relation);
     }
 }

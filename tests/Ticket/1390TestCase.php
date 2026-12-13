@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1390_TestCase
+ * Doctrine_Ticket_1390TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,15 +30,16 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1390_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1390TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $user = new User();
 
         $record1 = $user->getTable()->find(4);
         $record2 = Doctrine_Core::getTable('User')->find(4);
 
-        $this->assertIdentical($record1, $record2);
+        $this->assertSame($record1, $record2);
     }
 }

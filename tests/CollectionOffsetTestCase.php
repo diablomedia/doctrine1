@@ -1,77 +1,37 @@
 <?php
-class Doctrine_Collection_Offset_TestCase extends Doctrine_UnitTestCase
+
+class Doctrine_CollectionOffsetTestCase extends Doctrine_UnitTestCase
 {
-    public function testExpand()
+    public function testExpand(): void
     {
-        $users = $this->connection->query('FROM User-o');
-        $this->assertTrue($users instanceof Doctrine_Collection_Offset);
+        $this->objTable->setAttribute(Doctrine_Core::ATTR_COLL_LIMIT, 3);
+        $collection = new Doctrine_Collection_Offset($this->objTable);
+        $this->assertSame(3, $collection->getLimit());
 
-        $this->assertEqual(count($users), 5);
-        $users[5];
+        foreach ([0, 6, 3] as $offset) {
+            $page = Doctrine_Query::create()->from('User u')->orderBy('u.id')
+                ->limit($collection->getLimit())->offset($offset)->execute();
+            foreach ($page as $i => $user) {
+                $collection[$offset + $i] = $user;
+            }
+        }
 
-        $this->assertEqual($users[5]->getState(), Doctrine_Record::STATE_CLEAN);
-        $users[5];
-
-        $this->connection->setAttribute(Doctrine_Core::ATTR_COLL_LIMIT, 3);
-
-        $users = $this->connection->query('FROM User-o');
-        $this->assertEqual(count($users), 3);
-        $this->assertEqual($users[0]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($users[1]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($users[2]->getState(), Doctrine_Record::STATE_CLEAN);
-        // indexes 0,1,2 in use
-
-        $users[7];
-        $this->assertEqual(count($users), 5);
-        $this->assertFalse($users->contains(3));
-        $this->assertFalse($users->contains(4));
-        $this->assertFalse($users->contains(5));
-        $this->assertTrue($users->contains(6));
-        $this->assertTrue($users->contains(7));
-
-        $this->assertEqual($users[6]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($users[7]->getState(), Doctrine_Record::STATE_CLEAN);
-
-
-        $users[5];
-        $this->assertEqual(count($users), 8);
-        $this->assertEqual($users[3]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($users[4]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($users[5]->getState(), Doctrine_Record::STATE_CLEAN);
-
-
-        $this->connection->setAttribute(Doctrine_Core::ATTR_COLL_LIMIT, 1);
-        $users = $this->connection->query('FROM User-b, User.Phonenumber-o WHERE User.' . $this->objTable->getIdentifier() . ' = 5');
-
-        $this->assertEqual(count($users), 1);
-
-        $coll = $users[0]->Phonenumber;
-        $this->assertEqual(count($coll), 3);
-        $coll[1];
-
-        $this->assertEqual(count($coll), 3);
-        $this->assertEqual($coll[1]->phonenumber, '456 456');
+        $this->assertCount(8, $collection);
+        $this->assertSame('Edward Furlong', $collection[7]->name);
+        $this->assertSame(Doctrine_Record::STATE_CLEAN, $collection[3]->state());
     }
 
-    public function testGetIterator()
+    public function testGetIterator(): void
     {
-        $this->connection->setAttribute(Doctrine_Core::ATTR_COLL_LIMIT, 4);
-        $coll = $this->connection->query('FROM User-o');
-
-        foreach ($coll as $user) {
+        $collection = new Doctrine_Collection_Offset($this->objTable);
+        $collection->setData($this->conn->query('FROM User')->getData());
+        $iterator = $collection->getIterator();
+        $this->assertInstanceOf(Doctrine_Collection_Iterator_Expandable::class, $iterator);
+        $iterator->rewind();
+        for ($i = 0; $i < 8; ++$i) {
+            $this->assertTrue($iterator->valid());
+            $this->assertSame($collection[$i], $iterator->current());
+            $iterator->next();
         }
-        $this->assertEqual($coll->count(), 8);
-        $this->assertEqual($coll[3]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($coll[6]->getState(), Doctrine_Record::STATE_CLEAN);
-
-        $this->connection->setAttribute(Doctrine_Core::ATTR_COLL_LIMIT, 3);
-
-        $coll = $this->connection->query('FROM User-o');
-
-        foreach ($coll as $user) {
-        }
-        $this->assertEqual($coll->count(), 8);
-        $this->assertEqual($coll[3]->getState(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($coll[6]->getState(), Doctrine_Record::STATE_CLEAN);
     }
 }

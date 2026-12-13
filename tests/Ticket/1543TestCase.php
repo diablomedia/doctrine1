@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1543_TestCase
+ * Doctrine_Ticket_1543TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1543_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1543TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1543_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $article             = new Ticket_1543_Article();
         $article->title      = 'test';
@@ -51,7 +52,7 @@ class Doctrine_Ticket_1543_TestCase extends Doctrine_UnitTestCase
         $article->save();
         $b = $article->updated_at;
 
-        $this->assertNotEqual($a, $b);
+        $this->assertNotEquals($a, $b);
     }
 }
 

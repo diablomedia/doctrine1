@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1940_TestCase
+ * Doctrine_Ticket_1940TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1940_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1940TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1940_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
 
@@ -46,9 +47,9 @@ class Doctrine_Ticket_1940_TestCase extends Doctrine_UnitTestCase
         $user->fromArray(array('username' => 'jwage', 'password' => 'changeme', 'email_address' => 'jonwage@gmail.com'));
 
         $userArray = $user->toArray();
-        $this->assertEqual($userArray['username'], 'jwage-modified');
-        $this->assertEqual($userArray['password'], md5('changeme'));
-        $this->assertEqual($userArray['email_address'], 'jonwage@gmail.com-modified-modified');
+        $this->assertEquals('jwage-modified', $userArray['username']);
+        $this->assertEquals($userArray['password'], md5('changeme'));
+        $this->assertEquals('jonwage@gmail.com-modified-modified', $userArray['email_address']);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, false);
     }

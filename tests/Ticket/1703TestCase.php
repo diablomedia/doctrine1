@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1703_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1703TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,13 +40,13 @@ class Doctrine_Ticket_1703_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSerialization()
+    public function testSerialization(): void
     {
         $revision             = new Ticket_1703_Revision();
         $revision->content_id = 1;
         $revision->user_name  = 'jwage';
         $foo                  = serialize($revision);
-        $this->assertEqual(1, $revision->content_id);
+        $this->assertEquals(1, $revision->content_id);
     }
 }
 

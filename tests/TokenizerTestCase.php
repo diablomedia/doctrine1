@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Tokenizer_TestCase
+ * Doctrine_TokenizerTestCase
  * This class tests the functinality of Doctrine_Tokenizer component
  *
  * @package     Doctrine
@@ -31,7 +31,8 @@
  * @version     $Revision: 1181 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Tokenizer_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_TokenizerTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -40,109 +41,109 @@ class Doctrine_Tokenizer_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testSqlExplode()
+    public function testSqlExplode(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
 
         $str = 'word1 word2 word3';
         $a   = $tokenizer->sqlExplode($str);
 
-        $this->assertEqual($a, array('word1', 'word2', 'word3'));
+        $this->assertEquals(array('word1', 'word2', 'word3'), $a);
 
         $str = 'word1 (word2 word3)';
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', '(word2 word3)'));
+        $this->assertEquals(array('word1', '(word2 word3)'), $a);
 
         $str = "word1 'word2 word3'";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "'word2 word3'"));
+        $this->assertEquals(array('word1', "'word2 word3'"), $a);
 
         $str = "word1 'word2 word3'";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "'word2 word3'"));
+        $this->assertEquals(array('word1', "'word2 word3'"), $a);
 
         $str = 'word1 "word2 word3"';
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', '"word2 word3"'));
+        $this->assertEquals(array('word1', '"word2 word3"'), $a);
 
         $str = 'word1 ((word2) word3)';
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', '((word2) word3)'));
+        $this->assertEquals(array('word1', '((word2) word3)'), $a);
 
         $str = "word1 ( (word2) 'word3')";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "( (word2) 'word3')"));
+        $this->assertEquals(array('word1', "( (word2) 'word3')"), $a);
 
         $str = "word1 ( \"(word2) 'word3')";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "( \"(word2) 'word3')"));
+        $this->assertEquals(array('word1', "( \"(word2) 'word3')"), $a);
 
         $str = "word1 ( ''(word2) 'word3')";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "( ''(word2) 'word3')"));
+        $this->assertEquals(array('word1', "( ''(word2) 'word3')"), $a);
 
         $str = "word1 ( '()()'(word2) 'word3')";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "( '()()'(word2) 'word3')"));
+        $this->assertEquals(array('word1', "( '()()'(word2) 'word3')"), $a);
 
         $str = "word1 'word2)() word3'";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', "'word2)() word3'"));
+        $this->assertEquals(array('word1', "'word2)() word3'"), $a);
 
         $str = 'word1 (word2() word3)';
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', '(word2() word3)'));
+        $this->assertEquals(array('word1', '(word2() word3)'), $a);
 
         $str = 'word1 "word2)() word3"';
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('word1', '"word2)() word3"'));
+        $this->assertEquals(array('word1', '"word2)() word3"'), $a);
 
         $str = "something (subquery '')";
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('something', "(subquery '')"));
+        $this->assertEquals(array('something', "(subquery '')"), $a);
 
         $str = 'something (( ))';
         $a   = $tokenizer->sqlExplode($str);
-        $this->assertEqual($a, array('something', '(( ))'));
+        $this->assertEquals(array('something', '(( ))'), $a);
     }
 
-    public function testSqlExplode2()
+    public function testSqlExplode2(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
         $str       = 'rdbms (dbal OR database)';
         $a         = $tokenizer->sqlExplode($str, ' OR ');
 
-        $this->assertEqual($a, array('rdbms (dbal OR database)'));
+        $this->assertEquals(array('rdbms (dbal OR database)'), $a);
     }
 
-    public function testBracketExplode()
+    public function testBracketExplode(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
 
         $str = 'foo.field AND bar.field';
         $a   = $tokenizer->bracketExplode($str, array(' \&\& ', ' AND '), '(', ')');
-        $this->assertEqual($a, array('foo.field', 'bar.field'));
+        $this->assertEquals(array('foo.field', 'bar.field'), $a);
 
         // delimiters should be case insensitive
         $str = 'foo.field and bar.field';
         $a   = $tokenizer->bracketExplode($str, array(' \&\& ', ' AND '), '(', ')');
-        $this->assertEqual($a, array('foo.field', 'bar.field'));
+        $this->assertEquals(array('foo.field', 'bar.field'), $a);
 
         // test the JOIN splitter as used in Doctrine_Query_From::parse()
         $str = 'foo.field join bar.field';
         $a   = $tokenizer->bracketExplode($str, 'JOIN');
-        $this->assertEqual($a, array('foo.field', 'bar.field'));
+        $this->assertEquals(array('foo.field', 'bar.field'), $a);
 
         // test that table names including the split string are unaffected
         $str = 'foojointable.field join bar.field';
         $a   = $tokenizer->bracketExplode($str, 'JOIN');
-        $this->assertEqual($a, array('foojointable.field', 'bar.field'));
+        $this->assertEquals(array('foojointable.field', 'bar.field'), $a);
     }
 
-    public function testQuoteExplodedShouldQuoteArray()
+    public function testQuoteExplodedShouldQuoteArray(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
         $term      = $tokenizer->quoteExplode('test', array("'test'", 'test2'));
-        $this->assertEqual($term[0], 'test');
+        $this->assertEquals('test', $term[0]);
     }
 }

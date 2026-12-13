@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Base_TestCase
+ * Doctrine_BaseTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,9 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Base_TestCase extends Doctrine_UnitTestCase
+class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
 {
-    public function testAggressiveModelLoading()
+    public function testAggressiveModelLoading(): void
     {
         $path = realpath('ModelLoadingTest/Aggressive');
 
@@ -48,11 +48,10 @@ class Doctrine_Base_TestCase extends Doctrine_UnitTestCase
 
         $filteredModels = Doctrine_Core::filterInvalidModels($models);
 
-        // Make sure filterInvalidModels filters out base abstract classes
-        $this->assertTrue(! isset($models['BaseAggressiveModelLoadingUser']));
+        $this->assertArrayNotHasKey('BaseAggressiveModelLoadingUser', $filteredModels);
     }
 
-    public function testConservativeModelLoading()
+    public function testConservativeModelLoading(): void
     {
         $path = realpath('ModelLoadingTest/Conservative');
 
@@ -64,8 +63,13 @@ class Doctrine_Base_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(! class_exists('BaseConservativeModelLoadingUser', false));
     }
 
-    public function testAllModelsAvailable()
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testAllModelsAvailable(): void
     {
+        Doctrine_Core::loadModels(__DIR__ . '/ModelLoadingTest/Aggressive', Doctrine_Core::MODEL_LOADING_AGGRESSIVE);
+        Doctrine_Core::loadModels(__DIR__ . '/ModelLoadingTest/Conservative', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
+
         // Ensure models were loaded
         $this->assertTrue(class_exists('AggressiveModelLoadingUser'));
         $this->assertTrue(class_exists('AggressiveModelLoadingProfile'));
@@ -78,8 +82,16 @@ class Doctrine_Base_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(class_exists('BaseConservativeModelLoadingUser', true));
     }
 
-    public function testModelLoadingCacheInformation()
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testModelLoadingCacheInformation(): void
     {
+        Doctrine_Core::loadModels(__DIR__ . '/ModelLoadingTest/Aggressive', Doctrine_Core::MODEL_LOADING_AGGRESSIVE);
+        Doctrine_Core::loadModels(__DIR__ . '/ModelLoadingTest/Conservative', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
+
+        // Conservative loading only registers class names until first use.
+        class_exists('ConservativeModelLoadingProfile');
+        class_exists('ConservativeModelLoadingContact');
         $models = Doctrine_Core::getLoadedModels();
 
         $this->assertTrue(in_array('AggressiveModelLoadingUser', $models));
@@ -92,7 +104,7 @@ class Doctrine_Base_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(file_exists($modelFiles['ConservativeModelLoadingContact']));
     }
 
-    public function testGetConnectionByTableName()
+    public function testGetConnectionByTableName(): void
     {
         $connectionBefore = Doctrine_Core::getConnectionByTableName('tag');
 
@@ -101,12 +113,12 @@ class Doctrine_Base_TestCase extends Doctrine_UnitTestCase
 
         $connectionAfter = Doctrine_Core::getConnectionByTableName('tag');
 
-        $this->assertEqual($connectionAfter->getName(), 'test_memory');
+        $this->assertEquals('test_memory', $connectionAfter->getName());
 
         Doctrine_Manager::getInstance()->bindComponent('Tag', $connectionBefore->getName());
 
         $connectionAfter = Doctrine_Core::getConnectionByTableName('tag');
 
-        $this->assertEqual($connectionBefore->getName(), $connectionAfter->getName());
+        $this->assertEquals($connectionBefore->getName(), $connectionAfter->getName());
     }
 }

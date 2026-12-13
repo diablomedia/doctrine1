@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1326_TestCase
+ * Doctrine_Ticket_1326TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1326_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
 {
     public function createTestData()
     {
@@ -43,22 +44,22 @@ class Doctrine_Ticket_1326_TestCase extends Doctrine_UnitTestCase
         $user2->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $this->createTestData();
         Doctrine_Query::create()->delete()->from('User')->execute();
 
         $this->createTestData();
-        $this->assertEqual(Doctrine_Query::create()->from('User')->count(), 2);
+        $this->assertEquals(2, Doctrine_Query::create()->from('User')->count());
 
         $nbDeleted = Doctrine_Query::create()->delete()->from('User')->execute();
-        $this->assertEqual($nbDeleted, 2);
-        $this->assertEqual(Doctrine_Query::create()->from('User')->count(), 0);
+        $this->assertEquals(2, $nbDeleted);
+        $this->assertEquals(0, Doctrine_Query::create()->from('User')->count());
 
         $this->createTestData();
-        $this->assertEqual(Doctrine_Query::create()->from('User')->count(), 2);
+        $this->assertEquals(2, Doctrine_Query::create()->from('User')->count());
 
         $nbDeleted = Doctrine_Query::create()->delete()->from('User')->where('loginname = ?', array('foo2'))->execute();
-        $this->assertEqual($nbDeleted, 1);
+        $this->assertEquals(1, $nbDeleted);
     }
 }

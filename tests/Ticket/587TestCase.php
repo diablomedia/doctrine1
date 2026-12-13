@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Doctrine_Ticket_587_TestCase
+ * Doctrine_Ticket_587TestCase
  *
  * @package     Doctrine
  * @author      David Brewer <dbrewer@secondstory.com>
@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -24,7 +25,7 @@ class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
         parent::prepareData();
     }
 
-    public function testInit()
+    private function createBookmarksData(): void
     {
         $user         = new BookmarkUser();
         $user['name'] = 'Anonymous';
@@ -34,8 +35,13 @@ class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
         $pages[0]['name'] = 'Yahoo';
         $pages[0]['url']  = 'http://www.yahoo.com';
         $pages->save();
+    }
 
-        $this->assertEqual(count($pages), 1);
+    public function testInit(): void
+    {
+        $this->createBookmarksData();
+
+        $this->assertCount(1, $this->conn->query('FROM Page'));
     }
 
     /**
@@ -48,8 +54,9 @@ class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
      * This makes the $record->exists() method return false, which prevents
      * the record from being deleted among other things.
      */
-    public function testIdentityMapAndRecordStatus()
+    public function testIdentityMapAndRecordStatus(): void
     {
+        $this->createBookmarksData();
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->query(
             'SELECT * FROM BookmarkUser u WHERE u.name=?',
@@ -69,7 +76,7 @@ class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
         $bookmarks = Doctrine_Manager::connection()->query(
             'SELECT * FROM Bookmark b'
         );
-        $this->assertEqual(count($bookmarks), 1);
+        $this->assertCount(1, $bookmarks);
 
         // verify that they all exist
         foreach ($bookmarks as $bookmark) {
@@ -83,7 +90,7 @@ class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
         $bookmarks = Doctrine_Query::create()->query(
             'SELECT * FROM Bookmark'
         );
-        $this->assertEqual(count($bookmarks), 0);
+        $this->assertCount(0, $bookmarks);
 
         // now recreate bookmarks and verify they exist:
         foreach ($pages as $page) {
@@ -97,7 +104,7 @@ class Doctrine_Ticket_587_TestCase extends Doctrine_UnitTestCase
         $bookmarks = Doctrine_Manager::connection()->query(
             'SELECT * FROM Bookmark b'
         );
-        $this->assertEqual(count($bookmarks), 1);
+        $this->assertCount(1, $bookmarks);
 
         // verify that they all exist
         foreach ($bookmarks as $bookmark) {

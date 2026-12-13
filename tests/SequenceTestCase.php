@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Sequence_TestCase
+ * Doctrine_SequenceTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,15 +30,19 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Sequence_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('sequence')]
+class Doctrine_SequenceTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'sequence';
+
     public function prepareData()
     {
     }
     public function prepareTables()
     {
     }
-    public function testSequencesAreSupportedForRecords()
+    public function testSequencesAreSupportedForRecords(): void
     {
         $this->adapter->forceLastInsertIdFail();
         $r       = new CustomSequenceRecord;
@@ -47,21 +51,22 @@ class Doctrine_Sequence_TestCase extends Doctrine_UnitTestCase
 
         /**
         // the last profiled event is transaction commit
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
+        $this->assertEquals($this->adapter->pop(), 'COMMIT');
         // query execution
 
-        $this->assertEqual($this->adapter->pop(), 'INSERT INTO custom_sequence_record (name, id) VALUES (?, ?)');
+        $this->assertEquals($this->adapter->pop(), 'INSERT INTO custom_sequence_record (name, id) VALUES (?, ?)');
         // query prepare
-        $this->assertEqual($this->adapter->pop(), 'INSERT INTO custom_sequence_record (name, id) VALUES (?, ?)');
+        $this->assertEquals($this->adapter->pop(), 'INSERT INTO custom_sequence_record (name, id) VALUES (?, ?)');
 
         // sequence generation (first fails)
-        $this->assertEqual($this->adapter->pop(), 'INSERT INTO custom_seq_seq (id) VALUES (1)');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE custom_seq_seq (id INTEGER PRIMARY KEY DEFAULT 0 NOT NULL)');
-        $this->assertEqual($this->adapter->pop(), 'INSERT INTO custom_seq_seq (id) VALUES (NULL)');
+        $this->assertEquals($this->adapter->pop(), 'INSERT INTO custom_seq_seq (id) VALUES (1)');
+        $this->assertEquals($this->adapter->pop(), 'CREATE TABLE custom_seq_seq (id INTEGER PRIMARY KEY DEFAULT 0 NOT NULL)');
+        $this->assertEquals($this->adapter->pop(), 'INSERT INTO custom_seq_seq (id) VALUES (NULL)');
 
         // transaction begin
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE custom_sequence_record (id INTEGER, name VARCHAR(2147483647), PRIMARY KEY(id))');
+        $this->assertEquals($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals($this->adapter->pop(), 'CREATE TABLE custom_sequence_record (id INTEGER, name VARCHAR(2147483647), PRIMARY KEY(id))');
         */
+        $this->assertTrue($r->exists());
     }
 }

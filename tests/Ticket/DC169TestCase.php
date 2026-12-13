@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC169_TestCase
+ * Doctrine_Ticket_DC169TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC169_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC169TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_DC169_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $user                = new Ticket_DC169_User();
         $user->username      = 'jwage';
@@ -51,7 +52,7 @@ class Doctrine_Ticket_DC169_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(strtotime($user->created_at) > 0);
         $this->assertTrue(strtotime($user->updated_at) > 0);
         $this->assertTrue($user->Profile->id > 0);
-        $this->assertEqual($user->id, $user->Profile->user_id);
+        $this->assertEquals($user->id, $user->Profile->user_id);
 
         $oldDate = $user->updated_at;
 

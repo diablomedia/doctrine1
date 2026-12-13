@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1280_TestCase
+ * Doctrine_Ticket_1280TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1280_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1280TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -40,7 +41,7 @@ class Doctrine_Ticket_1280_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $group       = new Ticket_1280_Group();
         $group->name = 'Core Dev';
@@ -51,18 +52,12 @@ class Doctrine_Ticket_1280_TestCase extends Doctrine_UnitTestCase
         $user->name  = 'jwage';
         $user->save();
 
-        $this->assertEqual($user->group_id, $group->id);
+        $this->assertEquals($user->group_id, $group->id);
 
-        try {
-            $user->Group = null;
-            $user->save();
+        $user->Group = null;
+        $user->save();
 
-            $this->assertEqual($user->group_id, null);
-
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertEquals(null, $user->group_id);
     }
 }
 

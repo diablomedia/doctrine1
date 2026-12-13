@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_CustomPrimaryKey_TestCase
+ * Doctrine_CustomPrimaryKeyTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_CustomPrimaryKey_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('unsorted')]
+class Doctrine_CustomPrimaryKeyTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -43,20 +44,20 @@ class Doctrine_CustomPrimaryKey_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testOperations()
+    public function testOperations(): void
     {
         $c = new CustomPK();
-        $this->assertTrue($c instanceof Doctrine_Record);
+        $this->assertInstanceOf(Doctrine_Record::class, $c);
 
         $c->name = 'custom pk test';
-        $this->assertEqual($c->identifier(), array());
+        $this->assertEquals(array(), $c->identifier());
 
         $c->save();
-        $this->assertEqual($c->identifier(), array('uid' => 1));
+        $this->assertEquals(array('uid' => 1), $c->identifier());
         $this->connection->clear();
 
         $c = $this->connection->getTable('CustomPK')->find(1);
 
-        $this->assertEqual($c->identifier(), array('uid' => 1));
+        $this->assertEquals(array('uid' => 1), $c->identifier());
     }
 }

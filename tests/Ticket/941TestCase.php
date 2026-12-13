@@ -3,7 +3,8 @@
 /**
  * @author Donald Ball
  */
-class Doctrine_Ticket_941_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -58,64 +59,64 @@ class Doctrine_Ticket_941_TestCase extends Doctrine_UnitTestCase
         $varval->save();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $query = new Doctrine_Query();
         $query = $query->from('Site s LEFT JOIN s.Variables v LEFT JOIN v.Values vv WITH vv.site_id = s.site_id');
 
         $sites = $query->execute();
 
-        $this->assertEqual('site1', $sites[0]->site_domain);
-        $this->assertEqual(2, count($sites));
+        $this->assertEquals('site1', $sites[0]->site_domain);
+        $this->assertCount(2, $sites);
 
         // this is important for the understanding of the behavior
-        $this->assertIdentical($sites[0]->Variables[0], $sites[1]->Variables[0]);
-        $this->assertIdentical($sites[0]->Variables[1], $sites[1]->Variables[1]);
-        $this->assertEqual(2, count($sites[0]->Variables[0]->Values));
-        $this->assertEqual(2, count($sites[1]->Variables[0]->Values));
-        $this->assertEqual(2, count($sites[0]->Variables[1]->Values));
-        $this->assertEqual(2, count($sites[1]->Variables[1]->Values));
+        $this->assertSame($sites[0]->Variables[0], $sites[1]->Variables[0]);
+        $this->assertSame($sites[0]->Variables[1], $sites[1]->Variables[1]);
+        $this->assertCount(2, $sites[0]->Variables[0]->Values);
+        $this->assertCount(2, $sites[1]->Variables[0]->Values);
+        $this->assertCount(2, $sites[0]->Variables[1]->Values);
+        $this->assertCount(2, $sites[1]->Variables[1]->Values);
         // Here we see that there can be only one Values on each Variable object. Hence
         // they end up with 2 objects each.
-        $this->assertEqual('val1 dom1 var1', $sites[0]->Variables[0]->Values[0]->varvalue_value);
-        $this->assertEqual('val3 dom2 var1', $sites[0]->Variables[0]->Values[1]->varvalue_value);
-        $this->assertEqual('val2 dom1 var2', $sites[0]->Variables[1]->Values[0]->varvalue_value);
-        $this->assertEqual('val4 dom2 var2', $sites[0]->Variables[1]->Values[1]->varvalue_value);
+        $this->assertEquals('val1 dom1 var1', $sites[0]->Variables[0]->Values[0]->varvalue_value);
+        $this->assertEquals('val3 dom2 var1', $sites[0]->Variables[0]->Values[1]->varvalue_value);
+        $this->assertEquals('val2 dom1 var2', $sites[0]->Variables[1]->Values[0]->varvalue_value);
+        $this->assertEquals('val4 dom2 var2', $sites[0]->Variables[1]->Values[1]->varvalue_value);
 
-        $this->assertEqual('var1', $sites[0]->Variables[0]->variable_name);
-        $this->assertEqual('var1', $sites[1]->Variables[0]->variable_name);
+        $this->assertEquals('var1', $sites[0]->Variables[0]->variable_name);
+        $this->assertEquals('var1', $sites[1]->Variables[0]->variable_name);
 
-        $this->assertEqual('var2', $sites[0]->Variables[1]->variable_name);
-        $this->assertEqual('var2', $sites[1]->Variables[1]->variable_name);
+        $this->assertEquals('var2', $sites[0]->Variables[1]->variable_name);
+        $this->assertEquals('var2', $sites[1]->Variables[1]->variable_name);
 
 
         // now array hydration
 
         $sites = $query->fetchArray();
 
-        $this->assertEqual('site1', $sites[0]['site_domain']);
-        $this->assertEqual('site2', $sites[1]['site_domain']);
-        $this->assertEqual(2, count($sites));
+        $this->assertEquals('site1', $sites[0]['site_domain']);
+        $this->assertEquals('site2', $sites[1]['site_domain']);
+        $this->assertCount(2, $sites);
 
         // this is important for the understanding of the behavior
-        $this->assertEqual(1, count($sites[0]['Variables'][0]['Values']));
-        $this->assertEqual(1, count($sites[1]['Variables'][0]['Values']));
-        $this->assertEqual(1, count($sites[0]['Variables'][1]['Values']));
-        $this->assertEqual(1, count($sites[1]['Variables'][1]['Values']));
+        $this->assertCount(1, $sites[0]['Variables'][0]['Values']);
+        $this->assertCount(1, $sites[1]['Variables'][0]['Values']);
+        $this->assertCount(1, $sites[0]['Variables'][1]['Values']);
+        $this->assertCount(1, $sites[1]['Variables'][1]['Values']);
         // Here we see that the Values collection of the *same* Variable object can have
         // different contents when hydrating arrays
-        $this->assertEqual('val1 dom1 var1', $sites[0]['Variables'][0]['Values'][0]['varvalue_value']);
-        $this->assertEqual('val3 dom2 var1', $sites[1]['Variables'][0]['Values'][0]['varvalue_value']);
+        $this->assertEquals('val1 dom1 var1', $sites[0]['Variables'][0]['Values'][0]['varvalue_value']);
+        $this->assertEquals('val3 dom2 var1', $sites[1]['Variables'][0]['Values'][0]['varvalue_value']);
         // Here we see that the Values collection of the *same* Variable object can have
         // different contents when hydrating arrays
-        $this->assertEqual('val2 dom1 var2', $sites[0]['Variables'][1]['Values'][0]['varvalue_value']);
-        $this->assertEqual('val4 dom2 var2', $sites[1]['Variables'][1]['Values'][0]['varvalue_value']);
+        $this->assertEquals('val2 dom1 var2', $sites[0]['Variables'][1]['Values'][0]['varvalue_value']);
+        $this->assertEquals('val4 dom2 var2', $sites[1]['Variables'][1]['Values'][0]['varvalue_value']);
 
-        $this->assertEqual('var1', $sites[0]['Variables'][0]['variable_name']);
-        $this->assertEqual('var1', $sites[1]['Variables'][0]['variable_name']);
+        $this->assertEquals('var1', $sites[0]['Variables'][0]['variable_name']);
+        $this->assertEquals('var1', $sites[1]['Variables'][0]['variable_name']);
 
-        $this->assertEqual('var2', $sites[0]['Variables'][1]['variable_name']);
-        $this->assertEqual('var2', $sites[1]['Variables'][1]['variable_name']);
+        $this->assertEquals('var2', $sites[0]['Variables'][1]['variable_name']);
+        $this->assertEquals('var2', $sites[1]['Variables'][1]['variable_name']);
     }
 }
 

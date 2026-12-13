@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1206_TestCase
+ * Doctrine_Ticket_1206TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1206_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1206TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,10 +40,10 @@ class Doctrine_Ticket_1206_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
-        $this->assertEqual(Doctrine_Core::getTable('Ticket_1206_BlogPost')->getTableName(), 'prefix_ticket_1206__blog_post');
-        $this->assertEqual(Doctrine_Core::getTable('Ticket_1206_BlogPostTranslation')->getTableName(), 'prefix_ticket_1206__blog_post_translation');
+        $this->assertEquals('prefix_ticket_1206__blog_post', Doctrine_Core::getTable('Ticket_1206_BlogPost')->getTableName());
+        $this->assertEquals('prefix_ticket_1206__blog_post_translation', Doctrine_Core::getTable('Ticket_1206_BlogPostTranslation')->getTableName());
         Doctrine_Manager::connection()->setAttribute(Doctrine_Core::ATTR_TBLNAME_FORMAT, '%s');
     }
 }

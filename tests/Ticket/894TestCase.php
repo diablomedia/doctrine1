@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_894_TestCase
+ * Doctrine_Ticket_894TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_894_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_894TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -45,15 +46,15 @@ class Doctrine_Ticket_894_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $beginNumber = 1;
         $endNumber   = 3;
         $query       = Doctrine_Query::create()
                 ->from('T894_Day d')
                 ->where('d.number BETWEEN ? AND ?', array($beginNumber, $endNumber));
-        $this->assertEqual(' FROM T894_Day d WHERE d.number BETWEEN ? AND ?', $query->getDql());
-        $this->assertTrue(strstr($query->getSqlQuery(), 'BETWEEN ? AND ?'));
+        $this->assertEquals(' FROM T894_Day d WHERE d.number BETWEEN ? AND ?', $query->getDql());
+        $this->assertStringContainsString('BETWEEN ? AND ?', $query->getSqlQuery());
     }
 }
 

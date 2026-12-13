@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC217_TestCase
+ * Doctrine_Ticket_DC217TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC217_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC217TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,12 +39,13 @@ class Doctrine_Ticket_DC217_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $o       = new Ticket_DC217_Industry();
         $o->name = 'test';
         //$o->parent_id = null;
         $o->save();
+        $this->assertTrue($o->exists());
     }
 }
 

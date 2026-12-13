@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_Sqlite_TestCase
+ * Doctrine_Export_SqliteTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,21 +30,33 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_SqliteTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateDatabaseDoesNotExecuteSqlAndCreatesSqliteFile()
-    {
-        $this->export->createDatabase('sqlite.db');
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'export';
 
-        $this->assertTrue(file_exists('sqlite.db'));
-    }
-    public function testDropDatabaseDoesNotExecuteSqlAndDeletesSqliteFile()
+    public function testCreateDatabaseDoesNotExecuteSqlAndCreatesSqliteFile(): void
     {
-        $this->export->dropDatabase('sqlite.db');
-
-        $this->assertFalse(file_exists('sqlite.db'));
+        $path = sys_get_temp_dir() . '/doctrine-' . bin2hex(random_bytes(8)) . '.db';
+        try {
+            $this->export->createDatabase($path);
+            $this->assertFileExists($path);
+            $this->assertCount(0, $this->adapter->getAll());
+        } finally {
+            if (file_exists($path)) {
+                unlink($path);
+            }
+        }
     }
-    public function testCreateTableSupportsAutoincPks()
+    public function testDropDatabaseDoesNotExecuteSqlAndDeletesSqliteFile(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'doctrine');
+        $this->export->dropDatabase($path);
+        $this->assertFileDoesNotExist($path);
+        $this->assertCount(0, $this->adapter->getAll());
+    }
+    public function testCreateTableSupportsAutoincPks(): void
     {
         $name = 'mytable';
 
@@ -52,9 +64,9 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id INTEGER PRIMARY KEY AUTOINCREMENT)');
+        $this->assertEquals('CREATE TABLE mytable (id INTEGER PRIMARY KEY AUTOINCREMENT)', $this->adapter->pop());
     }
-    public function testCreateTableSupportsDefaultAttribute()
+    public function testCreateTableSupportsDefaultAttribute(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10, 'default' => 'def'),
@@ -64,9 +76,9 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10) DEFAULT \'def\', type INTEGER DEFAULT 12, PRIMARY KEY(name, type))');
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10) DEFAULT \'def\', type INTEGER DEFAULT 12, PRIMARY KEY(name, type))', $this->adapter->pop());
     }
-    public function testCreateTableSupportsMultiplePks()
+    public function testCreateTableSupportsMultiplePks(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10),
@@ -75,9 +87,9 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10), type INTEGER, PRIMARY KEY(name, type))');
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10), type INTEGER, PRIMARY KEY(name, type))', $this->adapter->pop());
     }
-    public function testCreateTableSupportsIndexes()
+    public function testCreateTableSupportsIndexes(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true, 'unique' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -91,13 +103,13 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
 
         //this was the old line, but it looks like the table is created first
         //and then the index so i replaced it with the ones below
-        //$this->assertEqual($var, 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id, name))');
+        //$this->assertEquals($var, 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id, name))');
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE INDEX myindex_idx ON sometable (id, name)');
+        $this->assertEquals('CREATE INDEX myindex_idx ON sometable (id, name)', $this->adapter->pop());
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4))');
+        $this->assertEquals('CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4))', $this->adapter->pop());
     }
-    public function testIdentifierQuoting()
+    public function testIdentifierQuoting(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -113,15 +125,15 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
 
         //this was the old line, but it looks like the table is created first
         //and then the index so i replaced it with the ones below
-        //$this->assertEqual($var, 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id, name))');
+        //$this->assertEquals($var, 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id, name))');
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE INDEX "myindex_idx" ON "sometable" ("id", "name")');
+        $this->assertEquals('CREATE INDEX "myindex_idx" ON "sometable" ("id", "name")', $this->adapter->pop());
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE "sometable" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(4))');
+        $this->assertEquals('CREATE TABLE "sometable" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(4))', $this->adapter->pop());
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
-    public function testQuoteMultiplePks()
+    public function testQuoteMultiplePks(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -132,23 +144,19 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE "mytable" ("name" CHAR(10), "type" INTEGER, PRIMARY KEY("name", "type"))');
+        $this->assertEquals('CREATE TABLE "mytable" ("name" CHAR(10), "type" INTEGER, PRIMARY KEY("name", "type"))', $this->adapter->pop());
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
-    public function testUnknownIndexSortingAttributeThrowsException()
+    public function testUnknownIndexSortingAttributeThrowsException(): void
     {
         $fields = array('id'   => array('sorting' => 'ASC'),
                         'name' => array('sorting' => 'unknown'));
 
-        try {
-            $this->export->getIndexFieldDeclarationList($fields);
-            $this->fail();
-        } catch (Doctrine_Export_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->getIndexFieldDeclarationList($fields);
     }
-    public function testCreateTableSupportsIndexesWithCustomSorting()
+    public function testCreateTableSupportsIndexesWithCustomSorting(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true, 'unique' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -166,11 +174,11 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable('sometable', $fields, $options);
 
         //removed this assertion and inserted the two below
-//        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id ASC, name DESC))');
+//        $this->assertEquals($this->adapter->pop(), 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id ASC, name DESC))');
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE INDEX myindex_idx ON sometable (id ASC, name DESC)');
+        $this->assertEquals('CREATE INDEX myindex_idx ON sometable (id ASC, name DESC)', $this->adapter->pop());
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4))');
+        $this->assertEquals('CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4))', $this->adapter->pop());
     }
 
     /**
@@ -178,10 +186,10 @@ class Doctrine_Export_Sqlite_TestCase extends Doctrine_UnitTestCase
     {
         $r = new ForeignKeyTest;
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TRIGGER doctrine_foreign_key_test_cscd_delete AFTER DELETE ON foreign_key_test BEGIN DELETE FROM foreign_key_test WHERE parent_id = old.id;END;');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE foreign_key_test (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(2147483647), code INTEGER, content VARCHAR(4000), parent_id INTEGER)');
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals($this->adapter->pop(), 'COMMIT');
+        $this->assertEquals($this->adapter->pop(), 'CREATE TRIGGER doctrine_foreign_key_test_cscd_delete AFTER DELETE ON foreign_key_test BEGIN DELETE FROM foreign_key_test WHERE parent_id = old.id;END;');
+        $this->assertEquals($this->adapter->pop(), 'CREATE TABLE foreign_key_test (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(2147483647), code INTEGER, content VARCHAR(4000), parent_id INTEGER)');
+        $this->assertEquals($this->adapter->pop(), 'BEGIN TRANSACTION');
     }
     */
 }

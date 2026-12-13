@@ -1,7 +1,12 @@
 <?php
 
-class Doctrine_Validator_ForeignKeys_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('validators')]
+class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareData()
+    {
+    }
+
     public function prepareTables()
     {
         $this->tables = array('TestPerson', 'TestAddress');
@@ -9,7 +14,7 @@ class Doctrine_Validator_ForeignKeys_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testForeignKeyIsValidIfLocalRelationIsSet()
+    public function testForeignKeyIsValidIfLocalRelationIsSet(): void
     {
         $person  = new TestPerson();
         $address = new TestAddress();
@@ -19,10 +24,10 @@ class Doctrine_Validator_ForeignKeys_TestCase extends Doctrine_UnitTestCase
         $table  = $address->getTable();
         $errors = $table->validateField('person_id', $address->person_id, $address);
 
-        $this->assertEqual(0, $errors->count());
+        $this->assertEquals(0, $errors->count());
     }
 
-    public function testForeignKeyIsValidIfForeignRelationIsSet()
+    public function testForeignKeyIsValidIfForeignRelationIsSet(): void
     {
         $person               = new TestPerson();
         $person->Addresses[0] = new TestAddress();
@@ -31,10 +36,10 @@ class Doctrine_Validator_ForeignKeys_TestCase extends Doctrine_UnitTestCase
         $table   = $address->getTable();
         $errors  = $table->validateField('person_id', $address->person_id, $address);
 
-        $this->assertEqual(0, $errors->count());
+        $this->assertEquals(0, $errors->count());
     }
 
-    public function testSynchronizedForeignKeyIsValidIfLocalRelationIsSet()
+    public function testSynchronizedForeignKeyIsValidIfLocalRelationIsSet(): void
     {
         $person = new TestPerson();
         $person->synchronizeWithArray(array('Addresses' => array(array())));
@@ -43,17 +48,17 @@ class Doctrine_Validator_ForeignKeys_TestCase extends Doctrine_UnitTestCase
         $table   = $address->getTable();
 
         $errors = $table->validateField('person_id', $address->person_id, $address);
-        $this->assertEqual(0, $errors->count());
+        $this->assertEquals(0, $errors->count());
     }
 
-    public function testSynchronizedForeignKeyIsValidIfForeignRelationIsSet()
+    public function testSynchronizedForeignKeyIsValidIfForeignRelationIsSet(): void
     {
         $address = new TestAddress();
         $address->synchronizeWithArray(array('Person' => array()));
 
         $table  = $address->getTable();
         $errors = $table->validateField('person_id', $address->person_id, $address);
-        $this->assertEqual(0, $errors->count());
+        $this->assertEquals(0, $errors->count());
     }
 }
 

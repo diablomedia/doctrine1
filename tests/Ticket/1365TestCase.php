@@ -21,7 +21,7 @@
  */
 
 /**
- * Doctrine_Ticket_1365_TestCase
+ * Doctrine_Ticket_1365TestCase
  *
  * @package     Doctrine
  * @author      David Stendardi <david.stendardi@adenclassifieds.com>
@@ -30,15 +30,22 @@
  * @since       0.10.4
  * @version     $Revision$
  */
-class Doctrine_Ticket_1365_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
 {
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mysql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
 
         $this->conn->setCharset('utf8');
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, true);
+    }
+
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
     }
 
     public function prepareData()
@@ -55,7 +62,7 @@ class Doctrine_Ticket_1365_TestCase extends Doctrine_UnitTestCase
         parent :: prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q = Doctrine_Query::create()
             ->select('s.*, phs.*')
@@ -63,12 +70,12 @@ class Doctrine_Ticket_1365_TestCase extends Doctrine_UnitTestCase
             ->leftJoin('s.T1365_PersonHasSkill phs')
             ->where('phs.value0 > phs.value1');
 
-        $this->assertEqual(
-            $q->getSqlQuery(),
+        $this->assertEquals(
             'SELECT l.id AS l__id, l.name AS l__name, ' .
             'l2.id AS l2__id, l2.fk_person_id AS l2__fk_person_id, l2.fk_skill_id AS l2__fk_skill_id, l2.value0 AS l2__value0, l2.value1 AS l2__value1 ' .
             'FROM la__skill l LEFT JOIN la__person_has_skill l2 ON l.id = l2.fk_skill_id ' .
-            'WHERE (l2.value0 > l2.value1)'
+            'WHERE (l2.value0 > l2.value1)',
+            $q->getSqlQuery()
         );
     }
 }

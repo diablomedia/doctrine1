@@ -30,20 +30,24 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_PgsqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateDatabaseExecutesSql()
+    protected const MOCK_DRIVER = 'Pgsql';
+    protected const MODULE = 'export';
+
+    public function testCreateDatabaseExecutesSql(): void
     {
         $this->export->createDatabase('db');
-        $this->assertEqual($this->adapter->pop(), 'CREATE DATABASE db');
+        $this->assertEquals('CREATE DATABASE db', $this->adapter->pop());
     }
-    public function testDropDatabaseExecutesSql()
+    public function testDropDatabaseExecutesSql(): void
     {
         $this->export->dropDatabase('db');
 
-        $this->assertEqual($this->adapter->pop(), 'DROP DATABASE db');
+        $this->assertEquals('DROP DATABASE db', $this->adapter->pop());
     }
-    public function testCreateTableSupportsAutoincPks()
+    public function testCreateTableSupportsAutoincPks(): void
     {
         $name = 'mytable';
 
@@ -52,9 +56,9 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id SERIAL, PRIMARY KEY(id))');
+        $this->assertEquals('CREATE TABLE mytable (id SERIAL, PRIMARY KEY(id))', $this->adapter->pop());
     }
-    public function testQuoteAutoincPks()
+    public function testQuoteAutoincPks(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -65,7 +69,7 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE "mytable" ("id" SERIAL, PRIMARY KEY("id"))');
+        $this->assertEquals('CREATE TABLE "mytable" ("id" SERIAL, PRIMARY KEY("id"))', $this->adapter->pop());
 
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10),
@@ -74,11 +78,11 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE "mytable" ("name" CHAR(10), "type" INT, PRIMARY KEY("name", "type"))');
+        $this->assertEquals('CREATE TABLE "mytable" ("name" CHAR(10), "type" INT, PRIMARY KEY("name", "type"))', $this->adapter->pop());
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
-    public function testForeignKeyIdentifierQuoting()
+    public function testForeignKeyIdentifierQuoting(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -95,12 +99,12 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql($name, $fields, $options);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE "mytable" ("id" BOOLEAN, "foreignKey" INT)');
-        $this->assertEqual($sql[1], 'ALTER TABLE "mytable" ADD FOREIGN KEY ("foreignKey") REFERENCES "sometable"("id") NOT DEFERRABLE INITIALLY IMMEDIATE');
+        $this->assertEquals('CREATE TABLE "mytable" ("id" BOOLEAN, "foreignKey" INT)', $sql[0]);
+        $this->assertEquals('ALTER TABLE "mytable" ADD FOREIGN KEY ("foreignKey") REFERENCES "sometable"("id") NOT DEFERRABLE INITIALLY IMMEDIATE', $sql[1]);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
-    public function testCreateTableSupportsDefaultAttribute()
+    public function testCreateTableSupportsDefaultAttribute(): void
     {
         $name   = 'mytable';
         $fields = array('name'       => array('type' => 'char', 'length' => 10, 'default' => 'def'),
@@ -112,9 +116,9 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), "CREATE TABLE mytable (name CHAR(10) DEFAULT 'def', type INT DEFAULT 12, is_active BOOLEAN DEFAULT 'false', is_admin BOOLEAN DEFAULT 'true', PRIMARY KEY(name, type))");
+        $this->assertEquals("CREATE TABLE mytable (name CHAR(10) DEFAULT 'def', type INT DEFAULT 12, is_active BOOLEAN DEFAULT 'false', is_admin BOOLEAN DEFAULT 'true', PRIMARY KEY(name, type))", $this->adapter->pop());
     }
-    public function testCreateTableSupportsMultiplePks()
+    public function testCreateTableSupportsMultiplePks(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10),
@@ -123,14 +127,14 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10), type INT, PRIMARY KEY(name, type))');
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10), type INT, PRIMARY KEY(name, type))', $this->adapter->pop());
     }
-    public function testExportSql()
+    public function testExportSql(): void
     {
         $sql = $this->export->exportClassesSql(array('FooRecord', 'FooReferenceRecord', 'FooLocallyOwned', 'FooForeignlyOwned', 'FooForeignlyOwnedWithPK', 'FooBarRecord', 'BarRecord'));
         //dirname(__FILE__) . DIRECTORY_SEPARATOR . '_files');
 
-        $this->assertEqual($sql, array( 0   => 'CREATE TABLE foo_reference (foo1 BIGINT, foo2 BIGINT, PRIMARY KEY(foo1, foo2))',
+        $this->assertEquals(array( 0   => 'CREATE TABLE foo_reference (foo1 BIGINT, foo2 BIGINT, PRIMARY KEY(foo1, foo2))',
                                          1  => 'CREATE TABLE foo_locally_owned (id BIGSERIAL, name VARCHAR(200), PRIMARY KEY(id))',
                                          2  => 'CREATE TABLE foo_foreignly_owned_with_pk (id BIGSERIAL, name VARCHAR(200), PRIMARY KEY(id))',
                                          3  => 'CREATE TABLE foo_foreignly_owned (id BIGSERIAL, name VARCHAR(200), fooid BIGINT, PRIMARY KEY(id))',
@@ -141,10 +145,10 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
                                          8  => 'ALTER TABLE foo_bar_record ADD CONSTRAINT foo_bar_record_fooid_foo_id FOREIGN KEY (fooid) REFERENCES foo(id) NOT DEFERRABLE INITIALLY IMMEDIATE',
                                          9  => 'ALTER TABLE foo ADD CONSTRAINT foo_parent_id_foo_id FOREIGN KEY (parent_id) REFERENCES foo(id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE',
                                          10 => 'ALTER TABLE foo ADD CONSTRAINT foo_local_foo_foo_locally_owned_id FOREIGN KEY (local_foo) REFERENCES foo_locally_owned(id) ON DELETE RESTRICT NOT DEFERRABLE INITIALLY IMMEDIATE',
-                                         ));
+                                         ), $sql);
     }
 
-    public function testAlterTableSql()
+    public function testAlterTableSql(): void
     {
         $changes = array(
             'add'    => array('newfield' => array('type' => 'int')),
@@ -153,13 +157,13 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->alterTableSql('mytable', $changes);
 
-        $this->assertEqual($sql, array(
+        $this->assertEquals(array(
             0 => 'ALTER TABLE mytable ADD newfield INT',
             1 => 'ALTER TABLE mytable DROP oldfield'
-        ));
+        ), $sql);
     }
 
-    public function testAlterTableSqlIdentifierQuoting()
+    public function testAlterTableSqlIdentifierQuoting(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -170,9 +174,9 @@ class Doctrine_Export_Pgsql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->alterTableSql('mytable', $changes);
 
-        $this->assertEqual($sql, array(
+        $this->assertEquals(array(
             0 => 'ALTER TABLE "mytable" ADD "newfield" INT',
             1 => 'ALTER TABLE "mytable" DROP "oldfield"'
-        ));
+        ), $sql);
     }
 }

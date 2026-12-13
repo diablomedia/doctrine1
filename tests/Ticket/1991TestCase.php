@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1991_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1991TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -51,15 +52,12 @@ class Doctrine_Ticket_1991_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testHydratation()
+    public function testHydratation(): void
     {
         $q = new Doctrine_Query();
         $q->select('t.name')->from('NewTag t INDEXBY t.name');
-        try {
-            $results = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $results = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertArrayHasKey('foobar', $results);
     }
 }
 

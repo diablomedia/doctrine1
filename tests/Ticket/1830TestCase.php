@@ -1,39 +1,20 @@
 <?php
 
 
-class Doctrine_Ticket_1830_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1830TestCase extends Doctrine_UnitTestCase
 {
-    public function init()
-    {
-        Doctrine_Manager::connection('mysql://root:password@localhost/doctrine', 'Mysql');
-        $this->driverName = 'Mysql';
-        parent::init();
-        Doctrine_Manager::connection('mysql://root:password@localhost/doctrine', 'Mysql');
-        $this->prepareTables();
-        $this->prepareData();
-    }
-
-    public function run(?DoctrineTest_Reporter $reporter = null, $filter = null)
-    {
-        parent::run($reporter, $filter);
-        $this->manager->closeConnection($this->connection);
-    }
-
     public function prepareData()
     {
     }
 
     public function prepareTables()
     {
-        try {
-            $this->conn->exec('DROP TABLE ticket_1830__article_translation');
-        } catch (Doctrine_Connection_Exception $e) {
-        }
         $this->tables = array('Ticket_1830_Article');
         parent::prepareTables();
     }
 
-    public function testDuplicatedParamsInSubQuery()
+    public function testDuplicatedParamsInSubQuery(): void
     {
         $this->connection->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -53,20 +34,16 @@ class Doctrine_Ticket_1830_TestCase extends Doctrine_UnitTestCase
         $article->Translation['en']->title = 'Node5';
         $article->save($this->connection);
 
-        try {
-            $q = Doctrine_Core::getTable('Ticket_1830_Article')
-                ->createQuery('a')
-                ->select('a.*, t.*')
-                ->leftJoin('a.Translation t')
-                ->addWhere('a.id = ? OR a.id = ?', array(2, 3))
-                ->orderBy('a.id DESC')
-                ->limit(1);
-            $results = $q->execute();
-            $this->assertEqual(count($results), 1);
-            $this->assertEqual($results[0]->id, 3);
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q = Doctrine_Core::getTable('Ticket_1830_Article')
+            ->createQuery('a')
+            ->select('a.*, t.*')
+            ->leftJoin('a.Translation t')
+            ->addWhere('a.id = ? OR a.id = ?', array(2, 3))
+            ->orderBy('a.id DESC')
+            ->limit(1);
+        $results = $q->execute();
+        $this->assertCount(1, $results);
+        $this->assertEquals(3, $results[0]->id);
 
         $this->connection->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

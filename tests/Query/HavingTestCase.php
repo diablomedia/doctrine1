@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Having_TestCase
+ * Doctrine_Query_HavingTestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -30,36 +30,38 @@
  * @link        www.doctrine-project.org
  * @since       1.0
  */
-class Doctrine_Query_Having_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 {
-    public function testAggregateFunctionsInHavingReturnValidSql()
+    public function testAggregateFunctionsInHavingReturnValidSql(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.name FROM User u LEFT JOIN u.Phonenumber p HAVING COUNT(p.id) > 2');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING COUNT(p.id) > 2');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING COUNT(p.id) > 2', $q->getSqlQuery());
     }
-    public function testAggregateFunctionsInHavingReturnValidSql2()
+    public function testAggregateFunctionsInHavingReturnValidSql2(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("SELECT u.name FROM User u LEFT JOIN u.Phonenumber p HAVING MAX(u.name) = 'zYne'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING MAX(e.name) = 'zYne'");
+        $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING MAX(e.name) = 'zYne'", $q->getSqlQuery());
     }
 
-    public function testAggregateFunctionsInHavingSupportMultipleParameters()
+    public function testAggregateFunctionsInHavingSupportMultipleParameters(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("SELECT CONCAT(u.name, u.loginname) name FROM User u LEFT JOIN u.Phonenumber p HAVING name = 'xx'");
+        $this->assertStringContainsString('HAVING', $q->getSqlQuery());
     }
 
-    public function testReturnFuncIfNumeric()
+    public function testReturnFuncIfNumeric(): void
     {
         $having = new Doctrine_Query_Having(new Doctrine_Query());
         $part   = $having->load('1');
-        $this->assertEqual('1', trim($part));
+        $this->assertEquals('1', trim($part));
     }
 }

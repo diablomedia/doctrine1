@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2204_TestCase
+ * Doctrine_Ticket_2204TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2204_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2204TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,18 +39,14 @@ class Doctrine_Ticket_2204_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $model               = new Ticket_2204_Model();
         $model->test_decimal = '-123.456789';
-        try {
-            $model->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $model->save();
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $this->assertTrue($model->exists());
     }
 }
 

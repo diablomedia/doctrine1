@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_832_TestCase
+ * Doctrine_Ticket_832TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_832_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_832TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,18 +44,13 @@ class Doctrine_Ticket_832_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
-        try {
-            $user       = new Ticket_832_User();
-            $user->name = 'test';
-            $user->save();
-            $this->assertEqual($user->name, 'test');
-            $this->assertTrue($user->id > 0);
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $user       = new Ticket_832_User();
+        $user->name = 'test';
+        $user->save();
+        $this->assertEquals('test', $user->name);
+        $this->assertTrue($user->id > 0);
     }
 }
 

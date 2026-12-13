@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Cache_Xcache_TestCase
+ * Doctrine_Cache_XcacheTestCase
  *
  * @package     Doctrine
  * @subpackage  Doctrine_Cache
@@ -31,27 +31,42 @@
  * @since       1.2
  * @version     $Revision: 7490 $
  */
-class Doctrine_Cache_Xcache_TestCase extends Doctrine_Cache_Abstract_TestCase
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Cache_XcacheTestCase extends Doctrine_Cache_AbstractTestCase
 {
+    public function testExtensionRequirement(): void
+    {
+        if (!extension_loaded('xcache')) {
+            $this->expectException(Doctrine_Cache_Exception::class);
+        }
+        $this->assertInstanceOf(Doctrine_Cache_Driver::class, new Doctrine_Cache_Xcache());
+    }
+
     protected function _clearCache()
     {
+        if (!extension_loaded('xcache')) {
+            require_once __DIR__ . '/fixtures/xcache.php';
+        }
         for ($i = 0, $count = xcache_count(XC_TYPE_VAR); $i < $count; $i++) {
             xcache_clear_cache(XC_TYPE_VAR, $i);
         }
     }
 
-    protected function _isEnabled()
-    {
-        // Wow, Xcache doesn't work in CLI by design
-        if (array_key_exists('SHELL', $_ENV)) {
-            return false;
-        }
-
-        return extension_loaded('xcache');
-    }
-
     protected function _getCacheDriver()
     {
-        return new Doctrine_Cache_Xcache();
+        if (extension_loaded('xcache')) {
+            return new Doctrine_Cache_Xcache();
+        }
+
+        // Only the constructor checks for the extension. Exercise the real driver
+        // against the process-local substitute for the extension's functions.
+        return new class extends Doctrine_Cache_Xcache {
+            public function __construct()
+            {
+                Doctrine_Cache_Driver::__construct();
+            }
+        };
     }
 }

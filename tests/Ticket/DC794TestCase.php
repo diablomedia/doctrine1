@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC794_TestCase
+ * Doctrine_Ticket_DC794TestCase
  *
  * @package     Doctrine
  * @author      Enrico Stahn <mail@enricostahn.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC794_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC794TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,13 +39,13 @@ class Doctrine_Ticket_DC794_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $table = Doctrine::getTable('Ticket_DC794_Model');
 
-        $this->assertEqual($table->buildFindByWhere('IdOrigenOportunidadClienteOrId'), '(dctrn_find.idOrigenOportunidadCliente = ? OR dctrn_find.id = ?)');
-        $this->assertEqual($table->buildFindByWhere('IdAndIdOrIdOrigenOportunidadCliente'), 'dctrn_find.id = ? AND (dctrn_find.id = ? OR dctrn_find.idOrigenOportunidadCliente = ?)');
-        $this->assertEqual($table->buildFindByWhere('UsernameOrIdOrIdOrigenOportunidadCliente'), '(dctrn_find.Username = ? OR dctrn_find.id = ? OR dctrn_find.idOrigenOportunidadCliente = ?)');
+        $this->assertEquals('(dctrn_find.idOrigenOportunidadCliente = ? OR dctrn_find.id = ?)', $table->buildFindByWhere('IdOrigenOportunidadClienteOrId'));
+        $this->assertEquals('dctrn_find.id = ? AND (dctrn_find.id = ? OR dctrn_find.idOrigenOportunidadCliente = ?)', $table->buildFindByWhere('IdAndIdOrIdOrigenOportunidadCliente'));
+        $this->assertEquals('(dctrn_find.Username = ? OR dctrn_find.id = ? OR dctrn_find.idOrigenOportunidadCliente = ?)', $table->buildFindByWhere('UsernameOrIdOrIdOrigenOportunidadCliente'));
     }
 }
 

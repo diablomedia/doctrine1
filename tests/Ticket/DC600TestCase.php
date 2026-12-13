@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC600_TestCase
+ * Doctrine_Ticket_DC600TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC600TestCase extends Doctrine_UnitTestCase
 {
     protected $_cacheDriver;
     protected $_profiler;
@@ -47,7 +48,7 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         // Wipe the listener
         $this->_conn->setListener(new Doctrine_EventListener());
@@ -56,8 +57,9 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
         $this->_conn->setAttribute(Doctrine::ATTR_QUERY_CACHE, null);
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->_conn = Doctrine_Manager::connection();
 
         // Set up the DB cache (uses same connection as rest of queries)
@@ -71,13 +73,18 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
         $this->_conn->setAttribute(Doctrine::ATTR_QUERY_CACHE, $this->_cacheDriver);
     }
 
+    public function testInit(): void
+    {
+        $this->assertSame($this->_cacheDriver, $this->_conn->getAttribute(Doctrine::ATTR_QUERY_CACHE));
+    }
+
     /**
      * With query cache enabled, and using the where() conditional with an IN array
      * the query cache should add a new entry in the cache for queries that have a different parameter count
      *
      * This test tests that the placeholder and parameter count match when the input array shrinks in length
      */
-    public function testQueryCacheKeyNotModifiedForInWhereWithShrinkingArray()
+    public function testQueryCacheKeyNotModifiedForInWhereWithShrinkingArray(): void
     {
         $array = array(1, 2, 3, 4);
 
@@ -108,7 +115,7 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
                     $parameterCount   = count($event->getParams());
 
                     // If the placeholder count and parameter count don't match, test fails
-                    $this->assertEqual($placeholderCount, $parameterCount);
+                    $this->assertEquals($placeholderCount, $parameterCount);
                 }
             }
         }
@@ -120,7 +127,7 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
      *
      * This test will throw an exception because there are more bound parameters than there are placeholders
      */
-    public function testQueryCacheKeyNotModifiedForInWhereWithGrowingArray()
+    public function testQueryCacheKeyNotModifiedForInWhereWithGrowingArray(): void
     {
         $array = array(1, 2, 3, 4);
 
@@ -138,14 +145,14 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
             ->where('d.some_id IN ?', array($array));
         // This query should fetch the assembled query from the query cache (even though the paramter count is different)
         // this throws an exception in sqlite as well (whereas the shrinking array test above does not)
-        $query->execute();
+        $this->assertCount(0, $query->execute());
     }
 
     /**
      * Query cache hash should match if parameter count of all arrays is the same,
      * regardless of the parameter values
      */
-    public function testQueryCacheKeyNotModifiedWithMultipleArraySameParameterCount()
+    public function testQueryCacheKeyNotModifiedWithMultipleArraySameParameterCount(): void
     {
         $query = Doctrine_Query::create();
 
@@ -161,14 +168,14 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
             array(5, 4, 3, 2, 1)
         );
 
-        $this->assertEqual($hash, $query->calculateQueryCacheHash($array));
+        $this->assertEquals($hash, $query->calculateQueryCacheHash($array));
     }
 
     /**
      * Query cache hash should not match if parameter count of each array differs,
      * even if total parameter count remains the same
      */
-    public function testQueryCacheKeyIsModifiedWithMultipleArrayDifferentParameterCount()
+    public function testQueryCacheKeyIsModifiedWithMultipleArrayDifferentParameterCount(): void
     {
         $query = Doctrine_Query::create();
 
@@ -184,10 +191,10 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
             array(1, 2, 3, 4)
         );
 
-        $this->assertNotEqual($hash, $query->calculateQueryCacheHash($array));
+        $this->assertNotEquals($hash, $query->calculateQueryCacheHash($array));
     }
 
-    public function testQueryCacheKeyNotModifiedForInWhereWithMultipleInClausesWithGrowingArray()
+    public function testQueryCacheKeyNotModifiedForInWhereWithMultipleInClausesWithGrowingArray(): void
     {
         $array = array(1, 2, 3, 4);
 
@@ -207,7 +214,7 @@ class Doctrine_Ticket_DC600_TestCase extends Doctrine_UnitTestCase
             ->andWhere('d.id IN ?', array($array));
         // This query should fetch the assembled query from the query cache (even though the paramter count is different)
         // this throws an exception in sqlite as well (whereas the shrinking array test above does not)
-        $query->execute();
+        $this->assertCount(0, $query->execute());
     }
 }
 

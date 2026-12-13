@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_2377_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2377TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,24 +40,18 @@ class Doctrine_Ticket_2377_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSynchronize()
+    public function testSynchronize(): void
     {
-        try {
-            $author          = new Ticket_2377_Author();
-            $article         = new Ticket_2377_Article();
-            $article->Author = $author;
+        $author          = new Ticket_2377_Author();
+        $article         = new Ticket_2377_Article();
+        $article->Author = $author;
 
-            $array = $article->toArray(true);
+        $array = $article->toArray(true);
 
-            $article2 = new Ticket_2377_Article();
-            $article2->synchronizeWithArray($array);
+        $article2 = new Ticket_2377_Article();
+        $article2->synchronizeWithArray($array);
 
-            $this->assertTrue($article2->Author instanceof Ticket_2377_Author);
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertInstanceOf(Ticket_2377_Author::class, $article2->Author);
     }
 }
 

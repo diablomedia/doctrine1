@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Doctrine_Record_Inheritance_TestCase
+ * Doctrine_Record_InheritanceTestCase
  *
  * This test case demonstrates the use of inheritance involving subclasses of
  * Doctrine_Record.  This type of inheritance is heavily used in sfDoctrine,
@@ -17,7 +17,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Record_Inheritance_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_InheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -29,14 +30,20 @@ class Doctrine_Record_Inheritance_TestCase extends Doctrine_UnitTestCase
         parent::prepareData();
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $record         = new SymfonyRecord();
         $record['name'] = 'Test me';
         $record->save();
     }
 
-    public function testInstantiatingRecordWithAbstractParents()
+    public function testInit(): void
+    {
+        $this->assertCount(1, $this->conn->query('FROM SymfonyRecord'));
+    }
+
+    public function testInstantiatingRecordWithAbstractParents(): void
     {
         // load our record
         $record = Doctrine_Query::create()->query(
@@ -45,15 +52,15 @@ class Doctrine_Record_Inheritance_TestCase extends Doctrine_UnitTestCase
         )->getFirst();
 
         // did we get a record object?
-        $this->assertTrue($record instanceof SymfonyRecord);
+        $this->assertInstanceOf(SymfonyRecord::class, $record);
         $this->assertTrue($record->exists());
 
         // does it have the appropriate parentage?
-        $this->assertTrue($record instanceof PluginSymfonyRecord);
-        $this->assertTrue($record instanceof BaseSymfonyRecord);
-        $this->assertTrue($record instanceof Doctrine_Record);
+        $this->assertInstanceOf(PluginSymfonyRecord::class, $record);
+        $this->assertInstanceOf(BaseSymfonyRecord::class, $record);
+        $this->assertInstanceOf(Doctrine_Record::class, $record);
 
         // does it have the expected data?
-        $this->assertEqual($record['name'], 'Test me');
+        $this->assertEquals('Test me', $record['name']);
     }
 }

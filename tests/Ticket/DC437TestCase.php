@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC437_TestCase
+ * Doctrine_Ticket_DC437TestCase
  *
  * @package     Doctrine
  * @author      Eugene Janusov <esycat@gmail.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC437_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC437TestCase extends Doctrine_UnitTestCase
 {
     private function prepareConnections()
     {
@@ -82,7 +83,7 @@ class Doctrine_Ticket_DC437_TestCase extends Doctrine_UnitTestCase
         $r3->save($conn2);
     }
 
-    public function testConnectionQuery()
+    public function testConnectionQuery(): void
     {
         /* Let's retrieve all the records twice using different connections.
          *
@@ -101,7 +102,7 @@ class Doctrine_Ticket_DC437_TestCase extends Doctrine_UnitTestCase
         $rs1 = $conn1->query($dql);
         $rs2 = $conn2->query($dql);
 
-        $this->assertNotEqual(count($rs1), count($rs2));
+        $this->assertNotEquals(count($rs1), count($rs2));
     }
 }
 

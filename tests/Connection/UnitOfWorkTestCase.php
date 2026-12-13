@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Connection_UnitOfWork_TestCase
+ * Doctrine_Connection_UnitOfWorkTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,19 +30,19 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
+class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 {
-    public function testFlush()
+    public function testFlush(): void
     {
         $user = $this->connection->getTable('User')->find(4);
         $this->assertTrue(is_numeric($user->Phonenumber[0]->entity_id));
 
-        $user   = $this->connection->create('Email');
+        $email = $this->connection->create('Email');
         $user   = $this->connection->create('User');
-        $record = $this->connection->create('Phonenumber');
+        $user->Email = $email;
 
         $user->Email->address = 'example@drinkmore.info';
-        $this->assertTrue($user->email_id instanceof Email);
+        $this->assertInstanceOf(Email::class, $user->Email);
 
         $user->name           = 'Example user';
         $user->Group[0]->name = 'Example group 1';
@@ -54,35 +54,32 @@ class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
         $user->Phonenumber[2]->phonenumber = '123 123';
         $user->Phonenumber[3]->phonenumber = '321 2132';
 
-
-
-        $this->assertTrue($user->Phonenumber[0]->entity_id instanceof User);
-        $this->assertTrue($user->Phonenumber[2]->entity_id instanceof User);
+        $this->assertSame($user, $user->Phonenumber[0]->entity_id);
+        $this->assertSame($user, $user->Phonenumber[2]->entity_id);
 
         $this->connection->flush();
 
         $this->assertTrue(is_numeric($user->Phonenumber[0]->entity_id));
 
-        $this->assertEqual(count($user->Group), 2);
+        $this->assertCount(2, $user->Group);
         $user2 = $user;
 
         $user = $this->objTable->find($user->id);
 
-        $this->assertEqual($user->id, $user2->id);
+        $this->assertEquals($user->id, $user2->id);
 
         $this->assertTrue(is_numeric($user->id));
         $this->assertTrue(is_numeric($user->email_id));
 
         $this->assertTrue(is_numeric($user->Phonenumber[0]->entity_id));
-        $this->assertTrue($user->Phonenumber->count(), 4);
-        $this->assertEqual($user->Group->count(), 2);
-
+        $this->assertCount(4, $user->Phonenumber);
+        $this->assertEquals(2, $user->Group->count());
 
         $user = $this->objTable->find(5);
 
         $pf = $this->connection->getTable('Phonenumber');
 
-        $this->assertTrue($user->Phonenumber instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $user->Phonenumber);
         $this->assertTrue($user->Phonenumber->count() == 3);
 
         $coll = new Doctrine_Collection($pf);
@@ -94,7 +91,7 @@ class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
         unset($user);
         $user = $this->objTable->find(5);
 
-        $this->assertEqual($user->Phonenumber->count(), 0);
+        $this->assertEquals(0, $user->Phonenumber->count());
 
         // ADDING REFERENCES
 
@@ -104,42 +101,41 @@ class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
         $user->Phonenumber[1]->phonenumber = '123 123';
         $this->connection->flush();
 
-
-        $this->assertEqual($user->Phonenumber->count(), 2);
+        $this->assertEquals(2, $user->Phonenumber->count());
 
         unset($user);
         $user = $this->objTable->find(5);
-        $this->assertEqual($user->Phonenumber->count(), 2);
+        $this->assertEquals(2, $user->Phonenumber->count());
 
         $user->Phonenumber[3]->phonenumber = '123 123';
         $this->connection->flush();
 
-        $this->assertEqual($user->Phonenumber->count(), 3);
+        $this->assertEquals(3, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
-        $this->assertEqual($user->Phonenumber->count(), 3);
+        $this->assertEquals(3, $user->Phonenumber->count());
 
         // DELETING REFERENCES
 
         $user->Phonenumber->delete();
 
-        $this->assertEqual($user->Phonenumber->count(), 0);
+        $this->assertEquals(0, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
-        $this->assertEqual($user->Phonenumber->count(), 0);
+        $this->assertEquals(0, $user->Phonenumber->count());
 
         // ADDING REFERENCES WITH STRING KEYS
 
         $user->Phonenumber['home']->phonenumber = '123 123';
         $user->Phonenumber['work']->phonenumber = '444 444';
 
-        $this->assertEqual($user->Phonenumber->count(), 2);
+        $this->assertEquals(2, $user->Phonenumber->count());
         $this->connection->flush();
 
-        $this->assertEqual($user->Phonenumber->count(), 2);
+        $this->assertEquals(2, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
-        $this->assertEqual($user->Phonenumber->count(), 2);
+        $this->assertEquals(2, $user->Phonenumber->count());
 
         // REPLACING ONE-TO-MANY REFERENCE
 
@@ -149,24 +145,20 @@ class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
         $coll['home']->phonenumber = '444 444';
         $coll['work']->phonenumber = '444 444';
 
-
-
-
         $user->Phonenumber = $coll;
         $this->connection->flush();
-        $this->assertEqual($user->Phonenumber->count(), 3);
+        $this->assertEquals(3, $user->Phonenumber->count());
         $user = $this->objTable->find(5);
-        $this->assertEqual($user->Phonenumber->count(), 3);
-
+        $this->assertEquals(3, $user->Phonenumber->count());
 
         // ONE-TO-ONE REFERENCES
 
         $user->Email->address = 'drinker@drinkmore.info';
-        $this->assertTrue($user->Email instanceof Email);
+        $this->assertInstanceOf(Email::class, $user->Email);
         $this->connection->flush();
-        $this->assertTrue($user->Email instanceof Email);
+        $this->assertInstanceOf(Email::class, $user->Email);
         $user = $this->objTable->find(5);
-        $this->assertEqual($user->Email->address, 'drinker@drinkmore.info');
+        $this->assertEquals('drinker@drinkmore.info', $user->Email->address);
         $id = $user->Email->id;
 
         // REPLACING ONE-TO-ONE REFERENCES
@@ -175,25 +167,25 @@ class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
         $email->address = 'absolutist@nottodrink.com';
         $user->Email    = $email;
 
-        $this->assertTrue($user->Email instanceof Email);
-        $this->assertEqual($user->Email->address, 'absolutist@nottodrink.com');
+        $this->assertInstanceOf(Email::class, $user->Email);
+        $this->assertEquals('absolutist@nottodrink.com', $user->Email->address);
         $this->connection->flush();
         unset($user);
 
         $user = $this->objTable->find(5);
-        $this->assertTrue($user->Email instanceof Email);
-        $this->assertEqual($user->Email->address, 'absolutist@nottodrink.com');
+        $this->assertInstanceOf(Email::class, $user->Email);
+        $this->assertEquals('absolutist@nottodrink.com', $user->Email->address);
 
         $emails = $this->connection->query("FROM Email WHERE Email.id = $id");
-        //$this->assertEqual(count($emails),0);
+        //$this->assertEquals(count($emails),0);
     }
 
-    public function testTransactions()
+    public function testTransactions(): void
     {
         $this->connection->beginTransaction();
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_ACTIVE);
+        $this->assertEquals(Doctrine_Transaction::STATE_ACTIVE, $this->connection->transaction->getState());
         $this->connection->commit();
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_SLEEP);
+        $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->connection->transaction->getState());
 
         $this->connection->beginTransaction();
 
@@ -204,6 +196,6 @@ class Doctrine_Connection_UnitOfWork_TestCase extends Doctrine_UnitTestCase
         $this->connection->commit();
 
         $user = $this->objTable->find(6);
-        $this->assertEqual($user->name, 'Jack Daniels');
+        $this->assertEquals('Jack Daniels', $user->name);
     }
 }

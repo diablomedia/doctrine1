@@ -3,7 +3,8 @@
 /**
  * @author Donald Ball
  */
-class Doctrine_Ticket_966_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -37,7 +38,7 @@ class Doctrine_Ticket_966_TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function testArrayHydration()
+    public function testArrayHydration(): void
     {
         $query = Doctrine_Query::create()
       ->from('Semester s')
@@ -50,7 +51,7 @@ class Doctrine_Ticket_966_TestCase extends Doctrine_UnitTestCase
         $this->assertAllWeekdaysArePopulated($semester);
     }
 
-    public function testObjectHydration()
+    public function testObjectHydration(): void
     {
         $query = Doctrine_Query::create()
       ->from('Semester s')
@@ -70,14 +71,14 @@ class Doctrine_Ticket_966_TestCase extends Doctrine_UnitTestCase
             }
         }
         // should be only 3 weekday objects in total
-        $this->assertEqual(3, count($weekdayOids));
+        $this->assertCount(3, $weekdayOids);
 
         $queryCountBefore = $this->conn->count();
         $this->assertAllWeekdaysArePopulated($semester);
-        $this->assertEqual($queryCountBefore, $this->conn->count());
+        $this->assertEquals($queryCountBefore, $this->conn->count());
     }
 
-    public function testLazyObjectHydration()
+    public function testLazyObjectHydration(): void
     {
         // clear identity maps to make sure we're starting with a clean plate
         $this->conn->getTable('Course')->clear();
@@ -90,7 +91,7 @@ class Doctrine_Ticket_966_TestCase extends Doctrine_UnitTestCase
         $this->assertAllWeekdaysArePopulated($semester);
         // expecting 4 additional queries: 1 to fetch the courses for the only semester and
         // 1 for each weekday collection for each of the three courses.
-        $this->assertEqual($queryCountBefore + 4, $this->conn->count());
+        $this->assertEquals($queryCountBefore + 4, $this->conn->count());
     }
 
     private function assertAllWeekdaysArePopulated($semester)

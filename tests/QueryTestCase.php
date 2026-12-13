@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_TestCase
+ * Doctrine_QueryTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,33 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
 {
-    public function testWhereInSupportInDql()
+    public function testDqlUpdateWithRecordCallbacks(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
+        $this->objTable->setRecordListener(new Doctrine_Record_Listener());
+        $count = Doctrine_Query::create()->update('User u')->set('u.name', '?', 'Updated')
+            ->where('u.name = ?', 'zYne')->execute();
+        $this->assertEquals(1, $count);
+    }
+
+    public function testCachedAggregatesUseTheBoundConnection(): void
+    {
+        $this->manager->bindComponent('User', 'main');
+        $cache = new Doctrine_Cache_Array();
+        for ($i = 0; $i < 2; ++$i) {
+            $query = Doctrine_Query::create()
+                ->select('COUNT(u.id) AS total')
+                ->from('User u')
+                ->useQueryCache($cache);
+            $this->assertEquals(8, $query->fetchOne()->total);
+            $this->assertSame($this->conn, $query->getConnection());
+        }
+    }
+
+    public function testWhereInSupportInDql(): void
     {
         $q = Doctrine_Query::create()
             ->from('User u')
@@ -40,117 +64,117 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
             ->whereNotIn('u.name', array('', 'a'))
             ->addWhere('u.id NOT IN ?', array(array(4, 5, 6, 7)));
 
-        $this->assertEqual(
-            $q->getSqlQuery(),
-            'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?, ?) AND e.name NOT IN (?, ?) AND e.id NOT IN (?, ?, ?, ?) AND (e.type = 0))'
+        $this->assertEquals(
+            'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?, ?) AND e.name NOT IN (?, ?) AND e.id NOT IN (?, ?, ?, ?) AND (e.type = 0))',
+            $q->getSqlQuery()
         );
     }
 
 
-    public function testWhereInSupportInDql2()
+    public function testWhereInSupportInDql2(): void
     {
         $q = Doctrine_Query::create()
             ->from('User u')
             ->where('u.id IN ?', array(1));
 
-        $this->assertEqual(
-            $q->getSqlQuery(),
-            'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?) AND (e.type = 0))'
+        $this->assertEquals(
+            'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?) AND (e.type = 0))',
+            $q->getSqlQuery()
         );
     }
 
 
-    public function testGetQueryHookResetsTheManuallyAddedDqlParts()
+    public function testGetQueryHookResetsTheManuallyAddedDqlParts(): void
     {
         $q = new MyQuery();
 
         $q->from('User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id = 4 AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id = 4 AND (e.type = 0))', $q->getSqlQuery());
 
         // test consequent calls
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id = 4 AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id = 4 AND (e.type = 0))', $q->getSqlQuery());
     }
 
 
-    public function testParseClauseSupportsArithmeticOperators()
+    public function testParseClauseSupportsArithmeticOperators(): void
     {
         $q = new Doctrine_Query();
 
         $str = $q->parseClause('2 + 3');
 
-        $this->assertEqual($str, '2 + 3');
+        $this->assertEquals('2 + 3', $str);
 
         $str = $q->parseClause('2 + 3 - 5 * 6');
 
-        $this->assertEqual($str, '2 + 3 - 5 * 6');
+        $this->assertEquals('2 + 3 - 5 * 6', $str);
     }
-    public function testParseClauseSupportsArithmeticOperatorsWithFunctions()
+    public function testParseClauseSupportsArithmeticOperatorsWithFunctions(): void
     {
         $q = new Doctrine_Query();
 
         $str = $q->parseClause('ACOS(2) + 3');
 
-        $this->assertEqual($str, 'ACOS(2) + 3');
+        $this->assertEquals('ACOS(2) + 3', $str);
     }
 
-    public function testParseClauseSupportsArithmeticOperatorsWithParenthesis()
+    public function testParseClauseSupportsArithmeticOperatorsWithParenthesis(): void
     {
         $q = new Doctrine_Query();
 
         $str = $q->parseClause('(3 + 3)*3');
 
-        $this->assertEqual($str, '(3 + 3)*3');
+        $this->assertEquals('(3 + 3)*3', $str);
 
         $str = $q->parseClause('((3 + 3)*3 - 123) * 12 * (13 + 31)');
 
-        $this->assertEqual($str, '((3 + 3)*3 - 123) * 12 * (13 + 31)');
+        $this->assertEquals('((3 + 3)*3 - 123) * 12 * (13 + 31)', $str);
     }
 
-    public function testParseClauseSupportsArithmeticOperatorsWithParenthesisAndFunctions()
+    public function testParseClauseSupportsArithmeticOperatorsWithParenthesisAndFunctions(): void
     {
         $q = new Doctrine_Query();
 
         $str = $q->parseClause('(3 + 3)*ACOS(3)');
 
-        $this->assertEqual($str, '(3 + 3)*ACOS(3)');
+        $this->assertEquals('(3 + 3)*ACOS(3)', $str);
 
         $str = $q->parseClause('((3 + 3)*3 - 123) * ACOS(12) * (13 + 31)');
 
-        $this->assertEqual($str, '((3 + 3)*3 - 123) * ACOS(12) * (13 + 31)');
+        $this->assertEquals('((3 + 3)*3 - 123) * ACOS(12) * (13 + 31)', $str);
     }
 
-    public function testParseClauseSupportsComponentReferences()
+    public function testParseClauseSupportsComponentReferences(): void
     {
         $q = new Doctrine_Query();
         $q->from('User u')->leftJoin('u.Phonenumber p');
         $q->getSqlQuery();
         //Doctrine_Core::dump($q->getCachedForm(array('foo' => 'bar')));
-        $this->assertEqual($q->parseClause("CONCAT('u.name', u.name)"), "CONCAT('u.name', e.name)");
+        $this->assertEquals("CONCAT('u.name', e.name)", $q->parseClause("CONCAT('u.name', u.name)"));
     }
 
-    public function testCountMaintainsParams()
+    public function testCountMaintainsParams(): void
     {
         $q = new Doctrine_Query();
         $q->from('User u');
         $q->leftJoin('u.Phonenumber p');
         $q->where('u.name = ?', 'zYne');
 
-        $this->assertEqual($q->count(), $q->execute()->count());
+        $this->assertEquals($q->count(), $q->execute()->count());
     }
 
-    public function testCountWithGroupBy()
+    public function testCountWithGroupBy(): void
     {
         $q = new Doctrine_Query();
         $q->from('User u');
         $q->leftJoin('u.Phonenumber p');
         $q->groupBy('p.entity_id');
 
-        $this->assertEqual($q->count(), $q->execute()->count());
+        $this->assertEquals($q->count(), $q->execute()->count());
     }
 
     // ticket #821
-    public function testQueryCopyClone()
+    public function testQueryCopyClone(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*')->from('User u');
@@ -159,16 +183,16 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
         $data   = $query->execute();
         $query2 = $query->copy();
 
-        $this->assertTrue($sql, $query2->getSqlQuery());
+        $this->assertSame($sql, $query2->getSqlQuery());
 
         $query2->limit(0);
         $query2->offset(0);
         $query2->select('COUNT(u.id) as nb');
 
-        $this->assertTrue($query2->getSqlQuery(), 'SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)');
+        $this->assertSame('SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)', $query2->getSqlQuery());
     }
 
-    public function testNullAggregateIsSet()
+    public function testNullAggregateIsSet(): void
     {
         $user                              = new User();
         $user->name                        = 'jon';
@@ -189,22 +213,18 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(array_key_exists('summ', $users[0]));
     }
 
-    public function testQueryWithNoSelectFromRootTableThrowsException()
+    public function testQueryWithNoSelectFromRootTableThrowsException(): void
     {
-        try {
-            $users = Doctrine_Query::create()
-                        ->select('p.*')
-                        ->from('User u')
-                        ->leftJoin('u.Phonenumber p')
-                        ->execute();
-            $this->fail();
-        } catch (Doctrine_Query_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Query_Exception::class);
+        $users = Doctrine_Query::create()
+                    ->select('p.*')
+                    ->from('User u')
+                    ->leftJoin('u.Phonenumber p')
+                    ->execute();
     }
 
 
-    public function testOrQuerySupport()
+    public function testOrQuerySupport(): void
     {
         $q1 = Doctrine_Query::create()
             ->select('u.id')
@@ -219,23 +239,23 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
             ->leftJoin('u.Phonenumber p')
             ->where('u.name = ? OR u.loginname = ?');
 
-        $this->assertEqual(
-            $q1->getSqlQuery(),
+        $this->assertEquals(
             'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id ' .
-            'WHERE (e.name = ? OR e.loginname = ? AND (e.type = 0))'
+            'WHERE (e.name = ? OR e.loginname = ? AND (e.type = 0))',
+            $q1->getSqlQuery()
         );
 
         $items1 = $q1->execute(array('zYne', 'jwage'), Doctrine_Core::HYDRATE_ARRAY);
         $items2 = $q2->execute(array('zYne', 'jwage'), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($items1), count($items2));
+        $this->assertEquals(count($items1), count($items2));
 
         $q1->free();
         $q2->free();
     }
 
 
-    public function testOrQuerySupport2()
+    public function testOrQuerySupport2(): void
     {
         $q1 = Doctrine_Query::create()
             ->select('u.id')
@@ -251,23 +271,23 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
             ->leftJoin('u.Phonenumber p')
             ->where('(u.name = ? AND u.loginname = ?) OR (u.id = ?)');
 
-        $this->assertEqual(
-            $q1->getSqlQuery(),
+        $this->assertEquals(
             'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id ' .
-            'WHERE (e.name = ? AND e.loginname = ? OR e.id = ? AND (e.type = 0))'
+            'WHERE (e.name = ? AND e.loginname = ? OR e.id = ? AND (e.type = 0))',
+            $q1->getSqlQuery()
         );
 
         $items1 = $q1->execute(array('jon', 'jwage', 4), Doctrine_Core::HYDRATE_ARRAY);
         $items2 = $q2->execute(array('jon', 'jwage', 4), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($items1), count($items2));
+        $this->assertEquals(count($items1), count($items2));
 
         $q1->free();
         $q2->free();
     }
 
 
-    public function testOrQuerySupport3()
+    public function testOrQuerySupport3(): void
     {
         $q1 = Doctrine_Query::create()
             ->select('u.id')
@@ -285,22 +305,22 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
             ->leftJoin('u.Phonenumber p')
             ->where("((u.name = 'jon' AND u.loginname = 'jwage') OR (u.id = 4 OR (u.id = 5 AND u.name LIKE 'Arnold%')))");
 
-        $this->assertEqual(
-            $q1->getSqlQuery(),
+        $this->assertEquals(
             'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id ' .
-            "WHERE (e.name = 'jon' AND e.loginname = 'jwage' OR e.id = 4 OR e.id = 5 AND e.name LIKE 'Arnold%' AND (e.type = 0))"
+            "WHERE (e.name = 'jon' AND e.loginname = 'jwage' OR e.id = 4 OR e.id = 5 AND e.name LIKE 'Arnold%' AND (e.type = 0))",
+            $q1->getSqlQuery()
         );
 
         $items1 = $q1->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
         $items2 = $q2->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($items1), count($items2));
+        $this->assertEquals(count($items1), count($items2));
 
         $q1->free();
         $q2->free();
     }
 
-    public function testParseTableAliasesWithBetweenInWhereClause()
+    public function testParseTableAliasesWithBetweenInWhereClause(): void
     {
         $q1 = Doctrine_Query::create()
             ->select('u.id')
@@ -311,63 +331,63 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
 
         $expected = 'SELECT q.id AS q__id FROM query_test__user q LEFT JOIN query_test__subscription q2 ON q.subscriptionid = q2.id WHERE (CURRENT_DATE() BETWEEN q2.begin AND q2.begin AND q.id != 5)';
 
-        $this->assertEqual($q1->getSqlQuery(), $expected);
+        $this->assertEquals($expected, $q1->getSqlQuery());
     }
 
 
-    public function testQuoteAndBracketUsageAsValueInQuery()
+    public function testQuoteAndBracketUsageAsValueInQuery(): void
     {
         $q = Doctrine_Query::create()
             ->select('u.id')
             ->from('User u')
             ->where("u.name = 'John O\'Connor (West)'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name = 'John O\'Connor (West)' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'John O\'Connor (West)' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testAsAndBracketUsageAsValueInQuery()
+    public function testAsAndBracketUsageAsValueInQuery(): void
     {
         $q = Doctrine_Query::create()
             ->select('u.id')
             ->from('User u')
             ->where("u.name = 'Total Kjeldahl Nitrogen (TKN) as N'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name = 'Total Kjeldahl Nitrogen (TKN) as N' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'Total Kjeldahl Nitrogen (TKN) as N' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testSetQueryClassManagerAttribute()
+    public function testSetQueryClassManagerAttribute(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'MyQuery');
 
         $q = Doctrine_Query::create();
-        $this->assertTrue($q instanceof MyQuery);
+        $this->assertInstanceOf(MyQuery::class, $q);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
 
-    public function testSetQueryClassConnectionAttribute()
+    public function testSetQueryClassConnectionAttribute(): void
     {
         $userTable = Doctrine_Core::getTable('User');
         $userTable->getConnection()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'MyQuery');
 
         $q = $userTable->createQuery();
-        $this->assertTrue($q instanceof MyQuery);
+        $this->assertInstanceOf(MyQuery::class, $q);
 
         $userTable->getConnection()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
 
-    public function testSetQueryClassTableAttribute()
+    public function testSetQueryClassTableAttribute(): void
     {
         $userTable = Doctrine_Core::getTable('User');
         $userTable->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'MyQuery');
 
         $q = $userTable->createQuery();
-        $this->assertTrue($q instanceof MyQuery);
+        $this->assertInstanceOf(MyQuery::class, $q);
 
         $userTable->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
 
-    public function testNoLimitSubqueryIfXToOneSelected()
+    public function testNoLimitSubqueryIfXToOneSelected(): void
     {
         $q = Doctrine_Query::create()
                     ->select('u.name, e.address')
@@ -377,7 +397,7 @@ class Doctrine_Query_TestCase extends Doctrine_UnitTestCase
                     ->distinct()
                     ->limit(1);
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT DISTINCT e.id AS e__id, e.name AS e__name, e2.id AS e2__id, e2.address AS e2__address FROM entity e LEFT JOIN email e2 ON e.email_id = e2.id LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) LIMIT 1');
+        $this->assertEquals('SELECT DISTINCT e.id AS e__id, e.name AS e__name, e2.id AS e2__id, e2.address AS e2__address FROM entity e LEFT JOIN email e2 ON e.email_id = e2.id LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) LIMIT 1', $q->getSqlQuery());
     }
 }
 

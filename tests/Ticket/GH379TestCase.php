@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_GH379_TestCase
+ * Doctrine_Ticket_GH379TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_GH379_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_GH379TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -41,7 +42,7 @@ class Doctrine_Ticket_GH379_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $query = new Doctrine_Query();
 
@@ -49,9 +50,9 @@ class Doctrine_Ticket_GH379_TestCase extends Doctrine_UnitTestCase
               ->leftJoin('c.group g')
               ->where('g.name = ?', 'test');
 
-        $this->assertEqual(
-            $query->getSqlQuery(),
-            "SELECT c.id AS c__id, c.name AS c__name, c.group_id AS c__group_id, g.id AS g__id, g.name AS g__name FROM `Character_379` c LEFT JOIN `Group_379` g ON c.group_id = g.id WHERE (g.name = ?)"
+        $this->assertEquals(
+            "SELECT c.id AS c__id, c.name AS c__name, c.group_id AS c__group_id, g.id AS g__id, g.name AS g__name FROM `Character_379` c LEFT JOIN `Group_379` g ON c.group_id = g.id WHERE (g.name = ?)",
+            $query->getSqlQuery()
         );
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_438_TestCase
+ * Doctrine_Ticket_438TestCase
  *
  * @package     Doctrine
  * @author      Tamcy <7am.online@gmail.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_438_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -69,7 +70,7 @@ class Doctrine_Ticket_438_TestCase extends Doctrine_UnitTestCase
         return $sc;
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $student1 = $this->newStudent('07090002', 'First Student');
         $course1  = $this->newCourse('MATH001', 'Maths');
@@ -85,11 +86,11 @@ class Doctrine_Ticket_438_TestCase extends Doctrine_UnitTestCase
         ->where('sc.student_id = ? AND sc.course_id = ?', array('07090002', 'MATH001'));
 
         $record = $q->execute()->getFirst();
-        $this->assertEqual($record->student_id, '07090002');
-        $this->assertEqual($record->course_id, 'MATH001');
+        $this->assertEquals('07090002', $record->student_id);
+        $this->assertEquals('MATH001', $record->course_id);
 
-        $this->assertEqual($record->get('Student')->id, '07090002');
-        $this->assertEqual($record->get('Course')->id, 'MATH001');
+        $this->assertEquals('07090002', $record->get('Student')->id);
+        $this->assertEquals('MATH001', $record->get('Course')->id);
 
         // 2. Fetch relationship in single query
         $q    = new Doctrine_Query();
@@ -99,11 +100,11 @@ class Doctrine_Ticket_438_TestCase extends Doctrine_UnitTestCase
         ->execute();
 
         $record = $coll->getFirst();
-        $this->assertEqual($record->student_id, '07090002');
-        $this->assertEqual($record->course_id, 'MATH001');
+        $this->assertEquals('07090002', $record->student_id);
+        $this->assertEquals('MATH001', $record->course_id);
 
-        $this->assertEqual($record->get('Student')->id, '07090002');
-        $this->assertEqual($record->get('Course')->id, 'MATH001');
+        $this->assertEquals('07090002', $record->get('Student')->id);
+        $this->assertEquals('MATH001', $record->get('Course')->id);
     }
 }
 

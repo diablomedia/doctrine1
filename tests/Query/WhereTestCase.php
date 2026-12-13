@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Where_TestCase
+ * Doctrine_Query_WhereTestCase
  * This test case is used for testing DQL WHERE part functionality
  *
  * @package     Doctrine
@@ -31,10 +31,18 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
+        $user       = new User();
+        $user->name = 'someone';
+        $user->save();
+        $user       = new User();
+        $user->name = 'someone.2';
+        $user->save();
+
     }
 
     public function prepareTables()
@@ -43,13 +51,8 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testDirectParameterSetting()
+    public function testDirectParameterSetting(): void
     {
-        $this->connection->clear();
-
-        $user       = new User();
-        $user->name = 'someone';
-        $user->save();
 
         $q = new Doctrine_Query();
 
@@ -57,11 +60,11 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 1);
-        $this->assertEqual($users[0]->name, 'someone');
+        $this->assertCount(1, $users);
+        $this->assertEquals('someone', $users[0]->name);
     }
 
-    public function testFunctionalExpressionAreSupportedInWherePart()
+    public function testFunctionalExpressionAreSupportedInWherePart(): void
     {
         $q = new Doctrine_Query();
 
@@ -69,12 +72,12 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (TRIM(e.name) = ? AND (e.type = 0))');
-        $this->assertEqual($users->count(), 1);
-        $this->assertEqual($users[0]->name, 'someone');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (TRIM(e.name) = ? AND (e.type = 0))', $q->getSqlQuery());
+        $this->assertCount(1, $users);
+        $this->assertEquals('someone', $users[0]->name);
     }
 
-    public function testArithmeticExpressionAreSupportedInWherePart()
+    public function testArithmeticExpressionAreSupportedInWherePart(): void
     {
         $this->connection->clear();
 
@@ -88,16 +91,13 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
 
         $accounts = $q->execute();
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT a.id AS a__id, a.entity_id AS a__entity_id, a.amount AS a__amount FROM account a WHERE (((a.amount + 5000) * a.amount + 3) < 10000000)');
-        $this->assertEqual($accounts->count(), 1);
-        $this->assertEqual($accounts[0]->amount, 1000);
+        $this->assertEquals('SELECT a.id AS a__id, a.entity_id AS a__entity_id, a.amount AS a__amount FROM account a WHERE (((a.amount + 5000) * a.amount + 3) < 10000000)', $q->getSqlQuery());
+        $this->assertEquals(1, $accounts->count());
+        $this->assertEquals(1000, $accounts[0]->amount);
     }
 
-    public function testDirectMultipleParameterSetting()
+    public function testDirectMultipleParameterSetting(): void
     {
-        $user       = new User();
-        $user->name = 'someone.2';
-        $user->save();
 
         $q = new Doctrine_Query();
 
@@ -105,57 +105,53 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 2);
-        $this->assertEqual($users[0]->name, 'someone');
-        $this->assertEqual($users[1]->name, 'someone.2');
+        $this->assertCount(2, $users);
+        $this->assertEquals('someone', $users[0]->name);
+        $this->assertEquals('someone.2', $users[1]->name);
     }
 
-    public function testExceptionIsThrownWhenParameterIsNull()
+    public function testExceptionIsThrownWhenParameterIsNull(): void
     {
-        try {
-            Doctrine_Query::create()->delete('User')->whereIn('User.id', null)->execute();
-            $this->fail('Should throw exception');
-        } catch (Doctrine_Query_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Query_Exception::class);
+        Doctrine_Query::create()->delete('User')->whereIn('User.id', null)->execute();
     }
 
-    public function testDirectMultipleParameterSetting2()
+    public function testDirectMultipleParameterSetting2(): void
     {
         $q = Doctrine_Query::create()
             ->from('User')
             ->where('User.id IN (?, ?)', array(1, 2));
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?) AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?) AND (e.type = 0))', $q->getSqlQuery());
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 2);
-        $this->assertEqual($users[0]->name, 'someone');
-        $this->assertEqual($users[1]->name, 'someone.2');
+        $this->assertCount(2, $users);
+        $this->assertEquals('someone', $users[0]->name);
+        $this->assertEquals('someone.2', $users[1]->name);
 
         // the parameters and where part should be reseted
         $q->where('User.id IN (?, ?)', array(1, 2));
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 2);
-        $this->assertEqual($users[0]->name, 'someone');
-        $this->assertEqual($users[1]->name, 'someone.2');
+        $this->assertCount(2, $users);
+        $this->assertEquals('someone', $users[0]->name);
+        $this->assertEquals('someone.2', $users[1]->name);
     }
 
-    public function testNotInExpression()
+    public function testNotInExpression(): void
     {
         $q = new Doctrine_Query();
 
         $q->from('User u')->addWhere('u.id NOT IN (?)', array(1));
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 1);
-        $this->assertEqual($users[0]->name, 'someone.2');
+        $this->assertCount(1, $users);
+        $this->assertEquals('someone.2', $users[0]->name);
     }
 
-    public function testExistsExpression()
+    public function testExistsExpression(): void
     {
         $q = new Doctrine_Query();
 
@@ -165,36 +161,26 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
         $user->save();
 
         // find all users which have groups
-        try {
-            $q->from('User u')->where('EXISTS (SELECT g.id FROM Groupuser g WHERE g.user_id = u.id)');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $q->from('User u')->where('EXISTS (SELECT g.id FROM Groupuser g WHERE g.user_id = u.id)');
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 1);
-        $this->assertEqual($users[0]->name, 'someone with a group');
+        $this->assertCount(1, $users);
+        $this->assertEquals('someone with a group', $users[0]->name);
     }
 
-    public function testNotExistsExpression()
+    public function testNotExistsExpression(): void
     {
         $q = new Doctrine_Query();
 
         // find all users which don't have groups
-        try {
-            $q->from('User u')->where('NOT EXISTS (SELECT Groupuser.id FROM Groupuser WHERE Groupuser.user_id = u.id)');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $q->from('User u')->where('NOT EXISTS (SELECT Groupuser.id FROM Groupuser WHERE Groupuser.user_id = u.id)');
         $users = $q->execute();
-        $this->assertEqual($users->count(), 2);
-        $this->assertEqual($users[0]->name, 'someone');
-        $this->assertEqual($users[1]->name, 'someone.2');
+        $this->assertCount(2, $users);
+        $this->assertEquals('someone', $users[0]->name);
+        $this->assertEquals('someone.2', $users[1]->name);
     }
 
-    public function testComponentAliases()
+    public function testComponentAliases(): void
     {
         $q = new Doctrine_Query();
 
@@ -202,12 +188,12 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 2);
-        $this->assertEqual($users[0]->name, 'someone');
-        $this->assertEqual($users[1]->name, 'someone.2');
+        $this->assertCount(2, $users);
+        $this->assertEquals('someone', $users[0]->name);
+        $this->assertEquals('someone.2', $users[1]->name);
     }
 
-    public function testComponentAliases2()
+    public function testComponentAliases2(): void
     {
         $q = new Doctrine_Query();
 
@@ -215,91 +201,91 @@ class Doctrine_Query_Where_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users->count(), 1);
-        $this->assertEqual($users[0]->name, 'someone');
+        $this->assertCount(1, $users);
+        $this->assertEquals('someone', $users[0]->name);
     }
 
-    public function testOperatorWithNoTrailingSpaces()
+    public function testOperatorWithNoTrailingSpaces(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('User.id')->from('User')->where("User.name='someone'");
 
         $users = $q->execute();
-        $this->assertEqual($users->count(), 1);
+        $this->assertCount(1, $users);
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name = 'someone' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'someone' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testOperatorWithNoTrailingSpaces2()
+    public function testOperatorWithNoTrailingSpaces2(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('User.id')->from('User')->where("User.name='foo.bar'");
 
         $users = $q->execute();
-        $this->assertEqual($users->count(), 0);
+        $this->assertCount(0, $users);
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name = 'foo.bar' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'foo.bar' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testOperatorWithSingleTrailingSpace()
+    public function testOperatorWithSingleTrailingSpace(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('User.id')->from('User')->where("User.name= 'foo.bar'");
 
         $users = $q->execute();
-        $this->assertEqual($users->count(), 0);
+        $this->assertCount(0, $users);
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name = 'foo.bar' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'foo.bar' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testOperatorWithSingleTrailingSpace2()
+    public function testOperatorWithSingleTrailingSpace2(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('User.id')->from('User')->where("User.name ='foo.bar'");
 
         $users = $q->execute();
-        $this->assertEqual($users->count(), 0);
+        $this->assertCount(0, $users);
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name = 'foo.bar' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'foo.bar' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testDeepComponentReferencingIsSupported()
+    public function testDeepComponentReferencingIsSupported(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('u.id')->from('User u')->where("u.Group.name ='some group'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e2.name = 'some group' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e2.name = 'some group' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testDeepComponentReferencingIsSupported2()
+    public function testDeepComponentReferencingIsSupported2(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('u.id')->from('User u')->addWhere("u.Group.name ='some group'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e2.name = 'some group' AND (e.type = 0))");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e2.name = 'some group' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    public function testLiteralValueAsInOperatorOperandIsSupported()
+    public function testLiteralValueAsInOperatorOperandIsSupported(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('u.id')->from('User u')->where('1 IN (1, 2)');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id FROM entity e WHERE (1 IN (1, 2) AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (1 IN (1, 2) AND (e.type = 0))', $q->getSqlQuery());
     }
 
-    public function testCorrelatedSubqueryWithInOperatorIsSupported()
+    public function testCorrelatedSubqueryWithInOperatorIsSupported(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('u.id')->from('User u')->where('u.name IN (SELECT u2.name FROM User u2 WHERE u2.id = u.id)');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id FROM entity e WHERE (e.name IN (SELECT e2.name AS e2__name FROM entity e2 WHERE (e2.id = e.id AND (e2.type = 0))) AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (e.name IN (SELECT e2.name AS e2__name FROM entity e2 WHERE (e2.id = e.id AND (e2.type = 0))) AND (e.type = 0))', $q->getSqlQuery());
     }
 }

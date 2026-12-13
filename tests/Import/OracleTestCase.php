@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_Oracle_TestCase
+ * Doctrine_Import_OracleTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,17 +30,21 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_Oracle_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_OracleTestCase extends Doctrine_UnitTestCase
 {
-    public function testListSequencesExecutesSql()
+    protected const MOCK_DRIVER = 'Oracle';
+    protected const MODULE = 'import';
+
+    public function testListSequencesExecutesSql(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_EMULATE_DATABASE, true);
 
         $this->import->listSequences('table');
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT sequence_name FROM sys.user_sequences');
+        $this->assertEquals('SELECT sequence_name FROM sys.user_sequences', $this->adapter->pop());
     }
-    public function testListTableColumnsExecutesSql()
+    public function testListTableColumnsExecutesSql(): void
     {
         $this->import->listTableColumns('table');
 
@@ -55,9 +59,9 @@ LEFT JOIN (
 ) pk ON pk.column_name = tc.column_name and pk.table_name = tc.table_name
 WHERE tc.table_name = :tableName ORDER BY column_id";
 
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListTableIndexesExecutesSql()
+    public function testListTableIndexesExecutesSql(): void
     {
         $this->import->listTableIndexes('table');
 
@@ -65,50 +69,51 @@ WHERE tc.table_name = :tableName ORDER BY column_id";
            . " WHERE table_name = 'table' OR table_name = 'TABLE'"
            . " AND generated = 'N'";
 
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListTablesExecutesSql()
+    public function testListTablesExecutesSql(): void
     {
         $this->import->listTables();
 
         $q = "SELECT * FROM user_objects WHERE object_type = 'TABLE' and object_name in (select table_name from user_tables)";
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListDatabasesExecutesSql()
+    public function testListDatabasesExecutesSql(): void
     {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_EMULATE_DATABASE, true);
         $this->import->listDatabases();
 
         $q = 'SELECT username FROM sys.user_users';
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListUsersExecutesSql()
+    public function testListUsersExecutesSql(): void
     {
         $this->import->listUsers();
 
         $q = 'SELECT username FROM sys.all_users';
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListViewsExecutesSql()
+    public function testListViewsExecutesSql(): void
     {
         $this->import->listViews();
 
         $q = 'SELECT view_name FROM sys.user_views';
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListFunctionsExecutesSql()
+    public function testListFunctionsExecutesSql(): void
     {
         $this->import->listFunctions();
 
         $q = "SELECT name FROM sys.user_source WHERE line = 1 AND type = 'FUNCTION'";
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testListTableConstraintsExecutesSql()
+    public function testListTableConstraintsExecutesSql(): void
     {
         $this->import->listTableConstraints('table');
 
         $q = 'SELECT index_name name FROM user_constraints'
            . " WHERE table_name = 'table' OR table_name = 'TABLE'";
 
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
 }

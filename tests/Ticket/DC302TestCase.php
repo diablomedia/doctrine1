@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC302_TestCase
+ * Doctrine_Ticket_DC302TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC302_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -106,7 +107,7 @@ class Doctrine_Ticket_DC302_TestCase extends Doctrine_UnitTestCase
             ->execute();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $profiler = new Doctrine_Connection_Profiler();
         $this->conn->addListener($profiler);
@@ -114,11 +115,11 @@ class Doctrine_Ticket_DC302_TestCase extends Doctrine_UnitTestCase
         $role    = Doctrine::getTable('Ticket_DC302_Role')->find(3);
         $parents = $role->Parents->toArray();
 
-        $this->assertEqual($parents[1]['Ticket_DC302_RoleReference'][0]['position'], 1);
+        $this->assertEquals(1, $parents[1]['Ticket_DC302_RoleReference'][0]['position']);
 
         $events = $profiler->getAll();
         $event  = array_pop($events);
-        $this->assertEqual($event->getQuery(), 'SELECT ticket__d_c302__role.id AS ticket__d_c302__role__id, ticket__d_c302__role.name AS ticket__d_c302__role__name, ticket__d_c302__role_reference.id_role_parent AS ticket__d_c302__role_reference__id_role_parent, ticket__d_c302__role_reference.id_role_child AS ticket__d_c302__role_reference__id_role_child, ticket__d_c302__role_reference.position AS ticket__d_c302__role_reference__position FROM ticket__d_c302__role INNER JOIN ticket__d_c302__role_reference ON ticket__d_c302__role.id = ticket__d_c302__role_reference.id_role_parent WHERE ticket__d_c302__role.id IN (SELECT id_role_parent FROM ticket__d_c302__role_reference WHERE id_role_child = ?) ORDER BY position');
+        $this->assertEquals('SELECT ticket__d_c302__role.id AS ticket__d_c302__role__id, ticket__d_c302__role.name AS ticket__d_c302__role__name, ticket__d_c302__role_reference.id_role_parent AS ticket__d_c302__role_reference__id_role_parent, ticket__d_c302__role_reference.id_role_child AS ticket__d_c302__role_reference__id_role_child, ticket__d_c302__role_reference.position AS ticket__d_c302__role_reference__position FROM ticket__d_c302__role INNER JOIN ticket__d_c302__role_reference ON ticket__d_c302__role.id = ticket__d_c302__role_reference.id_role_parent WHERE ticket__d_c302__role.id IN (SELECT id_role_parent FROM ticket__d_c302__role_reference WHERE id_role_child = ?) ORDER BY position', $event->getQuery());
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1636_TestCase
+ * Doctrine_Ticket_1636TestCase
  *
  * @package     Doctrine
  * @author      Eugene Janusov <esycat@gmail.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1636_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1636TestCase extends Doctrine_UnitTestCase
 {
     private $resultCacheLifeSpan = 5;
 
@@ -60,7 +61,7 @@ class Doctrine_Ticket_1636_TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function testResultCacheShouldStoreRelatedComponentsData()
+    public function testResultCacheShouldStoreRelatedComponentsData(): void
     {
         // Profiler
         $profiler = new Doctrine_Connection_Profiler();
@@ -100,7 +101,7 @@ class Doctrine_Ticket_1636_TestCase extends Doctrine_UnitTestCase
         }
 
         // It should be only one really executed query.
-        $this->assertEqual($executeQueryCount, 1);
+        $this->assertEquals(1, $executeQueryCount);
     }
 }
 

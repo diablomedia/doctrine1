@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_IntegrityAction_TestCase
+ * Doctrine_IntegrityActionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,7 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_IntegrityAction_TestCase extends Doctrine_UnitTestCase
+class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,18 +41,13 @@ class Doctrine_IntegrityAction_TestCase extends Doctrine_UnitTestCase
 
         parent::prepareTables();
     }
-    public function testIntegrityActionsAreAddedIntoGlobalActionsArray()
+    public function testIntegrityActionsAreAddedIntoGlobalActionsArray(): void
     {
-        $c  = new CascadeDeleteTest;
-        $c2 = new CascadeDeleteRelatedTest;
-
-        $expected = array('CascadeDeleteRelatedTest' => 'CASCADE');
-        $this->assertEqual($this->manager->getDeleteActions('CascadeDeleteTest'), $expected);
-
-        $expected = array('CascadeDeleteRelatedTest' => 'SET NULL');
-        $this->assertEqual($this->manager->getUpdateActions('CascadeDeleteTest'), $expected);
+        $relation = $this->conn->getTable('CascadeDeleteRelatedTest')->getRelation('CascadeDeleteTest');
+        $this->assertSame('CASCADE', $relation['onDelete']);
+        $this->assertSame('SET NULL', $relation['onUpdate']);
     }
-    public function testOnDeleteCascadeEmulation()
+    public function testOnDeleteCascadeEmulation(): void
     {
         $c                              = new CascadeDeleteTest;
         $c->name                        = 'c 1';
@@ -68,5 +63,7 @@ class Doctrine_IntegrityAction_TestCase extends Doctrine_UnitTestCase
         $c = $this->conn->queryOne('FROM CascadeDeleteTest c WHERE c.id = 1');
 
         $c->delete();
+        $this->assertFalse($c->exists());
+        $this->assertCount(2, $this->conn->query('FROM CascadeDeleteRelatedTest2'));
     }
 }

@@ -30,14 +30,15 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_HydrateNone_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_HydrateNoneTestCase extends Doctrine_UnitTestCase
 {
-    public function testCheckParserSupportsStandardFunctions()
+    public function testCheckParserSupportsStandardFunctions(): void
     {
         $q   = Doctrine_Query::create();
         $res = $q->select('u.name')->from('User u')->execute(array(), Doctrine_Core::HYDRATE_NONE);
         foreach ($res as $row) {
-            $this->assertEqual(1, count($row)); // just 1 column, the name
+            $this->assertCount(1, $row); // just 1 column, the name
         }
     }
 }

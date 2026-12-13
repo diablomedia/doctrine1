@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1315_TestCase
+ * Doctrine_Ticket_1315TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1315_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1315TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $userTable = Doctrine_Core::getTable('User');
@@ -45,20 +46,15 @@ class Doctrine_Ticket_1315_TestCase extends Doctrine_UnitTestCase
             $users = $q->execute();
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Exception::class, $e);
         }
 
         $userTable->setAttribute(Doctrine_Core::ATTR_RECORD_LISTENER, null);
 
-        try {
-            $q = Doctrine_Query::create()
-                ->from('User u');
+        $q = Doctrine_Query::create()
+            ->from('User u');
 
-            $users = $q->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $users = $q->execute();
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

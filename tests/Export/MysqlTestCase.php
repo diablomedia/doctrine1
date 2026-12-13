@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_Mysql_TestCase
+ * Doctrine_Export_MysqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,8 +30,12 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Mysql';
+    protected const MODULE = 'export';
+
     public function prepareTables()
     {
     }
@@ -40,18 +44,13 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testAlterTableThrowsExceptionWithoutValidTableName()
+    public function testAlterTableThrowsExceptionWithoutValidTableName(): void
     {
-        try {
-            $this->export->alterTable(0, array(), array());
-
-            $this->fail();
-        } catch (Doctrine_Export_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->alterTable(0, array(), array());
     }
 
-    public function testCreateTableExecutesSql()
+    public function testCreateTableExecutesSql(): void
     {
         $name = 'mytable';
 
@@ -60,10 +59,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id INT UNSIGNED) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (id INT UNSIGNED) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsDefaultTableType()
+    public function testCreateTableSupportsDefaultTableType(): void
     {
         $name = 'mytable';
 
@@ -72,10 +71,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable($name, $fields);
 
         // INNODB is the default type
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id INT UNSIGNED) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE mytable (id INT UNSIGNED) ENGINE = INNODB', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsMultiplePks()
+    public function testCreateTableSupportsMultiplePks(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10),
@@ -84,10 +83,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10), type MEDIUMINT, PRIMARY KEY(name, type)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10), type MEDIUMINT, PRIMARY KEY(name, type)) ENGINE = INNODB', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsAutoincPks()
+    public function testCreateTableSupportsAutoincPks(): void
     {
         $name = 'mytable';
 
@@ -97,10 +96,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id INT UNSIGNED AUTO_INCREMENT, PRIMARY KEY(id)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE mytable (id INT UNSIGNED AUTO_INCREMENT, PRIMARY KEY(id)) ENGINE = INNODB', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsCharType()
+    public function testCreateTableSupportsCharType(): void
     {
         $name = 'mytable';
 
@@ -109,10 +108,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id CHAR(3)) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (id CHAR(3)) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsCharType2()
+    public function testCreateTableSupportsCharType2(): void
     {
         $name = 'mytable';
 
@@ -121,10 +120,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id CHAR(255)) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (id CHAR(255)) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsVarcharType()
+    public function testCreateTableSupportsVarcharType(): void
     {
         $name = 'mytable';
 
@@ -133,10 +132,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id VARCHAR(100)) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (id VARCHAR(100)) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsIntegerType()
+    public function testCreateTableSupportsIntegerType(): void
     {
         $name = 'mytable';
 
@@ -145,10 +144,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id BIGINT) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (id BIGINT) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsBlobType()
+    public function testCreateTableSupportsBlobType(): void
     {
         $name = 'mytable';
 
@@ -157,10 +156,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (content LONGBLOB) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (content LONGBLOB) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsBlobType2()
+    public function testCreateTableSupportsBlobType2(): void
     {
         $name = 'mytable';
 
@@ -169,10 +168,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (content BLOB) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (content BLOB) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsBooleanType()
+    public function testCreateTableSupportsBooleanType(): void
     {
         $name = 'mytable';
 
@@ -181,10 +180,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id TINYINT(1)) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE mytable (id TINYINT(1)) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsEnumType()
+    public function testCreateTableSupportsEnumType(): void
     {
         $name = 'mytable';
 
@@ -203,21 +202,21 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable($name, $fields, $options);
 
         // Native enum support not enabled, should be VARCHAR
-        $this->assertEqual(
-            $this->adapter->pop(),
-            "CREATE TABLE mytable (letter VARCHAR(1) DEFAULT 'a' NOT NULL) ENGINE = MYISAM"
+        $this->assertEquals(
+            "CREATE TABLE mytable (letter VARCHAR(1) DEFAULT 'a' NOT NULL) ENGINE = MYISAM",
+            $this->adapter->pop()
         );
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, true);
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual(
-            $this->adapter->pop(),
-            "CREATE TABLE mytable (letter ENUM('a', 'b', 'c') DEFAULT 'a' NOT NULL) ENGINE = MYISAM"
+        $this->assertEquals(
+            "CREATE TABLE mytable (letter ENUM('a', 'b', 'c') DEFAULT 'a' NOT NULL) ENGINE = MYISAM",
+            $this->adapter->pop()
         );
     }
 
-    public function testCreateTableSupportsSetType()
+    public function testCreateTableSupportsSetType(): void
     {
         $name = 'mytable';
 
@@ -235,21 +234,21 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable($name, $fields, $options);
 
         // Native Set not enabled, should be VARCHAR
-        $this->assertEqual(
-            $this->adapter->pop(),
-            "CREATE TABLE mytable (letter VARCHAR(5) DEFAULT 'a' NOT NULL) ENGINE = MYISAM"
+        $this->assertEquals(
+            "CREATE TABLE mytable (letter VARCHAR(5) DEFAULT 'a' NOT NULL) ENGINE = MYISAM",
+            $this->adapter->pop()
         );
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_SET, true);
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual(
-            $this->adapter->pop(),
-            "CREATE TABLE mytable (letter SET('a', 'b', 'c') DEFAULT 'a' NOT NULL) ENGINE = MYISAM"
+        $this->assertEquals(
+            "CREATE TABLE mytable (letter SET('a', 'b', 'c') DEFAULT 'a' NOT NULL) ENGINE = MYISAM",
+            $this->adapter->pop()
         );
     }
 
-    public function testCreateTableSupportsForeignKeys()
+    public function testCreateTableSupportsForeignKeys(): void
     {
         $name = 'mytable';
 
@@ -265,11 +264,11 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql($name, $fields, $options);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (id TINYINT(1), foreignKey INT, INDEX foreignKey_idx (foreignKey)) ENGINE = INNODB');
-        $this->assertEqual($sql[1], 'ALTER TABLE mytable ADD FOREIGN KEY (foreignKey) REFERENCES sometable(id)');
+        $this->assertEquals('CREATE TABLE mytable (id TINYINT(1), foreignKey INT, INDEX foreignKey_idx (foreignKey)) ENGINE = INNODB', $sql[0]);
+        $this->assertEquals('ALTER TABLE mytable ADD FOREIGN KEY (foreignKey) REFERENCES sometable(id)', $sql[1]);
     }
 
-    public function testForeignKeyIdentifierQuoting()
+    public function testForeignKeyIdentifierQuoting(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -287,13 +286,13 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql($name, $fields, $options);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE `mytable` (`id` TINYINT(1), `foreignKey` INT, INDEX `foreignKey_idx` (`foreignKey`)) ENGINE = INNODB');
-        $this->assertEqual($sql[1], 'ALTER TABLE `mytable` ADD FOREIGN KEY (`foreignKey`) REFERENCES `sometable`(`id`)');
+        $this->assertEquals('CREATE TABLE `mytable` (`id` TINYINT(1), `foreignKey` INT, INDEX `foreignKey_idx` (`foreignKey`)) ENGINE = INNODB', $sql[0]);
+        $this->assertEquals('ALTER TABLE `mytable` ADD FOREIGN KEY (`foreignKey`) REFERENCES `sometable`(`id`)', $sql[1]);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
 
-    public function testIndexIdentifierQuoting()
+    public function testIndexIdentifierQuoting(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -309,14 +308,14 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         //this was the old line, but it looks like the table is created first
         //and then the index so i replaced it with the ones below
-        //$this->assertEqual($var, 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id, name))');
+        //$this->assertEquals($var, 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id, name))');
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE `sometable` (`id` INT UNSIGNED AUTO_INCREMENT, `name` VARCHAR(4), INDEX `myindex_idx` (`id`, `name`), PRIMARY KEY(`id`)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE `sometable` (`id` INT UNSIGNED AUTO_INCREMENT, `name` VARCHAR(4), INDEX `myindex_idx` (`id`, `name`), PRIMARY KEY(`id`)) ENGINE = INNODB', $this->adapter->pop());
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
 
-    public function testCreateTableDoesNotAutoAddIndexesWhenIndexForFkFieldAlreadyExists()
+    public function testCreateTableDoesNotAutoAddIndexesWhenIndexForFkFieldAlreadyExists(): void
     {
         $name = 'mytable';
 
@@ -332,55 +331,51 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
 
         $sql = $this->export->createTableSql($name, $fields, $options);
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (id TINYINT(1), foreignKey INT, INDEX myindex_idx (foreignKey)) ENGINE = INNODB');
-        $this->assertEqual($sql[1], 'ALTER TABLE mytable ADD FOREIGN KEY (foreignKey) REFERENCES sometable(id)');
+        $this->assertEquals('CREATE TABLE mytable (id TINYINT(1), foreignKey INT, INDEX myindex_idx (foreignKey)) ENGINE = INNODB', $sql[0]);
+        $this->assertEquals('ALTER TABLE mytable ADD FOREIGN KEY (foreignKey) REFERENCES sometable(id)', $sql[1]);
     }
 
-    public function testCreateDatabaseExecutesSql()
+    public function testCreateDatabaseExecutesSql(): void
     {
         $this->export->createDatabase('db');
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE DATABASE db');
+        $this->assertEquals('CREATE DATABASE db', $this->adapter->pop());
     }
 
-    public function testDropDatabaseExecutesSql()
+    public function testDropDatabaseExecutesSql(): void
     {
         $this->export->dropDatabase('db');
 
-        $this->assertEqual($this->adapter->pop(), 'SET FOREIGN_KEY_CHECKS = 1');
-        $this->assertEqual($this->adapter->pop(), 'DROP DATABASE db');
-        $this->assertEqual($this->adapter->pop(), 'SET FOREIGN_KEY_CHECKS = 0');
+        $this->assertEquals('SET FOREIGN_KEY_CHECKS = 1', $this->adapter->pop());
+        $this->assertEquals('DROP DATABASE db', $this->adapter->pop());
+        $this->assertEquals('SET FOREIGN_KEY_CHECKS = 0', $this->adapter->pop());
     }
 
-    public function testDropIndexExecutesSql()
+    public function testDropIndexExecutesSql(): void
     {
         $this->export->dropIndex('sometable', 'relevancy');
 
-        $this->assertEqual($this->adapter->pop(), 'DROP INDEX relevancy_idx ON sometable');
+        $this->assertEquals('DROP INDEX relevancy_idx ON sometable', $this->adapter->pop());
     }
 
-    public function testUnknownIndexSortingAttributeThrowsException()
+    public function testUnknownIndexSortingAttributeThrowsException(): void
     {
         $fields = array('id'   => array('sorting' => 'ASC'),
                         'name' => array('sorting' => 'unknown'));
 
-        try {
-            $this->export->getIndexFieldDeclarationList($fields);
-            $this->fail();
-        } catch (Doctrine_Export_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->getIndexFieldDeclarationList($fields);
     }
 
-    public function testIndexDeclarationsSupportSortingAndLengthAttributes()
+    public function testIndexDeclarationsSupportSortingAndLengthAttributes(): void
     {
         $fields = array('id'   => array('sorting' => 'ASC', 'length' => 10),
                         'name' => array('sorting' => 'DESC', 'length' => 1));
 
-        $this->assertEqual($this->export->getIndexFieldDeclarationList($fields), 'id(10) ASC, name(1) DESC');
+        $this->assertEquals('id(10) ASC, name(1) DESC', $this->export->getIndexFieldDeclarationList($fields));
     }
 
-    public function testCreateTableSupportsIndexesUsingSingleFieldString()
+    public function testCreateTableSupportsIndexesUsingSingleFieldString(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -392,10 +387,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
                          );
 
         $this->export->createTable('sometable', $fields, $options);
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id INT UNSIGNED AUTO_INCREMENT, name VARCHAR(4), INDEX myindex_idx (name), PRIMARY KEY(id)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE sometable (id INT UNSIGNED AUTO_INCREMENT, name VARCHAR(4), INDEX myindex_idx (name), PRIMARY KEY(id)) ENGINE = INNODB', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsIndexesWithCustomSorting()
+    public function testCreateTableSupportsIndexesWithCustomSorting(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -412,9 +407,9 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable('sometable', $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id INT UNSIGNED AUTO_INCREMENT, name VARCHAR(4), INDEX myindex_idx (id ASC, name DESC), PRIMARY KEY(id)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE sometable (id INT UNSIGNED AUTO_INCREMENT, name VARCHAR(4), INDEX myindex_idx (id ASC, name DESC), PRIMARY KEY(id)) ENGINE = INNODB', $this->adapter->pop());
     }
-    public function testCreateTableSupportsFulltextIndexes()
+    public function testCreateTableSupportsFulltextIndexes(): void
     {
         $fields = array('id'       => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true),
                          'content' => array('type' => 'string', 'length' => 4),
@@ -432,10 +427,10 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable('sometable', $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id INT UNSIGNED AUTO_INCREMENT, content VARCHAR(4), FULLTEXT INDEX myindex_idx (content DESC), PRIMARY KEY(id)) ENGINE = MYISAM');
+        $this->assertEquals('CREATE TABLE sometable (id INT UNSIGNED AUTO_INCREMENT, content VARCHAR(4), FULLTEXT INDEX myindex_idx (content DESC), PRIMARY KEY(id)) ENGINE = MYISAM', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsCompoundForeignKeys()
+    public function testCreateTableSupportsCompoundForeignKeys(): void
     {
         $name = 'mytable';
 
@@ -450,25 +445,25 @@ class Doctrine_Export_Mysql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql($name, $fields, $options);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (id TINYINT(1), lang INT, INDEX id_idx (id), INDEX lang_idx (lang)) ENGINE = INNODB');
-        $this->assertEqual($sql[1], 'ALTER TABLE mytable ADD FOREIGN KEY (id, lang) REFERENCES sometable(id, lang)');
+        $this->assertEquals('CREATE TABLE mytable (id TINYINT(1), lang INT, INDEX id_idx (id), INDEX lang_idx (lang)) ENGINE = INNODB', $sql[0]);
+        $this->assertEquals('ALTER TABLE mytable ADD FOREIGN KEY (id, lang) REFERENCES sometable(id, lang)', $sql[1]);
     }
 
-    public function testCreateTableSupportsFieldCharset()
+    public function testCreateTableSupportsFieldCharset(): void
     {
         $sql = $this->export->createTableSql('mytable', array(
             'name' => array('type' => 'string', 'length' => 255, 'charset' => 'utf8'),
         ));
 
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (name VARCHAR(255) CHARACTER SET utf8) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE mytable (name VARCHAR(255) CHARACTER SET utf8) ENGINE = INNODB', $sql[0]);
     }
 
-    public function testCreateTableSupportsFieldCollation()
+    public function testCreateTableSupportsFieldCollation(): void
     {
         $sql = $this->export->createTableSql('mytable', array(
             'name' => array('type' => 'string', 'length' => 255, 'collation' => 'utf8_general_ci'),
         ));
 
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (name VARCHAR(255) COLLATE utf8_general_ci) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE mytable (name VARCHAR(255) COLLATE utf8_general_ci) ENGINE = INNODB', $sql[0]);
     }
 }

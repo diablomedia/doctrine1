@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2015_TestCase
+ * Doctrine_Ticket_2015TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2015_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -43,13 +44,13 @@ class Doctrine_Ticket_2015_TestCase extends Doctrine_UnitTestCase
         $beech->save();
     }
 
-    public function testColumnAggregation()
+    public function testColumnAggregation(): void
     {
         $animal = Doctrine_Core::getTable('mkNode')->findOneById(1);
-        $this->assertTrue($animal instanceof mkAnimal);
+        $this->assertInstanceOf(mkAnimal::class, $animal);
 
         $plant = Doctrine_Core::getTable('mkOrganism')->findOneById(2);
-        $this->assertTrue($plant instanceof mkPlant);
+        $this->assertInstanceOf(mkPlant::class, $plant);
     }
 
     public function prepareTables()

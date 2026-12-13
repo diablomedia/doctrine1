@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_JoinCondition_TestCase
+ * Doctrine_Query_JoinConditionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_JoinCondition_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -40,58 +41,58 @@ class Doctrine_Query_JoinCondition_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testJoinConditionsAreSupportedForOneToManyLeftJoins()
+    public function testJoinConditionsAreSupportedForOneToManyLeftJoins(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("SELECT u.name, p.id FROM User u LEFT JOIN u.Phonenumber p ON p.phonenumber = '123 123'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON (p.phonenumber = '123 123') WHERE (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON (p.phonenumber = '123 123') WHERE (e.type = 0)", $q->getSqlQuery());
     }
 
-    public function testJoinConditionsAreSupportedForOneToManyInnerJoins()
+    public function testJoinConditionsAreSupportedForOneToManyInnerJoins(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery("SELECT u.name, p.id FROM User u INNER JOIN u.Phonenumber p ON p.phonenumber = '123 123'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e INNER JOIN phonenumber p ON (p.phonenumber = '123 123') WHERE (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e INNER JOIN phonenumber p ON (p.phonenumber = '123 123') WHERE (e.type = 0)", $q->getSqlQuery());
     }
 
-    public function testJoinConditionsAreSupportedForManyToManyLeftJoins()
+    public function testJoinConditionsAreSupportedForManyToManyLeftJoins(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.name, g.id FROM User u LEFT JOIN u.Group g ON g.id > 2');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testJoinConditionsAreSupportedForManyToManyInnerJoins()
+    public function testJoinConditionsAreSupportedForManyToManyInnerJoins(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.name, g.id FROM User u INNER JOIN u.Group g ON g.id > 2');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testJoinConditionsWithClauseAndAliases()
+    public function testJoinConditionsWithClauseAndAliases(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT a.name, b.id FROM User a LEFT JOIN a.Phonenumber b ON a.name = b.phonenumber');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON (e.name = p.phonenumber) WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON (e.name = p.phonenumber) WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testJoinWithConditionAndNotInClause()
+    public function testJoinWithConditionAndNotInClause(): void
     {
         // Related to ticket #1329
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT a.name, b.id FROM User a LEFT JOIN a.Phonenumber b WITH a.id NOT IN (1, 2, 3)');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id AND (e.id NOT IN (1, 2, 3)) WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id AND (e.id NOT IN (1, 2, 3)) WHERE (e.type = 0)', $q->getSqlQuery());
     }
 }

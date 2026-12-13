@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC356_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
 {
     //private $p1;
     //private $p2;
@@ -69,35 +70,11 @@ class Doctrine_Ticket_DC356_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        $p1 = Doctrine_Core::getTable('DC356Page')->find(1);
+        $p1 = $this->conn->queryOne('FROM DC356Page p LEFT JOIN p.Children c WHERE p.id = 1');
 
-        $p1->Children;
-
-        /*$q1 = new Doctrine_Query();
-        $q1->select('p.*');
-        $q1->from('Testing_Product p');
-        $q1->where('p.id = ?', $this->p1['id']);
-        $q1->addSelect('a.*, ad.*');
-        $q1->leftJoin('p.Attributes a');
-        $q1->leftJoin('a.Definition ad');
-
-        $q2 = new Doctrine_Query();
-        $q2->select('p.*');
-        $q2->from('Testing_Product p');
-        $q2->where('p.id = ?', $this->p2['id']);
-        $q2->addSelect('a.*, ad.*');
-        $q2->leftJoin('p.Attributes a');
-        $q2->leftJoin('a.Definition ad');
-
-        // This query works perfect
-        $r1 = $q1->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        //var_dump($r1);
-        // This query throws an exception!!!
-        $r2 = $q2->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        //$r2 = $q2->execute();
-        //var_dump($r2);*/
+        $this->assertCount(2, $p1->Children);
     }
 }
 

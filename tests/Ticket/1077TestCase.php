@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1077_TestCase
+ * Doctrine_Ticket_1077TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1077_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1077TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_1077_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testAutomaticAccessorsAndMutators()
+    public function testAutomaticAccessorsAndMutators(): void
     {
         $orig = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
@@ -47,26 +48,29 @@ class Doctrine_Ticket_1077_TestCase extends Doctrine_UnitTestCase
         $user->username = 'jwage';
         $user->password = 'changeme';
         $user->save();
-        $this->assertEqual($user->getPassword(), '4cb9c8a8048fd02294477fcb1a41191a');
-        $this->assertEqual($user->getUsername(), 'Username: jwage');
-        $this->assertEqual($user->username, $user->getUsername());
+        $this->assertEquals('4cb9c8a8048fd02294477fcb1a41191a', $user->getPassword());
+        $this->assertEquals('Username: jwage', $user->getUsername());
+        $this->assertEquals($user->username, $user->getUsername());
 
         try {
             $phonenumbers = $user->Phonenumbers;
             $this->fail();
         } catch (Exception $e) {
-            $this->assertEqual($e->getMessage(), 'Testing that getPhonenumbers() is invoked');
+            $this->assertEquals('Testing that getPhonenumbers() is invoked', $e->getMessage());
         }
 
         $numbers            = new Doctrine_Collection('Phonenumber');
         $user->Phonenumbers = $numbers;
 
-        $this->assertIdentical($user->phonenumbersTest, $numbers);
+        $this->assertSame($user->phonenumbersTest, $numbers);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, $orig);
     }
 
-    public function testDefiningCustomAccessorsAndMutators()
+    // Doctrine_Record keeps custom accessors and mutators in static maps.
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testDefiningCustomAccessorsAndMutators(): void
     {
         $user           = new Ticket_1077_User();
         $user->username = 'jwage';
@@ -75,8 +79,8 @@ class Doctrine_Ticket_1077_TestCase extends Doctrine_UnitTestCase
         $user->hasMutator('username', 'usernameMutator');
         $username = 'test';
         $user->usernameMutator($username);
-        $this->assertEqual($user->usernameAccessor(), $user->username);
-        $this->assertEqual($user->usernameAccessor(), $username);
+        $this->assertEquals($user->usernameAccessor(), $user->username);
+        $this->assertEquals($username, $user->usernameAccessor());
     }
 }
 

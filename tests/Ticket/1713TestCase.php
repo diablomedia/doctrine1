@@ -1,9 +1,10 @@
 <?php
 /**
- * Doctrine_Ticket_1713_TestCase
+ * Doctrine_Ticket_1713TestCase
  */
 
-class Doctrine_Ticket_1713_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1713TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -18,12 +19,12 @@ class Doctrine_Ticket_1713_TestCase extends Doctrine_UnitTestCase
         $record->save();
     }
 
-    public function testInheritanceSubclasses()
+    public function testInheritanceSubclasses(): void
     {
         $records = Doctrine_Query::create()->query('FROM Parent1713 m');
 
         foreach ($records as $rec) {
-            $this->assertEqual(get_class($rec), $rec['title']);
+            $this->assertEquals(get_class($rec), $rec['title']);
         }
     }
 }

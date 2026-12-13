@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC28_TestCase
+ * Doctrine_Ticket_DC28TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC28_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC28TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,43 +39,38 @@ class Doctrine_Ticket_DC28_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testQuery()
+    public function testQuery(): void
     {
-        try {
-            $q = Doctrine_Query::create()
-                ->select('a.id, t.lang')
-                ->from('Ticket_DC28_Tree a')
-                ->innerJoin('a.Translation t WITH t.name != ?', 'test')
-                ;
-            $q->execute();
-            //echo $q->getSqlQuery().PHP_EOL;
+        $q = Doctrine_Query::create()
+            ->select('a.id, t.lang')
+            ->from('Ticket_DC28_Tree a')
+            ->innerJoin('a.Translation t WITH t.name != ?', 'test')
+            ;
+        $q->execute();
+        //echo $q->getSqlQuery().PHP_EOL;
 
-            $this->assertEqual(
-                $q->getSqlQuery(),
-                'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang ' .
-                'FROM ticket__d_c28__tree t ' .
-                'INNER JOIN ticket__d_c28__tree_translation t2 ' .
-                'ON t.id = t2.id AND (t2.name != ?)'
-            );
+        $this->assertEquals(
+            'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang ' .
+            'FROM ticket__d_c28__tree t ' .
+            'INNER JOIN ticket__d_c28__tree_translation t2 ' .
+            'ON t.id = t2.id AND (t2.name != ?)',
+            $q->getSqlQuery()
+        );
 
-            //echo $q->getSqlQuery().PHP_EOL;
-            $tree_table = Doctrine_Core::getTable('Ticket_DC28_Tree');
-            $tree       = $tree_table->getTree();
-            $tree->setBaseQuery($q);
-            //echo $q->getSqlQuery().PHP_EOL;
+        //echo $q->getSqlQuery().PHP_EOL;
+        $tree_table = Doctrine_Core::getTable('Ticket_DC28_Tree');
+        $tree       = $tree_table->getTree();
+        $tree->setBaseQuery($q);
+        //echo $q->getSqlQuery().PHP_EOL;
 
-            $this->assertEqual(
-                $q->getSqlQuery(),
-                'SELECT t.id AS t__id, t.lft AS t__lft, t.rgt AS t__rgt, t.level AS t__level, t2.id AS t2__id, t2.lang AS t2__lang ' .
-                'FROM ticket__d_c28__tree t ' .
-                'INNER JOIN ticket__d_c28__tree_translation t2 ' .
-                'ON t.id = t2.id AND (t2.name != ?)'
-            );
+        $this->assertEquals(
+            'SELECT t.id AS t__id, t.lft AS t__lft, t.rgt AS t__rgt, t.level AS t__level, t2.id AS t2__id, t2.lang AS t2__lang ' .
+            'FROM ticket__d_c28__tree t ' .
+            'INNER JOIN ticket__d_c28__tree_translation t2 ' .
+            'ON t.id = t2.id AND (t2.name != ?)',
+            $q->getSqlQuery()
+        );
 
-            //$this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
     }
 }
 

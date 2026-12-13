@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Ticket_1205_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1205TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -23,18 +24,14 @@ class Doctrine_Ticket_1205_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            // Each Address has 1 User
-            $q = Doctrine_Query::create()
-                ->from('Ticket1205TestAddress a')
-                ->innerjoin('a.User u')
-                ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-            $this->fail();
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Exception::class);
+        // Each Address has 1 User
+        $q = Doctrine_Query::create()
+            ->from('Ticket1205TestAddress a')
+            ->innerjoin('a.User u')
+            ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
     }
 }
 

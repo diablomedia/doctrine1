@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2123_TestCase
+ * Doctrine_Ticket_2123TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,32 +30,28 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2123_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2123TestCase extends Doctrine_UnitTestCase
 {
-    public function testCheckingRelatedExistsOnCollectionThrowsException()
+    public function testCheckingRelatedExistsOnCollectionThrowsException(): void
     {
-        try {
-            $user = Doctrine_Core::getTable('User')
-                ->createQuery('u')
-                ->fetchOne();
-            $user->relatedExists('Phonenumber');
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $user = Doctrine_Core::getTable('User')->createQuery('u')->fetchOne();
+        $this->expectException(Doctrine_Record_Exception::class);
+        $user->relatedExists('Phonenumber');
     }
 
-    public function testRelatedExistsClearsReference()
+    public function testRelatedExistsClearsReference(): void
     {
         $user = new User();
-        $this->assertEqual($user->relatedExists('Email'), false);
-        $this->assertEqual($user->hasReference('Email'), false);
+        $this->assertEquals(false, $user->relatedExists('Email'));
+        $this->assertEquals(false, $user->hasReference('Email'));
     }
 
-    public function testClearRelatedReference()
+    public function testClearRelatedReference(): void
     {
         $user  = new User();
         $email = $user->Email;
         $user->clearRelated('Email');
-        $this->assertEqual($user->hasReference('Email'), false);
+        $this->assertEquals(false, $user->hasReference('Email'));
     }
 }

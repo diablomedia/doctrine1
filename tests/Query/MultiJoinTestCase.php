@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_MultiJoin_TestCase
+ * Doctrine_Query_MultiJoinTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_MultiJoin_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,8 +39,9 @@ class Doctrine_Query_MultiJoin_TestCase extends Doctrine_UnitTestCase
         $this->tables[] = 'Author';
         parent::prepareTables();
     }
-    public function testInitializeData()
+    public function prepareData()
     {
+        parent::prepareData();
         $query = new Doctrine_Query($this->connection);
 
         $user = $this->connection->getTable('User')->find(4);
@@ -55,21 +57,17 @@ class Doctrine_Query_MultiJoin_TestCase extends Doctrine_UnitTestCase
         $user->Album[0]->Song[1]->title = 'The Treason Wall';
         $user->Album[0]->Song[2]->title = 'Monochromatic Stains';
 
-        $this->assertEqual(count($user->Album[0]->Song), 3);
 
 
         $user->Album[1]->Song[0]->title = 'Not Built To Last';
         $user->Album[1]->Song[1]->title = 'The Wonders At Your Feet';
         $user->Album[1]->Song[2]->title = 'Feast Of Burden';
         $user->Album[1]->Song[3]->title = 'Fabric';
-        $this->assertEqual(count($user->Album[1]->Song), 4);
 
         $user->save();
 
         $user = $this->objTable->find(4);
 
-        $this->assertEqual(count($user->Album[0]->Song), 3);
-        $this->assertEqual(count($user->Album[1]->Song), 4);
 
 
         $user = $this->connection->getTable('User')->find(5);
@@ -80,47 +78,6 @@ class Doctrine_Query_MultiJoin_TestCase extends Doctrine_UnitTestCase
         $user->Album[1]->Song[1]->title = 'Ordinary Story';
 
         $user->save();
-
-        $this->assertEqual(count($user->Album[0]->Song), 0);
-        $this->assertEqual(count($user->Album[1]->Song), 2);
-    }
-    public function testMultipleOneToManyFetching()
-    {
-        $this->connection->clear();
-
-        $query = new Doctrine_Query();
-
-        $users = $query->query('FROM User.Album.Song, User.Phonenumber WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title');
-
-        $this->assertEqual($users->count(), 2);
-
-        $this->assertEqual($users[0]->id, 4);
-
-        $this->assertEqual($users[0]->Album[0]->name, 'Damage Done');
-        $this->assertEqual($users[0]->Album[0]->Song[0]->title, 'Damage Done');
-        $this->assertEqual($users[0]->Album[0]->Song[1]->title, 'Monochromatic Stains');
-        $this->assertEqual($users[0]->Album[0]->Song[2]->title, 'The Treason Wall');
-        $this->assertEqual($users[0]->Album[1]->name, 'Haven');
-        $this->assertEqual($users[0]->Album[1]->Song[0]->title, 'Fabric');
-        $this->assertEqual($users[0]->Album[1]->Song[1]->title, 'Feast Of Burden');
-        $this->assertEqual($users[0]->Album[1]->Song[2]->title, 'Not Built To Last');
-        $this->assertEqual($users[0]->Album[1]->Song[3]->title, 'The Wonders At Your Feet');
-
-        $this->assertEqual($users[1]->id, 5);
-        $this->assertEqual($users[1]->Album[0]->name, 'Clayman');
-        $this->assertEqual($users[1]->Album[1]->name, 'Colony');
-        $this->assertEqual($users[1]->Album[1]->Song[0]->title, 'Colony');
-        $this->assertEqual($users[1]->Album[1]->Song[1]->title, 'Ordinary Story');
-
-        $this->assertEqual($users[0]->Phonenumber[0]->phonenumber, '123 123');
-
-        $this->assertEqual($users[1]->Phonenumber[0]->phonenumber, '123 123');
-        $this->assertEqual($users[1]->Phonenumber[1]->phonenumber, '456 456');
-        $this->assertEqual($users[1]->Phonenumber[2]->phonenumber, '789 789');
-    }
-
-    public function testInitializeMoreData()
-    {
         $user                           = $this->connection->getTable('User')->find(4);
         $user->Book[0]->name            = 'The Prince';
         $user->Book[0]->Author[0]->name = 'Niccolo Machiavelli';
@@ -143,50 +100,101 @@ class Doctrine_Query_MultiJoin_TestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
     }
-    public function testMultipleOneToManyFetching2()
+
+    public function testInitializeData(): void
+    {
+        $user = $this->objTable->find(4);
+
+        $this->assertCount(3, $user->Album[0]->Song);
+        $this->assertCount(4, $user->Album[1]->Song);
+        $user = $this->connection->getTable('User')->find(5);
+        $this->assertCount(0, $user->Album[0]->Song);
+        $this->assertCount(2, $user->Album[1]->Song);
+    }
+    public function testMultipleOneToManyFetching(): void
+    {
+        $this->connection->clear();
+
+        $query = new Doctrine_Query();
+
+        $users = $query->query('FROM User.Album.Song, User.Phonenumber WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title');
+
+        $this->assertCount(2, $users);
+
+        $this->assertEquals(4, $users[0]->id);
+
+        $this->assertEquals('Damage Done', $users[0]->Album[0]->name);
+        $this->assertEquals('Damage Done', $users[0]->Album[0]->Song[0]->title);
+        $this->assertEquals('Monochromatic Stains', $users[0]->Album[0]->Song[1]->title);
+        $this->assertEquals('The Treason Wall', $users[0]->Album[0]->Song[2]->title);
+        $this->assertEquals('Haven', $users[0]->Album[1]->name);
+        $this->assertEquals('Fabric', $users[0]->Album[1]->Song[0]->title);
+        $this->assertEquals('Feast Of Burden', $users[0]->Album[1]->Song[1]->title);
+        $this->assertEquals('Not Built To Last', $users[0]->Album[1]->Song[2]->title);
+        $this->assertEquals('The Wonders At Your Feet', $users[0]->Album[1]->Song[3]->title);
+
+        $this->assertEquals(5, $users[1]->id);
+        $this->assertEquals('Clayman', $users[1]->Album[0]->name);
+        $this->assertEquals('Colony', $users[1]->Album[1]->name);
+        $this->assertEquals('Colony', $users[1]->Album[1]->Song[0]->title);
+        $this->assertEquals('Ordinary Story', $users[1]->Album[1]->Song[1]->title);
+
+        $this->assertEquals('123 123', $users[0]->Phonenumber[0]->phonenumber);
+
+        $this->assertEquals('123 123', $users[1]->Phonenumber[0]->phonenumber);
+        $this->assertEquals('456 456', $users[1]->Phonenumber[1]->phonenumber);
+        $this->assertEquals('789 789', $users[1]->Phonenumber[2]->phonenumber);
+    }
+
+    public function testInitializeMoreData(): void
+    {
+        $this->assertCount(4, $this->conn->query('FROM Book'));
+    }
+    public function testMultipleOneToManyFetching2(): void
     {
         $query = new Doctrine_Query();
 
         $users = $query->query('FROM User.Album.Song, User.Book.Author WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title, User.Book.name, User.Book.Author.name');
 
-        $this->assertEqual($users->count(), 2);
+        $this->assertCount(2, $users);
 
-        $this->assertEqual($users[0]->id, 4);
-        $this->assertEqual($users[0]->Album[0]->name, 'Damage Done');
-        $this->assertEqual($users[0]->Album[0]->Song[0]->title, 'Damage Done');
-        $this->assertEqual($users[0]->Album[0]->Song[1]->title, 'Monochromatic Stains');
-        $this->assertEqual($users[0]->Album[0]->Song[2]->title, 'The Treason Wall');
-        $this->assertEqual($users[0]->Album[1]->name, 'Haven');
-        $this->assertEqual($users[0]->Album[1]->Song[0]->title, 'Fabric');
-        $this->assertEqual($users[0]->Album[1]->Song[1]->title, 'Feast Of Burden');
-        $this->assertEqual($users[0]->Album[1]->Song[2]->title, 'Not Built To Last');
-        $this->assertEqual($users[0]->Album[1]->Song[3]->title, 'The Wonders At Your Feet');
+        $this->assertEquals(4, $users[0]->id);
+        $this->assertEquals('Damage Done', $users[0]->Album[0]->name);
+        $this->assertEquals('Damage Done', $users[0]->Album[0]->Song[0]->title);
+        $this->assertEquals('Monochromatic Stains', $users[0]->Album[0]->Song[1]->title);
+        $this->assertEquals('The Treason Wall', $users[0]->Album[0]->Song[2]->title);
+        $this->assertEquals('Haven', $users[0]->Album[1]->name);
+        $this->assertEquals('Fabric', $users[0]->Album[1]->Song[0]->title);
+        $this->assertEquals('Feast Of Burden', $users[0]->Album[1]->Song[1]->title);
+        $this->assertEquals('Not Built To Last', $users[0]->Album[1]->Song[2]->title);
+        $this->assertEquals('The Wonders At Your Feet', $users[0]->Album[1]->Song[3]->title);
 
-        $this->assertEqual($users[0]->Book[0]->name, 'The Art of War');
-        $this->assertEqual($users[0]->Book[0]->Author[0]->name, 'Niccolo Machiavelli');
-        $this->assertEqual($users[0]->Book[0]->Author[1]->name, 'Someone');
-        $this->assertEqual($users[0]->Book[1]->name, 'The Prince');
-        $this->assertEqual($users[0]->Book[1]->Author[0]->name, 'Niccolo Machiavelli');
-        $this->assertEqual($users[0]->Book[1]->Author[1]->name, 'Someone');
+        $this->assertEquals('The Art of War', $users[0]->Book[0]->name);
+        $this->assertEquals('Niccolo Machiavelli', $users[0]->Book[0]->Author[0]->name);
+        $this->assertEquals('Someone', $users[0]->Book[0]->Author[1]->name);
+        $this->assertEquals('The Prince', $users[0]->Book[1]->name);
+        $this->assertEquals('Niccolo Machiavelli', $users[0]->Book[1]->Author[0]->name);
+        $this->assertEquals('Someone', $users[0]->Book[1]->Author[1]->name);
 
-        $this->assertEqual($users[1]->id, 5);
-        $this->assertEqual($users[1]->Album[0]->name, 'Clayman');
-        $this->assertEqual($users[1]->Album[1]->name, 'Colony');
-        $this->assertEqual($users[1]->Album[1]->Song[0]->title, 'Colony');
-        $this->assertEqual($users[1]->Album[1]->Song[1]->title, 'Ordinary Story');
+        $this->assertEquals(5, $users[1]->id);
+        $this->assertEquals('Clayman', $users[1]->Album[0]->name);
+        $this->assertEquals('Colony', $users[1]->Album[1]->name);
+        $this->assertEquals('Colony', $users[1]->Album[1]->Song[0]->title);
+        $this->assertEquals('Ordinary Story', $users[1]->Album[1]->Song[1]->title);
 
-        $this->assertEqual($users[1]->Book[0]->name, 'Candide');
-        $this->assertEqual($users[1]->Book[0]->Author[0]->name, 'Someone');
-        $this->assertEqual($users[1]->Book[0]->Author[1]->name, 'Voltaire');
-        $this->assertEqual($users[1]->Book[1]->name, 'Zadig');
-        $this->assertEqual($users[1]->Book[1]->Author[0]->name, 'Someone');
-        $this->assertEqual($users[1]->Book[1]->Author[1]->name, 'Voltaire');
+        $this->assertEquals('Candide', $users[1]->Book[0]->name);
+        $this->assertEquals('Someone', $users[1]->Book[0]->Author[0]->name);
+        $this->assertEquals('Voltaire', $users[1]->Book[0]->Author[1]->name);
+        $this->assertEquals('Zadig', $users[1]->Book[1]->name);
+        $this->assertEquals('Someone', $users[1]->Book[1]->Author[0]->name);
+        $this->assertEquals('Voltaire', $users[1]->Book[1]->Author[1]->name);
     }
 
-    public function testMultipleOneToManyFetchingWithOrderBy()
+    public function testMultipleOneToManyFetchingWithOrderBy(): void
     {
         $query = new Doctrine_Query();
 
         $users = $query->query('FROM User.Album.Song WHERE User.id IN (4,5) ORDER BY User.Album.Song.title DESC');
+        $this->assertSame('The Wonders At Your Feet', $users[0]->Album[0]->Song[0]->title);
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC238_TestCase
+ * Doctrine_Ticket_DC238TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC238_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC238TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $conn = Doctrine_Manager::connection('sqlite::memory:', 'test', false);
         $conn->export->exportClasses(array('Ticket_DC238_User'));
@@ -50,15 +51,15 @@ class Doctrine_Ticket_DC238_TestCase extends Doctrine_UnitTestCase
             ->createQuery('u')
             ->useResultCache($cacheDriver, 3600, 'user_query');
 
-        $this->assertEqual(0, $profiler->count());
+        $this->assertEquals(0, $profiler->count());
 
-        $this->assertEqual(1, $q->count());
+        $this->assertEquals(1, $q->count());
 
-        $this->assertEqual(1, $profiler->count());
+        $this->assertEquals(1, $profiler->count());
 
-        $this->assertEqual(1, $q->count());
+        $this->assertEquals(1, $q->count());
 
-        $this->assertEqual(1, $profiler->count());
+        $this->assertEquals(1, $profiler->count());
 
         $this->assertTrue($cacheDriver->contains('user_query_count'));
     }

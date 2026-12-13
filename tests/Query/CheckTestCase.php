@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Check_TestCase
+ * Doctrine_Query_CheckTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Check_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_CheckTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -38,34 +39,26 @@ class Doctrine_Query_Check_TestCase extends Doctrine_UnitTestCase
     public function prepareTables()
     {
     }
-    public function testCheckParserSupportsStandardFunctions()
+    public function testCheckParserSupportsStandardFunctions(): void
     {
         $q = new Doctrine_Query_Check('User');
 
         $q->parse('LENGTH(name) > 6');
 
-        $this->assertEqual($q->getSql(), 'LENGTH(name) > 6');
+        $this->assertEquals('LENGTH(name) > 6', $q->getSql());
     }
-    public function testCheckParserThrowsExceptionForUnknownOperator()
+    public function testCheckParserThrowsExceptionForUnknownOperator(): void
     {
         $q = new Doctrine_Query_Check('User');
 
-        try {
-            $q->parse('LENGTH(name) ? 6');
-            $this->fail();
-        } catch (Doctrine_Query_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Query_Exception::class);
+        $q->parse('LENGTH(name) ? 6');
     }
-    public function testCheckParserThrowsExceptionForUnknownFunction()
+    public function testCheckParserThrowsExceptionForUnknownFunction(): void
     {
         $q = new Doctrine_Query_Check('User');
 
-        try {
-            $q->parse('SomeUnknownFunction(name) = 6');
-            $this->fail();
-        } catch (Doctrine_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Exception::class);
+        $q->parse('SomeUnknownFunction(name) = 6');
     }
 }

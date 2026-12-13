@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1254_TestCase
+ * Doctrine_Ticket_1254TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1254_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1254TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -65,7 +66,7 @@ class Doctrine_Ticket_1254_TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->getCurrentConnection()->commit();
     }
 
-    public function testSubqueryExtractionUsesWrongAliases()
+    public function testSubqueryExtractionUsesWrongAliases(): void
     {
         $q = new Doctrine_Query();
         $q->from('RelX x');
@@ -78,9 +79,9 @@ class Doctrine_Ticket_1254_TestCase extends Doctrine_UnitTestCase
 
         $xs = $q->execute();
 
-        // Doctrine_Ticket_1254_TestCase : method testSubqueryExtractionUsesWrongAliases failed on line 76
+        // Doctrine_Ticket_1254TestCase : method testSubqueryExtractionUsesWrongAliases failed on line 76
         // This fails sometimes at
-        $this->assertEqual(2, count($xs));
+        $this->assertCount(2, $xs);
     }
 }
 

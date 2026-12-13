@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC221_TestCase
+ * Doctrine_Ticket_DC221TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,12 +30,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC221_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC221TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $migration1 = new Doctrine_Migration(dirname(__FILE__) . '/DC221');
         $migration2 = new Doctrine_Migration(dirname(__FILE__) . '/DC221');
-        $this->assertEqual($migration1->getMigrationClasses(), $migration2->getMigrationClasses());
+        $this->assertEquals($migration1->getMigrationClasses(), $migration2->getMigrationClasses());
     }
 }

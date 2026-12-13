@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1449_TestCase
+ * Doctrine_Ticket_1449TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1449_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1449TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -49,7 +50,7 @@ class Doctrine_Ticket_1449_TestCase extends Doctrine_UnitTestCase
         $document->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $document = Doctrine_Query::create()
             ->select('d.id, d.name, a.id, a.document_id')
@@ -57,9 +58,9 @@ class Doctrine_Ticket_1449_TestCase extends Doctrine_UnitTestCase
             ->leftJoin('d.Attachments a')
             ->limit(1)
             ->fetchOne();
-        $this->assertEqual($document->state(), 4);
+        $this->assertEquals(4, $document->state());
         foreach ($document->Attachments as $attachment) {
-            $this->assertEqual($attachment->state(), 4);
+            $this->assertEquals(4, $attachment->state());
         }
     }
 }

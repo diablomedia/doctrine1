@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_CascadingDelete_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -47,38 +48,38 @@ class Doctrine_Record_CascadingDelete_TestCase extends Doctrine_UnitTestCase
         $this->tables[] = 'CascadeDelete_ManyManyAToB';
         parent::prepareTables();
     }
-    public function testCascadingDeleteEmulation()
+    public function testCascadingDeleteEmulation(): void
     {
         $r                    = new ForeignKeyTest;
         $r->name              = 'Parent';
         $r->Children[0]->name = 'Child 1';
-        $this->assertEqual($r->id, null);
-        $this->assertEqual($r->Children[0]->id, null);
+        $this->assertEquals(null, $r->id);
+        $this->assertEquals(null, $r->Children[0]->id);
         $r->save();
 
-        $this->assertEqual($r->id, 1);
-        $this->assertEqual($r->Children[0]->id, 2);
+        $this->assertEquals(1, $r->id);
+        $this->assertEquals(2, $r->Children[0]->id);
 
         $this->connection->clear();
 
         $r = $this->connection->query('FROM ForeignKeyTest');
 
-        $this->assertEqual($r->count(), 2);
+        $this->assertEquals(2, $r->count());
 
         // should delete the first child
         $r[0]->delete();
 
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $r[0]->state());
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $r[0]->Children[0]->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $r[0]->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $r[0]->Children[0]->state());
 
         $this->connection->clear();
 
         $r = $this->connection->query('FROM ForeignKeyTest');
 
-        $this->assertEqual($r->count(), 0);
+        $this->assertEquals(0, $r->count());
     }
 
-    public function testCascadingDeleteEmulationWithListenerInvocations()
+    public function testCascadingDeleteEmulationWithListenerInvocations(): void
     {
         $cascadeListener = new CascadeDeleteListener($this);
         $this->conn->getTable('ForeignKeyTest')->addRecordListener($cascadeListener);
@@ -94,25 +95,25 @@ class Doctrine_Record_CascadingDelete_TestCase extends Doctrine_UnitTestCase
 
         $r = $this->connection->query('FROM ForeignKeyTest');
 
-        $this->assertEqual($r->count(), 4);
+        $this->assertEquals(4, $r->count());
 
         // should delete the children recursively
         $r[0]->delete();
 
         // validate listener invocations
         $this->assertTrue($cascadeListener->preDeleteInvoked);
-        $this->assertEqual(4, $cascadeListener->preDeleteInvocationCount);
+        $this->assertEquals(4, $cascadeListener->preDeleteInvocationCount);
         $this->assertTrue($cascadeListener->postDeleteInvoked);
-        $this->assertEqual(4, $cascadeListener->postDeleteInvocationCount);
+        $this->assertEquals(4, $cascadeListener->postDeleteInvocationCount);
         $cascadeListener->reset();
 
         $this->connection->clear();
 
         $r = $this->connection->query('FROM ForeignKeyTest');
-        $this->assertEqual($r->count(), 0);
+        $this->assertEquals(0, $r->count());
     }
 
-    public function testBidirectionalCascadeDeleteDoesNotCauseInfiniteLoop()
+    public function testBidirectionalCascadeDeleteDoesNotCauseInfiniteLoop(): void
     {
         $house            = new CascadeDelete_House();
         $house->bathrooms = 4;
@@ -122,33 +123,29 @@ class Doctrine_Record_CascadingDelete_TestCase extends Doctrine_UnitTestCase
         $house->owner     = $owner;
         $owner->save();
 
-        $this->assertEqual(Doctrine_Record::STATE_CLEAN, $owner->state());
-        $this->assertEqual(Doctrine_Record::STATE_CLEAN, $house->state());
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $owner->state());
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $house->state());
         $this->assertTrue($owner->exists());
         $this->assertTrue($house->exists());
 
         $house->delete();
 
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $owner->state());
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $house->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $owner->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $house->state());
         $this->assertFalse($owner->exists());
         $this->assertFalse($house->exists());
     }
 
-    public function testCascadingDeleteInOneToZeroOrOneRelation()
+    public function testCascadingDeleteInOneToZeroOrOneRelation(): void
     {
         $owner       = new CascadeDelete_HouseOwner();
         $owner->name = 'Jeff Bridges';
         $owner->save();
-        try {
-            $owner->delete();
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail('Failed to delete record. Message:' . $e->getMessage());
-        }
+        $owner->delete();
+        $this->assertFalse($owner->exists());
     }
 
-    public function testDeletionOfCompositeKeys()
+    public function testDeletionOfCompositeKeys(): void
     {
         $compItem      = new CascadeDelete_CompositeKeyItem();
         $compItem->id1 = 10;
@@ -156,11 +153,11 @@ class Doctrine_Record_CascadingDelete_TestCase extends Doctrine_UnitTestCase
         $compItem->save();
         $compItem->delete();
 
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $compItem->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $compItem->state());
         $this->assertFalse($compItem->exists());
     }
 
-    public function testCascadeDeleteManyMany()
+    public function testCascadeDeleteManyMany(): void
     {
         $a1       = new CascadeDelete_ManyManySideA();
         $a1->name = 'some';
@@ -173,15 +170,15 @@ class Doctrine_Record_CascadingDelete_TestCase extends Doctrine_UnitTestCase
 
         $a1->delete();
 
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $a1->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $a1->state());
         $this->assertFalse($a1->exists());
-        $this->assertEqual(Doctrine_Record::STATE_TCLEAN, $b1->state());
+        $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $b1->state());
         $this->assertFalse($b1->exists());
 
         $a1->refreshRelated('assocsA');
-        $this->assertEqual(0, count($a1->assocsA));
+        $this->assertCount(0, $a1->assocsA);
         $b1->refreshRelated('assocsB');
-        $this->assertEqual(0, count($b1->assocsB));
+        $this->assertCount(0, $b1->assocsB);
     }
 }
 
@@ -202,14 +199,14 @@ class CascadeDeleteListener extends Doctrine_Record_Listener
 
     public function preDelete(Doctrine_Event $event)
     {
-        $this->_test->assertEqual(Doctrine_Record::STATE_CLEAN, $event->getInvoker()->state());
+        $this->_test->assertEquals(Doctrine_Record::STATE_CLEAN, $event->getInvoker()->state());
         $this->preDeleteInvoked = true;
         $this->preDeleteInvocationCount++;
     }
 
     public function postDelete(Doctrine_Event $event)
     {
-        $this->_test->assertEqual(Doctrine_Record::STATE_TCLEAN, $event->getInvoker()->state());
+        $this->_test->assertEquals(Doctrine_Record::STATE_TCLEAN, $event->getInvoker()->state());
         $this->postDeleteInvoked = true;
         $this->postDeleteInvocationCount++;
     }

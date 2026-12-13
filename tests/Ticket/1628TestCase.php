@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1628_TestCase
+ * Doctrine_Ticket_1628TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,26 +30,27 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1628_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1628TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         // String values for non-constant values
         $builder = new Doctrine_Import_Builder();
         $code    = trim($builder->buildAttributes(array('coll_key' => 'id')));
-        $this->assertEqual($code, "\$this->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'id');");
+        $this->assertEquals("\$this->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'id');", $code);
 
         // Boolean values
         $code = trim($builder->buildAttributes(array('use_dql_callbacks' => true)));
-        $this->assertEqual($code, '$this->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);');
+        $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);', $code);
         $code = trim($builder->buildAttributes(array('use_dql_callbacks' => false)));
-        $this->assertEqual($code, '$this->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);');
+        $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);', $code);
 
         // Constant values
         $code = trim($builder->buildAttributes(array('model_loading' => 'conservative')));
-        $this->assertEqual($code, '$this->setAttribute(Doctrine_Core::ATTR_MODEL_LOADING, Doctrine_Core::MODEL_LOADING_CONSERVATIVE);');
+        $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_MODEL_LOADING, Doctrine_Core::MODEL_LOADING_CONSERVATIVE);', $code);
 
         $code = trim($builder->buildAttributes(array('export' => array('all', 'constraints'))));
-        $this->assertEqual($code, '$this->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL ^ Doctrine_Core::EXPORT_CONSTRAINTS);');
+        $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL ^ Doctrine_Core::EXPORT_CONSTRAINTS);', $code);
     }
 }

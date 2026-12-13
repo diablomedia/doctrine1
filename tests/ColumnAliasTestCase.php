@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_ColumnAlias_TestCase
+ * Doctrine_ColumnAliasTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('unsorted')]
+class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -61,7 +62,7 @@ class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testAliasesAreSupportedForJoins()
+    public function testAliasesAreSupportedForJoins(): void
     {
         $q = new Doctrine_Query();
         $q->select('c.*, b.name')->from('ColumnAliasTest c')
@@ -69,10 +70,10 @@ class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
                 ->where('c.anotherField = ?', 'camelCase');
         $result = $q->execute();
         $this->assertTrue(isset($result[0]->book));
-        $this->assertEqual($result[0]->book->name, 'Das Boot');
+        $this->assertEquals('Das Boot', $result[0]->book->name);
     }
 
-    public function testAliasesAreSupportedForArrayFetching()
+    public function testAliasesAreSupportedForArrayFetching(): void
     {
         $q = new Doctrine_Query();
         $q->select('c.*, b.name')->from('ColumnAliasTest c')
@@ -80,39 +81,35 @@ class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
                 ->where('c.anotherField = ?', 'camelCase')
                 ->setHydrationMode(Doctrine_Core::HYDRATE_ARRAY);
         $result = $q->execute();
-        $this->assertEqual($result[0]['alias1'], 'first');
-        $this->assertEqual($result[0]['alias2'], 123);
-        $this->assertEqual($result[0]['anotherField'], 'camelCase');
+        $this->assertEquals('first', $result[0]['alias1']);
+        $this->assertEquals(123, $result[0]['alias2']);
+        $this->assertEquals('camelCase', $result[0]['anotherField']);
         $this->assertTrue(isset($result[0]['book']));
-        $this->assertEqual($result[0]['book']['name'], 'Das Boot');
+        $this->assertEquals('Das Boot', $result[0]['book']['name']);
     }
 
-    public function testAliasesAreSupportedForRecordPropertyAccessors()
+    public function testAliasesAreSupportedForRecordPropertyAccessors(): void
     {
         $record = new ColumnAliasTest;
-        try {
-            $record->alias1 = 'someone';
-            $record->alias2 = 187;
+        $record->alias1 = 'someone';
+        $record->alias2 = 187;
 
-            $this->assertEqual($record->alias1, 'someone');
-            $this->assertEqual($record->alias2, 187);
-        } catch (Doctrine_Record_Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('someone', $record->alias1);
+        $this->assertEquals(187, $record->alias2);
     }
 
-    public function testAliasesAreSupportedForDqlSelectPart()
+    public function testAliasesAreSupportedForDqlSelectPart(): void
     {
         $q = new Doctrine_Query();
         $q->select('c.alias1, c.alias2, c.anotherField')->from('ColumnAliasTest c');
         $coll = $q->execute();
 
-        $this->assertEqual($coll[0]->alias1, 'first');
-        $this->assertEqual($coll[0]->alias2, 123);
-        $this->assertEqual($coll[0]->anotherField, 'camelCase');
+        $this->assertEquals('first', $coll[0]->alias1);
+        $this->assertEquals(123, $coll[0]->alias2);
+        $this->assertEquals('camelCase', $coll[0]->anotherField);
     }
 
-    public function testAliasesAreSupportedForDqlWherePart()
+    public function testAliasesAreSupportedForDqlWherePart(): void
     {
         $q = new Doctrine_Query();
 
@@ -122,12 +119,12 @@ class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
 
         $coll = $q->execute(array('KoQ'));
 
-        $this->assertEqual($coll[0]->alias1, 'one');
-        $this->assertEqual($coll[0]->alias2, 456);
-        $this->assertEqual($coll[0]->anotherField, 'KoQ');
+        $this->assertEquals('one', $coll[0]->alias1);
+        $this->assertEquals(456, $coll[0]->alias2);
+        $this->assertEquals('KoQ', $coll[0]->anotherField);
     }
 
-    public function testAliasesAreSupportedForDqlAggregateFunctions()
+    public function testAliasesAreSupportedForDqlAggregateFunctions(): void
     {
         $q = new Doctrine_Query();
 
@@ -135,10 +132,10 @@ class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
 
         $coll = $q->execute();
 
-        $this->assertEqual($coll[0]->MAX, 456);
+        $this->assertEquals(456, $coll[0]->MAX);
     }
 
-    public function testAliasesAreSupportedForDqlHavingPart()
+    public function testAliasesAreSupportedForDqlHavingPart(): void
     {
         $q = new Doctrine_Query();
 
@@ -149,6 +146,6 @@ class Doctrine_ColumnAlias_TestCase extends Doctrine_UnitTestCase
 
         $coll = $q->execute();
 
-        $this->assertEqual($coll[0]->alias2, 456);
+        $this->assertEquals(456, $coll[0]->alias2);
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1641_TestCase
+ * Doctrine_Ticket_1641TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1641_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1641TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -51,17 +52,17 @@ class Doctrine_Ticket_1641_TestCase extends Doctrine_UnitTestCase
         $user->delete();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
         $table = Doctrine_Core::getTable('T1641_User');
 
-        $this->assertEqual($table->createQuery()->getCountSqlQuery(), 'SELECT COUNT(*) AS num_results FROM t1641__user t WHERE (t.deleted_at IS NULL)');
+        $this->assertEquals('SELECT COUNT(*) AS num_results FROM t1641__user t WHERE (t.deleted_at IS NULL)', $table->createQuery()->getCountSqlQuery());
 
-        $this->assertEqual($table->count(), 1);
-        $this->assertEqual($table->createQuery()->execute()->count(), 1);
-        $this->assertEqual($table->createQuery()->count(), 1);
+        $this->assertEquals(1, $table->count());
+        $this->assertEquals(1, $table->createQuery()->execute()->count());
+        $this->assertEquals(1, $table->createQuery()->count());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

@@ -1,6 +1,7 @@
 <?php
 
-class Doctrine_Relation_ManyToMany_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -11,118 +12,77 @@ class Doctrine_Relation_ManyToMany_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testManyToManyRelationWithAliasesAndCustomPKs()
+    public function testManyToManyRelationWithAliasesAndCustomPKs(): void
     {
         $component = new M2MTest2();
 
-        try {
-            $rel = $component->getTable()->getRelation('RTC5');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($rel instanceof Doctrine_Relation_Association);
+        $rel = $component->getTable()->getRelation('RTC5');
+        $this->assertInstanceOf(Doctrine_Relation_Association::class, $rel);
 
-        $this->assertTrue($component->RTC5 instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->RTC5);
 
-        try {
-            $rel = $component->getTable()->getRelation('JC3');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertEqual($rel->getLocal(), 'oid');
+        $rel = $component->getTable()->getRelation('JC3');
+        $this->assertEquals('oid', $rel->getLocal());
     }
-    public function testJoinComponent()
+    public function testJoinComponent(): void
     {
         $component = new JC3();
 
         try {
             $rel = $component->getTable()->getRelation('M2MTest2');
-            $this->pass();
         } catch (Doctrine_Exception $e) {
             echo $e->getMessage();
             $this->fail();
         }
-        $this->assertEqual($rel->getForeign(), 'oid');
+        $this->assertEquals('oid', $rel->getForeign());
     }
 
-    public function testManyToManyRelationFetchingWithAliasesAndCustomPKs2()
+    public function testManyToManyRelationFetchingWithAliasesAndCustomPKs2(): void
     {
         $q = new Doctrine_Query();
 
-        try {
-            $q->from('M2MTest2 m INNER JOIN m.JC3');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        try {
-            $q->execute();
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $q->from('M2MTest2 m INNER JOIN m.JC3');
+        $this->assertCount(0, $q->execute());
     }
-    public function testManyToManyHasRelationWithAliases4()
+    public function testManyToManyHasRelationWithAliases4(): void
     {
-        try {
-            $component = new M2MTest();
-
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $component = new M2MTest();
+        $this->assertFalse($component->exists());
     }
 
-    public function testManyToManyHasRelationWithAliases3()
+    public function testManyToManyHasRelationWithAliases3(): void
     {
         $component = new M2MTest();
 
-        try {
-            $rel = $component->getTable()->getRelation('RTC3');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($rel instanceof Doctrine_Relation_Association);
+        $rel = $component->getTable()->getRelation('RTC3');
+        $this->assertInstanceOf(Doctrine_Relation_Association::class, $rel);
 
-        $this->assertTrue($component->RTC3 instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->RTC3);
     }
 
 
-    public function testManyToManyHasRelationWithAliases()
+    public function testManyToManyHasRelationWithAliases(): void
     {
         $component = new M2MTest();
 
-        try {
-            $rel = $component->getTable()->getRelation('RTC1');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($rel instanceof Doctrine_Relation_Association);
+        $rel = $component->getTable()->getRelation('RTC1');
+        $this->assertInstanceOf(Doctrine_Relation_Association::class, $rel);
 
-        $this->assertTrue($component->RTC1 instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->RTC1);
     }
 
-    public function testManyToManyHasRelationWithAliases2()
+    public function testManyToManyHasRelationWithAliases2(): void
     {
         $component = new M2MTest();
 
-        try {
-            $rel = $component->getTable()->getRelation('RTC2');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($rel instanceof Doctrine_Relation_Association);
+        $rel = $component->getTable()->getRelation('RTC2');
+        $this->assertInstanceOf(Doctrine_Relation_Association::class, $rel);
 
-        $this->assertTrue($component->RTC1 instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->RTC1);
     }
 
 
-    public function testManyToManyRelationSaving()
+    public function testManyToManyRelationSaving(): void
     {
         $component = new M2MTest();
 
@@ -134,13 +94,13 @@ class Doctrine_Relation_ManyToMany_TestCase extends Doctrine_UnitTestCase
 
         $component->save();
 
-        $this->assertEqual($this->connection->count(), ($count + 5));
+        $this->assertEquals($this->connection->count(), ($count + 5));
 
-        $this->assertEqual($component->RTC1->count(), 2);
+        $this->assertEquals(2, $component->RTC1->count());
 
         $component = $component->getTable()->find($component->id);
 
-        $this->assertEqual($component->RTC1->count(), 2);
+        $this->assertEquals(2, $component->RTC1->count());
 
         // check that it doesn't matter saving the other M2M components as well
 
@@ -151,17 +111,32 @@ class Doctrine_Relation_ManyToMany_TestCase extends Doctrine_UnitTestCase
 
         $component->save();
 
-        $this->assertEqual($this->connection->count(), ($count + 4));
+        $this->assertEquals($this->connection->count(), ($count + 4));
 
-        $this->assertEqual($component->RTC2->count(), 2);
+        $this->assertEquals(2, $component->RTC2->count());
 
         $component = $component->getTable()->find($component->id);
 
-        $this->assertEqual($component->RTC2->count(), 2);
+        $this->assertEquals(2, $component->RTC2->count());
     }
 
-    public function testManyToManyRelationSaving2()
+    private function insertComponent(): void
     {
+        $component = new M2MTest();
+
+        $component->RTC1[0]->name = '1';
+        $component->RTC1[1]->name = '2';
+        $component->name          = '2';
+        $component->save();
+        $component->RTC2[0]->name = '1';
+        $component->RTC2[1]->name = '2';
+        $component->save();
+        $this->conn->clear();
+    }
+
+    public function testManyToManyRelationSaving2(): void
+    {
+        $this->insertComponent();
         $component = new M2MTest();
 
         $component->RTC2[0]->name = '1';
@@ -172,13 +147,13 @@ class Doctrine_Relation_ManyToMany_TestCase extends Doctrine_UnitTestCase
 
         $component->save();
 
-        $this->assertEqual($this->connection->count(), ($count + 5));
+        $this->assertEquals($this->connection->count(), ($count + 5));
 
-        $this->assertEqual($component->RTC2->count(), 2);
+        $this->assertEquals(2, $component->RTC2->count());
 
         $component = $component->getTable()->find($component->id);
 
-        $this->assertEqual($component->RTC2->count(), 2);
+        $this->assertEquals(2, $component->RTC2->count());
 
         // check that it doesn't matter saving the other M2M components as well
 
@@ -189,25 +164,26 @@ class Doctrine_Relation_ManyToMany_TestCase extends Doctrine_UnitTestCase
 
         $component->save();
 
-        $this->assertEqual($this->connection->count(), ($count + 3));
+        $this->assertEquals($this->connection->count(), ($count + 3));
 
-        $this->assertEqual($component->RTC1->count(), 2);
+        $this->assertEquals(2, $component->RTC1->count());
 
         $component = $component->getTable()->find($component->id);
 
-        $this->assertEqual($component->RTC1->count(), 2);
+        $this->assertEquals(2, $component->RTC1->count());
     }
 
-    public function testManyToManySimpleUpdate()
+    public function testManyToManySimpleUpdate(): void
     {
+        $this->insertComponent();
         $component = $this->connection->getTable('M2MTest')->find(1);
 
-        $this->assertEqual($component->name, 2);
+        $this->assertEquals(2, $component->name);
 
         $component->name = 'changed name';
 
         $component->save();
 
-        $this->assertEqual($component->name, 'changed name');
+        $this->assertEquals('changed name', $component->name);
     }
 }

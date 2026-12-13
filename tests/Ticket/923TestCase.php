@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_923_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_923TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -65,23 +66,19 @@ class Doctrine_Ticket_923_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            $q      = new Doctrine_Query();
-            $result = $q->select('d.*')
-          ->from('T923_Diagnostic d')
-          ->where('d.diag_timestamp >= ? AND d.diag_timestamp <= ?', array('2008-03-27 00:00:00', '2008-03-27 23:00:00'))
-          ->addWhere('d.id_type = ?', array('101'))
-          ->orderBy('d.diag_timestamp')
-          ->limit(20)
-          ->offset(0)
-          ->execute();
+        $q      = new Doctrine_Query();
+        $result = $q->select('d.*')
+      ->from('T923_Diagnostic d')
+      ->where('d.diag_timestamp >= ? AND d.diag_timestamp <= ?', array('2008-03-27 00:00:00', '2008-03-27 23:00:00'))
+      ->addWhere('d.id_type = ?', array('101'))
+      ->orderBy('d.diag_timestamp')
+      ->limit(20)
+      ->offset(0)
+      ->execute();
 
-            $this->assertEqual($result->count(), 3);
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertEquals(3, $result->count());
     }
 }
 

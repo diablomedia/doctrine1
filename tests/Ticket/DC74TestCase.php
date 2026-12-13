@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC74_TestCase
+ * Doctrine_Ticket_DC74TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC74_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC74TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -49,7 +50,7 @@ class Doctrine_Ticket_DC74_TestCase extends Doctrine_UnitTestCase
         $r->getTable()->clear();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         // we are selecting "id" and "test1" fields and ommiting "test2"
         $r1 = Doctrine_Query::create()
@@ -58,17 +59,17 @@ class Doctrine_Ticket_DC74_TestCase extends Doctrine_UnitTestCase
             ->fetchOne();
 
         // so we have object in PROXY state
-        $this->assertEqual(Doctrine_Record::STATE_PROXY, $r1->state());
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $r1->state());
 
         // now we are modifing one of loaded properties "test1"
         $r1->test1 = 'testx';
 
         // so record is in DIRTY state
-        $this->assertEqual(Doctrine_Record::STATE_DIRTY, $r1->state());
+        $this->assertEquals(Doctrine_Record::STATE_DIRTY, $r1->state());
 
         // when accessing to not loaded field "test2" no additional loading
         // currently such loading is performed is executed only in PROXY state
-        $this->assertEqual('test2', $r1->test2);
+        $this->assertEquals('test2', $r1->test2);
     }
 }
 

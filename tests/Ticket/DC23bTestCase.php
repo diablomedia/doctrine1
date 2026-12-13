@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC23b_TestCase
+ * Doctrine_Ticket_DC23bTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC23b_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC23bTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -41,7 +42,7 @@ class Doctrine_Ticket_DC23b_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testInlineSite()
+    public function testInlineSite(): void
     {
         $yml = <<<END
 ---
@@ -51,32 +52,25 @@ Ticket_Product:
     Site:
       name: test
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('Ticket_Product p, p.Site s')
-                ->where('p.name = ?', 'book');
+        $query = new Doctrine_Query();
+        $query->from('Ticket_Product p, p.Site s')
+            ->where('p.name = ?', 'book');
 
-            $product = $query->execute()->getFirst();
+        $product = $query->execute()->getFirst();
 
-            $this->assertEqual($product->name, 'book');
-            $this->assertEqual(is_object($product->Site), true);
-            $this->assertEqual($product->Site->name, 'test');
-
-            $this->pass();
-        } catch (Exception $e) {
-            //echo $e->getMessage();
-            $this->fail();
-        }
+        $this->assertEquals('book', $product->name);
+        $this->assertEquals(true, is_object($product->Site));
+        $this->assertEquals('test', $product->Site->name);
 
         unlink('test.yml');
     }
 
-    public function testMultiple()
+    public function testMultiple(): void
     {
         $yml = <<<END
 ---
@@ -106,13 +100,12 @@ END;
 
             $product = $query->fetchOne();
 
-            $this->assertEqual($product->name, 'book2');
-            $this->assertEqual($product->MultipleValues->count(), 1);
-            $this->assertEqual($product->MultipleValues[0]->value, '123345678');
-            $this->assertEqual(is_object($product->MultipleValues[0]->Multiple), true);
-            $this->assertEqual($product->MultipleValues[0]->Multiple->name, 'isbn');
+            $this->assertEquals('book2', $product->name);
+            $this->assertEquals(1, $product->MultipleValues->count());
+            $this->assertEquals('123345678', $product->MultipleValues[0]->value);
+            $this->assertEquals(true, is_object($product->MultipleValues[0]->Multiple));
+            $this->assertEquals('isbn', $product->MultipleValues[0]->Multiple->name);
 
-            $this->pass();
         } catch (Exception $e) {
             echo $e->getMessage();
             $this->fail();
@@ -121,7 +114,7 @@ END;
         unlink('test.yml');
     }
 
-    public function testInlineMultiple()
+    public function testInlineMultiple(): void
     {
         $yml = <<<END
 ---
@@ -137,28 +130,22 @@ Ticket_Product:
         value: 123345678
         Multiple: ISBN2
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('Ticket_Product p, p.MultipleValues v, v.Multiple m')
-                ->where('p.name = ?', 'book3');
+        $query = new Doctrine_Query();
+        $query->from('Ticket_Product p, p.MultipleValues v, v.Multiple m')
+            ->where('p.name = ?', 'book3');
 
-            $product = $query->fetchOne();
+        $product = $query->fetchOne();
 
-            $this->assertEqual($product->name, 'book3');
-            $this->assertEqual($product->MultipleValues->count(), 1);
-            $this->assertEqual($product->MultipleValues[0]->value, '123345678');
-            $this->assertEqual(is_object($product->MultipleValues[0]->Multiple), true);
-            $this->assertEqual($product->MultipleValues[0]->Multiple->name, 'isbn2');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('book3', $product->name);
+        $this->assertEquals(1, $product->MultipleValues->count());
+        $this->assertEquals('123345678', $product->MultipleValues[0]->value);
+        $this->assertEquals(true, is_object($product->MultipleValues[0]->Multiple));
+        $this->assertEquals('isbn2', $product->MultipleValues[0]->Multiple->name);
 
         unlink('test.yml');
     }

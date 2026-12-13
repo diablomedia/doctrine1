@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Cache_Db_TestCase
+ * Doctrine_Cache_DbTestCase
  *
  * @package     Doctrine
  * @subpackage  Doctrine_Cache
@@ -31,9 +31,10 @@
  * @since       1.2
  * @version     $Revision: 7490 $
  */
-class Doctrine_Cache_Db_TestCase extends Doctrine_Cache_Abstract_TestCase
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         parent::setUp();
 
@@ -49,21 +50,13 @@ class Doctrine_Cache_Db_TestCase extends Doctrine_Cache_Abstract_TestCase
         $this->connection->exec('DELETE FROM d_cache');
     }
 
-    protected function _isEnabled()
-    {
-        return true;
-    }
-
     protected function _getCacheDriver()
     {
         return $this->cache;
     }
 
-    public function testAsResultCache()
+    public function testAsResultCache(): void
     {
-        if (!$this->_isEnabled()) {
-            return;
-        }
         $this->_clearCache();
         $cache = $this->_getCacheDriver();
 
@@ -77,10 +70,10 @@ class Doctrine_Cache_Db_TestCase extends Doctrine_Cache_Abstract_TestCase
                 ->addWhere('u.name = ?', array('Hans'))
                 ->useResultCache($cache, 3600, 'hans_query')
                 ->execute();
-            $this->assertEqual(1, count($u));
-            $this->assertEqual('Hans', $u[0]->name);
+            $this->assertCount(1, $u);
+            $this->assertEquals('Hans', $u[0]->name);
         }
 
-        $this->assertTrue($cache->contains('hans_query'));
+        $this->assertNotEmpty($cache->contains('hans_query'));
     }
 }

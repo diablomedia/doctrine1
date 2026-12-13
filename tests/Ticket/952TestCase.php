@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_952_TestCase
+ * Doctrine_Ticket_952TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_952_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_952TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_952_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $parent                    = new Ticket_952_Parent();
         $parent->name              = 'Parent';
@@ -55,8 +56,8 @@ class Doctrine_Ticket_952_TestCase extends Doctrine_UnitTestCase
                 ->from('Ticket_952_Parent p')
                 ->leftJoin('p.Children c');
         $parents = $q->execute();
-        $this->assertEqual($parents[0]['Children'][0]['Parent']->name, 'Parent'); // Invoked additional queries
-        $this->assertEqual($profiler->count(), 1);
+        $this->assertEquals('Parent', $parents[0]['Children'][0]['Parent']->name); // Invoked additional queries
+        $this->assertEquals(1, $profiler->count());
     }
 }
 

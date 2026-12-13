@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Expression_TestCase
+ * Doctrine_ExpressionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,39 +30,40 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Expression_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('expression')]
+class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
     }
 
-    public function testSavingWithAnExpression()
+    public function testSavingWithAnExpression(): void
     {
         $e = new Doctrine_Expression("CONCAT('some', 'one')");
-        $this->assertEqual($e->getSql(), "CONCAT('some', 'one')");
+        $this->assertEquals("CONCAT('some', 'one')", $e->getSql());
 
         $u       = new User();
         $u->name = $e;
         $u->save();
         $u->refresh();
-        $this->assertEqual($u->name, 'someone');
+        $this->assertEquals('someone', $u->name);
     }
 
-    public function testExpressionParserSupportsNumericalClauses()
+    public function testExpressionParserSupportsNumericalClauses(): void
     {
         $e = new Doctrine_Expression('1 + 2');
-        $this->assertEqual($e->getSql(), '1 + 2');
+        $this->assertEquals('1 + 2', $e->getSql());
     }
 
-    public function testExpressionParserSupportsFunctionComposition()
+    public function testExpressionParserSupportsFunctionComposition(): void
     {
         $e = new Doctrine_Expression("SUBSTRING(CONCAT('some', 'one'), 0, 3)");
-        $this->assertEqual($e->getSql(), "SUBSTR(CONCAT('some', 'one'), 0, 3)");
+        $this->assertEquals("SUBSTR(CONCAT('some', 'one'), 0, 3)", $e->getSql());
     }
 
-    public function testExpressionParserSupportsParensInClauses()
+    public function testExpressionParserSupportsParensInClauses(): void
     {
         $e = new Doctrine_Expression("CONCAT('(some)', '(one)')");
-        $this->assertEqual($e->getSql(), "CONCAT('(some)', '(one)')");
+        $this->assertEquals("CONCAT('(some)', '(one)')", $e->getSql());
     }
 }

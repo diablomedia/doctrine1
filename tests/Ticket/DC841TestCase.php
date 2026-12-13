@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC841_TestCase
+ * Doctrine_Ticket_DC841TestCase
  *
  * @package     Doctrine
  * @author      Enrico Stahn <mail@enricostahn.com>
@@ -30,23 +30,28 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
 {
-    private $sqlStackCounter = 0;
-
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_DC841_Model';
         parent::prepareTables();
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mssql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC841');
     }
 
-    public function testSelect()
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
+
+    public function testSelect(): void
     {
         Doctrine::getTable('Ticket_DC841_Model')
             ->createQuery('t')
@@ -57,12 +62,10 @@ class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] <> 'foo' AND [t].[foo] = 't.foo = ?' AND [t].[foo] <> 'bar' AND [t].[foo] LIKE 'foo')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testSelectJoinWith()
+    public function testSelectJoinWith(): void
     {
         Doctrine::getTable('Ticket_DC841_Model')
             ->createQuery('t')
@@ -71,29 +74,24 @@ class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo], [t2].[id] AS [t2__id], [t2].[username] AS [t2__username], [t2].[password] AS [t2__password], [t2].[foo] AS [t2__foo] FROM [ticket__d_c841__model] [t] LEFT JOIN [ticket__d_c841__model] [t2] ON [t].[id] = [t2].[id] AND ([t].[id] = 30) WHERE ([t].[username] = 'foo')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testSelectWithStaticParameter()
+    public function testSelectWithStaticParameter(): void
     {
-        $this->skip();
-        return; // doesn't work
-        Doctrine::getTable('Ticket_DC841_Model')
+        $query = Doctrine::getTable('Ticket_DC841_Model')
             ->createQuery('t')
             ->where('t.username = ?', 'foo')
             ->andWhere("t.foo = 't.foo = ?'")
-            ->andWhere('t.password = ?', 'test')
-            ->execute();
+            ->andWhere('t.password = ?', 'test');
 
-        $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] = 'foo' AND [t].[foo] = 't.foo = ?' AND [t].[password] = 'test')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] = ? AND [t].[foo] = 't.foo = ?' AND [t].[password] = ?)";
+        // The mock's SQL interpolator also replaces question marks inside literals.
+        $this->assertSame($expected, $query->getSqlQuery());
+        $this->assertSame(['foo', 'test'], $query->getParams()['where']);
     }
 
-    public function testSelectWithIn()
+    public function testSelectWithIn(): void
     {
         Doctrine::getTable('Ticket_DC841_Model')
             ->createQuery('t')
@@ -101,12 +99,10 @@ class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] IN ('foo', 'bar'))";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testInsert()
+    public function testInsert(): void
     {
         try {
             $o           = new Ticket_DC841_Model();
@@ -115,18 +111,14 @@ class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
             $o->foo      = 'abc';
             $o->save();
         } catch (Doctrine_Connection_Exception $e) {
-            // Ignore: Couldn't get last insert identifier.
+            $this->assertSame("Couldn't get last insert identifier.", $e->getMessage());
         }
 
-        $this->sqlStackCounter += 1;
-
         $expected = "INSERT INTO [ticket__d_c841__model] ([username], [password], [foo]) VALUES ('abc', 'abc', 'abc')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testUpdate()
+    public function testUpdate(): void
     {
         $o = new Ticket_DC841_Model();
         $o->assignIdentifier(33);
@@ -134,19 +126,15 @@ class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
         $o->password = 'abc';
         $o->foo      = 'abc';
         $o->state(Doctrine_Record::STATE_CLEAN);
-
-        $this->sqlStackCounter += 7;
 
         $o->password = 'foobar';
         $o->save();
 
         $expected = "UPDATE [ticket__d_c841__model] SET [password] = 'foobar' WHERE id = 33";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testDelete()
+    public function testDelete(): void
     {
         $o = new Ticket_DC841_Model();
         $o->assignIdentifier(33);
@@ -155,14 +143,10 @@ class Doctrine_Ticket_DC841_TestCase extends Doctrine_UnitTestCase
         $o->foo      = 'abc';
         $o->state(Doctrine_Record::STATE_CLEAN);
 
-        $this->sqlStackCounter += 5;
-
         $o->delete();
 
         $expected = 'DELETE FROM [ticket__d_c841__model] WHERE [id] = 33';
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC39_TestCase
+ * Doctrine_Ticket_DC39TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC39_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC39TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -60,7 +61,7 @@ class Doctrine_Ticket_DC39_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testOneToManyRelationsWithSynchronizeWithArray()
+    public function testOneToManyRelationsWithSynchronizeWithArray(): void
     {
         // link group (id 2) with users (id 1,2)
         $group = Doctrine::getTable('Ticket_DC39_Group')->find(2);
@@ -74,8 +75,8 @@ class Doctrine_Ticket_DC39_TestCase extends Doctrine_UnitTestCase
         $user2 = Doctrine::getTable('Ticket_DC39_User')->find(2);
 
         // compare the group_id (should be 2) with the group_id set through $group->synchronizeWithArray
-        $this->assertEqual($group->Users[0]->group_id, 2);
-        $this->assertEqual($group->Users[1]->group_id, 2);
+        $this->assertEquals(2, $group->Users[0]->group_id);
+        $this->assertEquals(2, $group->Users[1]->group_id);
     }
 }
 

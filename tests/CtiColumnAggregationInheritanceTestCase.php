@@ -30,8 +30,14 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_CtiColumnAggregationInheritance_TestCase extends Doctrine_UnitTestCase
+class Doctrine_CtiColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCase
 {
+    public function testParentTableListsBothSubclasses(): void
+    {
+        $table = $this->conn->getTable('CTICATestParent2');
+        $this->assertSame(['CTICATest', 'CTICATest2'], $table->getOption('subclasses'));
+    }
+
 }
 abstract class CTICAAbstractBase extends Doctrine_Record
 {

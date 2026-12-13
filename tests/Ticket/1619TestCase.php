@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1619_TestCase
+ * Doctrine_Ticket_1619TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1619_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1619TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -37,7 +38,7 @@ class Doctrine_Ticket_1619_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $a                                 = new Ticket_1619_Article();
         $a->Translation['fr']->name        = 'article';
@@ -52,6 +53,7 @@ class Doctrine_Ticket_1619_TestCase extends Doctrine_UnitTestCase
         $a->Translation['en']->name        = 'english house';
         $a->Translation['en']->description = 'english big house';
         $a->save();
+        $this->assertTrue($a->exists());
     }
 }
 

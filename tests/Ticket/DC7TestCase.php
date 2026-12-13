@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC7_TestCase
+ * Doctrine_Ticket_DC7TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC7_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC7TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -48,20 +49,20 @@ class Doctrine_Ticket_DC7_TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function testOnDemandHydration()
+    public function testOnDemandHydration(): void
     {
         $q = Doctrine_Core::getTable('Ticket_DC7_User')
             ->createQuery('u')
             ->setHydrationMode(Doctrine_Core::HYDRATE_ON_DEMAND);
 
         $results = $q->execute();
-        $this->assertEqual(get_class($results), 'Doctrine_Collection_OnDemand');
+        $this->assertEquals('Doctrine_Collection_OnDemand', get_class($results));
 
         $count = 0;
         foreach ($results as $result) {
             $count++;
         }
-        $this->assertEqual($count, 10);
+        $this->assertEquals(10, $count);
     }
 }
 

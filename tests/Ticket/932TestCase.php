@@ -1,6 +1,7 @@
 <?php
 
-class Doctrine_Ticket_932_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_932TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -12,21 +13,21 @@ class Doctrine_Ticket_932_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testInit()
+    public function testInit(): void
     {
         $this->dbh  = new Doctrine_Adapter_Mock('pgsql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
-        $this->assertEqual(Doctrine_Core::IDENTIFIER_NATURAL, $this->conn->getTable('UserNoAutoIncrement')->getIdentifierType());
+        $this->assertEquals(Doctrine_Core::IDENTIFIER_NATURAL, $this->conn->getTable('UserNoAutoIncrement')->getIdentifierType());
     }
 
-    public function testCreateNewUserNoAutoIncrement()
+    public function testCreateNewUserNoAutoIncrement(): void
     {
         $newUser               = new UserNoAutoIncrement();
         $newUser->id           = 1;
         $newUser->display_name = 'Mah Name';
         $newUser->save();
-        $this->assertEqual(Doctrine_Record::STATE_CLEAN, $newUser->state());
-        $this->assertEqual(1, $newUser->id);
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $newUser->state());
+        $this->assertEquals(1, $newUser->id);
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1236_TestCase
+ * Doctrine_Ticket_1236TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1236_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1236TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,15 +39,15 @@ class Doctrine_Ticket_1236_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $test                           = new Ticket_1235_Article();
         $test->author                   = 'jwage';
         $test->Translation['en']->title = 'Test';
         $test->Translation['en']->body  = 'testing';
         $test->save();
-        $this->assertEqual($test->Translation['en']->id, 1);
-        $this->assertEqual($test->Translation['en']->title, 'Test');
+        $this->assertEquals(1, $test->Translation['en']->id);
+        $this->assertEquals('Test', $test->Translation['en']->title);
         $this->assertTrue($test->hasRelation('Translation'));
     }
 }

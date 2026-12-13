@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC69_TestCase
+ * Doctrine_Ticket_DC69TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,21 +30,17 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC69_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC69TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
-        try {
-            $user = Doctrine::getTable('User')
-                ->createQuery('u')
-                ->limit(1)
-                ->fetchOne();
-            $user->link('Email', 4);
-            $user->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
-        $this->assertEqual($user->Email->id, 4);
+        $user = Doctrine::getTable('User')
+            ->createQuery('u')
+            ->limit(1)
+            ->fetchOne();
+        $user->link('Email', 4);
+        $user->save();
+        $this->assertEquals(4, $user->Email->id);
     }
 }

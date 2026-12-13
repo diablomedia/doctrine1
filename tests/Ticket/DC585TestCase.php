@@ -12,9 +12,10 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_DC585_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         $this->dbh  = new Doctrine_Adapter_Mock('mysql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
@@ -40,7 +41,7 @@ class Doctrine_Ticket_DC585_TestCase extends Doctrine_UnitTestCase
         $placeholder->save();
     }
 
-    public function testExtraQuotesArentAddedToIdentifiers()
+    public function testExtraQuotesArentAddedToIdentifiers(): void
     {
         $query = Doctrine_Query::create()
             ->select('pv.value as value, p.placeholder as placeholder, pp.page_id as page_id')

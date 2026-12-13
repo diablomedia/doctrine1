@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Ticket_1113_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1113TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -11,7 +12,7 @@ class Doctrine_Ticket_1113_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSubjectsCanBeRetrievedWhenReopeningTheRegistrationEvenThoughNoSubjectsWasSavedInitally()
+    public function testSubjectsCanBeRetrievedWhenReopeningTheRegistrationEvenThoughNoSubjectsWasSavedInitally(): void
     {
         $course1       = new VIH_Model_Course();
         $course1->navn = 'Course 1';
@@ -45,32 +46,20 @@ class Doctrine_Ticket_1113_TestCase extends Doctrine_UnitTestCase
         $course1->save();
 
         // saved without Subjects
-        try {
-            $registrar         = new VIH_Model_Course_Registration();
-            $registrar->Course = $course1;
-            // $registrar->Subjects; // if this is uncommented the test will pass
-            $registrar->save();
-        } catch (Doctrine_Record_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $registrar         = new VIH_Model_Course_Registration();
+        $registrar->Course = $course1;
+        // $registrar->Subjects; // if this is uncommented the test will pass
+        $registrar->save();
 
         $reopend = Doctrine_Core::getTable('VIH_Model_Course_Registration')->findOneById($registrar->id);
 
-        try {
-            $reopend->Subjects[] = $subject1;
-        } catch (Doctrine_Record_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $reopend->Subjects[] = $subject1;
 
         $reopend->save();
 
-        try {
-            $subject = $reopend->Subjects[0];
-            $this->assertTrue(is_object($subject));
-            $this->assertEqual('VIH_Model_Subject', get_class($reopend->Subjects[0]));
-        } catch (Doctrine_Record_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $subject = $reopend->Subjects[0];
+        $this->assertTrue(is_object($subject));
+        $this->assertEquals('VIH_Model_Subject', get_class($reopend->Subjects[0]));
     }
 }
 

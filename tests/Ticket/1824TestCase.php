@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1824_TestCase
+ * Doctrine_Ticket_1824TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1824_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1824TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,12 +39,13 @@ class Doctrine_Ticket_1824_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $test                          = new Ticket_1824_Test();
         $test->test1                   = 'test';
         $test->Translation['en']->test = 'test';
         $test->save();
+        $this->assertTrue($test->exists());
     }
 }
 

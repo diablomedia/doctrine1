@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1795_TestCase
+ * Doctrine_Ticket_1795TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1795_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1795TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,17 +39,12 @@ class Doctrine_Ticket_1795_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $test                           = new Ticket_1795_BlogPost();
         $test->Translation['en']->title = 'test';
-        try {
-            $value = $test->Translation['en']->customMethod();
-            $this->assertEqual($value, 'custom method');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $value = $test->Translation['en']->customMethod();
+        $this->assertEquals('custom method', $value);
     }
 }
 

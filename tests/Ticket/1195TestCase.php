@@ -5,7 +5,8 @@
  * by Stefan Klug ( stefan.klug (at) gmail.com )
  */
 
-class Doctrine_Ticket_1195_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -47,7 +48,7 @@ class Doctrine_Ticket_1195_TestCase extends Doctrine_UnitTestCase
         $ref->save();
     }
 
-    public function testRawSQLaddWhere()
+    public function testRawSQLaddWhere(): void
     {
         //this checks for an error in parseDqlQueryPart
 
@@ -60,10 +61,10 @@ class Doctrine_Ticket_1195_TestCase extends Doctrine_UnitTestCase
 
         $res = $q->execute();
 
-        $this->assertEqual($res->count(), 1);
+        $this->assertEquals(1, $res->count());
     }
 
-    public function testRawSQLDistinct()
+    public function testRawSQLDistinct(): void
     {
         $q = new Doctrine_RawSql();
         $q = $q->select('{i.*}')
@@ -73,14 +74,14 @@ class Doctrine_Ticket_1195_TestCase extends Doctrine_UnitTestCase
 
 
         $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEqual(sizeof($res), 2);
+        $this->assertEquals(2, sizeof($res));
 
         $q->distinct();
         $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEqual(sizeof($res), 1);
+        $this->assertEquals(1, sizeof($res));
     }
 
-    public function testRawSQLCount()
+    public function testRawSQLCount(): void
     {
         $q = new Doctrine_RawSql();
         $q = $q->select('{i.*}')
@@ -93,7 +94,7 @@ class Doctrine_Ticket_1195_TestCase extends Doctrine_UnitTestCase
         }
 
         $res = $q->count();
-        $this->assertEqual($res, 4);
+        $this->assertEquals(4, $res);
     }
 }
 

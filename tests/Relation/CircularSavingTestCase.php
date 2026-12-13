@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Relation_CircularSaving_TestCase
+ * Doctrine_Relation_CircularSavingTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -31,7 +31,7 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Relation_CircularSaving_TestCase extends Doctrine_UnitTestCase
+class Doctrine_Relation_CircularSavingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -43,7 +43,7 @@ class Doctrine_Relation_CircularSaving_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testMultiplePrimaryKeys()
+    public function testMultiplePrimaryKeys(): void
     {
         $r               = new Doctrine_Collection('NestReference');
         $r[0]->parent_id = 1;
@@ -56,10 +56,10 @@ class Doctrine_Relation_CircularSaving_TestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
         $q    = new Doctrine_Query();
         $coll = $q->from('NestReference')->execute();
-        $this->assertEqual(count($coll), 0);
+        $this->assertCount(0, $coll);
     }
 
-    public function testCircularNonEqualSelfReferencingRelationSaving()
+    public function testCircularNonEqualSelfReferencingRelationSaving(): void
     {
         $n1 = new NestTest();
         $n1->set('name', 'node1');
@@ -76,17 +76,17 @@ class Doctrine_Relation_CircularSaving_TestCase extends Doctrine_UnitTestCase
         $q    = new Doctrine_Query();
         $coll = $q->from('NestReference')->execute();
 
-        $this->assertEqual(count($coll), 2);
+        $this->assertCount(2, $coll);
 
         $coll->delete();
         $this->conn->clear();
 
         $q    = new Doctrine_Query();
         $coll = $q->from('NestReference')->execute();
-        $this->assertEqual(count($coll), 0);
+        $this->assertCount(0, $coll);
     }
 
-    public function testCircularEqualSelfReferencingRelationSaving()
+    public function testCircularEqualSelfReferencingRelationSaving(): void
     {
         $n1 = new NestTest();
         $n1->set('name', 'node1');
@@ -103,6 +103,6 @@ class Doctrine_Relation_CircularSaving_TestCase extends Doctrine_UnitTestCase
         $q    = new Doctrine_Query();
         $coll = $q->from('NestReference')->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($coll), 1);
+        $this->assertCount(1, $coll);
     }
 }

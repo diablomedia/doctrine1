@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC848_TestCase
+ * Doctrine_Ticket_DC848TestCase
  *
  * @package     Doctrine
  * @author      Steffen Zeidler
@@ -30,9 +30,10 @@
  * @since       1.2.4
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC848_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC848TestCase extends Doctrine_UnitTestCase
 {
-    public function testIso8601Timestamp()
+    public function testIso8601Timestamp(): void
     {
         $timestamp          = '2010-03-02T22:08:56+00:00';
         $timestampValidator = Doctrine_Validator::getValidator('timestamp');
@@ -41,7 +42,7 @@ class Doctrine_Ticket_DC848_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testMysqlTimestamp()
+    public function testMysqlTimestamp(): void
     {
         $timestamp          = '2010-03-02 22:08:56';
         $timestampValidator = Doctrine_Validator::getValidator('timestamp');

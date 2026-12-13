@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC136_TestCase
+ * Doctrine_Ticket_DC136TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC136_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC136TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_DC136_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $user           = new Ticket_DC136_User();
         $user->username = 'jwage';
@@ -52,7 +53,7 @@ class Doctrine_Ticket_DC136_TestCase extends Doctrine_UnitTestCase
         $user1->username = 'jonwage';
 
         $user2 = $table->find($id);
-        $this->assertEqual($user2->getModified(), array());
+        $this->assertEquals(array(), $user2->getModified());
     }
 }
 

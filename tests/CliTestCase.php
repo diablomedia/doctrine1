@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Cli_TestCase
+ * Doctrine_CliTestCase
  *
  * @package     Doctrine
  * @author      Dan Bettles <danbettles@yahoo.co.uk>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('cli')]
+class Doctrine_CliTestCase extends Doctrine_UnitTestCase
 {
     /**
      * @ignore
@@ -63,72 +64,72 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
         return $this->fixturesPath;
     }
 
-    public function setUp()
+    public function setUp(): void
     {
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
     }
 
-    public function testTheNameOfTheTaskBaseClassNameIsStoredInAClassConstant()
+    public function testTheNameOfTheTaskBaseClassNameIsStoredInAClassConstant(): void
     {
         $this->assertFalse(is_null(constant('Doctrine_Cli::TASK_BASE_CLASS')));
     }
 
-    public function testGetconfigReturnsTheArrayUsedToConstructTheInstance()
+    public function testGetconfigReturnsTheArrayUsedToConstructTheInstance(): void
     {
         $config = array('foo' => 'bar', 'baz' => 'bip');
         $cli    = new Doctrine_Cli_TestCase_PassiveCli($config);
-        $this->assertEqual($config, $cli->getConfig());
+        $this->assertEquals($config, $cli->getConfig());
     }
 
-    public function testIsConstructedWithAnEmptyConfigArrayByDefault()
+    public function testIsConstructedWithAnEmptyConfigArrayByDefault(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
-        $this->assertEqual(array(), $cli->getConfig());
+        $this->assertEquals(array(), $cli->getConfig());
     }
 
-    public function testGetconfigReturnsTheArraySetWithSetconfig()
+    public function testGetconfigReturnsTheArraySetWithSetconfig(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
-        $this->assertEqual(array(), $cli->getConfig());
+        $this->assertEquals(array(), $cli->getConfig());
 
         $config = array('foo' => 'bar', 'baz' => 'bip');
         $cli->setConfig($config);
-        $this->assertEqual($config, $cli->getConfig());
+        $this->assertEquals($config, $cli->getConfig());
     }
 
-    public function testGetformatterReturnsTheFormatterUsedToConstructTheInstance()
+    public function testGetformatterReturnsTheFormatterUsedToConstructTheInstance(): void
     {
         $formatter = new Doctrine_Cli_Formatter();
         $cli       = new Doctrine_Cli_TestCase_PassiveCli(array(), $formatter);
-        $this->assertIdentical($formatter, $cli->getFormatter());
+        $this->assertSame($formatter, $cli->getFormatter());
     }
 
-    public function testFormatterFormatsSectionsWithALeftAlignedSectionName()
+    public function testFormatterFormatsSectionsWithALeftAlignedSectionName(): void
     {
         $formatter = new Doctrine_Cli_Formatter();
 
-        $this->assertEqual('>> abc       message', $formatter->formatSection('abc', 'message'));
+        $this->assertEquals('>> abc       message', $formatter->formatSection('abc', 'message'));
     }
 
-    public function testIsConstructedWithAnAnsiColourFormatterByDefault()
+    public function testIsConstructedWithAnAnsiColourFormatterByDefault(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
-        $this->assertTrue($cli->getFormatter() instanceof Doctrine_Cli_AnsiColorFormatter);
+        $this->assertInstanceOf(Doctrine_Cli_AnsiColorFormatter::class, $cli->getFormatter());
     }
 
-    public function testGetformatterReturnsTheFormatterSetWithSetformatter()
+    public function testGetformatterReturnsTheFormatterSetWithSetformatter(): void
     {
         $cli       = new Doctrine_Cli_TestCase_PassiveCli();
         $formatter = new Doctrine_Cli_Formatter();
         $cli->setFormatter($formatter);
-        $this->assertIdentical($formatter, $cli->getFormatter());
+        $this->assertSame($formatter, $cli->getFormatter());
     }
 
-    public function testHasconfigvalueReturnsTrueIfTheElementInTheConfigHasTheSpecifiedValue()
+    public function testHasconfigvalueReturnsTrueIfTheElementInTheConfigHasTheSpecifiedValue(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli(array('foo' => 'bar', 'true' => true));
 
@@ -143,55 +144,48 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
         $this->assertFalse($cli->hasConfigValue('missing', 'anything'));
     }
 
-    public function testHasconfigvalueReturnsTrueIfTheElementInTheConfigIsSetAndAValueWasNotSpecified()
+    public function testHasconfigvalueReturnsTrueIfTheElementInTheConfigIsSetAndAValueWasNotSpecified(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli(array('foo' => 'bar'));
         $this->assertTrue($cli->hasConfigValue('foo'));
         $this->assertFalse($cli->hasConfigValue('baz'));
     }
 
-    public function testGetconfigvalueReturnsTheValueOfTheSpecifiedElementInTheConfig()
+    public function testGetconfigvalueReturnsTheValueOfTheSpecifiedElementInTheConfig(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli(array('foo' => 'bar'));
-        $this->assertEqual('bar', $cli->getConfigValue('foo'));
+        $this->assertEquals('bar', $cli->getConfigValue('foo'));
     }
 
-    public function testGetconfigvalueThrowsAnExceptionIfTheSpecifiedElementDoesNotExistInTheConfig()
+    public function testGetconfigvalueThrowsAnExceptionIfTheSpecifiedElementDoesNotExistInTheConfig(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
         $key = 'anything';
 
-        try {
-            $cli->getConfigValue($key);
-        } catch (OutOfBoundsException $e) {
-            if ($e->getMessage() == "The element \"{$key}\" does not exist in the config") {
-                $this->pass();
-                return;
-            }
-        }
-
-        $this->fail();
+        $this->expectException(OutOfBoundsException::class);
+        $this->expectExceptionMessage("The element \"{$key}\" does not exist in the config");
+        $cli->getConfigValue($key);
     }
 
-    public function testGetconfigvalueReturnsTheDefaultValueIfTheSpecifiedElementDoesNotExistInTheConfig()
+    public function testGetconfigvalueReturnsTheDefaultValueIfTheSpecifiedElementDoesNotExistInTheConfig(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
-        $this->assertEqual('default', $cli->getConfigValue('anything', 'default'));
+        $this->assertEquals('default', $cli->getConfigValue('anything', 'default'));
     }
 
-    public function testGetregisteredtasksReturnsTheArraySetWithSetregisteredtasks()
+    public function testGetregisteredtasksReturnsTheArraySetWithSetregisteredtasks(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
-        $this->assertEqual(array(), $cli->getRegisteredTasks());
+        $this->assertEquals(array(), $cli->getRegisteredTasks());
 
         $registeredTask = array('Doctrine_Task_CreateDb' => 'anything');
         $cli->setRegisteredTasks($registeredTask);
-        $this->assertEqual($registeredTask, $cli->getRegisteredTasks());
+        $this->assertEquals($registeredTask, $cli->getRegisteredTasks());
     }
 
-    public function testTaskclassisregisteredReturnsTrueIfTheSpecifiedClassIsRegistered()
+    public function testTaskclassisregisteredReturnsTrueIfTheSpecifiedClassIsRegistered(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
@@ -203,7 +197,7 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
         $this->assertFalse($cli->taskClassIsRegistered('Doctrine_Task_DropDb'));
     }
 
-    public function testTasknameisregisteredReturnsTrueIfATaskWithTheSpecifiedNameIsRegistered()
+    public function testTasknameisregisteredReturnsTrueIfATaskWithTheSpecifiedNameIsRegistered(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
@@ -215,10 +209,10 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
 
         $cli->setRegisteredTasks(array($expectedClassName => $task));
         $this->assertTrue($cli->taskNameIsRegistered($expectedTaskName, $actualClassName));
-        $this->assertEqual($expectedClassName, $actualClassName);
+        $this->assertEquals($expectedClassName, $actualClassName);
     }
 
-    public function testDoctrineTaskClassesAreNotAlreadyLoaded()
+    public function testDoctrineTaskClassesAreNotAlreadyLoaded(): void
     {
         foreach ($this->doctrineTaskClassName as $taskClassName) {
             $this->assertFalse(class_exists($taskClassName, false));
@@ -226,7 +220,7 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
     }
 
     //Apologies for this cheap, non-atomic test - this area needs some more work once this round of refactoring's done
-    public function testAutomaticallyIncludesAndRegistersDoctrineTasks()
+    public function testAutomaticallyIncludesAndRegistersDoctrineTasks(): void
     {
         $cli = new Doctrine_Cli_TestCase_EmptyCli(array('autoregister_custom_tasks' => false));
 
@@ -240,13 +234,13 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
         $this->assertFalse($cli->taskClassIsRegistered('Doctrine_Cli_TestCase_EmptyTask'));
     }
 
-    public function testByDefaultAutomaticallyRegistersIncludedCustomTasks()
+    public function testByDefaultAutomaticallyRegistersIncludedCustomTasks(): void
     {
         $cli = new Doctrine_Cli_TestCase_EmptyCli();
         $this->assertTrue($cli->taskClassIsRegistered('Doctrine_Cli_TestCase_EmptyTask'));
     }
 
-    public function testRegistertaskclassRegistersTheSpecifiedClass()
+    public function testRegistertaskclassRegistersTheSpecifiedClass(): void
     {
         $cli = new Doctrine_Cli_TestCase_EmptyCli();
 
@@ -261,73 +255,52 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue($cli->taskClassIsRegistered('Doctrine_Cli_TestCase_TestTask02'));
     }
 
-    public function testRegistertaskclassThrowsAnExceptionIfTheSpecifiedClassIsNotLoaded()
+    public function testRegistertaskclassThrowsAnExceptionIfTheSpecifiedClassIsNotLoaded(): void
     {
         $cli = new Doctrine_Cli_TestCase_EmptyCli();
 
-        try {
-            $cli->registerTaskClass('anything');
-        } catch (InvalidArgumentException $e) {
-            if ($e->getMessage() == 'The task class "anything" does not exist') {
-                $this->pass();
-                return;
-            }
-        }
-
-        $this->fail();
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The task class "anything" does not exist');
+        $cli->registerTaskClass('anything');
     }
 
-    public function testRegistertaskclassThrowsAnExceptionIfTheSpecifiedClassIsNotATask()
+    public function testRegistertaskclassThrowsAnExceptionIfTheSpecifiedClassIsNotATask(): void
     {
         $cli = new Doctrine_Cli_TestCase_EmptyCli();
 
         $thisClassName = get_class($this);
 
-        try {
-            $cli->registerTaskClass($thisClassName);
-        } catch (DomainException $e) {
-            if ($e->getMessage() == "The class \"{$thisClassName}\" is not a Doctrine Task") {
-                $this->pass();
-                return;
-            }
-        }
-
-        $this->fail();
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage("The class \"{$thisClassName}\" is not a Doctrine Task");
+        $cli->registerTaskClass($thisClassName);
     }
 
     /*
      * Exists only to ensure the method behaves the same as it did before refactoring
      */
-    public function testLoadtasksThrowsAnExceptionIfTheSpecifiedDirectoryDoesNotExist()
+    public function testLoadtasksThrowsAnExceptionIfTheSpecifiedDirectoryDoesNotExist(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
         $directory = $this->getFixturesPath() . '/foo';
 
-        try {
-            $cli->loadTasks($directory);
-        } catch (InvalidArgumentException $e) {
-            if ($e->getMessage() == "The directory \"{$directory}\" does not exist") {
-                $this->pass();
-                return;
-            }
-        }
-
-        $this->fail();
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("The directory \"{$directory}\" does not exist");
+        $cli->loadTasks($directory);
     }
 
     /*
      * Exists (mostly) to ensure the method behaves the same as it did before refactoring
      */
-    public function testLoadtasksLoadsDoctrineStyleTasksFromTheSpecifiedDirectory()
+    public function testLoadtasksLoadsDoctrineStyleTasksFromTheSpecifiedDirectory(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli();
 
-        $this->assertEqual(array(), $cli->getRegisteredTasks());
+        $this->assertEquals(array(), $cli->getRegisteredTasks());
 
         $loadedTaskName   = $cli->loadTasks($this->getFixturesPath() . '/' . __FUNCTION__);
         $expectedTaskName = array('doctrine-style-task' => 'doctrine-style-task');
-        $this->assertEqual($expectedTaskName, $loadedTaskName);
+        $this->assertEquals($expectedTaskName, $loadedTaskName);
 
         $registeredTasks = $cli->getRegisteredTasks();
 
@@ -340,83 +313,64 @@ class Doctrine_Cli_TestCase extends Doctrine_UnitTestCase
     /*
      * Exists only to ensure the method behaves the same as it did before refactoring
      */
-    public function testLoadtasksReturnsAnArrayOfTaskNames()
+    public function testLoadtasksReturnsAnArrayOfTaskNames(): void
     {
         $cli              = new Doctrine_Cli_TestCase_EmptyCli();
         $loadedTaskNames  = $cli->loadTasks();
         $expectedTaskName = array_combine($this->doctrineTaskClassName, $this->doctrineTaskClassName);
-        $this->assertEqual($expectedTaskName, array_intersect_assoc($expectedTaskName, $loadedTaskNames));
+        $this->assertEquals($expectedTaskName, array_intersect_assoc($expectedTaskName, $loadedTaskNames));
     }
 
     /*
      * Exists only to ensure the method behaves the same as it did before refactoring
      */
-    public function testGetloadedtasksReturnsAnArrayOfTaskNames()
+    public function testGetloadedtasksReturnsAnArrayOfTaskNames(): void
     {
         $cli              = new Doctrine_Cli_TestCase_EmptyCli();
         $loadedTaskNames  = $cli->getLoadedTasks();
         $expectedTaskName = array_combine($this->doctrineTaskClassName, $this->doctrineTaskClassName);
-        $this->assertEqual($expectedTaskName, array_intersect_assoc($expectedTaskName, $loadedTaskNames));
+        $this->assertEquals($expectedTaskName, array_intersect_assoc($expectedTaskName, $loadedTaskNames));
     }
 
     /*
      * Exists only to ensure the method behaves the same as it did before refactoring
      */
-    public function test_gettaskclassfromargsReturnsTheNameOfTheClassAssociatedWithTheSpecifiedTask()
+    public function test_gettaskclassfromargsReturnsTheNameOfTheClassAssociatedWithTheSpecifiedTask(): void
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli02();
-        $this->assertEqual('Doctrine_Task_TaskName', $cli->_getTaskClassFromArgs(array('scriptName', 'task-name')));
+        $this->assertEquals('Doctrine_Task_TaskName', $cli->_getTaskClassFromArgs(array('scriptName', 'task-name')));
     }
 
-    public function testRunByDefaultDoesNotThrowExceptions()
+    public function testRunByDefaultDoesNotThrowExceptions(): void
     {
         //Hide printed output from the CLI
-        ob_start();
+        $this->expectOutputRegex('/Foo/');
 
         $cli = new Doctrine_Cli_TestCase_NoisyCli();
         $cli->run(array());
-        $this->pass();
 
         $cli = new Doctrine_Cli_TestCase_NoisyCli(array('rethrow_exceptions' => false));
         $cli->run(array());
-        $this->pass();
 
         $cli = new Doctrine_Cli_TestCase_NoisyCli(array('rethrow_exceptions' => 0));
         $cli->run(array());
-        $this->pass();
-
-        ob_end_clean();
     }
 
-    public function testRunThrowsExceptionsIfTheCliWasConstructedWithTheRethrowexceptionsOptionSetToTrue()
+    public function testRunThrowsExceptionsIfTheCliWasConstructedWithTheRethrowexceptionsOptionSetToTrue(): void
     {
         //Hide printed output from the CLI
-        ob_start();
-
-        $cli = new Doctrine_Cli_TestCase_NoisyCli(array('rethrow_exceptions' => 1));
-
-        try {
-            $cli->run(array());
-            //The same exception must be re-thrown...
-        } catch (Doctrine_Cli_TestCase_Exception $e) {
-            //...And it must be formatted
-            if (preg_match('/Foo\W+/', $e->getMessage())) {
-                $this->pass();
-                return;
-            }
-        }
-
-        $this->fail();
-
-        ob_end_clean();
+        $cli = new Doctrine_Cli_TestCase_NoisyCli(['rethrow_exceptions' => true]);
+        $this->expectException(Doctrine_Cli_TestCase_Exception::class);
+        $this->expectExceptionMessageMatches('/Foo\W+/');
+        $cli->run([]);
     }
 
-    public function testGettaskinstanceReturnsTheTaskSetWithSettaskinstance()
+    public function testGettaskinstanceReturnsTheTaskSetWithSettaskinstance(): void
     {
         $cli  = new Doctrine_Cli_TestCase_PassiveCli();
         $task = new Doctrine_Cli_TestCase_EmptyTask();
         $cli->setTaskInstance($task);
-        $this->assertIdentical($task, $cli->getTaskInstance());
+        $this->assertSame($task, $cli->getTaskInstance());
     }
 }
 

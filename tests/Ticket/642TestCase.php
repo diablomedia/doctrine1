@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_642_TestCase
+ * Doctrine_Ticket_642TestCase
  *
  * @package     Doctrine
  * @author      Guilherme Blanco <guilhermeblanco@hotmail.com>
@@ -30,22 +30,29 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_642_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_642TestCase extends Doctrine_UnitTestCase
 {
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mysql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
     }
 
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
 
-    public function testTest()
+
+    public function testTest(): void
     {
         $this->conn->export->exportClasses(array('stDummyObj'));
         $queries = $this->dbh->getAll();
 
         // Default was not being defined, even if notnull was set
-        $this->assertEqual("CREATE TABLE st_dummy_obj (id BIGINT AUTO_INCREMENT, startdate DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL, PRIMARY KEY(id)) ENGINE = INNODB", $queries[1]);
+        $this->assertEquals("CREATE TABLE st_dummy_obj (id BIGINT AUTO_INCREMENT, startdate DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL, PRIMARY KEY(id)) ENGINE = INNODB", $queries[1]);
     }
 }
 

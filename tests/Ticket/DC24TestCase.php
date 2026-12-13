@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC24_TestCase
+ * Doctrine_Ticket_DC24TestCase
  *
  * @package     Doctrine
  * @author      Tomasz Jędrzejewski <http://www.zyxist.com/>
@@ -31,7 +31,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC24_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC24TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -53,30 +54,26 @@ class Doctrine_Ticket_DC24_TestCase extends Doctrine_UnitTestCase
         $master->save();
     } // end prepareData();
 
-    public function testTest()
+    public function testTest(): void
     {
-        try {
-            $master = Doctrine_Query::create()
-                ->select('m.*, s.bar AS joe')
-                ->from('Ticket_DC24_Master m')
-                ->innerJoin('m.Ticket_DC24_Servant s')
-                ->where('m.id = 1')
-                ->fetchOne();
+        $master = Doctrine_Query::create()
+            ->select('m.*, s.bar AS joe')
+            ->from('Ticket_DC24_Master m')
+            ->innerJoin('m.Ticket_DC24_Servant s')
+            ->where('m.id = 1')
+            ->fetchOne();
 
-            $master->foo = 5;
-            $master->save();
+        $master->foo = 5;
+        $master->save();
 
-            $master2 = Doctrine_Query::create()
-                ->select('m.*')
-                ->from('Ticket_DC24_Master m')
-                ->where('m.id = 1')
-                ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
-            $this->assertEqual($master2['servant_id'], 1);
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $master2 = Doctrine_Query::create()
+            ->select('m.*')
+            ->from('Ticket_DC24_Master m')
+            ->where('m.id = 1')
+            ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertEquals(1, $master2['servant_id']);
     } // end testTest();
-} // end Doctrine_Ticket_DC24_TestCase;
+} // end Doctrine_Ticket_DC24TestCase;
 
 class Ticket_DC24_Master extends Doctrine_Record
 {

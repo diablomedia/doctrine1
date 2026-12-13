@@ -1,47 +1,20 @@
 <?php
 
-class Doctrine_Ticket_1935_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1935TestCase extends Doctrine_UnitTestCase
 {
-    public function init()
-    {
-        Doctrine_Manager::connection('mysql://root:password@localhost/doctrine', 'Mysql');
-        $this->driverName = 'Mysql';
-        parent::init();
-        Doctrine_Manager::connection('mysql://root:password@localhost/doctrine', 'Mysql');
-        $this->prepareTables();
-        $this->prepareData();
-    }
+    protected const MOCK_DRIVER = 'Mysql';
 
-    public function run(?DoctrineTest_Reporter $reporter = null, $filter = null)
-    {
-        parent::run($reporter, $filter);
-        $this->manager->closeConnection($this->connection);
-    }
-
-    public function prepareData()
-    {
-    }
-
-    public function prepareTables()
-    {
-        $this->tables = array('Ticket_1935_Article');
-        parent::prepareTables();
-    }
-
-    public function testDuplicatedParamsInSubQuery()
+    public function testDuplicatedParamsInSubQuery(): void
     {
         $this->connection->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
-        try {
-            $q = Doctrine_Query::create()->select('COUNT(a.id) as num_records')
-                ->from('Ticket_1935_Article a')
-                ->having('num_records > 1')
-                ;
-            //$results = $q->execute();
-            $this->assertEqual($q->getSqlQuery(), 'SELECT COUNT(`t`.`id`) AS `t__0` FROM `ticket_1935_article` `t` HAVING `t__0` > 1');
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q = Doctrine_Query::create()->select('COUNT(a.id) as num_records')
+            ->from('Ticket_1935_Article a')
+            ->having('num_records > 1')
+            ;
+        //$results = $q->execute();
+        $this->assertEquals('SELECT COUNT(`t`.`id`) AS `t__0` FROM `ticket_1935_article` `t` HAVING `t__0` > 1', $q->getSqlQuery());
 
         $this->connection->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }

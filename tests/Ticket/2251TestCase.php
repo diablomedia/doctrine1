@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2251_TestCase
+ * Doctrine_Ticket_2251TestCase
  *
  * @package         Doctrine
  * @author          Daniel Cousineau <dcousineau@gmail.com>
@@ -30,7 +30,8 @@
  * @since           1.0
  * @version         $Revision$
  */
-class Doctrine_Ticket_2251_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2251TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_2251_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testEmptyStringLengthSQLExport()
+    public function testEmptyStringLengthSQLExport(): void
     {
         $drivers = array(
             'mysql',
@@ -63,7 +64,7 @@ class Doctrine_Ticket_2251_TestCase extends Doctrine_UnitTestCase
 
             list($sql) = $conn->export->exportSortedClassesSql(array('Ticket_2251_TestStringLength'), false);
 
-            $this->assertEqual($sql, $expected[$driver]);
+            $this->assertEquals($expected[$driver], $sql);
 
             unset($conn);
             unset($dbh);

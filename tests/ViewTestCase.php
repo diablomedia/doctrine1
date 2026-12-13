@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_View_TestCase
+ * Doctrine_ViewTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,20 +30,21 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_View_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateView()
+    public function testCreateView(): void
     {
         $query = new Doctrine_Query($this->connection);
         $query->from('User');
 
         $view = new Doctrine_View($query, 'MyView');
 
-        $this->assertEqual($view->getName(), 'MyView');
+        $this->assertEquals('MyView', $view->getName());
 
         $this->assertTrue($view->getQuery() === $query);
         $this->assertTrue($view === $query->getView());
-        $this->assertTrue($view->getConnection() instanceof Doctrine_Connection);
+        $this->assertInstanceOf(Doctrine_Connection::class, $view->getConnection());
 
         $success = true;
 
@@ -56,11 +57,11 @@ class Doctrine_View_TestCase extends Doctrine_UnitTestCase
 
         $users = $view->execute();
         $count = $this->conn->count();
-        $this->assertTrue($users instanceof Doctrine_Collection);
-        $this->assertEqual($users->count(), 8);
-        $this->assertEqual($users[0]->name, 'zYne');
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($count, $this->conn->count());
+        $this->assertInstanceOf(Doctrine_Collection::class, $users);
+        $this->assertCount(8, $users);
+        $this->assertEquals('zYne', $users[0]->name);
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $users[0]->state());
+        $this->assertEquals($count, $this->conn->count());
 
         $success = true;
         try {
@@ -71,7 +72,11 @@ class Doctrine_View_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue($success);
     }
 
-    public function testConstructor()
+    public function testConstructor(): void
     {
+        $query = Doctrine_Query::create()->from('User');
+        $view = new Doctrine_View($query, 'users_view');
+        $this->assertSame($query, $view->getQuery());
+        $this->assertSame('users_view', $view->getName());
     }
 }

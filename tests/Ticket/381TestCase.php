@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_381_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_381TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,21 +42,21 @@ class Doctrine_Ticket_381_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $obj = new Book();
         $obj->save();
         $obj->set('name', 'yes');
         $obj->save();
-        $this->assertEqual($obj->get('name'), 'yes');
+        $this->assertEquals('yes', $obj->get('name'));
         $obj->save();
     }
-    public function testTicket2()
+    public function testTicket2(): void
     {
         $obj = new Book();
         $obj->set('name', 'yes2');
         $obj->save();
-        $this->assertEqual($obj->get('name'), 'yes2');
+        $this->assertEquals('yes2', $obj->get('name'));
         $obj->save();
     }
 }

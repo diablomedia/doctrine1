@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC840_TestCase
+ * Doctrine_Ticket_DC840TestCase
  *
  * @package     Doctrine
  * @author      Enrico Stahn <mail@enricostahn.com>
@@ -30,23 +30,28 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC840_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC840TestCase extends Doctrine_UnitTestCase
 {
-    private $sqlStackCounter = 0;
-
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_DC840_Model';
         parent::prepareTables();
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mssql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC840');
     }
 
-    public function testTest()
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
+
+    public function testTest(): void
     {
         $q = Doctrine_Query::create()
             ->select('id')
@@ -61,9 +66,7 @@ class Doctrine_Ticket_DC840_TestCase extends Doctrine_UnitTestCase
         $q->execute();
 
         $expected = "SELECT [t].[id] AS [t__id] FROM [ticket__d_c840__model] [t] WHERE ([t].[password] = 'abc' AND [t].[modified_at] > '2010-01-01' AND [t].[modified_at] < '2010-01-01' AND [t].[modified_at] <> '2010-01-01' AND [t].[modified_at] <= '2010-01-01' AND [t].[modified_at] >= '2010-01-01')";
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 }
 

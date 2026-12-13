@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_889_TestCase
+ * Doctrine_Ticket_889TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_889_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_889TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,41 +44,29 @@ class Doctrine_Ticket_889_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testManyTreeRelationWithSelfRelation_Children()
+    public function testManyTreeRelationWithSelfRelation_Children(): void
     {
         $component = new Ticket_889();
 
-        try {
-            $rel = $component->getTable()->getRelation('Children');
+        $rel = $component->getTable()->getRelation('Children');
+        $this->assertEquals('Doctrine_Relation_Nest', get_class($rel));
 
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertEqual(get_class($rel), 'Doctrine_Relation_Nest');
-
-        $this->assertTrue($component->Children instanceof Doctrine_Collection);
-        $this->assertTrue($component->Children[0] instanceof Ticket_889);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->Children);
+        $this->assertInstanceOf(Ticket_889::class, $component->Children[0]);
     }
 
-    public function testManyTreeRelationWithSelfRelation_Parents()
+    public function testManyTreeRelationWithSelfRelation_Parents(): void
     {
         $component = new Ticket_889();
 
-        try {
-            $rel = $component->getTable()->getRelation('Parents');
+        $rel = $component->getTable()->getRelation('Parents');
+        $this->assertEquals('Doctrine_Relation_Nest', get_class($rel));
 
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertEqual(get_class($rel), 'Doctrine_Relation_Nest');
-
-        $this->assertTrue($component->Parents instanceof Doctrine_Collection);
-        $this->assertTrue($component->Parents[0] instanceof Ticket_889);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->Parents);
+        $this->assertInstanceOf(Ticket_889::class, $component->Parents[0]);
     }
 
-    public function testInitData()
+    public function testInitData(): void
     {
         $test             = new Ticket_889();
         $test->table_name = 'Feature';
@@ -92,6 +81,7 @@ class Doctrine_Ticket_889_TestCase extends Doctrine_UnitTestCase
         $test2->Children[0] = $test;
         $test2->Parents[0]  = $test3;
         $test2->save();
+        $this->assertTrue($test2->exists());
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Relation_OneToOne_TestCase
+ * Doctrine_Relation_OneToOneTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Relation_OneToOne_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,38 +43,43 @@ class Doctrine_Relation_OneToOne_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testOneToOneAggregateRelationWithAliasesIsSupported()
+    public function testOneToOneAggregateRelationWithAliasesIsSupported(): void
     {
         $city    = new Record_City();
         $country = $city->Country;
 
-        $this->assertTrue($country instanceof Record_Country);
+        $this->assertInstanceOf(Record_Country::class, $country);
     }
 
-    public function testSelfReferentialOneToOneRelationsAreSupported()
+    public function testSelfReferentialOneToOneRelationsAreSupported(): void
     {
         $ref = new SelfRefTest();
 
         $rel = $ref->getTable()->getRelation('createdBy');
 
-        $this->assertEqual($rel->getForeign(), 'id');
-        $this->assertEqual($rel->getLocal(), 'created_by');
+        $this->assertEquals('id', $rel->getForeign());
+        $this->assertEquals('created_by', $rel->getLocal());
 
         $ref->name            = 'ref 1';
         $ref->createdBy->name = 'ref 2';
 
         $ref->save();
     }
-    public function testSelfReferentialOneToOneRelationsAreSupported2()
+    public function testSelfReferentialOneToOneRelationsAreSupported2(): void
     {
+        $ref = new SelfRefTest();
+        $ref->name            = 'ref 1';
+        $ref->createdBy->name = 'ref 2';
+
+        $ref->save();
         $this->connection->clear();
 
         $ref = $this->conn->queryOne("FROM SelfRefTest s WHERE s.name = 'ref 1'");
-        $this->assertEqual($ref->name, 'ref 1');
-        $this->assertEqual($ref->createdBy->name, 'ref 2');
+        $this->assertEquals('ref 1', $ref->name);
+        $this->assertEquals('ref 2', $ref->createdBy->name);
     }
 
-    public function testUnsetRelation()
+    public function testUnsetRelation(): void
     {
         $user           = new User();
         $user->name     = 'test';
@@ -81,13 +87,13 @@ class Doctrine_Relation_OneToOne_TestCase extends Doctrine_UnitTestCase
         $email->address = 'test@test.com';
         $user->Email    = $email;
         $user->save();
-        $this->assertTrue($user->Email instanceof Email);
+        $this->assertInstanceOf(Email::class, $user->Email);
         $user->Email = Email::getNullObject();
         $user->save();
         $this->assertTrue($user->Email === null);
     }
 
-    public function testSavingRelatedObjects()
+    public function testSavingRelatedObjects(): void
     {
         $user           = new gnatUser();
         $user->name     = 'test';
@@ -95,7 +101,7 @@ class Doctrine_Relation_OneToOne_TestCase extends Doctrine_UnitTestCase
         $email->address = 'test3@test.com';
         $user->Email    = $email;
         $user->save();
-        $this->assertTrue($user->Email instanceof gnatEmail);
-        $this->assertEqual($user->foreign_id, $user->Email->id);
+        $this->assertInstanceOf(gnatEmail::class, $user->Email);
+        $this->assertEquals($user->foreign_id, $user->Email->id);
     }
 }

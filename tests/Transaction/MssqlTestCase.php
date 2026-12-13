@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Transaction_Mssql_TestCase
+ * Doctrine_Transaction_MssqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,33 +30,33 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Transaction_Mssql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('transaction')]
+class Doctrine_Transaction_MssqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode()
+    protected const MOCK_DRIVER = 'Mssql';
+    protected const MODULE = 'transaction';
+
+    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode(): void
     {
-        try {
-            $this->transaction->setIsolation('unknown');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->setIsolation('unknown');
     }
-    public function testSetIsolationExecutesSql()
+    public function testSetIsolationExecutesSql(): void
     {
         $this->transaction->setIsolation('READ UNCOMMITTED');
         $this->transaction->setIsolation('READ COMMITTED');
         $this->transaction->setIsolation('REPEATABLE READ');
         $this->transaction->setIsolation('SERIALIZABLE');
 
-        $this->assertEqual($this->adapter->pop(), 'SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-        $this->assertEqual($this->adapter->pop(), 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
-        $this->assertEqual($this->adapter->pop(), 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
-        $this->assertEqual($this->adapter->pop(), 'SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED');
+        $this->assertEquals('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE', $this->adapter->pop());
+        $this->assertEquals('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ', $this->adapter->pop());
+        $this->assertEquals('SET TRANSACTION ISOLATION LEVEL READ COMMITTED', $this->adapter->pop());
+        $this->assertEquals('SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED', $this->adapter->pop());
     }
-    public function testSetIsolationSupportsSnapshotMode()
+    public function testSetIsolationSupportsSnapshotMode(): void
     {
         $this->transaction->setIsolation('SNAPSHOT');
 
-        $this->assertEqual($this->adapter->pop(), 'SET TRANSACTION ISOLATION LEVEL SNAPSHOT');
+        $this->assertEquals('SET TRANSACTION ISOLATION LEVEL SNAPSHOT', $this->adapter->pop());
     }
 }

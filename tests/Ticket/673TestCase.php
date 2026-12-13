@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Doctrine_Ticket_673_TestCase
+ * Doctrine_Ticket_673TestCase
  *
  * @package     Doctrine
  * @author      Tamcy <7am.online@gmail.com>
@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_673_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_673TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -24,7 +25,7 @@ class Doctrine_Ticket_673_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q = Doctrine_Query::create()
         ->update('T673_Student s')
@@ -34,12 +35,7 @@ class Doctrine_Ticket_673_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(preg_match_all('/(s_foo)/', $q->getSqlQuery(), $m) === 2);
         $this->assertTrue(preg_match_all('/(s_id)/', $q->getSqlQuery(), $m) === 1);
 
-        try {
-            $q->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $q->execute();
 
         $q = Doctrine_Query::create()
         ->delete()
@@ -49,12 +45,7 @@ class Doctrine_Ticket_673_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(preg_match_all('/(s_name)/', $q->getSqlQuery(), $m) === 1);
         $this->assertTrue(preg_match_all('/(s_foo)/', $q->getSqlQuery(), $m) === 1);
 
-        try {
-            $q->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $q->execute();
     }
 }
 

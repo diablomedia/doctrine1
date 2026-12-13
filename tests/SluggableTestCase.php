@@ -1,5 +1,8 @@
 <?php
-class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -24,126 +27,126 @@ class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSluggableWithNoFieldsNoGetUniqueSlugMethod()
+    public function testSluggableWithNoFieldsNoGetUniqueSlugMethod(): void
     {
         $item       = new SluggableItem();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'result-of-to-string');
+        $this->assertEquals('result-of-to-string', $item->slug);
     }
 
-    public function testSSluggableWithNoFieldsOptionButGetUniqueSlugMethod()
+    public function testSSluggableWithNoFieldsOptionButGetUniqueSlugMethod(): void
     {
         $item       = new SluggableItem1();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'result-of-to-get-unique-slug');
+        $this->assertEquals('result-of-to-get-unique-slug', $item->slug);
     }
 
-    public function testSluggableWithFieldsOption()
+    public function testSluggableWithFieldsOption(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item->slug);
         $itemTable = Doctrine_Core::getTable('SluggableItem2');
-        $this->assertTrue($index = $itemTable->getIndex('my_item2_sluggable'));
-        $this->assertEqual($index['type'], 'unique');
-        $this->assertEqual($index['fields'], array('slug'));
+        $this->assertIsArray($index = $itemTable->getIndex('my_item2_sluggable'));
+        $this->assertEquals('unique', $index['type']);
+        $this->assertEquals(array('slug'), $index['fields']);
     }
 
-    public function testSluggableUniqueSlugOnUpdate()
+    public function testSluggableUniqueSlugOnUpdate(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item->slug);
         $item->slug = 'New slug';
         $item->save();
-        $this->assertEqual($item->slug, 'New slug');
+        $this->assertEquals('New slug', $item->slug);
     }
 
-    public function testSluggableWithMultipleFieldsOption()
+    public function testSluggableWithMultipleFieldsOption(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem4();
         $item->name = 'My item';
         $item->ref  = 'My ref';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-my-ref');
+        $this->assertEquals('my-item-my-ref', $item->slug);
         $item       = new SluggableItem4();
         $item->name = 'My item';
         $item->ref  = 'My ref';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-my-ref-1');
+        $this->assertEquals('my-item-my-ref-1', $item->slug);
     }
 
-    public function testSluggableWithFieldsAndNonUniqueOptions()
+    public function testSluggableWithFieldsAndNonUniqueOptions(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem3();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item       = new SluggableItem3();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
     }
 
-    public function testSluggableWithUniqueByOption()
+    public function testSluggableWithUniqueByOption(): void
     {
         parent::prepareTables();
         $item          = new SluggableItem5();
         $item->name    = 'My item';
         $item->user_id = 1;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item          = new SluggableItem5();
         $item->name    = 'My item';
         $item->user_id = 2;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item          = new SluggableItem5();
         $item->name    = 'My item';
         $item->user_id = 1;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item->slug);
         $itemTable = Doctrine_Core::getTable('SluggableItem5');
-        $this->assertTrue($index = $itemTable->getIndex('my_item5_sluggable'));
-        $this->assertEqual($index['type'], 'unique');
-        $this->assertEqual($index['fields'], array('slug', 'user_id'));
+        $this->assertIsArray($index = $itemTable->getIndex('my_item5_sluggable'));
+        $this->assertEquals('unique', $index['type']);
+        $this->assertEquals(array('slug', 'user_id'), $index['fields']);
     }
 
-    public function testSluggableWithUniqueByOptionAndNullValue()
+    public function testSluggableWithUniqueByOptionAndNullValue(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem5();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item       = new SluggableItem5();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item->slug);
         $item          = new SluggableItem5();
         $item->name    = 'My item';
         $item->user_id = 1;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
     }
 
-    public function testSluggableWithMultipleUniqueByOption()
+    public function testSluggableWithMultipleUniqueByOption(): void
     {
         parent::prepareTables();
         $item             = new SluggableItem6();
@@ -151,51 +154,51 @@ class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
         $item->user_id    = 1;
         $item->account_id = 1;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item             = new SluggableItem6();
         $item->name       = 'My item';
         $item->user_id    = 1;
         $item->account_id = 2;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item             = new SluggableItem6();
         $item->name       = 'My item';
         $item->user_id    = 1;
         $item->account_id = 2;
         $item->save();
-        $this->assertEqual($item->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item->slug);
     }
 
-    public function testSluggableWithFieldsOptionAndNoIndex()
+    public function testSluggableWithFieldsOptionAndNoIndex(): void
     {
         parent::prepareTables();
         $itemTable = Doctrine_Core::getTable('SluggableItem7');
         $this->assertFalse($itemTable->getIndex('sluggable'));
     }
 
-    public function testSluggableUniqueSlugOnUpdateWithOptioncanUpdateSlug()
+    public function testSluggableUniqueSlugOnUpdateWithOptioncanUpdateSlug(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem8();
         $item->name = 'My item';
         $item->save();
-        $this->assertEqual($item->slug, 'my-item');
+        $this->assertEquals('my-item', $item->slug);
         $item1       = new SluggableItem8();
         $item1->name = 'My item';
         $item1->save();
-        $this->assertEqual($item1->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item1->slug);
         $item1->slug = 'New slug';
         $item1->save();
-        $this->assertEqual($item1->slug, 'new-slug');
+        $this->assertEquals('new-slug', $item1->slug);
         $item1->slug = 'My item';
         $item1->save();
-        $this->assertEqual($item1->slug, 'my-item-1');
+        $this->assertEquals('my-item-1', $item1->slug);
         $item1->name = 'New name';
         $item1->save();
-        $this->assertEqual($item1->slug, 'new-name');
+        $this->assertEquals('new-name', $item1->slug);
     }
 
-    public function testSluggableWithSoftDeleteFailWithSameSlug()
+    public function testSluggableWithSoftDeleteFailWithSameSlug(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -203,24 +206,24 @@ class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
         $item0       = new SluggableItem9();
         $item0->name = 'test';
         $item0->save();
-        $this->assertEqual($item0->slug, 'test');
+        $this->assertEquals('test', $item0->slug);
 
         // Let's try to blow up Doctrine!
         $item0->delete(); // muhaha! I don't actually delete it!
 
         // We must have 0 as total of records
 
-        $this->assertEqual(Doctrine_Query::create()->from('SluggableItem9')->count(), 0);
+        $this->assertEquals(0, Doctrine_Query::create()->from('SluggableItem9')->count());
 
         $item1       = new SluggableItem9();
         $item1->name = 'test';
         $item1->save();
-        $this->assertEqual($item1->slug, 'test-1');
+        $this->assertEquals('test-1', $item1->slug);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
     }
 
-    public function testSluggableWithColumAggregationInheritance()
+    public function testSluggableWithColumAggregationInheritance(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem11();
@@ -230,10 +233,10 @@ class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
         $item1->name = 'My item';
         $item1->save();
         // since this two items resides in the same table, they should not have the same slug
-        $this->assertNotEqual($item1->slug, $item->slug);
+        $this->assertNotEquals($item1->slug, $item->slug);
     }
 
-    public function testSluggableWithColumAggregationInheritanceAndUniquByType()
+    public function testSluggableWithColumAggregationInheritanceAndUniquByType(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem16();
@@ -242,10 +245,10 @@ class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
         $item1       = new SluggableItem17();
         $item1->name = 'My item';
         $item1->save();
-        $this->assertEqual($item1->slug, $item->slug);
+        $this->assertEquals($item1->slug, $item->slug);
     }
 
-    public function testSluggableWithConcreteInheritance()
+    public function testSluggableWithConcreteInheritance(): void
     {
         parent::prepareTables();
         $item       = new SluggableItem13();
@@ -255,11 +258,11 @@ class Doctrine_Sluggable_TestCase extends Doctrine_UnitTestCase
         $item1->name = 'My item';
         $item1->save();
         // this two slugs is in different tables so they should be equal
-        $this->assertEqual($item->slug, $item1->slug);
+        $this->assertEquals($item->slug, $item1->slug);
         $item2       = new SluggableItem14();
         $item2->name = 'My item';
         $item2->save();
-        $this->assertNotEqual($item2->slug, $item1->slug);
+        $this->assertNotEquals($item2->slug, $item1->slug);
     }
 }
 

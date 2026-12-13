@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_574_TestCase
+ * Doctrine_Ticket_574TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_574_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_574TestCase extends Doctrine_UnitTestCase
 {
     /**
      * prepareData
@@ -63,7 +64,7 @@ class Doctrine_Ticket_574_TestCase extends Doctrine_UnitTestCase
      * Test the existence expected indexes
      */
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q = new Doctrine_Query();
 
@@ -78,5 +79,6 @@ class Doctrine_Ticket_574_TestCase extends Doctrine_UnitTestCase
                 $this->fail('Querying the same table multiple times triggers hydration/caching(?) bug');
             }
         }
+        $this->assertNotEmpty($cAuthors);
     }
 }

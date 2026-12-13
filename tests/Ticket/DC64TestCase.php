@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC64_TestCase
+ * Doctrine_Ticket_DC64TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC64_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC64TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,25 +39,25 @@ class Doctrine_Ticket_DC64_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $article          = new Ticket_DC64_Article();
         $article->title   = 'testing provider';
         $article->content = 'testing';
         $article->save();
-        $this->assertEqual($article->slug, 'jwage_testing_provider');
+        $this->assertEquals('jwage_testing_provider', $article->slug);
 
         $article          = new Ticket_DC64_Article();
         $article->title   = 'testing provider';
         $article->content = 'testing';
         $article->save();
-        $this->assertEqual($article->slug, 'jwage_testing_provider_1');
+        $this->assertEquals('jwage_testing_provider_1', $article->slug);
 
         $article          = new Ticket_DC64_Article();
         $article->title   = 'testing provider';
         $article->content = 'testing';
         $article->save();
-        $this->assertEqual($article->slug, 'jwage_testing_provider_2');
+        $this->assertEquals('jwage_testing_provider_2', $article->slug);
     }
 }
 

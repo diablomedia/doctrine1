@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Table_NamedQuery_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -58,25 +59,25 @@ class Doctrine_Table_NamedQuery_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testNamedQuerySupport()
+    public function testNamedQuerySupport(): void
     {
         $table = Doctrine_Core::getTable('MyFoo');
 
-        $this->assertEqual(
-            $table->createNamedQuery('get.by.id')->getSqlQuery(),
-            'SELECT m.id AS m__id, m.name AS m__name, m.value0 AS m__value0 FROM my_foo m WHERE (m.id = ?)'
+        $this->assertEquals(
+            'SELECT m.id AS m__id, m.name AS m__name, m.value0 AS m__value0 FROM my_foo m WHERE (m.id = ?)',
+            $table->createNamedQuery('get.by.id')->getSqlQuery()
         );
 
-        $this->assertEqual(
-            $table->createNamedQuery('get.by.similar.names')->getSqlQuery(),
-            'SELECT m.id AS m__id, m.value0 AS m__value0 FROM my_foo m WHERE (LOWER(m.name) LIKE LOWER(?))'
+        $this->assertEquals(
+            'SELECT m.id AS m__id, m.value0 AS m__value0 FROM my_foo m WHERE (LOWER(m.name) LIKE LOWER(?))',
+            $table->createNamedQuery('get.by.similar.names')->getSqlQuery()
         );
 
-        $this->assertEqual($table->createNamedQuery('get.by.similar.names')->count(array('%jon%wage%')), 2);
+        $this->assertEquals(2, $table->createNamedQuery('get.by.similar.names')->count(array('%jon%wage%')));
 
         $items = $table->find('get.by.similar.names', array('%jon%wage%'));
 
-        $this->assertEqual(count($items), 2);
+        $this->assertCount(2, $items);
     }
 }
 

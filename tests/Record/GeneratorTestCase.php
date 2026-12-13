@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Record_Generator_TestCase
+ * Doctrine_Record_GeneratorTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,30 +30,26 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_Generator_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
 {
-    public function testGeneratorComponentBinding()
+    public function testGeneratorComponentBinding(): void
     {
         Doctrine_Manager::connection('sqlite::memory:', 'test_tmp_conn', false);
         Doctrine_Manager::getInstance()->bindComponent('I18nGeneratorComponentBinding', 'test_tmp_conn');
         Doctrine_Core::createTablesFromArray(array('I18nGeneratorComponentBinding'));
 
-        try {
-            $i                           = new I18nGeneratorComponentBinding();
-            $i->name                     = 'test';
-            $i->Translation['EN']->title = 'en test';
-            $i->Translation['FR']->title = 'fr test';
-            $i->save();
+        $i                           = new I18nGeneratorComponentBinding();
+        $i->name                     = 'test';
+        $i->Translation['EN']->title = 'en test';
+        $i->Translation['FR']->title = 'fr test';
+        $i->save();
 
-            $this->pass();
 
-            $this->assertTrue($i->id > 0);
-            $this->assertEqual($i->Translation['EN']->title, 'en test');
-            $this->assertEqual($i->Translation['FR']->title, 'fr test');
-            $this->assertEqual($i->getTable()->getConnection()->getName(), $i->Translation->getTable()->getConnection()->getName());
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertTrue($i->id > 0);
+        $this->assertEquals('en test', $i->Translation['EN']->title);
+        $this->assertEquals('fr test', $i->Translation['FR']->title);
+        $this->assertEquals($i->getTable()->getConnection()->getName(), $i->Translation->getTable()->getConnection()->getName());
     }
 }
 

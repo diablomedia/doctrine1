@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_MultipleAggregateValue_TestCase
+ * Doctrine_Query_MultipleAggregateValueTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -31,13 +31,17 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_MultipleAggregateValue_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCase
 {
+    protected $tables = ['Book'];
+
     public function prepareData()
     {
     }
-    public function testInitData()
+    protected function setUp(): void
     {
+        parent::setUp();
         $user       = new User();
         $user->name = 'jon';
 
@@ -50,7 +54,12 @@ class Doctrine_Query_MultipleAggregateValue_TestCase extends Doctrine_UnitTestCa
         $user->save();
     }
 
-    public function testMultipleAggregateValues()
+    public function testInitData(): void
+    {
+        $this->assertCount(1, $this->conn->query('FROM User'));
+    }
+
+    public function testMultipleAggregateValues(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, COUNT(DISTINCT b.id) num_books, COUNT(DISTINCT a.id) num_albums');
@@ -61,18 +70,14 @@ class Doctrine_Query_MultipleAggregateValue_TestCase extends Doctrine_UnitTestCa
 
         $user = $query->execute()->getFirst();
 
-        try {
-            $name       = $user->name;
-            $num_albums = $user->num_albums;
-            $num_books  = $user->num_books;
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $name       = $user->name;
+        $num_albums = $user->num_albums;
+        $num_books  = $user->num_books;
 
-        $this->assertEqual($num_albums, 3);
-        $this->assertEqual($num_books, 2);
+        $this->assertEquals(3, $num_albums);
+        $this->assertEquals(2, $num_books);
     }
-    public function testMultipleAggregateValuesWithArrayFetching()
+    public function testMultipleAggregateValuesWithArrayFetching(): void
     {
         $query = new Doctrine_Query();
         $query->select('u.*, COUNT(DISTINCT b.id) num_books, COUNT(DISTINCT a.id) num_albums');
@@ -83,15 +88,11 @@ class Doctrine_Query_MultipleAggregateValue_TestCase extends Doctrine_UnitTestCa
 
         $users = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        try {
-            $name       = $users[0]['name'];
-            $num_albums = $users[0]['num_albums'];
-            $num_books  = $users[0]['num_books'];
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $name       = $users[0]['name'];
+        $num_albums = $users[0]['num_albums'];
+        $num_books  = $users[0]['num_books'];
 
-        $this->assertEqual($num_albums, 3);
-        $this->assertEqual($num_books, 2);
+        $this->assertEquals(3, $num_albums);
+        $this->assertEquals(2, $num_books);
     }
 }

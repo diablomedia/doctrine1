@@ -43,7 +43,6 @@
         "amphp/process": "^2.1.0",
         "amphp/socket": "^2.4.1",
         "daverandom/libdns": "^2.1.0",
-        "phpunit/php-code-coverage": "^11.0.12",
         "revolt/event-loop": "^1.0.9",
         "spatie/array-to-xml": "^3.4.4",
         "friendsofphp/php-cs-fixer": "^3.95.23",
@@ -54,14 +53,11 @@
         "phpunit/phpunit": "^11.5"
     },
     "scripts": {
-        "test": [
-            "cd tests && php -d apc.enable_cli=1 run.php",
-            "@test-properties @no_additional_args"
-        ],
-        "test-properties": "@php vendor/bin/phpunit",
+        "test": "@php -d apc.enable_cli=1 vendor/bin/phpunit",
+        "test-properties": "@test --testsuite Properties",
         "test-with-coverage": [
-            "cd tests && php -d apc.enable_cli=1 run.php --coverage=clover",
-            "@test-properties --coverage-filter lib --coverage-clover tests/coverage/properties.xml @no_additional_args"
+            "@putenv XDEBUG_MODE=coverage",
+            "@test --coverage-clover tests/coverage/clover.xml"
         ],
         "phpstan": "phpstan analyze -c phpstan.neon --no-progress --ansi --memory-limit=768M",
         "psalm": "psalm --show-info=false",

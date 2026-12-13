@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_DataDict_Sqlite_TestCase
+ * Doctrine_DataDict_SqliteTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,14 +30,18 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_DataDict_Sqlite_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('data_dict')]
+class Doctrine_DataDict_SqliteTestCase extends Doctrine_UnitTestCase
 {
-    public function testBooleanMapsToBooleanType()
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'dataDict';
+
+    public function testBooleanMapsToBooleanType(): void
     {
         $this->assertDeclarationType('boolean', 'boolean');
     }
 
-    public function testIntegersMapToIntegerType()
+    public function testIntegersMapToIntegerType(): void
     {
         $this->assertDeclarationType('tinyint', array('integer', 'boolean'));
         $this->assertDeclarationType('smallint', 'integer');
@@ -49,7 +53,7 @@ class Doctrine_DataDict_Sqlite_TestCase extends Doctrine_UnitTestCase
         $this->assertDeclarationType('bigserial', 'integer');
     }
 
-    public function testBlobsMapToBlobType()
+    public function testBlobsMapToBlobType(): void
     {
         $this->assertDeclarationType('tinyblob', 'blob');
         $this->assertDeclarationType('mediumblob', 'blob');
@@ -57,127 +61,127 @@ class Doctrine_DataDict_Sqlite_TestCase extends Doctrine_UnitTestCase
         $this->assertDeclarationType('blob', 'blob');
     }
 
-    public function testDecimalMapsToDecimal()
+    public function testDecimalMapsToDecimal(): void
     {
         $this->assertDeclarationType('decimal', 'decimal');
         $this->assertDeclarationType('numeric', 'decimal');
     }
 
-    public function testFloatRealAndDoubleMapToFloat()
+    public function testFloatRealAndDoubleMapToFloat(): void
     {
         $this->assertDeclarationType('float', 'float');
         $this->assertDeclarationType('double', 'float');
         $this->assertDeclarationType('real', 'float');
     }
 
-    public function testYearMapsToIntegerAndDate()
+    public function testYearMapsToIntegerAndDate(): void
     {
         $this->assertDeclarationType('year', array('integer','date'));
     }
 
-    public function testGetNativeDefinitionSupportsIntegerType()
+    public function testGetNativeDefinitionSupportsIntegerType(): void
     {
         $a = array('type' => 'integer', 'length' => 20, 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'INTEGER');
+        $this->assertEquals('INTEGER', $this->dataDict->getNativeDeclaration($a));
 
         $a['length'] = 4;
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'INTEGER');
+        $this->assertEquals('INTEGER', $this->dataDict->getNativeDeclaration($a));
 
         $a['length'] = 2;
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'INTEGER');
+        $this->assertEquals('INTEGER', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsFloatType()
+    public function testGetNativeDefinitionSupportsFloatType(): void
     {
         $a = array('type' => 'float', 'length' => 20, 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'DOUBLE');
+        $this->assertEquals('DOUBLE', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsBooleanType()
+    public function testGetNativeDefinitionSupportsBooleanType(): void
     {
         $a = array('type' => 'boolean', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'INTEGER');
+        $this->assertEquals('INTEGER', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsDateType()
+    public function testGetNativeDefinitionSupportsDateType(): void
     {
         $a = array('type' => 'date', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'DATE');
+        $this->assertEquals('DATE', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsTimestampType()
+    public function testGetNativeDefinitionSupportsTimestampType(): void
     {
         $a = array('type' => 'timestamp', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'DATETIME');
+        $this->assertEquals('DATETIME', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsTimeType()
+    public function testGetNativeDefinitionSupportsTimeType(): void
     {
         $a = array('type' => 'time', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TIME');
+        $this->assertEquals('TIME', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsClobType()
+    public function testGetNativeDefinitionSupportsClobType(): void
     {
         $a = array('type' => 'clob');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'LONGTEXT');
+        $this->assertEquals('LONGTEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsBlobType()
+    public function testGetNativeDefinitionSupportsBlobType(): void
     {
         $a = array('type' => 'blob');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'LONGBLOB');
+        $this->assertEquals('LONGBLOB', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsCharType()
+    public function testGetNativeDefinitionSupportsCharType(): void
     {
         $a = array('type' => 'char', 'length' => 10);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'CHAR(10)');
+        $this->assertEquals('CHAR(10)', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsVarcharType()
+    public function testGetNativeDefinitionSupportsVarcharType(): void
     {
         $a = array('type' => 'varchar', 'length' => 10);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'VARCHAR(10)');
+        $this->assertEquals('VARCHAR(10)', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsArrayType()
+    public function testGetNativeDefinitionSupportsArrayType(): void
     {
         $a = array('type' => 'array', 'length' => 40);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'VARCHAR(40)');
+        $this->assertEquals('VARCHAR(40)', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsStringType()
+    public function testGetNativeDefinitionSupportsStringType(): void
     {
         $a = array('type' => 'string');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsArrayType2()
+    public function testGetNativeDefinitionSupportsArrayType2(): void
     {
         $a = array('type' => 'array');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsObjectType()
+    public function testGetNativeDefinitionSupportsObjectType(): void
     {
         $a = array('type' => 'object');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 }

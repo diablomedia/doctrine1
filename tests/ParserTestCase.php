@@ -42,11 +42,11 @@ class Doctrine_ParserTestCase extends Doctrine_UnitTestCase
 
     public function testFacadeLoadAndDump(): void
     {
-        Doctrine_Parser::dump(array('test' => 'good job', 'test2' => true, array('testing' => false)), 'yml', 'test.yml');
-        $array = Doctrine_Parser::load('test.yml', 'yml');
+        $file = $this->fixtureDirectory() . '/test.yml';
+        Doctrine_Parser::dump(array('test' => 'good job', 'test2' => true, array('testing' => false)), 'yml', $file);
+        $array = Doctrine_Parser::load($file, 'yml');
 
         $this->assertEquals(array('test' => 'good job', 'test2' => true, array('testing' => false)), $array);
-        unlink('test.yml');
     }
 
     public function testParserSupportsEmbeddingPhpSyntax(): void
@@ -68,10 +68,10 @@ w00t: not now
     public function testParserWritingToDisk(): void
     {
         $parser = Doctrine_Parser::getParser('Yml');
-        $parser->doDump('test', 'test.yml');
+        $file = $this->fixtureDirectory() . '/test.yml';
+        $parser->doDump('test', $file);
 
-        $this->assertEquals('test', file_get_contents('test.yml'));
-        unlink('test.yml');
+        $this->assertEquals('test', file_get_contents($file));
     }
 
     public function testParserReturningLoadedData(): void

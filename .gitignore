@@ -1,5 +1,5 @@
 tests/DoctrineTest/doctrine_tests/*
-tests/test.yml
+.phpunit.cache/
 tests/coverage
 composer.lock
 vendor

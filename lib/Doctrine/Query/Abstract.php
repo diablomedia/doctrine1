@@ -1237,9 +1237,12 @@ abstract class Doctrine_Query_Abstract
                 }
                 $queryComponents[$alias]['table'] = $this->_conn->getTable($e[0]);
             } else {
-                $queryComponents[$alias]['parent']   = $e[0];
-                $queryComponents[$alias]['relation'] = $queryComponents[$e[0]]['table']->getRelation($e[1]);
-                $queryComponents[$alias]['table']    = $queryComponents[$alias]['relation']->getTable();
+                $relation                = $queryComponents[$e[0]]['table']->getRelation($e[1]);
+                $queryComponents[$alias] = array(
+                    'parent'   => $e[0],
+                    'relation' => $relation,
+                    'table'    => $relation->getTable(),
+                );
             }
             if (isset($components['agg'])) {
                 $queryComponents[$alias]['agg'] = $components['agg'];

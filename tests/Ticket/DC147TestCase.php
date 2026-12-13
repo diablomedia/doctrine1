@@ -71,8 +71,7 @@ DC147_Product:
         value: 232323233
         Multiple: ISBN3
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -102,8 +101,6 @@ END;
         $this->assertEquals(true, is_object($product->MultipleValues[1]->Multiple));
         $this->assertEquals('isbn2', $product->MultipleValues[0]->Multiple->name);
         $this->assertEquals('isbn3', $product->MultipleValues[1]->Multiple->name);
-
-        unlink('test.yml');
     }
 }
 

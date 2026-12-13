@@ -54,7 +54,7 @@ jobs:
       - name: Code Style Check
         run: composer style-check
       - name: Test
-        run: composer test-with-coverage
+        run: composer test-parallel-with-coverage
       - name: Upload Coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         env:

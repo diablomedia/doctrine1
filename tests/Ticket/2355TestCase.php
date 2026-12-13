@@ -76,8 +76,7 @@ Episode:
     Directors: [david_nutter]
     Writers: [alfred_gough, miles_millar]
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -105,8 +104,6 @@ END;
         $this->assertEquals(2, $n->count());
         $this->assertEquals('Date de retour de Smallville aux Etats-Unis', $n[0]->title);
         $this->assertEquals('Audiences de l\'épisode 8.22 Doomsday aux Etats-Unis', $n[1]->title);
-
-        unlink('test.yml');
     }
 }
 

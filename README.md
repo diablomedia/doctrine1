@@ -18,13 +18,19 @@ Run `composer install`, then `composer test` from the repository root. PHPUnit r
 
 | Command | What it runs |
 | --- | --- |
+| `composer test-parallel` | Both suites with four ParaTest workers |
+| `composer test-parallel-with-coverage` | Both suites in parallel with a merged Clover report at `tests/coverage/clover.xml` (used in CI) |
 | `composer test -- --testsuite Doctrine` | Doctrine tests only |
 | `composer test-properties` | Eris properties only |
 | `composer test -- --group cache` | A PHPUnit group |
 | `composer test -- --filter testUnknownConnectionThrows` | A single test |
-| `composer test-with-coverage` | Both suites with a combined Clover report at `tests/coverage/clover.xml` (requires Xdebug or PCOV) |
+| `composer test-with-coverage` | Both suites in serial with a Clover report at `tests/coverage/clover.xml` |
+
+Use `composer test-parallel -- --processes=2` to change the worker count or `composer test` to run serially for debugging. Both coverage commands require Xdebug or PCOV.
 
 PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `tests/Property/*Test.php`. Use `Doctrine_UnitTestCase` for the shared Doctrine fixtures or `PHPUnit\Framework\TestCase` for standalone tests. Each database test gets a fresh connection. To reproduce a property failure, use the `ERIS_SEED` printed by Eris.
+
+When a test writes files, use `$this->fixtureDirectory()` for a temporary directory or `$this->writeYamlFixture($yaml)` for a YAML file. These helpers on `Doctrine_UnitTestCase` isolate files per test and clean them up automatically. Each worker has its own PHP state, so exercise cache reuse within a single test.
 
 Development checks use Psalm 6 or Psalm 7.0.5. PHP 8.6 requires Psalm 7; the 7.0 maintenance line is used because Psalm 7.11 crashes on PHP 8.6 when its analyzer reads the deprecated `SORT_LOCALE_STRING` constant.
 

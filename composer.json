@@ -50,14 +50,20 @@
         "phpstan/phpstan": "2.3.5",
         "vimeo/psalm": "^6.16.1 || ~7.0.5",
         "giorgiosironi/eris": "^1.3",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "brianium/paratest": "^7.8.6"
     },
     "scripts": {
         "test": "@php -d apc.enable_cli=1 vendor/bin/phpunit",
+        "test-parallel": "@php vendor/bin/paratest --processes=4 --passthru-php=-dapc.enable_cli=1",
         "test-properties": "@test --testsuite Properties",
         "test-with-coverage": [
             "@putenv XDEBUG_MODE=coverage",
             "@test --coverage-clover tests/coverage/clover.xml"
+        ],
+        "test-parallel-with-coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "@test-parallel --coverage-clover tests/coverage/clover.xml"
         ],
         "phpstan": "phpstan analyze -c phpstan.neon --no-progress --ansi --memory-limit=768M",
         "psalm": "psalm --show-info=false",

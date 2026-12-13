@@ -83,8 +83,7 @@ Ticket_DC23_Address:
     name: Test Address
 END;
         try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+            Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
             $q = Doctrine_Query::create()
                 ->from('Ticket_DC23_User u')
@@ -108,8 +107,6 @@ END;
             echo $e->getTraceAsString();
             $this->fail($e->getMessage());
         }
-
-        unlink('test.yml');
     }
 }
 

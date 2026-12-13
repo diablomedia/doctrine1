@@ -54,15 +54,13 @@ Ticket_1118_Profile:
       primary: true
     name: string(255)
 END;
-        file_put_contents('test.yml', $yml);
+        $file = $this->writeYamlFixture($yml);
 
         $import = new Doctrine_Import_Schema();
-        $array  = $import->buildSchema('test.yml', 'yml');
+        $array  = $import->buildSchema($file, 'yml');
         // Test that ticket__1118__profile_id is changed to to be integer(4) since the primary key of
         // the relationship is set to that
         $this->assertEquals('integer', $array['Ticket_1118_User']['columns']['ticket__1118__profile_id']['type']);
         $this->assertEquals('4', $array['Ticket_1118_User']['columns']['ticket__1118__profile_id']['length']);
-
-        unlink('test.yml');
     }
 }

@@ -52,8 +52,7 @@ Ticket_Product:
     Site:
       name: test
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -66,8 +65,6 @@ END;
         $this->assertEquals('book', $product->name);
         $this->assertEquals(true, is_object($product->Site));
         $this->assertEquals('test', $product->Site->name);
-
-        unlink('test.yml');
     }
 
     public function testMultiple(): void
@@ -89,8 +86,7 @@ Ticket_MultipleValue:
     Product: Product_1
 END;
         try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+            Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
             $this->conn->clear();
 
@@ -110,8 +106,6 @@ END;
             echo $e->getMessage();
             $this->fail();
         }
-
-        unlink('test.yml');
     }
 
     public function testInlineMultiple(): void
@@ -130,8 +124,7 @@ Ticket_Product:
         value: 123345678
         Multiple: ISBN2
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -146,8 +139,6 @@ END;
         $this->assertEquals('123345678', $product->MultipleValues[0]->value);
         $this->assertEquals(true, is_object($product->MultipleValues[0]->Multiple));
         $this->assertEquals('isbn2', $product->MultipleValues[0]->Multiple->name);
-
-        unlink('test.yml');
     }
 }
 

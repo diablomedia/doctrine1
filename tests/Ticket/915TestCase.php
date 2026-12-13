@@ -61,8 +61,8 @@ Account:
     Entity_id: -300
 END;
 
-        file_put_contents('test.yml', $yml);
-        $import = new Doctrine_Data_Import('test.yml');
+        $file = $this->writeYamlFixture($yml);
+        $import = new Doctrine_Data_Import($file);
         $import->setFormat('yml');
 
         // try to import garbled records (with incorrect field names,

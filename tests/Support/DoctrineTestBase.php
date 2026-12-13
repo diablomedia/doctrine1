@@ -36,6 +36,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
     protected const MODULE = null;
 
     private string $workingDirectory;
+    private ?string $fixtureDirectory = null;
     protected $query;
     protected $manager;
     protected $connection;
@@ -65,6 +66,35 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
     {
         $this->workingDirectory = getcwd();
         chdir(dirname(__DIR__));
+    }
+
+    protected function fixtureDirectory(): string
+    {
+        if ($this->fixtureDirectory === null) {
+            $directory = sys_get_temp_dir() . '/doctrine-fixtures-' . bin2hex(random_bytes(8));
+            if (!mkdir($directory, 0700)) {
+                throw new RuntimeException('Could not create fixture directory ' . $directory);
+            }
+            $this->fixtureDirectory = $directory;
+        }
+
+        return $this->fixtureDirectory;
+    }
+
+    protected function writeYamlFixture(string $yaml): string
+    {
+        $file = $this->fixtureDirectory() . '/test.yml';
+        file_put_contents($file, $yaml);
+
+        return $file;
+    }
+
+    #[PHPUnit\Framework\Attributes\After]
+    protected function removeFixtures(): void
+    {
+        if ($this->fixtureDirectory !== null) {
+            Doctrine_Lib::removeDirectories($this->fixtureDirectory);
+        }
     }
 
     protected function setUp(): void

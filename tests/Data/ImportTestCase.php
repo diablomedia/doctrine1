@@ -59,8 +59,7 @@ User:
       Phonenumber_1: 
         phonenumber: 6155139185
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -73,8 +72,6 @@ END;
         $this->assertEquals('jwage', $user->name);
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
-
-        unlink('test.yml');
     }
 
     public function testInlineOne(): void
@@ -88,8 +85,7 @@ Album:
       name: zYne-
       password: changeme
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -102,7 +98,6 @@ END;
         $this->assertEquals('zYne-', $user->name);
         $this->assertEquals(1, $user->Album->count());
         $this->assertEquals('zYne- Christmas Album', $user->Album[0]->name);
-        unlink('test.yml');
     }
 
     public function testNormalMany(): void
@@ -120,8 +115,7 @@ Phonenumber:
   Phonenumber_2:
     phonenumber: 6153137679
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -135,7 +129,6 @@ END;
         $this->assertEquals(2, $user->Phonenumber->count());
         $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('6153137679', $user->Phonenumber[1]->phonenumber);
-        unlink('test.yml');
     }
 
     public function testI18nImport(): void
@@ -152,8 +145,7 @@ I18nTestImport:
         name: french name
         title: french title
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -166,8 +158,6 @@ END;
         $this->assertEquals('french name', $i->Translation['fr']->name);
         $this->assertEquals('english title', $i->Translation['en']->title);
         $this->assertEquals('french title', $i->Translation['fr']->title);
-
-        unlink('test.yml');
     }
 
     public function testImportNestedSetData(): void
@@ -186,8 +176,7 @@ ImportNestedSet:
           ImportNestedSet_4:
             name: Sub-Child 1
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -215,8 +204,6 @@ END;
         $this->assertEquals(2, $i[3]['lft']);
         $this->assertEquals(3, $i[3]['rgt']);
         $this->assertEquals(1, $i[3]['level']);
-
-        unlink('test.yml');
     }
 
     public function testImportNestedSetMultipleTreeData(): void
@@ -254,8 +241,7 @@ ImportNestedSetMultipleTree:
           ImportNestedSetMultipleTree_Item2_2_3:
             name: Item 2.2.3
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -294,8 +280,6 @@ END;
         $this->assertEquals(11, $i[5]['rgt']);
         $this->assertEquals(1, $i[5]['level']);
         $this->assertEquals($i[5]['root_id'], $i[3]['root_id']);
-
-        unlink('test.yml');
     }
 
     public function testMany2ManyManualDataFixtures(): void
@@ -317,8 +301,7 @@ Group:
   Group_1:
     name: test
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -326,8 +309,6 @@ END;
 
         $this->assertTrue($testRef->group_id > 0);
         $this->assertTrue($testRef->user_id > 0);
-
-        unlink('test.yml');
     }
 
     public function testInvalidElementThrowsException(): void
@@ -350,14 +331,11 @@ Group:
     name: test
 END;
         try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+            Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
             $this->fail();
         } catch (Exception $e) {
             $this->assertInstanceOf(Exception::class, $e);
         }
-
-        unlink('test.yml');
     }
 
     public function testNormalNonRecursiveFixturesLoading(): void
@@ -379,20 +357,16 @@ User:
     pass: changeme2
 END;
 
-        mkdir('test_data_fixtures');
-        file_put_contents('test_data_fixtures/test1.yml', $yml1);
-        file_put_contents('test_data_fixtures/test2.yml', $yml2);
-        $import = new Doctrine_Data_Import(getcwd() . '/test_data_fixtures');
+        $directory = $this->fixtureDirectory();
+        file_put_contents($directory . '/test1.yml', $yml1);
+        file_put_contents($directory . '/test2.yml', $yml2);
+        $import = new Doctrine_Data_Import($directory);
         $import->setFormat('yml');
 
         $array = $import->doParsing();
 
         // Last User definition in test2.yml takes presedence
         $this->assertTrue(isset($array['User']['User_2']));
-
-        unlink('test_data_fixtures/test1.yml');
-        unlink('test_data_fixtures/test2.yml');
-        rmdir('test_data_fixtures');
     }
 
     public function testRecursiveFixturesLoading(): void
@@ -415,20 +389,16 @@ User:
     pass: changeme2
 END;
 
-        mkdir('test_data_fixtures');
-        file_put_contents('test_data_fixtures/test1.yml', $yml1);
-        file_put_contents('test_data_fixtures/test2.yml', $yml2);
-        $import = new Doctrine_Data_Import(getcwd() . '/test_data_fixtures');
+        $directory = $this->fixtureDirectory();
+        file_put_contents($directory . '/test1.yml', $yml1);
+        file_put_contents($directory . '/test2.yml', $yml2);
+        $import = new Doctrine_Data_Import($directory);
         $import->setFormat('yml');
 
         $array = $import->doParsing();
 
         $this->assertTrue(isset($array['User']['User_1']));
         $this->assertTrue(isset($array['User']['User_2']));
-
-        unlink('test_data_fixtures/test1.yml');
-        unlink('test_data_fixtures/test2.yml');
-        rmdir('test_data_fixtures');
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, false);
     }
 
@@ -452,8 +422,7 @@ Group:
     name: test
 END;
         try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+            Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
             $this->conn->clear();
 
@@ -467,8 +436,6 @@ END;
             $this->assertInstanceOf(Exception::class, $e);
             $this->assertEquals('Class referred to in "(groupuser) Groupuser_1" is expected to be "User" and "Group" was given', $e->getMessage());
         }
-
-        unlink('test.yml');
     }
 
     public function testI18nImportWithInteger(): void
@@ -486,8 +453,7 @@ I18nNumberLang:
         title: french title
         body: french body
 END;
-        file_put_contents('test.yml', $yml);
-        Doctrine_Core::loadData('test.yml', true);
+        Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
 
@@ -501,8 +467,6 @@ END;
         $this->assertEquals('french title', $i->Translation['1']->title);
         $this->assertEquals('english body', $i->Translation['0']->body);
         $this->assertEquals('french body', $i->Translation['1']->body);
-
-        unlink('test.yml');
     }
 }
 

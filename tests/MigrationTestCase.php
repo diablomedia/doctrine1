@@ -139,6 +139,15 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $migration->getNumErrors());
     }
 
+    public function testMigrationBuildersReuseTemplateWithDifferentClassNames(): void
+    {
+        $first = new Doctrine_Migration_Builder();
+        $this->assertStringContainsString('class CreateUsers', $first->generateMigrationClass('create_users'));
+
+        $second = new Doctrine_Migration_Builder();
+        $this->assertStringContainsString('class CreateGroups', $second->generateMigrationClass('create_groups'));
+    }
+
     public function testMigrationClassNameInflected(): void
     {
         $tests = array('test-class-Name',

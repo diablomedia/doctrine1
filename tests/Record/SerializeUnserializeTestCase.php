@@ -82,6 +82,23 @@ class Doctrine_Record_SerializeUnserialize_TestCase extends Doctrine_UnitTestCas
         $this->assertIdentical($object_before->datetest, $object_after->datetest);
     }
 
+    public function testNullGzipFieldSurvivesRecordSerialization()
+    {
+        $record             = new SerializeTest();
+        $record->stringtest = 'example';
+        $record->gziptest   = null;
+        $record->save();
+
+        $table = $record->getTable();
+        $table->clear();
+        $loaded = $table->find($record->id);
+        $this->assertTrue($loaded instanceof SerializeTest);
+        $this->assertIdentical($loaded->gziptest, null);
+
+        $restored = unserialize(serialize($loaded));
+        $this->assertIdentical($restored->gziptest, null);
+    }
+
     public function testSerializeUnserializeRecord()
     {
         $test = new TestRecord();

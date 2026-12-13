@@ -903,7 +903,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                         $vars['_data'][$k] = $value;
                         break;
                     case 'gzip':
-                        $vars['_data'][$k] = gzcompress($vars['_data'][$k]);
+                        if (isset($vars['_data'][$k])) {
+                            $vars['_data'][$k] = gzcompress($vars['_data'][$k]);
+                        }
                         break;
                     case 'enum':
                         $vars['_data'][$k] = $this->_table->enumIndex($k, $vars['_data'][$k]);
@@ -948,7 +950,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         foreach ($this->_data as $k => $v) {
             switch ($this->_table->getTypeOf($k)) {
                 case 'gzip':
-                    $this->_data[$k] = gzuncompress($this->_data[$k]);
+                    if ($v !== null) {
+                        $this->_data[$k] = gzuncompress($v);
+                    }
                     break;
                 case 'json':
                     $value = json_decode($this->_data[$k]);

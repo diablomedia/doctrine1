@@ -49,11 +49,20 @@
         "friendsofphp/php-cs-fixer": "^3.95.23",
         "nikic/php-parser": "^5.8.0",
         "phpstan/phpstan": "2.3.5",
-        "vimeo/psalm": "^6.16.1 || ~7.0.5"
+        "vimeo/psalm": "^6.16.1 || ~7.0.5",
+        "giorgiosironi/eris": "^1.3",
+        "phpunit/phpunit": "^11.5"
     },
     "scripts": {
-        "test": "cd tests && php run.php",
-        "test-with-coverage": "cd tests && php run.php --coverage=clover",
+        "test": [
+            "cd tests && php -d apc.enable_cli=1 run.php",
+            "@test-properties @no_additional_args"
+        ],
+        "test-properties": "@php vendor/bin/phpunit",
+        "test-with-coverage": [
+            "cd tests && php -d apc.enable_cli=1 run.php --coverage=clover",
+            "@test-properties --coverage-filter lib --coverage-clover tests/coverage/properties.xml @no_additional_args"
+        ],
         "phpstan": "phpstan analyze -c phpstan.neon --no-progress --ansi --memory-limit=768M",
         "psalm": "psalm --show-info=false",
         "static-analysis": [

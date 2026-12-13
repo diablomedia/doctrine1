@@ -1,8 +1,6 @@
 includes:
     - ./phpstan-baseline.php
     - ./phpstan-php82.php
-    - ./phpstan-php84.php
-    - ./phpstan-php85.php
 parameters:
     inferPrivatePropertyTypeFromConstructor: true
     treatPhpDocTypesAsCertain: false
@@ -56,12 +54,6 @@ parameters:
         # Not really sure what a satisfactory default value for $oci_length should be, seems that it should maybe be set to the $length parameter
         # but not certain (Doctrine_Adapter_Statement_Oracle:175)
         - '#Variable \$oci_length might not be defined\.#'
-        # These four are only used if the $autoincrement var is set to "true", and if it's set to "true", they get defined.
-        # In Doctrine_Migration_Base:278
-        - '#Variable \$autoincrementColumn might not be defined\.#'
-        - '#Variable \$autoincrementType might not be defined\.#'
-        - '#Variable \$autoincrementLength might not be defined\.#'
-        - '#Variable \$autoincrementOptions might not be defined\.#'
         # These three happen several times in Doctrine_Node_NestedSet and each are structured the same way. The docblocks say something to the
         # effect of "gets record of ... or empty record". The way the code is now, they return null (undefined variable) if the record doesn't exist,
         # not an empty record. Could return an empty Doctrine_Record here, but not sure how that would affect behavior.
@@ -84,7 +76,6 @@ parameters:
         - '#Variable \$pk might not be defined\.#'
         # Doctrine_Query:981|988|990|1195, not sure what good defaults should be (assuming blank string for most of these is what's happening now)
         - '#Variable \$tableAlias might not be defined\.#'
-        - '#Variable \$componentAlias might not be defined\.#'
         - '#Variable \$queryComponentsBefore might not be defined\.#'
 
         #########

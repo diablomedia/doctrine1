@@ -464,18 +464,6 @@ $ignoreErrors[] = array(
     'path'       => __DIR__ . '/lib/Doctrine/Data/Import.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Parameter \\#1 \\$haystack of function strstr expects string, string\\|null given\\.$#',
-    'identifier' => 'argument.type',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/DataDict/Mssql.php',
-);
-$ignoreErrors[] = array(
-    'message'    => '#^Parameter \\#1 \\$haystack of function strstr expects string, string\\|false given\\.$#',
-    'identifier' => 'argument.type',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/DataDict/Mysql.php',
-);
-$ignoreErrors[] = array(
     'message'    => '#^Parameter \\#1 \\.\\.\\.\\$arg1 of function max expects non\\-empty\\-array, array\\<int\\<0, max\\>\\> given\\.$#',
     'identifier' => 'argument.type',
     'count'      => 1,
@@ -824,12 +812,6 @@ $ignoreErrors[] = array(
     'path'       => __DIR__ . '/lib/Doctrine/Query/Abstract.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Offset \'table\' might not exist on non\\-empty\\-array\\{parent\\?\\: string, relation\\?\\: mixed, table\\?\\: mixed, agg\\?\\: mixed, map\\?\\: mixed\\}\\.$#',
-    'identifier' => 'offsetAccess.notFound',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Query/Abstract.php',
-);
-$ignoreErrors[] = array(
     'message'    => '#^Offset 0 might not exist on array\\{\\}\\|array\\{non\\-empty\\-string, non\\-empty\\-string\\}\\.$#',
     'identifier' => 'offsetAccess.notFound',
     'count'      => 1,
@@ -953,12 +935,6 @@ $ignoreErrors[] = array(
     'message'    => '#^Parameter \\#1 \\$array of static method Doctrine_Parser\\:\\:dump\\(\\) expects array, array\\<int\\|string, mixed\\>\\|false given\\.$#',
     'identifier' => 'argument.type',
     'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Record.php',
-);
-$ignoreErrors[] = array(
-    'message'    => '#^Parameter \\#2 \\$method of function method_exists expects string, string\\|null given\\.$#',
-    'identifier' => 'argument.type',
-    'count'      => 2,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
@@ -1272,18 +1248,6 @@ $ignoreErrors[] = array(
     'identifier' => 'argument.type',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Validator/Readonly.php',
-);
-$ignoreErrors[] = array(
-    'message'    => '#^Offset 1 on list\\{0\\: non\\-falsy\\-string, 1\\: non\\-falsy\\-string&numeric\\-string, 2\\: non\\-falsy\\-string&numeric\\-string, 3\\?\\: string, 4\\?\\: \'\'\\|\\(non\\-falsy\\-string&numeric\\-string\\), 5\\?\\: string, 6\\?\\: \'\'\\|numeric\\-string, 7\\?\\: string, \\.\\.\\.\\} in isset\\(\\) always exists and is not nullable\\.$#',
-    'identifier' => 'isset.offset',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Validator/Time.php',
-);
-$ignoreErrors[] = array(
-    'message'    => '#^Offset 2 on list\\{0\\: non\\-falsy\\-string, 1\\: non\\-falsy\\-string&numeric\\-string, 2\\: non\\-falsy\\-string&numeric\\-string, 3\\?\\: string, 4\\?\\: \'\'\\|\\(non\\-falsy\\-string&numeric\\-string\\), 5\\?\\: string, 6\\?\\: \'\'\\|numeric\\-string, 7\\?\\: string, \\.\\.\\.\\} in isset\\(\\) always exists and is not nullable\\.$#',
-    'identifier' => 'isset.offset',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Validator/Time.php',
 );
 
 return array('parameters' => array('ignoreErrors' => $ignoreErrors));

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1213_TestCase
+ * Doctrine_Ticket_1213TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1213_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1213TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_1213_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $guid                          = md5(microtime());
         $person                        = new Doctrine_Ticket_1213_Person();
@@ -48,8 +49,8 @@ class Doctrine_Ticket_1213_TestCase extends Doctrine_UnitTestCase
         $person->Birthday->Bday        = '1940-12-21';
         $person->Birthday->person_guid = $guid;
         $person->save();
-        $this->assertEqual($person->guid, $guid);
-        $this->assertEqual($person->Birthday->person_guid, $guid);
+        $this->assertEquals($person->guid, $guid);
+        $this->assertEquals($person->Birthday->person_guid, $guid);
     }
 }
 

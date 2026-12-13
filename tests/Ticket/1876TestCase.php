@@ -30,7 +30,8 @@
  * @version     $Revision$
  * @author      Andrea Baron <andrea@bhweb.it>
  */
-class Doctrine_Ticket_1876_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1876TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -65,30 +66,26 @@ class Doctrine_Ticket_1876_TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
-        try {
-            $q = Doctrine_Query::create()
-                ->from('T1876_Recipe r')
-                ->leftJoin('r.Company c')
-                ->leftJoin('r.RecipeIngredients')
-                ->addWhere('c.id = ?', 2);
+        $q = Doctrine_Query::create()
+            ->from('T1876_Recipe r')
+            ->leftJoin('r.Company c')
+            ->leftJoin('r.RecipeIngredients')
+            ->addWhere('c.id = ?', 2);
 
-            $this->assertEqual(
-                $q->getCountSqlQuery(),
-                'SELECT COUNT(*) AS num_results ' .
-                'FROM (SELECT t.id FROM t1876__recipe t ' .
-                'LEFT JOIN t1876__company t2 ON t.company_id = t2.id AND (t2.deleted_at IS NULL) ' .
-                'LEFT JOIN t1876__recipe_ingredient t3 ON t.id = t3.recipe_id AND (t3.deleted_at IS NULL) ' .
-                'WHERE t2.id = ? AND (t.deleted_at IS NULL) ' .
-                'GROUP BY t.id) dctrn_count_query'
-            );
-            $this->assertEqual($q->count(), 3);
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertEquals(
+            'SELECT COUNT(*) AS num_results ' .
+            'FROM (SELECT t.id FROM t1876__recipe t ' .
+            'LEFT JOIN t1876__company t2 ON t.company_id = t2.id AND (t2.deleted_at IS NULL) ' .
+            'LEFT JOIN t1876__recipe_ingredient t3 ON t.id = t3.recipe_id AND (t3.deleted_at IS NULL) ' .
+            'WHERE t2.id = ? AND (t.deleted_at IS NULL) ' .
+            'GROUP BY t.id) dctrn_count_query',
+            $q->getCountSqlQuery()
+        );
+        $this->assertEquals(3, $q->count());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

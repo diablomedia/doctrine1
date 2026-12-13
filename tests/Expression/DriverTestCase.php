@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Expression_Driver_TestCase
+ * Doctrine_Expression_DriverTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,175 +30,173 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Expression_Driver_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('expression')]
+class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
 {
 
     /**
      * AGGREGATE FUNCTIONS
      */
-    public function testAvgReturnsValidSql()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->expr = new Doctrine_Expression_Mock();
 
-        $this->assertEqual($this->expr->avg('id'), 'AVG(id)');
-    }
-    public function testCountReturnsValidSql()
-    {
-        $this->assertEqual($this->expr->count('id'), 'COUNT(id)');
-    }
-    public function testMaxReturnsValidSql()
-    {
-        $this->assertEqual($this->expr->max('id'), 'MAX(id)');
-    }
-    public function testMinReturnsValidSql()
-    {
-        $this->assertEqual($this->expr->min('id'), 'MIN(id)');
-    }
-    public function testSumReturnsValidSql()
-    {
-        $this->assertEqual($this->expr->sum('id'), 'SUM(id)');
     }
 
-    public function testRegexpImplementedOnlyAtDriverLevel()
+    public function testAvgReturnsValidSql(): void
     {
-        try {
-            $this->expr->regexp('[abc]');
-            $this->fail();
-        } catch (Doctrine_Expression_Exception $e) {
-            $this->pass();
-        }
+        $this->assertEquals('AVG(id)', $this->expr->avg('id'));
     }
-    public function testSoundexImplementedOnlyAtDriverLevel()
+    public function testCountReturnsValidSql(): void
     {
-        try {
-            $this->expr->soundex('arnold');
-            $this->fail();
-        } catch (Doctrine_Expression_Exception $e) {
-            $this->pass();
-        }
+        $this->assertEquals('COUNT(id)', $this->expr->count('id'));
+    }
+    public function testMaxReturnsValidSql(): void
+    {
+        $this->assertEquals('MAX(id)', $this->expr->max('id'));
+    }
+    public function testMinReturnsValidSql(): void
+    {
+        $this->assertEquals('MIN(id)', $this->expr->min('id'));
+    }
+    public function testSumReturnsValidSql(): void
+    {
+        $this->assertEquals('SUM(id)', $this->expr->sum('id'));
+    }
+
+    public function testRegexpImplementedOnlyAtDriverLevel(): void
+    {
+        $this->expectException(Doctrine_Expression_Exception::class);
+        $this->expr->regexp('[abc]');
+    }
+    public function testSoundexImplementedOnlyAtDriverLevel(): void
+    {
+        $this->expectException(Doctrine_Expression_Exception::class);
+        $this->expr->soundex('arnold');
     }
 
     /**
      * TIME FUNCTIONS
      */
-    public function testNowReturnsValidSql()
+    public function testNowReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->now(), 'NOW()');
+        $this->assertEquals('NOW()', $this->expr->now());
     }
 
     /**
      * STRING FUNCTIONS
      */
-    public function testUpperReturnsValidSql()
+    public function testUpperReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->upper('id', 3), 'UPPER(id)');
+        $this->assertEquals('UPPER(id)', $this->expr->upper('id', 3));
     }
-    public function testLowerReturnsValidSql()
+    public function testLowerReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->lower('id'), 'LOWER(id)');
+        $this->assertEquals('LOWER(id)', $this->expr->lower('id'));
     }
-    public function testLengthReturnsValidSql()
+    public function testLengthReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->length('id'), 'LENGTH(id)');
+        $this->assertEquals('LENGTH(id)', $this->expr->length('id'));
     }
-    public function testLtrimReturnsValidSql()
+    public function testLtrimReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->ltrim('id'), 'LTRIM(id)');
+        $this->assertEquals('LTRIM(id)', $this->expr->ltrim('id'));
     }
-    public function testLocateReturnsValidSql()
+    public function testLocateReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->locate('id', 3), 'LOCATE(id, 3)');
+        $this->assertEquals('LOCATE(id, 3)', $this->expr->locate('id', 3));
     }
-    public function testConcatReturnsValidSql()
+    public function testConcatReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->concat('id', 'type'), 'CONCAT(id, type)');
+        $this->assertEquals('CONCAT(id, type)', $this->expr->concat('id', 'type'));
     }
-    public function testSubstringReturnsValidSql()
+    public function testSubstringReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->substring('id', 3), 'SUBSTRING(id FROM 3)');
+        $this->assertEquals('SUBSTRING(id FROM 3)', $this->expr->substring('id', 3));
 
-        $this->assertEqual($this->expr->substring('id', 3, 2), 'SUBSTRING(id FROM 3 FOR 2)');
+        $this->assertEquals('SUBSTRING(id FROM 3 FOR 2)', $this->expr->substring('id', 3, 2));
     }
 
     /**
      * MATH FUNCTIONS
      */
-    public function testRoundReturnsValidSql()
+    public function testRoundReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->round(2.3), 'ROUND(2.3, 0)');
+        $this->assertEquals('ROUND(2.3, 0)', $this->expr->round(2.3));
 
-        $this->assertEqual($this->expr->round(2.3, 1), 'ROUND(2.3, 1)');
+        $this->assertEquals('ROUND(2.3, 1)', $this->expr->round(2.3, 1));
     }
-    public function testModReturnsValidSql()
+    public function testModReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->mod(2, 3), 'MOD(2, 3)');
+        $this->assertEquals('MOD(2, 3)', $this->expr->mod(2, 3));
     }
-    public function testSubReturnsValidSql()
+    public function testSubReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->sub(array(2, 3)), '(2 - 3)');
+        $this->assertEquals('(2 - 3)', $this->expr->sub(array(2, 3)));
     }
-    public function testMulReturnsValidSql()
+    public function testMulReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->mul(array(2, 3)), '(2 * 3)');
+        $this->assertEquals('(2 * 3)', $this->expr->mul(array(2, 3)));
     }
-    public function testAddReturnsValidSql()
+    public function testAddReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->add(array(2, 3)), '(2 + 3)');
+        $this->assertEquals('(2 + 3)', $this->expr->add(array(2, 3)));
     }
-    public function testDivReturnsValidSql()
+    public function testDivReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->div(array(2, 3)), '(2 / 3)');
+        $this->assertEquals('(2 / 3)', $this->expr->div(array(2, 3)));
     }
 
     /**
      * ASSERT OPERATORS
      */
-    public function testEqReturnsValidSql()
+    public function testEqReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->eq(1, 1), '1 = 1');
+        $this->assertEquals('1 = 1', $this->expr->eq(1, 1));
     }
-    public function testNeqReturnsValidSql()
+    public function testNeqReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->neq(1, 2), '1 <> 2');
+        $this->assertEquals('1 <> 2', $this->expr->neq(1, 2));
     }
-    public function testGtReturnsValidSql()
+    public function testGtReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->gt(2, 1), '2 > 1');
+        $this->assertEquals('2 > 1', $this->expr->gt(2, 1));
     }
-    public function testGteReturnsValidSql()
+    public function testGteReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->gte(1, 1), '1 >= 1');
+        $this->assertEquals('1 >= 1', $this->expr->gte(1, 1));
     }
-    public function testLtReturnsValidSql()
+    public function testLtReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->lt(1, 2), '1 < 2');
+        $this->assertEquals('1 < 2', $this->expr->lt(1, 2));
     }
-    public function testLteReturnsValidSql()
+    public function testLteReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->lte(1, 1), '1 <= 1');
+        $this->assertEquals('1 <= 1', $this->expr->lte(1, 1));
     }
 
     /**
      * WHERE OPERATORS
      */
-    public function testNotReturnsValidSql()
+    public function testNotReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->not('id'), 'NOT(id)');
+        $this->assertEquals('NOT(id)', $this->expr->not('id'));
     }
-    public function testInReturnsValidSql()
+    public function testInReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->in('id', array(1, 2)), 'id IN (1, 2)');
+        $this->assertEquals('id IN (1, 2)', $this->expr->in('id', array(1, 2)));
     }
-    public function testIsNullReturnsValidSql()
+    public function testIsNullReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->isNull('type'), 'type IS NULL');
+        $this->assertEquals('type IS NULL', $this->expr->isNull('type'));
     }
-    public function testIsNotNullReturnsValidSql()
+    public function testIsNotNullReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->isNotNull('type'), 'type IS NOT NULL');
+        $this->assertEquals('type IS NOT NULL', $this->expr->isNotNull('type'));
     }
-    public function testBetweenReturnsValidSql()
+    public function testBetweenReturnsValidSql(): void
     {
-        $this->assertEqual($this->expr->between('age', 12, 14), 'age BETWEEN 12 AND 14');
+        $this->assertEquals('age BETWEEN 12 AND 14', $this->expr->between('age', 12, 14));
     }
 }

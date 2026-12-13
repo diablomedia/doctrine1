@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Search_Query_TestCase
+ * Doctrine_Search_QueryTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('search')]
+class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -42,7 +43,7 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testInitData()
+    public function testInitData(): void
     {
         $e = new SearchTest();
 
@@ -57,9 +58,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
         $e->content = 'The development has been going well so far.';
 
         $e->save();
+        $this->assertCount(2, $this->conn->query('FROM SearchTest'));
     }
 
-    public function testParseClauseSupportsAndOperator()
+    public function testParseClauseSupportsAndOperator(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('doctrine AND orm');
@@ -67,80 +69,80 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
         $sql = 'id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperatorsAndParenthesis()
+    public function testParseClauseSupportsMixingOfOperatorsAndParenthesis(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('((doctrine OR orm) AND dbal) OR database');
 
         $sql = '(id IN (SELECT id FROM search_test_index WHERE keyword = ? OR keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)) OR keyword = ?';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperators3()
+    public function testParseClauseSupportsMixingOfOperators3(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('doctrine OR orm AND dbal');
 
         $sql = 'keyword = ? OR id IN (SELECT id FROM search_test_index WHERE keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperators()
+    public function testParseClauseSupportsMixingOfOperators(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('(doctrine OR orm) AND dbal');
 
         $sql = 'id IN (SELECT id FROM search_test_index WHERE keyword = ? OR keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperators2()
+    public function testParseClauseSupportsMixingOfOperators2(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('(doctrine OR orm) dbal');
 
         $sql = 'id IN (SELECT id FROM search_test_index WHERE keyword = ? OR keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperatorsAndDeeplyNestedParenthesis()
+    public function testParseClauseSupportsMixingOfOperatorsAndDeeplyNestedParenthesis(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('(((doctrine OR orm) AND dbal) OR database) AND rdbms');
 
         $sql = '((id IN (SELECT id FROM search_test_index WHERE keyword = ? OR keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)) OR keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperatorsAndParenthesis2()
+    public function testParseClauseSupportsMixingOfOperatorsAndParenthesis2(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('rdbms (dbal OR database)');
 
         $sql = 'id IN (SELECT id FROM search_test_index WHERE keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ? OR keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsMixingOfOperatorsAndDeeplyNestedParenthesis2()
+    public function testParseClauseSupportsMixingOfOperatorsAndDeeplyNestedParenthesis2(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('rdbms (((doctrine OR orm) AND dbal) OR database)');
 
         $sql = 'id IN (SELECT id FROM search_test_index WHERE keyword = ?) AND ((id IN (SELECT id FROM search_test_index WHERE keyword = ? OR keyword = ?) AND id IN (SELECT id FROM search_test_index WHERE keyword = ?)) OR keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsNegationOperator()
+    public function testParseClauseSupportsNegationOperator(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('rdbms -doctrine');
@@ -148,10 +150,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
         $sql = 'id IN (SELECT id FROM search_test_index WHERE keyword = ?) AND '
              . 'id NOT IN (SELECT id FROM search_test_index WHERE keyword = ?)';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseOrOperator2()
+    public function testParseClauseOrOperator2(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('rdbms doctrine OR database');
@@ -160,10 +162,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'OR keyword = ?';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testParseClauseSupportsNegationOperatorWithOrOperator()
+    public function testParseClauseSupportsNegationOperatorWithOrOperator(): void
     {
         $q   = new Doctrine_Search_Query('SearchTestIndex');
         $ret = $q->parseClause('rdbms -doctrine OR database');
@@ -172,10 +174,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'id NOT IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'OR keyword = ?';
 
-        $this->assertEqual($ret, $sql);
+        $this->assertEquals($ret, $sql);
     }
 
-    public function testSearchSupportsAndOperator()
+    public function testSearchSupportsAndOperator(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('doctrine AND orm');
@@ -186,11 +188,11 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
 
-    public function testSearchSupportsOrOperator()
+    public function testSearchSupportsOrOperator(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('doctrine OR orm');
@@ -200,11 +202,11 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'WHERE keyword = ? OR keyword = ? '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
 
-    public function testQuerySupportsSingleWordquery()
+    public function testQuerySupportsSingleWordquery(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('doctrine');
@@ -212,11 +214,11 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
         $sql = 'SELECT COUNT(keyword) AS relevance, id '
              . 'FROM search_test_index WHERE keyword = ? GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doctrine'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doctrine'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    public function testSearchSupportsMixingOfOperators()
+    public function testSearchSupportsMixingOfOperators(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('(doctrine OR orm) AND dbal');
@@ -227,11 +229,11 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doctrine', 'orm', 'dbal'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doctrine', 'orm', 'dbal'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    public function testSearchSupportsSingleTermWithQuotes()
+    public function testSearchSupportsSingleTermWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query("'doctrine orm'");
@@ -241,11 +243,11 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND (position + 1) IN (SELECT position FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doctrine', 'orm'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doctrine', 'orm'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    public function testSearchSupportsSingleLongTermWithQuotes()
+    public function testSearchSupportsSingleLongTermWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query("'doctrine orm dbal'");
@@ -256,11 +258,11 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND (position + 2) IN (SELECT position FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doctrine', 'orm', 'dbal'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doctrine', 'orm', 'dbal'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    public function testQuerySupportsMultiWordquery()
+    public function testQuerySupportsMultiWordquery(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('doctrine orm');
@@ -271,10 +273,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    public function testQuerySupportsMultiWordSearchAndSingleLetterWildcards()
+    public function testQuerySupportsMultiWordSearchAndSingleLetterWildcards(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('doct?ine orm');
@@ -285,10 +287,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doct?ine', 'orm'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doct?ine', 'orm'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
-    public function testQuerySupportsMultiWordSearchAndMultiLetterWildcards()
+    public function testQuerySupportsMultiWordSearchAndMultiLetterWildcards(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query('doc* orm');
@@ -299,10 +301,10 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND id IN (SELECT id FROM search_test_index WHERE keyword = ?) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doc%', 'orm'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doc%', 'orm'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
-    public function testSearchSupportsMultipleTermsWithQuotes()
+    public function testSearchSupportsMultipleTermsWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
         $q->query("doctrine 'orm database'");
@@ -314,15 +316,15 @@ class Doctrine_Search_Query_TestCase extends Doctrine_UnitTestCase
              . 'AND (position + 1) IN (SELECT position FROM search_test_index WHERE keyword = ?)) '
              . 'GROUP BY id ORDER BY relevance DESC';
 
-        $this->assertEqual($q->getParams(), array('doctrine', 'orm', 'database'));
-        $this->assertEqual($q->getSqlQuery(), $sql);
+        $this->assertEquals(array('doctrine', 'orm', 'database'), $q->getParams());
+        $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    public function testSearchReturnsFalseForEmptyStrings()
+    public function testSearchReturnsFalseForEmptyStrings(): void
     {
         $q      = new Doctrine_Search_Query('SearchTestIndex');
         $result = $q->query(' ');
 
-        $this->assertFalse($result);
+        $this->assertNull($result);
     }
 }

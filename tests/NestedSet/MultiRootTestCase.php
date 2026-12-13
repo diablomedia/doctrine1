@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_NestedSet_MultiRoot_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('nestedset')]
+class Doctrine_NestedSet_MultiRootTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -42,79 +43,59 @@ class Doctrine_NestedSet_MultiRoot_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testSavingNewRecordAsRootWithoutRootIdThrowsException()
+    public function testSavingNewRecordAsRootWithoutRootIdThrowsException(): void
     {
         $node       = new NestedSet_MultiRootNode();
         $node->name = 'root';
-        try {
-            $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
-            $treeMngr->createRoot($node);
-            $this->fail();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Tree_Exception::class);
+        $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
+        $treeMngr->createRoot($node);
     }
 
-    public function testSavingNewRecordWithRootIdWorks()
+    public function testSavingNewRecordWithRootIdWorks(): void
     {
         $node          = new NestedSet_MultiRootNode();
         $node->name    = 'root';
         $node->root_id = 42;
-        try {
-            $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
-            $treeMngr->createRoot($node);
-            $this->assertEqual(1, $node['lft']);
-            $this->assertEqual(2, $node['rgt']);
-            $node->getNode()->delete();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->fail();
-        }
+        $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
+        $treeMngr->createRoot($node);
+        $this->assertEquals(1, $node['lft']);
+        $this->assertEquals(2, $node['rgt']);
+        $node->getNode()->delete();
     }
 
-    public function testSavingPersistentRecordAsRootAssignsIdToRootId()
+    public function testSavingPersistentRecordAsRootAssignsIdToRootId(): void
     {
         $node       = new NestedSet_MultiRootNode();
         $node->name = 'root';
         $node->save();
-        try {
-            $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
-            $treeMngr->createRoot($node);
-            $this->assertEqual(1, $node['lft']);
-            $this->assertEqual(2, $node['rgt']);
-            $this->assertEqual($node->id, $node->root_id);
-            $node->getNode()->delete();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->fail();
-        }
+        $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
+        $treeMngr->createRoot($node);
+        $this->assertEquals(1, $node['lft']);
+        $this->assertEquals(2, $node['rgt']);
+        $this->assertEquals($node->id, $node->root_id);
+        $node->getNode()->delete();
     }
 
-    public function testSaveMultipleRootsWithChildren()
+    public function testSaveMultipleRootsWithChildren(): void
     {
         $root1       = new NestedSet_MultiRootNode();
         $root1->name = 'root1';
         $root1->save();
-        try {
-            $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
-            $treeMngr->createRoot($root1);
-            $this->assertEqual(1, $root1['lft']);
-            $this->assertEqual(2, $root1['rgt']);
-            $this->assertEqual($root1->id, $root1->root_id);
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->fail();
-        }
+        $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
+        $treeMngr->createRoot($root1);
+        $this->assertEquals(1, $root1['lft']);
+        $this->assertEquals(2, $root1['rgt']);
+        $this->assertEquals($root1->id, $root1->root_id);
 
         $root2       = new NestedSet_MultiRootNode();
         $root2->name = 'root';
         $root2->save();
-        try {
-            $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
-            $treeMngr->createRoot($root2);
-            $this->assertEqual(1, $root2['lft']);
-            $this->assertEqual(2, $root2['rgt']);
-            $this->assertEqual($root2->id, $root2->root_id);
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->fail();
-        }
+        $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();
+        $treeMngr->createRoot($root2);
+        $this->assertEquals(1, $root2['lft']);
+        $this->assertEquals(2, $root2['rgt']);
+        $this->assertEquals($root2->id, $root2->root_id);
 
         // now a child for root1
         $child1       = new NestedSet_MultiRootNode();
@@ -123,13 +104,13 @@ class Doctrine_NestedSet_MultiRoot_TestCase extends Doctrine_UnitTestCase
 
         $root1->refresh(); // ! updates lft/rgt
         // test insertion
-        $this->assertEqual(2, $child1->lft);
-        $this->assertEqual(3, $child1->rgt);
-        $this->assertEqual(1, $child1->level);
+        $this->assertEquals(2, $child1->lft);
+        $this->assertEquals(3, $child1->rgt);
+        $this->assertEquals(1, $child1->level);
         // test root1 has been shifted
-        $this->assertEqual(1, $root1->lft);
-        $this->assertEqual(4, $root1->rgt);
-        $this->assertEqual(0, $root1->level);
+        $this->assertEquals(1, $root1->lft);
+        $this->assertEquals(4, $root1->rgt);
+        $this->assertEquals(0, $root1->level);
 
         // now a child for root2
         $child2       = new NestedSet_MultiRootNode();
@@ -138,13 +119,13 @@ class Doctrine_NestedSet_MultiRoot_TestCase extends Doctrine_UnitTestCase
 
         $root2->refresh(); // ! updates lft/rgt
         // test insertion
-        $this->assertEqual(2, $child2->lft);
-        $this->assertEqual(3, $child2->rgt);
-        $this->assertEqual(1, $child2->level);
+        $this->assertEquals(2, $child2->lft);
+        $this->assertEquals(3, $child2->rgt);
+        $this->assertEquals(1, $child2->level);
         // test root2 has been shifted
-        $this->assertEqual(1, $root2->lft);
-        $this->assertEqual(4, $root2->rgt);
-        $this->assertEqual(0, $root2->level);
+        $this->assertEquals(1, $root2->lft);
+        $this->assertEquals(4, $root2->rgt);
+        $this->assertEquals(0, $root2->level);
 
         // query some
         $root1Id = $root1->id;
@@ -155,15 +136,15 @@ class Doctrine_NestedSet_MultiRoot_TestCase extends Doctrine_UnitTestCase
         $root1    = $treeMngr->fetchRoot($root1Id);
         $desc     = $root1->getNode()->getDescendants();
         $this->assertTrue($desc !== false);
-        $this->assertEqual(1, count($desc));
-        $this->assertEqual('child1', $desc[0]['name']);
-        $this->assertEqual(1, $desc[0]['level']);
+        $this->assertCount(1, $desc);
+        $this->assertEquals('child1', $desc[0]['name']);
+        $this->assertEquals(1, $desc[0]['level']);
         // check the root2 child
         $root2 = $treeMngr->fetchRoot($root2Id);
         $desc  = $root2->getNode()->getDescendants();
         $this->assertTrue($desc !== false);
-        $this->assertEqual(1, count($desc));
-        $this->assertEqual('child2', $desc[0]['name']);
-        $this->assertEqual(1, $desc[0]['level']);
+        $this->assertCount(1, $desc);
+        $this->assertEquals('child2', $desc[0]['name']);
+        $this->assertEquals(1, $desc[0]['level']);
     }
 }

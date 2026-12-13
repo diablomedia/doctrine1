@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1480_TestCase
+ * Doctrine_Ticket_1480TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1480_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1480TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,14 +40,14 @@ class Doctrine_Ticket_1480_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testSubQueryWithSoftDeleteTestCase()
+    public function testSubQueryWithSoftDeleteTestCase(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $q = Doctrine_Query::create()
             ->from('Foo f')
             ->addWhere('f.id IN (SELECT b.user_id FROM Bar b)');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT f.id AS f__id, f.name AS f__name, f.password AS f__password, f.deleted_at AS f__deleted_at FROM foo f WHERE (f.id IN (SELECT b.user_id AS b__user_id FROM bar b) AND (f.deleted_at IS NULL))');
-        $this->assertEqual(count($q->getFlattenedParams()), 0);
+        $this->assertEquals('SELECT f.id AS f__id, f.name AS f__name, f.password AS f__password, f.deleted_at AS f__deleted_at FROM foo f WHERE (f.id IN (SELECT b.user_id AS b__user_id FROM bar b) AND (f.deleted_at IS NULL))', $q->getSqlQuery());
+        $this->assertCount(0, $q->getFlattenedParams());
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 }

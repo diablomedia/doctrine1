@@ -1,6 +1,7 @@
 <?php
 
-class Doctrine_Ticket_1323_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -54,65 +55,65 @@ class Doctrine_Ticket_1323_TestCase extends Doctrine_UnitTestCase
         $m->save();
     }
 
-    public function testRelationsAreCorrect()
+    public function testRelationsAreCorrect(): void
     {
         $this->resetData();
 
         $f          = Doctrine_Core::getTable('T1323User')->findOneByName('Father');
         $childLinks = $f->childLinks;
-        $this->assertEqual(2, count($childLinks));
-        $this->assertEqual($f->id, $childLinks[0]->parent_id);
-        $this->assertEqual($f->id, $childLinks[1]->parent_id);
+        $this->assertCount(2, $childLinks);
+        $this->assertEquals($f->id, $childLinks[0]->parent_id);
+        $this->assertEquals($f->id, $childLinks[1]->parent_id);
 
         $parentLinks = $f->parentLinks;
-        $this->assertEqual(2, count($parentLinks));
-        $this->assertEqual($f->id, $parentLinks[0]->child_id);
-        $this->assertEqual($f->id, $parentLinks[1]->child_id);
+        $this->assertCount(2, $parentLinks);
+        $this->assertEquals($f->id, $parentLinks[0]->child_id);
+        $this->assertEquals($f->id, $parentLinks[1]->child_id);
 
         $m          = Doctrine_Core::getTable('T1323User')->findOneByName('Mother');
         $childLinks = $m->childLinks;
-        $this->assertEqual(2, count($childLinks));
-        $this->assertEqual($m->id, $childLinks[0]->parent_id);
-        $this->assertEqual($m->id, $childLinks[1]->parent_id);
+        $this->assertCount(2, $childLinks);
+        $this->assertEquals($m->id, $childLinks[0]->parent_id);
+        $this->assertEquals($m->id, $childLinks[1]->parent_id);
 
         $parentLinks = $m->parentLinks;
-        $this->assertEqual(0, count($parentLinks));
+        $this->assertCount(0, $parentLinks);
 
         $s          = Doctrine_Core::getTable('T1323User')->findOneByName('Son');
         $childLinks = $s->childLinks;
-        $this->assertEqual(0, count($childLinks));
+        $this->assertCount(0, $childLinks);
         $parentLinks = $s->parentLinks;
-        $this->assertEqual(2, count($parentLinks));
-        $this->assertEqual($s->id, $parentLinks[0]->child_id);
-        $this->assertEqual($s->id, $parentLinks[1]->child_id);
+        $this->assertCount(2, $parentLinks);
+        $this->assertEquals($s->id, $parentLinks[0]->child_id);
+        $this->assertEquals($s->id, $parentLinks[1]->child_id);
 
         $d          = Doctrine_Core::getTable('T1323User')->findOneByName('Daughter');
         $childLinks = $d->childLinks;
-        $this->assertEqual(0, count($childLinks));
+        $this->assertCount(0, $childLinks);
         $parentLinks = $d->parentLinks;
-        $this->assertEqual(2, count($parentLinks));
-        $this->assertEqual($d->id, $parentLinks[0]->child_id);
-        $this->assertEqual($d->id, $parentLinks[1]->child_id);
+        $this->assertCount(2, $parentLinks);
+        $this->assertEquals($d->id, $parentLinks[0]->child_id);
+        $this->assertEquals($d->id, $parentLinks[1]->child_id);
 
         $gm         = Doctrine_Core::getTable('T1323User')->findOneByName('Grandmother');
         $childLinks = $gm->childLinks;
-        $this->assertEqual(1, count($childLinks));
-        $this->assertEqual($gm->id, $childLinks[0]->parent_id);
+        $this->assertCount(1, $childLinks);
+        $this->assertEquals($gm->id, $childLinks[0]->parent_id);
         $parentLinks = $gm->parentLinks;
-        $this->assertEqual(0, count($parentLinks));
+        $this->assertCount(0, $parentLinks);
 
         $gf         = Doctrine_Core::getTable('T1323User')->findOneByName('Grandfather');
         $childLinks = $gf->childLinks;
-        $this->assertEqual(1, count($childLinks));
-        $this->assertEqual($gf->id, $childLinks[0]->parent_id);
+        $this->assertCount(1, $childLinks);
+        $this->assertEquals($gf->id, $childLinks[0]->parent_id);
         $parentLinks = $gf->parentLinks;
-        $this->assertEqual(0, count($parentLinks));
+        $this->assertCount(0, $parentLinks);
     }
 
     /**
      * this test will fail
      */
-    public function testWithShow()
+    public function testWithShow(): void
     {
         $this->resetData();
 
@@ -123,7 +124,7 @@ class Doctrine_Ticket_1323_TestCase extends Doctrine_UnitTestCase
     /**
      * this test will pass
      */
-    public function testWithoutShow()
+    public function testWithoutShow(): void
     {
         $this->resetData();
 
@@ -149,7 +150,7 @@ class Doctrine_Ticket_1323_TestCase extends Doctrine_UnitTestCase
         foreach ($relations as $relation) {
             /*  never directly touched any relation; so no user should have
                 himself as parent or child */
-            $this->assertNotEqual($relation->parent_id, $relation->child_id);
+            $this->assertNotEquals($relation->parent_id, $relation->child_id);
         }
     }
 }

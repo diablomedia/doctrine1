@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1841_TestCase
+ * Doctrine_Ticket_1841TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1841_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1841TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,11 +39,11 @@ class Doctrine_Ticket_1841_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $user           = new Ticket_1841_User();
         $user->password = 'changeme';
-        $this->assertEqual($user->username, 'jwage');
+        $this->assertEquals('jwage', $user->username);
     }
 }
 

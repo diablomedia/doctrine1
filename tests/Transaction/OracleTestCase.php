@@ -30,44 +30,45 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Transaction_Oracle_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('transaction')]
+class Doctrine_Transaction_OracleTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateSavePointExecutesSql()
+    protected const MOCK_DRIVER = 'Oracle';
+    protected const MODULE = 'transaction';
+
+    public function testCreateSavePointExecutesSql(): void
     {
         $this->transaction->beginTransaction('mypoint');
 
-        $this->assertEqual($this->adapter->pop(), 'SAVEPOINT mypoint');
+        $this->assertEquals('SAVEPOINT mypoint', $this->adapter->pop());
     }
-    public function testReleaseSavePointAlwaysReturnsTrue()
+    public function testReleaseSavePointAlwaysReturnsTrue(): void
     {
-        $this->assertEqual($this->transaction->commit('mypoint'), true);
+        $this->transaction->beginTransaction('mypoint');
+        $this->assertEquals(true, $this->transaction->commit('mypoint'));
     }
-    public function testRollbackSavePointExecutesSql()
+    public function testRollbackSavePointExecutesSql(): void
     {
         $this->transaction->beginTransaction('mypoint');
         $this->transaction->rollback('mypoint');
 
-        $this->assertEqual($this->adapter->pop(), 'ROLLBACK TO SAVEPOINT mypoint');
+        $this->assertEquals('ROLLBACK TO SAVEPOINT mypoint', $this->adapter->pop());
     }
-    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode()
+    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode(): void
     {
-        try {
-            $this->transaction->setIsolation('unknown');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->setIsolation('unknown');
     }
-    public function testSetIsolationExecutesSql()
+    public function testSetIsolationExecutesSql(): void
     {
         $this->transaction->setIsolation('READ UNCOMMITTED');
         $this->transaction->setIsolation('READ COMMITTED');
         $this->transaction->setIsolation('REPEATABLE READ');
         $this->transaction->setIsolation('SERIALIZABLE');
 
-        $this->assertEqual($this->adapter->pop(), 'ALTER SESSION SET ISOLATION_LEVEL = SERIALIZABLE');
-        $this->assertEqual($this->adapter->pop(), 'ALTER SESSION SET ISOLATION_LEVEL = SERIALIZABLE');
-        $this->assertEqual($this->adapter->pop(), 'ALTER SESSION SET ISOLATION_LEVEL = SERIALIZABLE');
-        $this->assertEqual($this->adapter->pop(), 'ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED');
+        $this->assertEquals('ALTER SESSION SET ISOLATION_LEVEL = SERIALIZABLE', $this->adapter->pop());
+        $this->assertEquals('ALTER SESSION SET ISOLATION_LEVEL = SERIALIZABLE', $this->adapter->pop());
+        $this->assertEquals('ALTER SESSION SET ISOLATION_LEVEL = SERIALIZABLE', $this->adapter->pop());
+        $this->assertEquals('ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED', $this->adapter->pop());
     }
 }

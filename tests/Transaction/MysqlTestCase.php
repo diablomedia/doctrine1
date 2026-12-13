@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Transaction_Mysql_TestCase
+ * Doctrine_Transaction_MysqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,47 +30,48 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Transaction_Mysql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('transaction')]
+class Doctrine_Transaction_MysqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateSavePointExecutesSql()
+    protected const MOCK_DRIVER = 'Mysql';
+    protected const MODULE = 'transaction';
+
+    public function testCreateSavePointExecutesSql(): void
     {
         $this->transaction->beginTransaction('mypoint');
 
-        $this->assertEqual($this->adapter->pop(), 'SAVEPOINT mypoint');
+        $this->assertEquals('SAVEPOINT mypoint', $this->adapter->pop());
     }
-    public function testReleaseSavePointExecutesSql()
+    public function testReleaseSavePointExecutesSql(): void
     {
+        $this->transaction->beginTransaction('mypoint');
         $this->transaction->commit('mypoint');
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
-        $this->assertEqual($this->adapter->pop(), 'RELEASE SAVEPOINT mypoint');
+        $this->assertEquals('COMMIT', $this->adapter->pop());
+        $this->assertEquals('RELEASE SAVEPOINT mypoint', $this->adapter->pop());
     }
-    public function testRollbackSavePointExecutesSql()
+    public function testRollbackSavePointExecutesSql(): void
     {
         $this->transaction->beginTransaction('mypoint');
         $this->transaction->rollback('mypoint');
 
-        $this->assertEqual($this->adapter->pop(), 'ROLLBACK TO SAVEPOINT mypoint');
+        $this->assertEquals('ROLLBACK TO SAVEPOINT mypoint', $this->adapter->pop());
     }
-    public function testGetIsolationExecutesSql()
+    public function testGetIsolationExecutesSql(): void
     {
         $this->transaction->getIsolation();
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT @@tx_isolation');
+        $this->assertEquals('SELECT @@tx_isolation', $this->adapter->pop());
     }
-    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode()
+    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode(): void
     {
-        try {
-            $this->transaction->setIsolation('unknown');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->setIsolation('unknown');
     }
-    public function testSetIsolationExecutesSql()
+    public function testSetIsolationExecutesSql(): void
     {
         $this->transaction->setIsolation('READ UNCOMMITTED');
 
-        $this->assertEqual($this->adapter->pop(), 'SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED');
+        $this->assertEquals('SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED', $this->adapter->pop());
     }
 }

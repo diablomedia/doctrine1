@@ -1,6 +1,6 @@
 <?php
 /**
- * Doctrine_Ticket_736_TestCase
+ * Doctrine_Ticket_736TestCase
  *
  * @package     Doctrine
  * @author      Peter Petermann <Peter.Petermann@rtl.de>
@@ -8,7 +8,8 @@
  * @link        www.doctrine-project.org
  * @version     $Revision$
  */
-class Doctrine_Ticket_736_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_736TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -31,7 +32,7 @@ class Doctrine_Ticket_736_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testForHydrationOverwrintingLocalInstancesWhenItShouldnt()
+    public function testForHydrationOverwrintingLocalInstancesWhenItShouldnt(): void
     {
         $module                      = Doctrine_Core::getTable('T736_Module')->find(1);
         $module->moduledata->content = 'foo';

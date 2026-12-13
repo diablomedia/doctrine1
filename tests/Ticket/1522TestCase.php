@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1522_TestCase
+ * Doctrine_Ticket_1522TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,13 +30,14 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1522_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1522TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $user = new Ticket_1522_User();
         $user->fromArray(array('username' => 'jwage', 'encrypted_password' => 'changeme'));
-        $this->assertEqual($user->toArray(), array('id' => null, 'username' => 'jwage', 'password' => md5('changeme'), 'use_encrypted_password' => true));
+        $this->assertEquals(array('id' => null, 'username' => 'jwage', 'password' => md5('changeme'), 'use_encrypted_password' => true), $user->toArray());
     }
 }
 

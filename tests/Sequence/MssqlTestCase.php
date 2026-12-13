@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Sequence_Mssql_TestCase
+ * Doctrine_Sequence_MssqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,34 +30,38 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Sequence_Mssql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('sequence')]
+class Doctrine_Sequence_MssqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testCurrIdExecutesSql()
+    protected const MOCK_DRIVER = 'Mssql';
+    protected const MODULE = 'sequence';
+
+    public function testCurrIdExecutesSql(): void
     {
         $id = $this->sequence->currId('user');
 
-        $this->assertEqual($this->adapter->pop(), 'DELETE FROM user_seq WHERE id < 0');
+        $this->assertEquals('DELETE FROM user_seq WHERE id < 0', $this->adapter->pop());
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT @@IDENTITY');
-        $this->assertEqual($this->adapter->pop(), 'SELECT @@VERSION');
-        $this->assertEqual($this->adapter->pop(), 'SET IDENTITY_INSERT user_seq OFF INSERT INTO user_seq DEFAULT VALUES');
-        $this->assertEqual($this->adapter->pop(), 'SELECT COUNT(1) FROM user_seq');
+        $this->assertEquals('SELECT @@IDENTITY', $this->adapter->pop());
+        $this->assertEquals('SELECT @@VERSION', $this->adapter->pop());
+        $this->assertEquals('SET IDENTITY_INSERT user_seq OFF INSERT INTO user_seq DEFAULT VALUES', $this->adapter->pop());
+        $this->assertEquals('SELECT COUNT(1) FROM user_seq', $this->adapter->pop());
     }
-    public function testNextIdExecutesSql()
+    public function testNextIdExecutesSql(): void
     {
         $id = $this->sequence->nextId('user');
 
-        $this->assertEqual($this->adapter->pop(), 'DELETE FROM user_seq WHERE id < 0');
+        $this->assertEquals('DELETE FROM user_seq WHERE id < 0', $this->adapter->pop());
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT @@IDENTITY');
-        $this->assertEqual($this->adapter->pop(), 'SELECT @@VERSION');
-        $this->assertEqual($this->adapter->pop(), 'SET IDENTITY_INSERT user_seq OFF INSERT INTO user_seq DEFAULT VALUES');
-        $this->assertEqual($this->adapter->pop(), 'SELECT COUNT(1) FROM user_seq');
+        $this->assertEquals('SELECT @@IDENTITY', $this->adapter->pop());
+        $this->assertEquals('SELECT @@VERSION', $this->adapter->pop());
+        $this->assertEquals('SET IDENTITY_INSERT user_seq OFF INSERT INTO user_seq DEFAULT VALUES', $this->adapter->pop());
+        $this->assertEquals('SELECT COUNT(1) FROM user_seq', $this->adapter->pop());
     }
-    public function testLastInsertIdCallsPdoLevelEquivalent()
+    public function testLastInsertIdCallsPdoLevelEquivalent(): void
     {
         $id = $this->sequence->lastInsertId('user');
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT @@IDENTITY');
+        $this->assertEquals('SELECT @@IDENTITY', $this->adapter->pop());
     }
 }

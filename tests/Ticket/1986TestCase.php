@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1986_TestCase
+ * Doctrine_Ticket_1986TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1986_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1986TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,25 +43,18 @@ class Doctrine_Ticket_1986_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         // this works
         $t1 = new Testing_Ticket_1986_1();
         $t1->get('others');
         $t1->save();
-        try {
-            $t1->get('others');
-        } catch (Doctrine_Exception $e) {
-            $this->fail('after save' . $e->getMessage());
-        }
+        $t1->get('others');
         // this not: relation is not accessed before save and is gone afterwards
         $t2 = new Testing_Ticket_1986_1();
         $t2->save();
-        try {
-            $t2->get('others');
-        } catch (Doctrine_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $t2->get('others');
+        $this->assertInstanceOf(Doctrine_Collection::class, $t2->get('others'));
     }
 }
 

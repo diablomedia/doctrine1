@@ -30,11 +30,15 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_ConcreteInheritance_TestCase extends Doctrine_UnitTestCase
+class Doctrine_ConcreteInheritanceTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function testChildInheritsParentColumns(): void
     {
+        $table = $this->connection->getTable('ConcreteChild');
+        $this->assertTrue($table->hasColumn('name'));
+        $this->assertTrue($table->hasColumn('child_column'));
     }
+
 }
 
 class ConcreteMain extends Doctrine_Record

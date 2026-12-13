@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1211_TestCase
+ * Doctrine_Ticket_1211TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1211_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1211TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $orig = $this->conn->getAttribute(Doctrine_Core::ATTR_PORTABILITY);
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_NONE);
@@ -41,7 +42,7 @@ class Doctrine_Ticket_1211_TestCase extends Doctrine_UnitTestCase
                 ->select('u.*, COS(12.34) as test')
                 ->from('User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, COS(12.34) AS e__0 FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, COS(12.34) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, $orig);
     }

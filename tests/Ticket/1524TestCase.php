@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1524_TestCase
+ * Doctrine_Ticket_1524TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1524_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1524TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $manager = Doctrine_Manager::getInstance();
         $manager->registerValidators('MyValidator');

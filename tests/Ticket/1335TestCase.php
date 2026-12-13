@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1335_TestCase
+ * Doctrine_Ticket_1335TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,16 +30,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1335_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1335TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
-        try {
-            $q       = Doctrine_Query::create();
-            $results = $q->execute();
-            $this->fail();
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Exception::class);
+        $q       = Doctrine_Query::create();
+        $results = $q->execute();
     }
 }

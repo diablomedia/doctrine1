@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC709_TestCase
+ * Doctrine_Ticket_DC709TestCase
  *
  * @package     Doctrine
  * @author      John Kary <john@johnkary.net>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC709_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC709TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $dbh = new Doctrine_Adapter_Mock('mysql');
 
@@ -42,6 +43,6 @@ class Doctrine_Ticket_DC709_TestCase extends Doctrine_UnitTestCase
             'name' => array('type' => 'string', 'length' => 255, 'comment' => "This comment isn't breaking")
         ));
 
-        $this->assertEqual($sql[0], "CREATE TABLE mytable (name VARCHAR(255) COMMENT 'This comment isn''t breaking') ENGINE = INNODB");
+        $this->assertEquals("CREATE TABLE mytable (name VARCHAR(255) COMMENT 'This comment isn''t breaking') ENGINE = INNODB", $sql[0]);
     }
 }

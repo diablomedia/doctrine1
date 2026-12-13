@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1545_TestCase
+ * Doctrine_Ticket_1545TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1545_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1545TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,18 +39,13 @@ class Doctrine_Ticket_1545_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
-        try {
-            $foo    = new Ticket_1545_Foo();
-            $foo->a = null;
-            $this->assertEqual($foo->b, null);
-            $foo->custom = 'test';
-            $this->assertEqual($foo->custom, $foo->b);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $foo    = new Ticket_1545_Foo();
+        $foo->a = null;
+        $this->assertEquals(null, $foo->b);
+        $foo->custom = 'test';
+        $this->assertEquals($foo->custom, $foo->b);
     }
 }
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Doctrine_Ticket_697_TestCase
+ * Doctrine_Ticket_697TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -10,7 +10,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_697_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_697TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -22,18 +23,18 @@ class Doctrine_Ticket_697_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testIdsAreSetWhenSavingSubclassInstancesInCTI()
+    public function testIdsAreSetWhenSavingSubclassInstancesInCTI(): void
     {
         $p         = new T697_Person();
         $p['name'] = 'Rodrigo';
         $p->save();
-        $this->assertEqual(1, $p->id);
+        $this->assertEquals(1, $p->id);
 
         $u             = new T697_User();
         $u['name']     = 'Fernandes';
         $u['password'] = 'Doctrine RULES';
         $u->save();
-        $this->assertEqual(2, $u->id);
+        $this->assertEquals(2, $u->id);
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_CheckConstraint_TestCase
+ * Doctrine_Export_CheckConstraintTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,8 +30,12 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_CheckConstraint_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'export';
+
     public function prepareData()
     {
     }
@@ -39,21 +43,16 @@ class Doctrine_Export_CheckConstraint_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testCheckConstraints()
+    public function testCheckConstraints(): void
     {
         $e = $this->conn->export;
 
         $sql = $e->exportClassesSql(array('CheckConstraintTest'));
 
-        $this->assertEqual($sql[0], 'CREATE TABLE check_constraint_test (id INTEGER PRIMARY KEY AUTOINCREMENT, price DECIMAL(2,2), discounted_price DECIMAL(2,2), CHECK (price >= 100), CHECK (price <= 5000), CHECK (price > discounted_price))');
+        $this->assertEquals('CREATE TABLE check_constraint_test (id INTEGER PRIMARY KEY AUTOINCREMENT, price DECIMAL(2,2), discounted_price DECIMAL(2,2), CHECK (price >= 100), CHECK (price <= 5000), CHECK (price > discounted_price))', $sql[0]);
 
-        try {
-            $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
-            $dbh = new $pdoClass('sqlite::memory:');
-            $dbh->exec($sql[0]);
-            $this->pass();
-        } catch (PDOException $e) {
-            $this->fail();
-        }
+        $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
+        $dbh = new $pdoClass('sqlite::memory:');
+        $dbh->exec($sql[0]);
     }
 }

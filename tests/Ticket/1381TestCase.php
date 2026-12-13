@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1381_TestCase
+ * Doctrine_Ticket_1381TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1381_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1381TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -62,61 +63,53 @@ class Doctrine_Ticket_1381_TestCase extends Doctrine_UnitTestCase
         Doctrine_Core::getTable('T1381_Comment')->clear();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            // Now we fetch with data we want (it seems it overrides calculates columns of already fetched objects)
-            $dql   = 'SELECT c.*, a.* FROM T1381_Comment c INNER JOIN c.T1381_Article a';
-            $items = Doctrine_Query::create()->query($dql, array(), Doctrine_Core::HYDRATE_ARRAY);
+        // Now we fetch with data we want (it seems it overrides calculates columns of already fetched objects)
+        $dql   = 'SELECT c.*, a.* FROM T1381_Comment c INNER JOIN c.T1381_Article a';
+        $items = Doctrine_Query::create()->query($dql, array(), Doctrine_Core::HYDRATE_ARRAY);
 
-            // This should result in false, since we didn't fetch for this column
-            $this->assertFalse(array_key_exists('ArticleTitle', $items[0]['T1381_Article']));
+        // This should result in false, since we didn't fetch for this column
+        $this->assertFalse(array_key_exists('ArticleTitle', $items[0]['T1381_Article']));
 
-            // We fetch for data including new columns
-            $dql     = 'SELECT c.*, a.title as ArticleTitle FROM T1381_Comment c INNER JOIN c.T1381_Article a WHERE c.id = ?';
-            $items   = Doctrine_Query::create()->query($dql, array(1), Doctrine_Core::HYDRATE_ARRAY);
-            $comment = $items[0];
+        // We fetch for data including new columns
+        $dql     = 'SELECT c.*, a.title as ArticleTitle FROM T1381_Comment c INNER JOIN c.T1381_Article a WHERE c.id = ?';
+        $items   = Doctrine_Query::create()->query($dql, array(1), Doctrine_Core::HYDRATE_ARRAY);
+        $comment = $items[0];
 
-            $this->assertTrue(array_key_exists('ArticleTitle', $comment));
-        } catch (Doctrine_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertTrue(array_key_exists('ArticleTitle', $comment));
     }
 
 
-    public function testTicketInverse()
+    public function testTicketInverse(): void
     {
-        try {
-            // We fetch for data including new columns
-            $dql     = 'SELECT c.*, a.title as ArticleTitle FROM T1381_Comment c INNER JOIN c.T1381_Article a WHERE c.id = ?';
-            $items   = Doctrine_Query::create()->query($dql, array(1), Doctrine_Core::HYDRATE_ARRAY);
-            $comment = $items[0];
+        // We fetch for data including new columns
+        $dql     = 'SELECT c.*, a.title as ArticleTitle FROM T1381_Comment c INNER JOIN c.T1381_Article a WHERE c.id = ?';
+        $items   = Doctrine_Query::create()->query($dql, array(1), Doctrine_Core::HYDRATE_ARRAY);
+        $comment = $items[0];
 
-            $this->assertTrue(array_key_exists('ArticleTitle', $comment));
+        $this->assertTrue(array_key_exists('ArticleTitle', $comment));
 
-            // Now we fetch with data we want (it seems it overrides calculates columns of already fetched objects)
-            $dql   = 'SELECT c.*, a.* FROM T1381_Comment c INNER JOIN c.T1381_Article a';
-            $items = Doctrine_Query::create()->query($dql, array(), Doctrine_Core::HYDRATE_ARRAY);
+        // Now we fetch with data we want (it seems it overrides calculates columns of already fetched objects)
+        $dql   = 'SELECT c.*, a.* FROM T1381_Comment c INNER JOIN c.T1381_Article a';
+        $items = Doctrine_Query::create()->query($dql, array(), Doctrine_Core::HYDRATE_ARRAY);
 
-            // This should result in false, since we didn't fetch for this column
-            $this->assertFalse(array_key_exists('ArticleTitle', $items[0]['T1381_Article']));
+        // This should result in false, since we didn't fetch for this column
+        $this->assertFalse(array_key_exists('ArticleTitle', $items[0]['T1381_Article']));
 
-            // Assert that our existent component still has the column, even after new hydration on same object
-            $this->assertTrue(array_key_exists('ArticleTitle', $comment));
+        // Assert that our existent component still has the column, even after new hydration on same object
+        $this->assertTrue(array_key_exists('ArticleTitle', $comment));
 
-            // Fetch including new columns again
-            $dql   = 'SELECT c.id, a.*, a.id as ArticleTitle FROM T1381_Comment c INNER JOIN c.T1381_Article a';
-            $items = Doctrine_Query::create()->query($dql, array(), Doctrine_Core::HYDRATE_ARRAY);
+        // Fetch including new columns again
+        $dql   = 'SELECT c.id, a.*, a.id as ArticleTitle FROM T1381_Comment c INNER JOIN c.T1381_Article a';
+        $items = Doctrine_Query::create()->query($dql, array(), Doctrine_Core::HYDRATE_ARRAY);
 
-            // Assert that new calculated column with different content do not override the already fetched one
-            $this->assertTrue(array_key_exists('ArticleTitle', $items[0]));
+        // Assert that new calculated column with different content do not override the already fetched one
+        $this->assertTrue(array_key_exists('ArticleTitle', $items[0]));
 
-            // Assert that our existent component still has the column, even after new hydration on same object
-            $this->assertTrue(array_key_exists('ArticleTitle', $comment));
-            $this->assertTrue($comment, 'When cleanData worked as expected!');
-        } catch (Doctrine_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        // Assert that our existent component still has the column, even after new hydration on same object
+        $this->assertTrue(array_key_exists('ArticleTitle', $comment));
+        $this->assertNotEmpty($comment, 'When cleanData worked as expected!');
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_384_TestCase
+ * Doctrine_Ticket_384TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_384_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_384TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -53,7 +54,7 @@ class Doctrine_Ticket_384_TestCase extends Doctrine_UnitTestCase
         parent :: prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q = new Doctrine_Query();
 
@@ -69,7 +70,7 @@ class Doctrine_Ticket_384_TestCase extends Doctrine_UnitTestCase
             $aResult = $q->fetchArray();
             $this->fail();
         } catch (Doctrine_Query_Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Doctrine_Query_Exception::class, $e);
         }
         $q->free();
 

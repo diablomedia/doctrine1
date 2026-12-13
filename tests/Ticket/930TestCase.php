@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_930_TestCase
+ * Doctrine_Ticket_930TestCase
  *
  * @package     Doctrine
  * @author      David Stendardi <david.stendardi@adenclassifieds.com>
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_930_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_930TestCase extends Doctrine_UnitTestCase
 {
 
   /**
@@ -74,25 +75,21 @@ class Doctrine_Ticket_930_TestCase extends Doctrine_UnitTestCase
      * Test the existence expected indexes
      */
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $queryCountBefore = $this->conn->count();
-        try {
-            $q = new Doctrine_Query();
-            $r = $q
-      ->select('P.id, J.name, C.code, T.name')
-      ->from('T930_Person P')
-      ->leftJoin('P.JobPositions J')
-      ->leftJoin('J.Category C')
-      ->leftJoin('C.Translation T WITH T.lang = ?', 'fr')
-      ->fetchArray();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
-        $this->assertEqual($queryCountBefore + 1, $this->conn->count());
+        $q = new Doctrine_Query();
+        $r = $q
+  ->select('P.id, J.name, C.code, T.name')
+  ->from('T930_Person P')
+  ->leftJoin('P.JobPositions J')
+  ->leftJoin('J.Category C')
+  ->leftJoin('C.Translation T WITH T.lang = ?', 'fr')
+  ->fetchArray();
+        $this->assertEquals($queryCountBefore + 1, $this->conn->count());
         $this->assertTrue(isset($r[0]['JobPositions'][0]['Category']['Translation']['fr']['name']));
         $this->assertTrue(isset($r[0]['JobPositions'][1]['Category']['Translation']['fr']['name']));
-        $this->assertEqual($queryCountBefore + 1, $this->conn->count());
+        $this->assertEquals($queryCountBefore + 1, $this->conn->count());
     }
 }
 

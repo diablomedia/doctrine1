@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1351_TestCase
+ * Doctrine_Ticket_1351TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1351_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1351TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1351_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $yml = <<<END
 Ticket_1351_Article:
@@ -57,7 +58,7 @@ END;
         $results = Doctrine_Query::create()
                     ->from('Ticket_1351_Article a, a.Translation t')
                     ->fetchArray();
-        $this->assertEqual($results[0]['Translation']['en']['title'], 'Test title english');
+        $this->assertEquals('Test title english', $results[0]['Translation']['en']['title']);
     }
 }
 

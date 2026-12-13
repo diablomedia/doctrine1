@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1230_TestCase
+ * Doctrine_Ticket_1230TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1230_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1230TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1230_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $categoriesTable      = Doctrine_Core::getTable('Ticket_1230_Category');
         $categoriesTreeObject = $categoriesTable->getTree();
@@ -56,7 +57,7 @@ class Doctrine_Ticket_1230_TestCase extends Doctrine_UnitTestCase
 
         $categoriesTreeObject->setBaseQuery($baseQuery);
         $categoriesArray = $categoriesTreeObject->fetchTree();
-        $this->assertEqual($categoriesArray[0]['name'], 'Testing');
+        $this->assertEquals('Testing', $categoriesArray[0]['name']);
     }
 }
 

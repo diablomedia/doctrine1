@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Data_Import_TestCase
+ * Doctrine_Data_ImportTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Data_Import_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('data_fixtures')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -44,7 +47,7 @@ class Doctrine_Data_Import_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testInlineMany()
+    public function testInlineMany(): void
     {
         $yml = <<<END
 ---
@@ -56,31 +59,25 @@ User:
       Phonenumber_1: 
         phonenumber: 6155139185
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('User u, u.Phonenumber')
-                  ->where('u.name = ?', 'jwage');
+        $query = new Doctrine_Query();
+        $query->from('User u, u.Phonenumber')
+              ->where('u.name = ?', 'jwage');
 
-            $user = $query->execute()->getFirst();
+        $user = $query->execute()->getFirst();
 
-            $this->assertEqual($user->name, 'jwage');
-            $this->assertEqual($user->Phonenumber->count(), 1);
-            $this->assertEqual($user->Phonenumber[0]->phonenumber, '6155139185');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('jwage', $user->name);
+        $this->assertEquals(1, $user->Phonenumber->count());
+        $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
 
         unlink('test.yml');
     }
 
-    public function testInlineOne()
+    public function testInlineOne(): void
     {
         $yml = <<<END
 ---
@@ -91,30 +88,24 @@ Album:
       name: zYne-
       password: changeme
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('User u, u.Album a, a.User u2')
-                  ->where('u.name = ?', 'zYne-');
+        $query = new Doctrine_Query();
+        $query->from('User u, u.Album a, a.User u2')
+              ->where('u.name = ?', 'zYne-');
 
-            $user = $query->execute()->getFirst();
+        $user = $query->execute()->getFirst();
 
-            $this->assertEqual($user->name, 'zYne-');
-            $this->assertEqual($user->Album->count(), 1);
-            $this->assertEqual($user->Album[0]->name, 'zYne- Christmas Album');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('zYne-', $user->name);
+        $this->assertEquals(1, $user->Album->count());
+        $this->assertEquals('zYne- Christmas Album', $user->Album[0]->name);
         unlink('test.yml');
     }
 
-    public function testNormalMany()
+    public function testNormalMany(): void
     {
         $yml = <<<END
 ---
@@ -129,31 +120,25 @@ Phonenumber:
   Phonenumber_2:
     phonenumber: 6153137679
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = Doctrine_Query::create();
-            $query->from('User u, u.Phonenumber')
-                  ->where('u.name = ?', 'jwage2');
+        $query = Doctrine_Query::create();
+        $query->from('User u, u.Phonenumber')
+              ->where('u.name = ?', 'jwage2');
 
-            $user = $query->execute()->getFirst();
+        $user = $query->execute()->getFirst();
 
-            $this->assertEqual($user->name, 'jwage2');
-            $this->assertEqual($user->Phonenumber->count(), 2);
-            $this->assertEqual($user->Phonenumber[0]->phonenumber, '6155139185');
-            $this->assertEqual($user->Phonenumber[1]->phonenumber, '6153137679');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('jwage2', $user->name);
+        $this->assertEquals(2, $user->Phonenumber->count());
+        $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
+        $this->assertEquals('6153137679', $user->Phonenumber[1]->phonenumber);
         unlink('test.yml');
     }
 
-    public function testI18nImport()
+    public function testI18nImport(): void
     {
         $yml = <<<END
 ---
@@ -167,31 +152,25 @@ I18nTestImport:
         name: french name
         title: french title
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('I18nTestImport i, i.Translation t');
+        $query = new Doctrine_Query();
+        $query->from('I18nTestImport i, i.Translation t');
 
-            $i = $query->execute()->getFirst();
+        $i = $query->execute()->getFirst();
 
-            $this->assertEqual($i->Translation['en']->name, 'english name');
-            $this->assertEqual($i->Translation['fr']->name, 'french name');
-            $this->assertEqual($i->Translation['en']->title, 'english title');
-            $this->assertEqual($i->Translation['fr']->title, 'french title');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertEquals('english name', $i->Translation['en']->name);
+        $this->assertEquals('french name', $i->Translation['fr']->name);
+        $this->assertEquals('english title', $i->Translation['en']->title);
+        $this->assertEquals('french title', $i->Translation['fr']->title);
 
         unlink('test.yml');
     }
 
-    public function testImportNestedSetData()
+    public function testImportNestedSetData(): void
     {
         $yml = <<<END
 ---
@@ -207,45 +186,40 @@ ImportNestedSet:
           ImportNestedSet_4:
             name: Sub-Child 1
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('ImportNestedSet');
+        $query = new Doctrine_Query();
+        $query->from('ImportNestedSet');
 
-            $i = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $i = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-            $this->assertEqual($i[0]['name'], 'Root');
-            $this->assertEqual($i[0]['lft'], 1);
-            $this->assertEqual($i[0]['rgt'], 8);
-            $this->assertEqual($i[0]['level'], 0);
+        $this->assertEquals('Root', $i[0]['name']);
+        $this->assertEquals(1, $i[0]['lft']);
+        $this->assertEquals(8, $i[0]['rgt']);
+        $this->assertEquals(0, $i[0]['level']);
 
-            $this->assertEqual($i[1]['name'], 'Child 2');
-            $this->assertEqual($i[1]['lft'], 4);
-            $this->assertEqual($i[1]['rgt'], 7);
-            $this->assertEqual($i[1]['level'], 1);
+        $this->assertEquals('Child 2', $i[1]['name']);
+        $this->assertEquals(4, $i[1]['lft']);
+        $this->assertEquals(7, $i[1]['rgt']);
+        $this->assertEquals(1, $i[1]['level']);
 
-            $this->assertEqual($i[2]['name'], 'Sub-Child 1');
-            $this->assertEqual($i[2]['lft'], 5);
-            $this->assertEqual($i[2]['rgt'], 6);
-            $this->assertEqual($i[2]['level'], 2);
+        $this->assertEquals('Sub-Child 1', $i[2]['name']);
+        $this->assertEquals(5, $i[2]['lft']);
+        $this->assertEquals(6, $i[2]['rgt']);
+        $this->assertEquals(2, $i[2]['level']);
 
-            $this->assertEqual($i[3]['name'], 'Child 1');
-            $this->assertEqual($i[3]['lft'], 2);
-            $this->assertEqual($i[3]['rgt'], 3);
-            $this->assertEqual($i[3]['level'], 1);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('Child 1', $i[3]['name']);
+        $this->assertEquals(2, $i[3]['lft']);
+        $this->assertEquals(3, $i[3]['rgt']);
+        $this->assertEquals(1, $i[3]['level']);
 
         unlink('test.yml');
     }
 
-    public function testImportNestedSetMultipleTreeData()
+    public function testImportNestedSetMultipleTreeData(): void
     {
         $yml = <<<END
 ---
@@ -280,57 +254,51 @@ ImportNestedSetMultipleTree:
           ImportNestedSetMultipleTree_Item2_2_3:
             name: Item 2.2.3
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = Doctrine_Query::create()
-                ->from('ImportNestedSetMultipleTree insmt')
-                ->orderBy('insmt.root_id ASC, insmt.lft ASC');
+        $query = Doctrine_Query::create()
+            ->from('ImportNestedSetMultipleTree insmt')
+            ->orderBy('insmt.root_id ASC, insmt.lft ASC');
 
-            $i = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $i = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-            $this->assertEqual($i[0]['name'], 'Item 1');
-            $this->assertEqual($i[0]['lft'], 1);
-            $this->assertEqual($i[0]['rgt'], 6);
-            $this->assertEqual($i[0]['level'], 0);
-            $this->assertEqual($i[0]['root_id'], $i[0]['id']);
+        $this->assertEquals('Item 1', $i[0]['name']);
+        $this->assertEquals(1, $i[0]['lft']);
+        $this->assertEquals(6, $i[0]['rgt']);
+        $this->assertEquals(0, $i[0]['level']);
+        $this->assertEquals($i[0]['root_id'], $i[0]['id']);
 
-            $this->assertEqual($i[1]['name'], 'Item 1.1');
-            $this->assertEqual($i[1]['lft'], 2);
-            $this->assertEqual($i[1]['rgt'], 3);
-            $this->assertEqual($i[1]['level'], 1);
-            $this->assertEqual($i[1]['root_id'], $i[0]['root_id']);
+        $this->assertEquals('Item 1.1', $i[1]['name']);
+        $this->assertEquals(2, $i[1]['lft']);
+        $this->assertEquals(3, $i[1]['rgt']);
+        $this->assertEquals(1, $i[1]['level']);
+        $this->assertEquals($i[1]['root_id'], $i[0]['root_id']);
 
-            $this->assertEqual($i[3]['name'], 'Item 2');
-            $this->assertEqual($i[3]['lft'], 1);
-            $this->assertEqual($i[3]['rgt'], 12);
-            $this->assertEqual($i[3]['level'], 0);
-            $this->assertEqual($i[3]['root_id'], $i[3]['id']);
+        $this->assertEquals('Item 2', $i[3]['name']);
+        $this->assertEquals(1, $i[3]['lft']);
+        $this->assertEquals(12, $i[3]['rgt']);
+        $this->assertEquals(0, $i[3]['level']);
+        $this->assertEquals($i[3]['root_id'], $i[3]['id']);
 
-            $this->assertEqual($i[4]['name'], 'Item 2.1');
-            $this->assertEqual($i[4]['lft'], 2);
-            $this->assertEqual($i[4]['rgt'], 3);
-            $this->assertEqual($i[4]['level'], 1);
-            $this->assertEqual($i[4]['root_id'], $i[3]['root_id']);
+        $this->assertEquals('Item 2.1', $i[4]['name']);
+        $this->assertEquals(2, $i[4]['lft']);
+        $this->assertEquals(3, $i[4]['rgt']);
+        $this->assertEquals(1, $i[4]['level']);
+        $this->assertEquals($i[4]['root_id'], $i[3]['root_id']);
 
-            $this->assertEqual($i[5]['name'], 'Item 2.2');
-            $this->assertEqual($i[5]['lft'], 4);
-            $this->assertEqual($i[5]['rgt'], 11);
-            $this->assertEqual($i[5]['level'], 1);
-            $this->assertEqual($i[5]['root_id'], $i[3]['root_id']);
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('Item 2.2', $i[5]['name']);
+        $this->assertEquals(4, $i[5]['lft']);
+        $this->assertEquals(11, $i[5]['rgt']);
+        $this->assertEquals(1, $i[5]['level']);
+        $this->assertEquals($i[5]['root_id'], $i[3]['root_id']);
 
         unlink('test.yml');
     }
 
-    public function testMany2ManyManualDataFixtures()
+    public function testMany2ManyManualDataFixtures(): void
     {
         self::prepareTables();
         $yml = <<<END
@@ -349,26 +317,20 @@ Group:
   Group_1:
     name: test
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $testRef = Doctrine_Query::create()->from('Groupuser')->execute()->getFirst();
+        $testRef = Doctrine_Query::create()->from('Groupuser')->execute()->getFirst();
 
-            $this->assertTrue($testRef->group_id > 0);
-            $this->assertTrue($testRef->user_id > 0);
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertTrue($testRef->group_id > 0);
+        $this->assertTrue($testRef->user_id > 0);
 
         unlink('test.yml');
     }
 
-    public function testInvalidElementThrowsException()
+    public function testInvalidElementThrowsException(): void
     {
         self::prepareTables();
         $yml = <<<END
@@ -392,13 +354,13 @@ END;
             Doctrine_Core::loadData('test.yml', true);
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Exception::class, $e);
         }
 
         unlink('test.yml');
     }
 
-    public function testNormalNonRecursiveFixturesLoading()
+    public function testNormalNonRecursiveFixturesLoading(): void
     {
         self::prepareTables();
         $yml1 = <<<END
@@ -433,7 +395,7 @@ END;
         rmdir('test_data_fixtures');
     }
 
-    public function testRecursiveFixturesLoading()
+    public function testRecursiveFixturesLoading(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, true);
         self::prepareTables();
@@ -470,7 +432,7 @@ END;
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, false);
     }
 
-    public function testIncorrectYamlRelationThrowsException()
+    public function testIncorrectYamlRelationThrowsException(): void
     {
         self::prepareTables();
         $yml = <<<END
@@ -502,14 +464,14 @@ END;
 
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
-            $this->assertEqual($e->getMessage(), 'Class referred to in "(groupuser) Groupuser_1" is expected to be "User" and "Group" was given');
+            $this->assertInstanceOf(Exception::class, $e);
+            $this->assertEquals('Class referred to in "(groupuser) Groupuser_1" is expected to be "User" and "Group" was given', $e->getMessage());
         }
 
         unlink('test.yml');
     }
 
-    public function testI18nImportWithInteger()
+    public function testI18nImportWithInteger(): void
     {
         $yml = <<<END
 ---
@@ -524,27 +486,21 @@ I18nNumberLang:
         title: french title
         body: french body
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('I18nNumberLang i, i.Translation t');
+        $query = new Doctrine_Query();
+        $query->from('I18nNumberLang i, i.Translation t');
 
-            $i = $query->execute()->getFirst();
+        $i = $query->execute()->getFirst();
 
-            $this->assertEqual($i->name, 'test');
-            $this->assertEqual($i->Translation['0']->title, 'english title');
-            $this->assertEqual($i->Translation['1']->title, 'french title');
-            $this->assertEqual($i->Translation['0']->body, 'english body');
-            $this->assertEqual($i->Translation['1']->body, 'french body');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertEquals('test', $i->name);
+        $this->assertEquals('english title', $i->Translation['0']->title);
+        $this->assertEquals('french title', $i->Translation['1']->title);
+        $this->assertEquals('english body', $i->Translation['0']->body);
+        $this->assertEquals('french body', $i->Translation['1']->body);
 
         unlink('test.yml');
     }

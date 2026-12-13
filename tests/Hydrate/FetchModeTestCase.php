@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Hydrate_FetchMode_TestCase
+ * Doctrine_Hydrate_FetchModeTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 {
-    public function testFetchArraySupportsOneToManyRelations()
+    public function testFetchArraySupportsOneToManyRelations(): void
     {
         $q = new Doctrine_Query();
 
@@ -43,9 +44,9 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(is_array($users));
 
-        $this->assertEqual(count($users), 1);
+        $this->assertCount(1, $users);
     }
-    public function testFetchArraySupportsOneToManyRelations2()
+    public function testFetchArraySupportsOneToManyRelations2(): void
     {
         $q = new Doctrine_Query();
 
@@ -55,9 +56,9 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(is_array($users));
 
-        $this->assertEqual(count($users), 8);
+        $this->assertCount(8, $users);
     }
-    public function testFetchArraySupportsOneToManyRelations3()
+    public function testFetchArraySupportsOneToManyRelations3(): void
     {
         $q = new Doctrine_Query();
 
@@ -67,10 +68,10 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(is_array($users));
 
-        $this->assertEqual(count($users), 1);
-        $this->assertEqual(count($users[0]['Phonenumber']), 3);
+        $this->assertCount(1, $users);
+        $this->assertCount(3, $users[0]['Phonenumber']);
     }
-    public function testFetchArraySupportsOneToOneRelations()
+    public function testFetchArraySupportsOneToOneRelations(): void
     {
         $q = new Doctrine_Query();
 
@@ -78,10 +79,10 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($users), 8);
-        $this->assertEqual($users[0]['Email']['address'], 'zYne@example.com');
+        $this->assertCount(8, $users);
+        $this->assertEquals('zYne@example.com', $users[0]['Email']['address']);
     }
-    public function testFetchArraySupportsOneToOneRelations2()
+    public function testFetchArraySupportsOneToOneRelations2(): void
     {
         $q = new Doctrine_Query();
 
@@ -89,11 +90,11 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($users), 1);
-        $this->assertEqual($users[0]['Email']['address'], 'zYne@example.com');
+        $this->assertCount(1, $users);
+        $this->assertEquals('zYne@example.com', $users[0]['Email']['address']);
     }
 
-    public function testFetchRecordSupportsOneToOneRelations()
+    public function testFetchRecordSupportsOneToOneRelations(): void
     {
         $q = new Doctrine_Query();
 
@@ -102,24 +103,24 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
         $count = count($this->conn);
 
-        $this->assertEqual(count($users), 8);
+        $this->assertCount(8, $users);
 
-        $this->assertEqual($users[0]['Email']['address'], 'zYne@example.com');
-        $this->assertTrue($users[0] instanceof User);
-        $this->assertTrue($users instanceof Doctrine_Collection);
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_CLEAN);
-        $this->assertEqual($users[0]->id, 4);
+        $this->assertEquals('zYne@example.com', $users[0]['Email']['address']);
+        $this->assertInstanceOf(User::class, $users[0]);
+        $this->assertInstanceOf(Doctrine_Collection::class, $users);
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $users[0]->state());
+        $this->assertEquals(4, $users[0]->id);
 
-        $this->assertTrue($users[0]['Email'] instanceof Email);
-        $this->assertEqual($users[0]['email_id'], 1);
+        $this->assertInstanceOf(Email::class, $users[0]['Email']);
+        $this->assertEquals(1, $users[0]['email_id']);
 
         // Make sure our query count doesn't exceed what it took
         // to execute the first query (not doing n+1 queries on relations
         // if selected in the initial query)
-        $this->assertEqual(count($this->conn), $count);
+        $this->assertEquals(count($this->conn), $count);
     }
 
-    public function testFetchRecordSupportsOneToManyRelations()
+    public function testFetchRecordSupportsOneToManyRelations(): void
     {
         $q = new Doctrine_Query();
 
@@ -127,16 +128,16 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
         $count = count($this->conn);
 
-        $this->assertEqual(count($users), 8);
-        $this->assertTrue($users[0] instanceof User);
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_CLEAN);
-        $this->assertTrue($users instanceof Doctrine_Collection);
-        $this->assertTrue($users[0]->Phonenumber instanceof Doctrine_Collection);
+        $this->assertCount(8, $users);
+        $this->assertInstanceOf(User::class, $users[0]);
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $users[0]->state());
+        $this->assertInstanceOf(Doctrine_Collection::class, $users);
+        $this->assertInstanceOf(Doctrine_Collection::class, $users[0]->Phonenumber);
 
-        $this->assertEqual(count($this->conn), $count);
+        $this->assertEquals(count($this->conn), $count);
     }
 
-    public function testFetchRecordSupportsSimpleFetching()
+    public function testFetchRecordSupportsSimpleFetching(): void
     {
         $q = new Doctrine_Query();
 
@@ -144,14 +145,14 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
         $count = $this->conn->count();
 
-        $this->assertEqual(count($users), 8);
-        $this->assertTrue($users[0] instanceof User);
-        $this->assertEqual($users[0]->state(), Doctrine_Record::STATE_CLEAN);
+        $this->assertCount(8, $users);
+        $this->assertInstanceOf(User::class, $users[0]);
+        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $users[0]->state());
 
-        $this->assertEqual($this->conn->count(), $count);
+        $this->assertEquals($count, $this->conn->count());
     }
 
-    public function testFetchArrayNull()
+    public function testFetchArrayNull(): void
     {
         $u          = new User();
         $u->name    = 'fetch_array_test';
@@ -161,10 +162,10 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->select('u.*')->from('User u')->where('u.id = ?');
         $users = $q->execute(array($u->id), Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEqual($users[0]['created'], null);
+        $this->assertEquals(null, $users[0]['created']);
     }
 
-    public function testHydrateNone()
+    public function testHydrateNone(): void
     {
         $u          = new User();
         $u->name    = 'fetch_array_test';
@@ -174,6 +175,6 @@ class Doctrine_Hydrate_FetchMode_TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->select('COUNT(u.id) num')->from('User u')->where('u.id = ?');
         $res = $q->execute(array($u->id), Doctrine_Core::HYDRATE_NONE);
-        $this->assertEqual(1, $res[0][0]);
+        $this->assertEquals(1, $res[0][0]);
     }
 }

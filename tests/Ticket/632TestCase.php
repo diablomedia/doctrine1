@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_632_TestCase
+ * Doctrine_Ticket_632TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_632_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -51,21 +52,21 @@ class Doctrine_Ticket_632_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $user = Doctrine_Query::create()
             ->from('Ticket_632_User u, u.Groups g')
             ->where('u.username = ?', 'jwage')
             ->limit(1)
             ->fetchOne();
-        $this->assertEqual($user->Groups->count(), 3);
+        $this->assertEquals(3, $user->Groups->count());
         unset($user->Groups[2]);
-        $this->assertEqual($user->Groups->count(), 2);
+        $this->assertEquals(2, $user->Groups->count());
         $user->save(); // This deletes the UserGroup association and the Group record
 
         // We should still have 3 groups
         $groups = Doctrine_Core::getTable('Ticket_632_Group')->findAll();
-        $this->assertEqual($groups->count(), 3);
+        $this->assertCount(3, $groups);
     }
 }
 

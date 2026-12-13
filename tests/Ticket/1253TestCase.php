@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1253_TestCase
+ * Doctrine_Ticket_1253TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1253_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1253TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_1253_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $test2       = new Ticket_1253_UserType();
         $test2->name = 'one';
@@ -59,9 +60,9 @@ class Doctrine_Ticket_1253_TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('u.Type');
 
         // This will never work because t.type_name is the emulated enum value and t2.name is the actual name
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.id AS t__id, t.name AS t__name, t.type_name AS t__type_name, t2.id AS t2__id, t2.name AS t2__name FROM ticket_1253__user t LEFT JOIN ticket_1253__user_type t2 ON t.type_name = t2.name');
+        $this->assertEquals('SELECT t.id AS t__id, t.name AS t__name, t.type_name AS t__type_name, t2.id AS t2__id, t2.name AS t2__name FROM ticket_1253__user t LEFT JOIN ticket_1253__user_type t2 ON t.type_name = t2.name', $q->getSqlQuery());
         $results = $q->fetchArray();
-        $this->assertEqual($results[0]['Type']['name'], 'one');
+        $this->assertEquals('one', $results[0]['Type']['name']);
     }
 }
 

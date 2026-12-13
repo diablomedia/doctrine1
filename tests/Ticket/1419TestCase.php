@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1419_TestCase
+ * Doctrine_Ticket_1419TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1419_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1419TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $user = Doctrine_Query::create()
                 ->from('User u')
@@ -48,7 +49,7 @@ class Doctrine_Ticket_1419_TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('u.Phonenumber p')
                 ->where('u.id = ?', 4)
                 ->fetchOne();
-        $this->assertTrue($user->Phonenumber->getLast()->id);
-        $this->assertEqual($user->Phonenumber->getLast()->phonenumber, '6155139185');
+        $this->assertGreaterThan(0, $user->Phonenumber->getLast()->id);
+        $this->assertEquals('6155139185', $user->Phonenumber->getLast()->phonenumber);
     }
 }

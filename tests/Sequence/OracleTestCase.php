@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Sequence_Oracle_TestCase
+ * Doctrine_Sequence_OracleTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,25 +30,29 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Sequence_Oracle_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('sequence')]
+class Doctrine_Sequence_OracleTestCase extends Doctrine_UnitTestCase
 {
-    public function testCurrIdExecutesSql()
+    protected const MOCK_DRIVER = 'Oracle';
+    protected const MODULE = 'sequence';
+
+    public function testCurrIdExecutesSql(): void
     {
         $this->sequence->currId('user');
         $q = "SELECT (last_number-1) FROM user_sequences WHERE sequence_name='user_seq' OR sequence_name='USER_SEQ'";
 
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testNextIdExecutesSql()
+    public function testNextIdExecutesSql(): void
     {
         $id = $this->sequence->nextId('user');
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT user_seq.nextval FROM DUAL');
+        $this->assertEquals('SELECT user_seq.nextval FROM DUAL', $this->adapter->pop());
     }
-    public function testLastInsertIdExecutesSql()
+    public function testLastInsertIdExecutesSql(): void
     {
         $this->sequence->lastInsertId('user');
 
-        $this->assertEqual($this->adapter->pop(), 'SELECT user_seq.currval FROM DUAL');
+        $this->assertEquals('SELECT user_seq.currval FROM DUAL', $this->adapter->pop());
     }
 }

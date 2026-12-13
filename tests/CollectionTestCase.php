@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Collection_TestCase
+ * Doctrine_CollectionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,13 +30,14 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Collection_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 {
-    public function testLoadRelatedForAssociation()
+    public function testLoadRelatedForAssociation(): void
     {
         $coll = $this->connection->query('FROM User');
 
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
 
         $coll[0]->Group[1]->name = 'Actors House 2';
 
@@ -56,50 +57,50 @@ class Doctrine_Collection_TestCase extends Doctrine_UnitTestCase
 
         $coll = $this->connection->query('FROM User');
 
-        $this->assertEqual($coll->count(), 8);
-        $this->assertEqual($coll[0]->Group->count(), 2);
-        $this->assertEqual($coll[1]->Group->count(), 1);
-        $this->assertEqual($coll[2]->Group->count(), 3);
-        $this->assertEqual($coll[5]->Group->count(), 3);
+        $this->assertCount(8, $coll);
+        $this->assertEquals(2, $coll[0]->Group->count());
+        $this->assertEquals(1, $coll[1]->Group->count());
+        $this->assertEquals(3, $coll[2]->Group->count());
+        $this->assertEquals(3, $coll[5]->Group->count());
 
         $this->connection->clear();
 
         $coll = $this->connection->query('FROM User');
 
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
 
         $count = $this->connection->count();
 
         $coll->loadRelated('Group');
-        $this->assertEqual(($count + 1), $this->connection->count());
-        $this->assertEqual($coll[0]->Group->count(), 2);
-        $this->assertEqual(($count + 1), $this->connection->count());
-        $this->assertEqual($coll[1]->Group->count(), 1);
+        $this->assertEquals(($count + 1), $this->connection->count());
+        $this->assertEquals(2, $coll[0]->Group->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
+        $this->assertEquals(1, $coll[1]->Group->count());
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEqual($coll[2]->Group->count(), 3);
+        $this->assertEquals(3, $coll[2]->Group->count());
 
-        $this->assertEqual(($count + 1), $this->connection->count());
-        $this->assertEqual($coll[5]->Group->count(), 3);
+        $this->assertEquals(($count + 1), $this->connection->count());
+        $this->assertEquals(3, $coll[5]->Group->count());
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
         $this->connection->clear();
     }
 
-    public function testOffsetGetWithNullArgumentReturnsNewRecord()
+    public function testOffsetGetWithNullArgumentReturnsNewRecord(): void
     {
         $coll = new Doctrine_Collection('User');
-        $this->assertEqual($coll->count(), 0);
+        $this->assertCount(0, $coll);
 
         $coll[]->name = 'zYne';
 
-        $this->assertEqual($coll->count(), 1);
-        $this->assertEqual($coll[0]->name, 'zYne');
+        $this->assertCount(1, $coll);
+        $this->assertEquals('zYne', $coll[0]->name);
     }
 
-    public function testLoadRelatedForNormalAssociation()
+    public function testLoadRelatedForNormalAssociation(): void
     {
         $resource                   = new Doctrine_Collection('Resource');
         $resource[0]->name          = 'resource 1';
@@ -118,123 +119,123 @@ class Doctrine_Collection_TestCase extends Doctrine_UnitTestCase
         $count = $this->connection->count();
         $resources->loadRelated('Type');
 
-        $this->assertEqual(($count + 1), $this->connection->count());
-        $this->assertEqual($resources[0]->name, 'resource 1');
-        $this->assertEqual($resource[0]->Type[0]->type, 'type 1');
-        $this->assertEqual($resource[0]->Type[1]->type, 'type 2');
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
+        $this->assertEquals('resource 1', $resources[0]->name);
+        $this->assertEquals('type 1', $resource[0]->Type[0]->type);
+        $this->assertEquals('type 2', $resource[0]->Type[1]->type);
+        $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEqual($resource[1]->name, 'resource 2');
-        $this->assertEqual($resource[1]->Type[0]->type, 'type 3');
-        $this->assertEqual($resource[1]->Type[1]->type, 'type 4');
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals('resource 2', $resource[1]->name);
+        $this->assertEquals('type 3', $resource[1]->Type[0]->type);
+        $this->assertEquals('type 4', $resource[1]->Type[1]->type);
+        $this->assertEquals(($count + 1), $this->connection->count());
     }
 
-    public function testAdd()
+    public function testAdd(): void
     {
         $coll = new Doctrine_Collection($this->objTable);
         $coll->add(new User());
-        $this->assertEqual($coll->count(), 1);
+        $this->assertCount(1, $coll);
         $coll->add(new User());
-        $this->assertTrue($coll->count(), 2);
+        $this->assertCount(2, $coll);
 
-        $this->assertEqual($coll->getKeys(), array(0,1));
+        $this->assertEquals(array(0,1), $coll->getKeys());
 
         $coll[2] = new User();
 
-        $this->assertTrue($coll->count(), 3);
-        $this->assertEqual($coll->getKeys(), array(0,1,2));
+        $this->assertCount(3, $coll);
+        $this->assertEquals(array(0,1,2), $coll->getKeys());
     }
 
-    public function testLoadRelated()
+    public function testLoadRelated(): void
     {
         $coll = $this->connection->query('FROM User u');
 
         $q = $coll->loadRelated();
 
-        $this->assertTrue($q instanceof Doctrine_Query);
+        $this->assertInstanceOf(Doctrine_Query::class, $q);
 
         $q->addFrom('User.Group g');
 
-        $this->assertEqual($q->getSqlQuery($coll->getPrimaryKeys()), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e.id IN (?, ?, ?, ?, ?, ?, ?, ?) AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e.id IN (?, ?, ?, ?, ?, ?, ?, ?) AND (e.type = 0))', $q->getSqlQuery($coll->getPrimaryKeys()));
 
         $coll2 = $q->execute($coll->getPrimaryKeys());
-        $this->assertEqual($coll2->count(), $coll->count());
+        $this->assertEquals($coll2->count(), $coll->count());
 
         $count = $this->connection->count();
         $coll[0]->Group[0];
-        $this->assertEqual($count, $this->connection->count());
+        $this->assertEquals($count, $this->connection->count());
     }
 
-    public function testLoadRelatedForLocalKeyRelation()
+    public function testLoadRelatedForLocalKeyRelation(): void
     {
         $coll = $this->connection->query('FROM User');
 
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
 
         $count = $this->connection->count();
         $coll->loadRelated('Email');
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEqual($coll[0]->Email->address, 'zYne@example.com');
+        $this->assertEquals('zYne@example.com', $coll[0]->Email->address);
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEqual($coll[2]->Email->address, 'caine@example.com');
+        $this->assertEquals('caine@example.com', $coll[2]->Email->address);
 
-        $this->assertEqual($coll[3]->Email->address, 'kitano@example.com');
+        $this->assertEquals('kitano@example.com', $coll[3]->Email->address);
 
-        $this->assertEqual($coll[4]->Email->address, 'stallone@example.com');
+        $this->assertEquals('stallone@example.com', $coll[4]->Email->address);
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
         $this->connection->clear();
     }
 
-    public function testLoadRelatedForForeignKey()
+    public function testLoadRelatedForForeignKey(): void
     {
         $coll = $this->connection->query('FROM User');
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
 
         $count = $this->connection->count();
         $coll->loadRelated('Phonenumber');
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEqual($coll[0]->Phonenumber[0]->phonenumber, '123 123');
+        $this->assertEquals('123 123', $coll[0]->Phonenumber[0]->phonenumber);
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
         $coll[0]->Phonenumber[1]->phonenumber;
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEqual($coll[4]->Phonenumber[0]->phonenumber, '111 555 333');
-        $this->assertEqual($coll[4]['Phonenumber'][1]->phonenumber, '123 213');
-        $this->assertEqual($coll[4]['Phonenumber'][2]->phonenumber, '444 555');
+        $this->assertEquals('111 555 333', $coll[4]->Phonenumber[0]->phonenumber);
+        $this->assertEquals('123 213', $coll[4]['Phonenumber'][1]->phonenumber);
+        $this->assertEquals('444 555', $coll[4]['Phonenumber'][2]->phonenumber);
 
-        $this->assertEqual($coll[5]->Phonenumber[0]->phonenumber, '111 222 333');
+        $this->assertEquals('111 222 333', $coll[5]->Phonenumber[0]->phonenumber);
 
 
-        $this->assertEqual($coll[6]->Phonenumber[0]->phonenumber, '111 222 333');
-        $this->assertEqual($coll[6]['Phonenumber'][1]->phonenumber, '222 123');
-        $this->assertEqual($coll[6]['Phonenumber'][2]->phonenumber, '123 456');
+        $this->assertEquals('111 222 333', $coll[6]->Phonenumber[0]->phonenumber);
+        $this->assertEquals('222 123', $coll[6]['Phonenumber'][1]->phonenumber);
+        $this->assertEquals('123 456', $coll[6]['Phonenumber'][2]->phonenumber);
 
-        $this->assertEqual(($count + 1), $this->connection->count());
+        $this->assertEquals(($count + 1), $this->connection->count());
 
         $this->connection->clear();
     }
 
-    public function testCount()
+    public function testCount(): void
     {
         $coll = new Doctrine_Collection($this->connection->getTable('User'));
-        $this->assertEqual($coll->count(), 0);
+        $this->assertCount(0, $coll);
         $coll[0];
-        $this->assertEqual($coll->count(), 1);
+        $this->assertCount(1, $coll);
     }
 
-    public function testGenerator()
+    public function testGenerator(): void
     {
         $coll = new Doctrine_Collection($this->objTable);
         $coll->setKeyColumn('name');
@@ -248,31 +249,31 @@ class Doctrine_Collection_TestCase extends Doctrine_UnitTestCase
         $this->connection->getTable('email')->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'address');
         $emails = $this->connection->getTable('email')->findAll();
         foreach ($emails as $k => $v) {
-            $this->assertTrue(gettype($k), 'string');
+            $this->assertIsString($k);
         }
     }
 
-    public function testFetchCollectionWithIdAsIndex()
+    public function testFetchCollectionWithIdAsIndex(): void
     {
         $user = new User();
         $user->attribute(Doctrine_Core::ATTR_COLL_KEY, 'id');
 
         $users = $user->getTable()->findAll();
         $this->assertFalse($users->contains(0));
-        $this->assertEqual($users->count(), 8);
+        $this->assertCount(8, $users);
     }
 
-    public function testFetchCollectionWithNameAsIndex()
+    public function testFetchCollectionWithNameAsIndex(): void
     {
         $user = new User();
         $user->attribute(Doctrine_Core::ATTR_COLL_KEY, 'name');
 
         $users = $user->getTable()->findAll();
         $this->assertFalse($users->contains(0));
-        $this->assertEqual($users->count(), 8);
+        $this->assertCount(8, $users);
     }
 
-    public function testFetchMultipleCollections()
+    public function testFetchMultipleCollections(): void
     {
         $this->connection->clear();
 
@@ -285,43 +286,43 @@ class Doctrine_Collection_TestCase extends Doctrine_UnitTestCase
         $q     = new Doctrine_Query();
         $users = $q->from('User u, u.Phonenumber p')->execute();
         $this->assertFalse($users->contains(0));
-        $this->assertEqual($users->count(), 8);
+        $this->assertCount(8, $users);
 
-        $this->assertEqual($users[4]->name, 'zYne');
+        $this->assertEquals('zYne', $users[4]->name);
 
-        $this->assertEqual($users[4]->Phonenumber[0]->exists(), false);
-        $this->assertEqual($users[4]->Phonenumber[1]->exists(), false);
+        $this->assertEquals(false, $users[4]->Phonenumber[0]->exists());
+        $this->assertEquals(false, $users[4]->Phonenumber[1]->exists());
     }
 
-    public function testCustomManagerCollectionClass()
+    public function testCustomManagerCollectionClass(): void
     {
         $manager = Doctrine_Manager::getInstance();
         $manager->setAttribute(Doctrine_Core::ATTR_COLLECTION_CLASS, 'MyCollection');
 
         $user = new User();
-        $this->assertTrue($user->Phonenumber instanceof MyCollection);
+        $this->assertInstanceOf(MyCollection::class, $user->Phonenumber);
 
         $manager->setAttribute(Doctrine_Core::ATTR_COLLECTION_CLASS, 'Doctrine_Collection');
     }
 
-    public function testCustomConnectionCollectionClass()
+    public function testCustomConnectionCollectionClass(): void
     {
         $conn = Doctrine_Core::getTable('Phonenumber')->getConnection();
         $conn->setAttribute(Doctrine_Core::ATTR_COLLECTION_CLASS, 'MyConnectionCollection');
 
         $user = new User();
-        $this->assertTrue($user->Phonenumber instanceof MyConnectionCollection);
+        $this->assertInstanceOf(MyConnectionCollection::class, $user->Phonenumber);
 
         $conn->unsetAttribute(Doctrine_Core::ATTR_COLLECTION_CLASS);
     }
 
-    public function testCustomTableCollectionClass()
+    public function testCustomTableCollectionClass(): void
     {
         $userTable = Doctrine_Core::getTable('Phonenumber');
         $userTable->setAttribute(Doctrine_Core::ATTR_COLLECTION_CLASS, 'MyPhonenumberCollection');
 
         $user = new User();
-        $this->assertTrue($user->Phonenumber instanceof MyPhonenumberCollection);
+        $this->assertInstanceOf(MyPhonenumberCollection::class, $user->Phonenumber);
 
         $userTable->unsetAttribute(Doctrine_Core::ATTR_COLLECTION_CLASS);
     }

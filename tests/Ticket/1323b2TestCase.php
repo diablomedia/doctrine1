@@ -1,6 +1,7 @@
 <?php
 
-class Doctrine_Ticket_1323b2_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1323b2TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -82,7 +83,7 @@ class Doctrine_Ticket_1323b2_TestCase extends Doctrine_UnitTestCase
     /**
      * this test will fail ...
      */
-    public function testFAIL()
+    public function testFAIL(): void
     {
         $this->resetData();
 
@@ -97,14 +98,14 @@ class Doctrine_Ticket_1323b2_TestCase extends Doctrine_UnitTestCase
         ConceptRelation::showAllRelations();
 
         // we did not change any relations, so we assume this test to be passed
-        $this->assertEqual(ConceptRelation::countAll(), $relCount);
+        $this->assertEquals(ConceptRelation::countAll(), $relCount);
         // -> where do the additional relations come from ???
     }
 
     /*
      * ... while this test is ok (since we dont save anything)
      */
-    public function testOK()
+    public function testOK(): void
     {
         $this->resetData();
 
@@ -119,7 +120,7 @@ class Doctrine_Ticket_1323b2_TestCase extends Doctrine_UnitTestCase
         ConceptRelation::showAllRelations();
 
         // we did not change any relations, so we assume this test to be passed
-        $this->assertEqual(ConceptRelation::countAll(), $relCount);
+        $this->assertEquals(ConceptRelation::countAll(), $relCount);
     }
 }
 

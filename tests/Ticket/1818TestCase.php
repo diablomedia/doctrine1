@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1818_TestCase
+ * Doctrine_Ticket_1818TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1818_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1818TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -41,19 +42,15 @@ class Doctrine_Ticket_1818_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
-        try {
-            $foo            = new Ticket_1818_Foo();
-            $foo->Bar       = new Ticket_1818_BarA();
-            $foo->Bar->type = 'A';
-            $foo->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $foo            = new Ticket_1818_Foo();
+        $foo->Bar       = new Ticket_1818_BarA();
+        $foo->Bar->type = 'A';
+        $foo->save();
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $this->assertTrue($foo->exists());
     }
 }
 

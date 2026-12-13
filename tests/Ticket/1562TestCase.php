@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1562_TestCase
+ * Doctrine_Ticket_1562TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1562_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1562TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,30 +39,24 @@ class Doctrine_Ticket_1562_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $table = Doctrine_Core::getTable('Ticket_1562_User');
-        $this->assertEqual(get_class($table), 'Ticket_1562_UserTable');
+        $this->assertEquals('Ticket_1562_UserTable', get_class($table));
         $user = new Ticket_1562_User();
-        $this->assertEqual($user->getTestAccessor(), 'Ticket_1562_Template::getTestAccessor');
-        $this->assertEqual($table->getTestAccessor(), 'Ticket_1562_Template::getTestAccessorTableProxy');
+        $this->assertEquals('Ticket_1562_Template::getTestAccessor', $user->getTestAccessor());
+        $this->assertEquals('Ticket_1562_Template::getTestAccessorTableProxy', $table->getTestAccessor());
 
-        try {
-            $user->invalidMethod();
-            $this->fail();
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Record_Exception::class);
+        $user->invalidMethod();
+    }
 
-        try {
-            $table->getTestAccessor2();
-        } catch (Exception $e) {
-            if ($e->getMessage() == 'Test') {
-                $this->pass();
-            } else {
-                $this->fail('Exception thrown should have had a message of test');
-            }
-        }
+    public function testTemplateMethodPropagatesException(): void
+    {
+        $table = Doctrine_Core::getTable('Ticket_1562_User');
+        $this->expectException(Doctrine_Exception::class);
+        $this->expectExceptionMessage('Test');
+        $table->getTestAccessor2();
     }
 }
 

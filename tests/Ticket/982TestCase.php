@@ -2,7 +2,8 @@
 /*
  * Test to ensure LocalKey Relations allow 0 for id value
  */
-class Doctrine_Ticket_982_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
 {
     protected $myModelOne;
     protected $myModelTwo;
@@ -20,7 +21,7 @@ class Doctrine_Ticket_982_TestCase extends Doctrine_UnitTestCase
         $myModelZero->id       = 0;
         $myModelZero->parentid = 0;
         $myModelZero->save();
-        $this->assertIdentical(0, $myModelZero->id);
+        $this->assertSame(0, $myModelZero->id);
 
         $this->myModelOne           = new T982_MyModel();
         $this->myModelOne->id       = 1;
@@ -33,35 +34,35 @@ class Doctrine_Ticket_982_TestCase extends Doctrine_UnitTestCase
         $this->myModelTwo->save();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $this->conn->getTable('T982_MyModel')->clear();
 
         $myModelZero = $this->conn->getTable('T982_MyModel')->find(0);
 
-        $this->assertEqual($myModelZero->id, 0);
-        $this->assertEqual($myModelZero->parentid, 0);
+        $this->assertEquals(0, $myModelZero->id);
+        $this->assertEquals(0, $myModelZero->parentid);
         $this->assertTrue($myModelZero->parent->exists());
         $this->assertTrue(ctype_digit((string) $myModelZero->parent->id));
-        $this->assertIdentical($myModelZero, $myModelZero->parent);
-        $this->assertEqual($myModelZero->parent->id, '0');
-        $this->assertEqual($myModelZero->parent->parentid, '0');
+        $this->assertSame($myModelZero, $myModelZero->parent);
+        $this->assertEquals('0', $myModelZero->parent->id);
+        $this->assertEquals('0', $myModelZero->parent->parentid);
 
         $myModelOne = $this->conn->getTable('T982_MyModel')->find(1);
 
-        $this->assertEqual($myModelOne->id, '1');
-        $this->assertEqual($myModelOne->parentid, '0');
+        $this->assertEquals('1', $myModelOne->id);
+        $this->assertEquals('0', $myModelOne->parentid);
         $this->assertTrue($myModelOne->parent->exists());
         $this->assertTrue(ctype_digit((string) $myModelOne->parent->id));
-        $this->assertEqual($myModelOne->parent->id, '0');
-        $this->assertEqual($myModelOne->parent->parentid, '0');
+        $this->assertEquals('0', $myModelOne->parent->id);
+        $this->assertEquals('0', $myModelOne->parent->parentid);
 
         $myModelTwo = $this->conn->getTable('T982_MyModel')->find(2);
 
-        $this->assertEqual($myModelTwo->id, '2');
-        $this->assertEqual($myModelTwo->parentid, '1');
-        $this->assertEqual($myModelTwo->parent->id, '1');
-        $this->assertEqual($myModelTwo->parent->parentid, '0');
+        $this->assertEquals('2', $myModelTwo->id);
+        $this->assertEquals('1', $myModelTwo->parentid);
+        $this->assertEquals('1', $myModelTwo->parent->id);
+        $this->assertEquals('0', $myModelTwo->parent->parentid);
     }
 }
 

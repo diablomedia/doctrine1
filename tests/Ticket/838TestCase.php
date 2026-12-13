@@ -1,6 +1,6 @@
 <?php
 /**
- * Doctrine_Ticket_838_TestCase
+ * Doctrine_Ticket_838TestCase
  *
  * @package     Doctrine
  * @author      Jani Hartikainen <firstname at codeutopia net>
@@ -10,7 +10,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_838_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_838TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -25,7 +26,7 @@ class Doctrine_Ticket_838_TestCase extends Doctrine_UnitTestCase
     /**
      * Test that the old root is placed correctly under the new root
      */
-    public function testMoveRoot()
+    public function testMoveRoot(): void
     {
         $node       = new NestedSetTest_SingleRootNode();
         $node->name = 'oldroot';
@@ -39,34 +40,34 @@ class Doctrine_Ticket_838_TestCase extends Doctrine_UnitTestCase
         $node->getNode()->delete();
 
         $this->assertTrue($oldRoot !== $node);
-        $this->assertEqual(0, $oldRoot['lft']);
-        $this->assertEqual(0, $oldRoot['rgt']);
-        $this->assertEqual(0, $oldRoot['level']);
+        $this->assertEquals(0, $oldRoot['lft']);
+        $this->assertEquals(0, $oldRoot['rgt']);
+        $this->assertEquals(0, $oldRoot['level']);
 
         $newRoot       = new NestedSetTest_SingleRootNode();
         $newRoot->name = 'newroot';
         $tree->createRoot($newRoot);
-        $this->assertEqual(1, $newRoot['lft']);
-        $this->assertEqual(2, $newRoot['rgt']);
-        $this->assertEqual(0, $newRoot['level']);
+        $this->assertEquals(1, $newRoot['lft']);
+        $this->assertEquals(2, $newRoot['rgt']);
+        $this->assertEquals(0, $newRoot['level']);
 
         $oldRoot->getNode()->insertAsFirstChildOf($newRoot);
 
-        $this->assertEqual(2, $oldRoot['lft']);
-        $this->assertEqual(3, $oldRoot['rgt']);
-        $this->assertEqual(1, $oldRoot['level']);
+        $this->assertEquals(2, $oldRoot['lft']);
+        $this->assertEquals(3, $oldRoot['rgt']);
+        $this->assertEquals(1, $oldRoot['level']);
 
         $newRoot->refresh();
 
-        $this->assertEqual(1, $newRoot['lft']);
-        $this->assertEqual(4, $newRoot['rgt']);
-        $this->assertEqual(0, $newRoot['level']);
+        $this->assertEquals(1, $newRoot['lft']);
+        $this->assertEquals(4, $newRoot['rgt']);
+        $this->assertEquals(0, $newRoot['level']);
 
         $children = $newRoot->getNode()->getChildren();
         $oldRoot  = $children[0];
 
-        $this->assertEqual(2, $oldRoot['lft']);
-        $this->assertEqual(3, $oldRoot['rgt']);
-        $this->assertEqual(1, $oldRoot['level']);
+        $this->assertEquals(2, $oldRoot['lft']);
+        $this->assertEquals(3, $oldRoot['rgt']);
+        $this->assertEquals(1, $oldRoot['level']);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Doctrine_Ticket_Njero_TestCase
+ * Doctrine_Ticket_NjeroTestCase
  *
  * @package     Doctrine
  * @author      Jeff Rafter <lists@jeffrafter.com>
@@ -11,7 +11,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_Njero_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_NjeroTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -28,7 +29,7 @@ class Doctrine_Ticket_Njero_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testHasOneMultiLevelRelations()
+    public function testHasOneMultiLevelRelations(): void
     {
         $policy_code              = new PolicyCodeN();
         $policy_code->code        = 1;
@@ -73,18 +74,18 @@ class Doctrine_Ticket_Njero_TestCase extends Doctrine_UnitTestCase
 
         $p = $q->execute()->getFirst();
 
-        $this->assertEqual($p->rate_id, 1);
-        $this->assertEqual($p->RateN->id, 1);
-        $this->assertEqual($p->RateN->policy_code, 1);
-        $this->assertEqual($p->RateN->coverage_code, 3); # fail
-        $this->assertEqual($p->RateN->liability_code, 1);
+        $this->assertEquals(1, $p->rate_id);
+        $this->assertEquals(1, $p->RateN->id);
+        $this->assertEquals(1, $p->RateN->policy_code);
+        $this->assertEquals(3, $p->RateN->coverage_code); # fail
+        $this->assertEquals(1, $p->RateN->liability_code);
 
         $c  = $p->RateN->coverage_code;
         $c2 = $p->RateN->CoverageCodeN->code;
         $c3 = $p->RateN->coverage_code;
 
-        $this->assertEqual($c, $c2); # fail
-      $this->assertEqual($c, $c3); # in my app this fails as well, but I can't reproduce this
+        $this->assertEquals($c, $c2); # fail
+      $this->assertEquals($c, $c3); # in my app this fails as well, but I can't reproduce this
       #echo "Values " . serialize(array($c, $c2, $c3));
     }
 }

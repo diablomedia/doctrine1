@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+use Eris\Generators;
+use Eris\TestTrait;
+use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../models/SerializeTest.php';
+
+final class RecordTest extends TestCase
+{
+    use TestTrait;
+
+    private Doctrine_Table $table;
+
+    protected function setUp(): void
+    {
+        $connection = Doctrine_Manager::connection('sqlite::memory:');
+        $this->table = $connection->getTable(SerializeTest::class);
+        $this->table->setColumn('payload', 'json');
+        $this->table->export();
+    }
+
+    protected function tearDown(): void
+    {
+        Doctrine_Manager::getInstance()->closeConnection($this->table->getConnection());
+    }
+
+    public function testJsonObjectsAndListsSurvivePersistenceAndRecordSerialization(): void
+    {
+        $this->forAll(
+            Generators::string(),
+            Generators::seq(Generators::elements(null, false, true, 0, '0', 'é', '東京'))
+        )->then(function (string $label, array $items): void {
+            $payload = ['label' => $label, 'items' => $items];
+            $record = $this->table->create(['payload' => $payload, 'gziptest' => $label]);
+            $record->save();
+            $this->table->clear();
+
+            $loaded = $this->table->find($record->id);
+            $restored = unserialize(serialize($loaded));
+            foreach ([$record, $loaded, $restored] as $version) {
+                self::assertInstanceOf(stdClass::class, $version->payload);
+                self::assertSame($payload, (array) $version->payload);
+                self::assertSame($label, $version->gziptest);
+            }
+        });
+    }
+
+    public function testInvalidUtf8InJsonLeavesThePreviousValueIntact(): void
+    {
+        $this->forAll(Generators::string(), Generators::choose(128, 191))
+            ->then(function (string $label, int $continuationByte): void {
+                $record = $this->table->create(['payload' => [$label]]);
+                try {
+                    $record->payload = [$label . chr($continuationByte)];
+                    self::fail('Expected the JSON column to reject an unpaired UTF-8 continuation byte.');
+                } catch (Doctrine_Record_Exception) {
+                    self::assertSame([$label], $record->payload);
+                }
+            });
+    }
+
+    public function testSaveAndReloadPreservesTypedValues(): void
+    {
+        $this->forAll(
+            Generators::bool(),
+            Generators::choose(0, 100000),
+            Generators::string(),
+            Generators::seq(Generators::elements(null, false, true, 0, '0', '', 'é', '東京'))
+        )->then(function (bool $flag, int $number, string $text, array $values): void {
+            $fields = [
+                'booltest' => $flag,
+                'integertest' => $number,
+                'stringtest' => $text,
+                'arraytest' => ['items' => $values, 'label' => $text],
+                'gziptest' => implode("\0", $values),
+            ];
+            $record = $this->table->create($fields);
+            $record->save();
+            $this->table->clear();
+
+            $loaded = $this->table->find($record->id);
+            self::assertInstanceOf(SerializeTest::class, $loaded);
+            foreach ($fields as $name => $value) {
+                self::assertSame($value, $loaded->get($name), $name);
+            }
+        });
+    }
+
+    public function testEquivalentAssignmentsStayCleanAndChangesAreTrackedAcrossSave(): void
+    {
+        $this->forAll(Generators::nat(), Generators::pos(), Generators::bool())
+            ->then(function (int $initial, int $increase, bool $flag): void {
+                $record = $this->table->create(['integertest' => $initial, 'booltest' => $flag]);
+                $record->save();
+                $record->integertest = (string) $initial;
+                $record->booltest = (int) $flag;
+                self::assertFalse($record->isModified());
+
+                $updated = $initial + $increase;
+                $record->integertest = $updated;
+                self::assertSame(['integertest' => $initial], $record->getModified(true));
+                self::assertSame(['integertest' => $updated], $record->getModified());
+
+                $record->save();
+                self::assertFalse($record->isModified());
+                self::assertSame(['integertest' => $initial], $record->getLastModified(true));
+                self::assertSame(['integertest' => $updated], $record->getLastModified());
+                $this->table->clear();
+                self::assertSame($updated, $this->table->find($record->id)->integertest);
+            });
+    }
+}

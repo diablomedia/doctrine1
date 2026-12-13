@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1338_TestCase
+ * Doctrine_Ticket_1338TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,16 +30,17 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1338_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1338TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Query::create()
             ->from('User u');
         $users = $q->execute();
 
         $array = $users->toKeyValueArray('id', 'name');
-        $this->assertEqual($array, array(
+        $this->assertEquals(array(
           4  => 'zYne',
           5  => 'Arnold Schwarzenegger',
           6  => 'Michael Caine',
@@ -48,6 +49,6 @@ class Doctrine_Ticket_1338_TestCase extends Doctrine_UnitTestCase
           9  => 'Kurt Russell',
           10 => 'Jean Reno',
           11 => 'Edward Furlong',
-        ));
+        ), $array);
     }
 }

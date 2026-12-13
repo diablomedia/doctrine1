@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_CustomResultSetOrder_TestCase
+ * Doctrine_CustomResultSetOrderTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('unsorted')]
+class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
 {
 
     /**
@@ -101,7 +102,7 @@ class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
      *  1    | 0      | First    | 2        | 1
      *  3    | 2      | Third    | NULL
      */
-    public function testQueryWithOrdering2()
+    public function testQueryWithOrdering2(): void
     {
         $q = new Doctrine_Query($this->connection);
 
@@ -111,7 +112,7 @@ class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
                 ->orderBy('c.position ASC, b.position ASC')
                 ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(3, count($categories), 'Some categories were doubled!');
+        $this->assertEquals(3, count($categories), 'Some categories were doubled!');
 
         // Check each category
         foreach ($categories as $category) {
@@ -119,16 +120,16 @@ class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
                 case 'First':
                     // The first category should have 3 boards, right?
                     // It has only 1! The other two slipped to the 2nd category!
-                    $this->assertEqual(3, count($category['Boards']));
+                    $this->assertCount(3, $category['Boards']);
                 break;
                 case 'Second':
                     // The second category should have 1 board, but it got 3 now
-                    $this->assertEqual(1, count($category['Boards']));;
+                    $this->assertCount(1, $category['Boards']);;
                 break;
                 case 'Third':
                     // The third has no boards as expected.
                     //print $category->Boards[0]->position;
-                    $this->assertEqual(0, count($category['Boards']));
+                    $this->assertCount(0, $category['Boards']);
                 break;
             }
         }
@@ -146,7 +147,7 @@ class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
      *  1    | 0      | First    | 2        | 1
      *  3    | 2      | Third    | NULL
      */
-    public function testQueryWithOrdering()
+    public function testQueryWithOrdering(): void
     {
         $q          = new Doctrine_Query($this->connection);
         $categories = $q->select('c.*, b.*')
@@ -155,7 +156,7 @@ class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
                 ->orderBy('c.position ASC, b.position ASC')
                 ->execute();
 
-        $this->assertEqual(3, $categories->count(), 'Some categories were doubled!');
+        $this->assertEquals(3, $categories->count(), 'Some categories were doubled!');
 
         // Check each category
         foreach ($categories as $category) {
@@ -163,17 +164,17 @@ class Doctrine_CustomResultSetOrder_TestCase extends Doctrine_UnitTestCase
                 case 'First':
                     // The first category should have 3 boards
 
-                    $this->assertEqual(3, $category->Boards->count());
+                    $this->assertEquals(3, $category->Boards->count());
                 break;
                 case 'Second':
                     // The second category should have 1 board
 
-                    $this->assertEqual(1, $category->Boards->count());
+                    $this->assertEquals(1, $category->Boards->count());
                 break;
                 case 'Third':
                     // The third has no boards as expected.
                     //print $category->Boards[0]->position;
-                    $this->assertEqual(0, $category->Boards->count());
+                    $this->assertEquals(0, $category->Boards->count());
                 break;
             }
         }

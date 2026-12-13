@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2292_TestCase
+ * Doctrine_Ticket_2292TestCase
  *
  * @package     Doctrine
  * @author      Miloslav Kmeť <miloslav.kmet@gmail.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2292_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2292TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -44,11 +45,11 @@ class Doctrine_Ticket_2292_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testOwningSideRelationToArray()
+    public function testOwningSideRelationToArray(): void
     {
         $article = new mkArticle();
 
-        $this->assertEqual($article->content->toArray(false), array('id' => null, 'body' => null));
+        $this->assertEquals(array('id' => null, 'body' => null), $article->content->toArray(false));
     }
 }
 

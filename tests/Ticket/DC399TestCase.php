@@ -28,7 +28,8 @@
  * @since       1.2
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC399_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC399TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -45,7 +46,7 @@ class Doctrine_Ticket_DC399_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testUnlinkCausesDeleteAfterSave()
+    public function testUnlinkCausesDeleteAfterSave(): void
     {
         $user = Doctrine_Core::getTable('User')->findOneByName('sacho');
         $user->refreshRelated('Phonenumber');
@@ -59,6 +60,6 @@ class Doctrine_Ticket_DC399_TestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $phone = Doctrine::getTable('Phonenumber')->find($phone_id);
-        $this->assertEqual($phone_id, $phone->id);
+        $this->assertEquals($phone_id, $phone->id);
     }
 }

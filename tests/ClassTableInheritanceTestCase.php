@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_ClassTableInheritance_TestCase
+ * Doctrine_ClassTableInheritanceTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,40 +30,38 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('inheritance')]
+class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
+        $this->conn->export->exportClasses(['CTITest', 'CTITestOneToManyRelated', 'NoIdTestParent', 'NoIdTestChild']);
     }
     public function prepareData()
     {
     }
 
-    public function testClassTableInheritanceIsTheDefaultInheritanceType()
+    public function testClassTableInheritanceIsTheDefaultInheritanceType(): void
     {
         $class = new CTITest();
 
         $table = $class->getTable();
 
-        $this->assertEqual($table->getOption('joinedParents'), array('CTITestParent2', 'CTITestParent3'));
+        $this->assertEquals(array('CTITestParent2', 'CTITestParent3'), $table->getOption('joinedParents'));
     }
 
-    public function testExportGeneratesAllInheritedTables()
+    public function testExportGeneratesAllInheritedTables(): void
     {
         $sql = $this->conn->export->exportClassesSql(array('CTITest', 'CTITestOneToManyRelated', 'NoIdTestParent', 'NoIdTestChild'));
 
-        $this->assertEqual($sql[0], 'CREATE TABLE no_id_test_parent (myid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)');
-        $this->assertEqual($sql[1], 'CREATE TABLE no_id_test_child (myid INTEGER, child_column TEXT, PRIMARY KEY(myid))');
-        $this->assertEqual($sql[2], 'CREATE TABLE c_t_i_test_parent4 (id INTEGER, age INTEGER, PRIMARY KEY(id))');
-        $this->assertEqual($sql[3], 'CREATE TABLE c_t_i_test_parent3 (id INTEGER, added INTEGER, PRIMARY KEY(id))');
-        $this->assertEqual($sql[4], 'CREATE TABLE c_t_i_test_parent2 (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(200), verified INTEGER)');
-
-        foreach ($sql as $query) {
-            $this->conn->exec($query);
-        }
+        $this->assertEquals('CREATE TABLE no_id_test_parent (myid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)', $sql[0]);
+        $this->assertEquals('CREATE TABLE no_id_test_child (myid INTEGER, child_column TEXT, PRIMARY KEY(myid))', $sql[1]);
+        $this->assertEquals('CREATE TABLE c_t_i_test_parent4 (id INTEGER, age INTEGER, PRIMARY KEY(id))', $sql[2]);
+        $this->assertEquals('CREATE TABLE c_t_i_test_parent3 (id INTEGER, added INTEGER, PRIMARY KEY(id))', $sql[3]);
+        $this->assertEquals('CREATE TABLE c_t_i_test_parent2 (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(200), verified INTEGER)', $sql[4]);
     }
 
-    public function testInheritedPropertiesGetOwnerFlags()
+    public function testInheritedPropertiesGetOwnerFlags(): void
     {
         $class = new CTITest();
 
@@ -71,12 +69,12 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
 
         $columns = $table->getColumns();
 
-        $this->assertEqual($columns['verified']['owner'], 'CTITestParent2');
-        $this->assertEqual($columns['name']['owner'], 'CTITestParent2');
-        $this->assertEqual($columns['added']['owner'], 'CTITestParent3');
+        $this->assertEquals('CTITestParent2', $columns['verified']['owner']);
+        $this->assertEquals('CTITestParent2', $columns['name']['owner']);
+        $this->assertEquals('CTITestParent3', $columns['added']['owner']);
     }
 
-    public function testNewlyCreatedRecordsHaveInheritedPropertiesInitialized()
+    public function testNewlyCreatedRecordsHaveInheritedPropertiesInitialized(): void
     {
         $profiler = new Doctrine_Connection_Profiler();
 
@@ -84,11 +82,11 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
 
         $record = new CTITest();
 
-        $this->assertEqual($record->toArray(), array('id'      => null,
+        $this->assertEquals(array('id'      => null,
                                                     'age'      => null,
                                                     'name'     => null,
                                                     'verified' => null,
-                                                    'added'    => null));
+                                                    'added'    => null), $record->toArray());
 
         $record->age      = 13;
         $record->name     = 'Jack Daniels';
@@ -98,47 +96,60 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
 
         // pop the commit event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'INSERT INTO c_t_i_test_parent4 (age, id) VALUES (?, ?)');
+        $this->assertEquals('INSERT INTO c_t_i_test_parent4 (age, id) VALUES (?, ?)', $profiler->pop()->getQuery());
         // pop the prepare event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'INSERT INTO c_t_i_test_parent3 (added, id) VALUES (?, ?)');
+        $this->assertEquals('INSERT INTO c_t_i_test_parent3 (added, id) VALUES (?, ?)', $profiler->pop()->getQuery());
         // pop the prepare event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'INSERT INTO c_t_i_test_parent2 (name, verified) VALUES (?, ?)');
+        $this->assertEquals('INSERT INTO c_t_i_test_parent2 (name, verified) VALUES (?, ?)', $profiler->pop()->getQuery());
         $this->conn->addListener(new Doctrine_EventListener());
     }
 
-    public function testParentalJoinsAreAddedAutomaticallyWithDql()
+    private function insertRecord(): void
     {
+        $record = new CTITest();
+        $record->age = 13;
+        $record->name = 'Jack Daniels';
+        $record->verified = true;
+        $record->added = time();
+        $record->save();
+        $this->conn->clear();
+    }
+
+    public function testParentalJoinsAreAddedAutomaticallyWithDql(): void
+    {
+        $this->insertRecord();
         $q = new Doctrine_Query();
         $q->from('CTITest c')->where('c.id = 1');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c.id = 1)');
+        $this->assertEquals('SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c.id = 1)', $q->getSqlQuery());
 
         $record = $q->fetchOne();
 
-        $this->assertEqual($record->id, 1);
-        $this->assertEqual($record->name, 'Jack Daniels');
-        $this->assertEqual($record->verified, true);
+        $this->assertEquals(1, $record->id);
+        $this->assertEquals('Jack Daniels', $record->name);
+        $this->assertEquals(true, $record->verified);
         $this->assertTrue(isset($record->added));
-        $this->assertEqual($record->age, 13);
+        $this->assertEquals(13, $record->age);
     }
 
-    public function testReferenfingParentColumnsUsesProperAliases()
+    public function testReferenfingParentColumnsUsesProperAliases(): void
     {
         $q = new Doctrine_Query();
         $q->from('CTITest c')->where("c.name = 'Jack'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')");
+        $this->assertEquals("SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')", $q->getSqlQuery());
 
         $q = new Doctrine_Query();
         $q->from('CTITest c')->where("name = 'Jack'");
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')");
+        $this->assertEquals("SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')", $q->getSqlQuery());
     }
 
-    public function testFetchingCtiRecordsSupportsLimitSubqueryAlgorithm()
+    public function testFetchingCtiRecordsSupportsLimitSubqueryAlgorithm(): void
     {
+        $this->insertRecord();
         $record         = new CTITestOneToManyRelated;
         $record->name   = 'Someone';
         $record->cti_id = 1;
@@ -151,20 +162,21 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
 
         $record = $q->fetchOne();
 
-        $this->assertEqual($record->name, 'Someone');
-        $this->assertEqual($record->cti_id, 1);
+        $this->assertEquals('Someone', $record->name);
+        $this->assertEquals(1, $record->cti_id);
 
         $cti = $record->CTITest[0];
 
-        $this->assertEqual($cti->id, 1);
-        $this->assertEqual($cti->name, 'Jack Daniels');
-        $this->assertEqual($cti->verified, true);
+        $this->assertEquals(1, $cti->id);
+        $this->assertEquals('Jack Daniels', $cti->name);
+        $this->assertEquals(true, $cti->verified);
         $this->assertTrue(isset($cti->added));
-        $this->assertEqual($cti->age, 13);
+        $this->assertEquals(13, $cti->age);
     }
 
-    public function testUpdatingCtiRecordsUpdatesAllParentTables()
+    public function testUpdatingCtiRecordsUpdatesAllParentTables(): void
     {
+        $this->insertRecord();
         $this->conn->clear();
 
         $profiler = new Doctrine_Connection_Profiler();
@@ -181,45 +193,49 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
 
         // pop the commit event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'UPDATE c_t_i_test_parent4 SET age = ? WHERE id = ?');
+        $this->assertEquals('UPDATE c_t_i_test_parent4 SET age = ? WHERE id = ?', $profiler->pop()->getQuery());
         // pop the prepare event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'UPDATE c_t_i_test_parent3 SET added = ? WHERE id = ?');
+        $this->assertEquals('UPDATE c_t_i_test_parent3 SET added = ? WHERE id = ?', $profiler->pop()->getQuery());
         // pop the prepare event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'UPDATE c_t_i_test_parent2 SET name = ?, verified = ? WHERE id = ?');
+        $this->assertEquals('UPDATE c_t_i_test_parent2 SET name = ?, verified = ? WHERE id = ?', $profiler->pop()->getQuery());
         $this->conn->addListener(new Doctrine_EventListener());
     }
 
-    public function testUpdateOperationIsPersistent()
+    public function testUpdateOperationIsPersistent(): void
     {
+        $this->insertRecord();
+        $record = $this->conn->getTable('CTITest')->find(1);
+        $record->age = 11;
+        $record->name = 'Jack';
+        $record->verified = false;
+        $record->added = 0;
+        $record->save();
         $this->conn->clear();
 
         $record = $this->conn->getTable('CTITest')->find(1);
 
-        $this->assertEqual($record->id, 1);
-        $this->assertEqual($record->name, 'Jack');
-        $this->assertEqual($record->verified, false);
-        $this->assertEqual($record->added, 0);
-        $this->assertEqual($record->age, 11);
+        $this->assertEquals(1, $record->id);
+        $this->assertEquals('Jack', $record->name);
+        $this->assertEquals(false, $record->verified);
+        $this->assertEquals(0, $record->added);
+        $this->assertEquals(11, $record->age);
     }
 
-    public function testValidationSkipsOwnerOption()
+    public function testValidationSkipsOwnerOption(): void
     {
+        $this->insertRecord();
         $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $record = $this->conn->getTable('CTITest')->find(1);
-        try {
-            $record->name = 'winston';
-            $this->assertTrue($record->isValid());
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $record->name = 'winston';
+        $this->assertTrue($record->isValid());
         $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
-    public function testDeleteIssuesQueriesOnAllJoinedTables()
+    public function testDeleteIssuesQueriesOnAllJoinedTables(): void
     {
+        $this->insertRecord();
         $this->conn->clear();
 
         $profiler = new Doctrine_Connection_Profiler();
@@ -233,15 +249,15 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
 
         // pop the prepare event
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'DELETE FROM c_t_i_test_parent2 WHERE id = ?');
+        $this->assertEquals('DELETE FROM c_t_i_test_parent2 WHERE id = ?', $profiler->pop()->getQuery());
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'DELETE FROM c_t_i_test_parent3 WHERE id = ?');
+        $this->assertEquals('DELETE FROM c_t_i_test_parent3 WHERE id = ?', $profiler->pop()->getQuery());
         $profiler->pop();
-        $this->assertEqual($profiler->pop()->getQuery(), 'DELETE FROM c_t_i_test_parent4 WHERE id = ?');
+        $this->assertEquals('DELETE FROM c_t_i_test_parent4 WHERE id = ?', $profiler->pop()->getQuery());
         $this->conn->addListener(new Doctrine_EventListener());
     }
 
-    public function testNoIdCti()
+    public function testNoIdCti(): void
     {
         $NoIdTestChild               = new NoIdTestChild();
         $NoIdTestChild->name         = 'test';
@@ -249,9 +265,9 @@ class Doctrine_ClassTableInheritance_TestCase extends Doctrine_UnitTestCase
         $NoIdTestChild->save();
 
         $NoIdTestChild = Doctrine_Core::getTable('NoIdTestChild')->find(1);
-        $this->assertEqual($NoIdTestChild->myid, 1);
-        $this->assertEqual($NoIdTestChild->name, 'test');
-        $this->assertEqual($NoIdTestChild->child_column, 'test');
+        $this->assertEquals(1, $NoIdTestChild->myid);
+        $this->assertEquals('test', $NoIdTestChild->name);
+        $this->assertEquals('test', $NoIdTestChild->child_column);
     }
 }
 abstract class CTIAbstractBase extends Doctrine_Record

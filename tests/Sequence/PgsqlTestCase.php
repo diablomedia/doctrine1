@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Sequence_Pgsql_TestCase
+ * Doctrine_Sequence_PgsqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,25 +30,29 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Sequence_Pgsql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('sequence')]
+class Doctrine_Sequence_PgsqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testCurrIdExecutesSql()
+    protected const MOCK_DRIVER = 'Pgsql';
+    protected const MODULE = 'sequence';
+
+    public function testCurrIdExecutesSql(): void
     {
         $this->sequence->currId('user');
         $q = 'SELECT last_value FROM user_seq';
 
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
-    public function testNextIdExecutesSql()
+    public function testNextIdExecutesSql(): void
     {
         $id = $this->sequence->nextId('user');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT NEXTVAL('user_seq')");
+        $this->assertEquals("SELECT NEXTVAL('user_seq')", $this->adapter->pop());
     }
-    public function testLastInsertIdExecutesSql()
+    public function testLastInsertIdExecutesSql(): void
     {
         $this->sequence->lastInsertId('user');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT CURRVAL('user_seq')");
+        $this->assertEquals("SELECT CURRVAL('user_seq')", $this->adapter->pop());
     }
 }

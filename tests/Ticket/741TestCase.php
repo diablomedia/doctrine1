@@ -1,7 +1,8 @@
 <?php
 
 
-class Doctrine_Ticket_741_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_741TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -13,7 +14,7 @@ class Doctrine_Ticket_741_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $moo         = new Parent741();
         $moo->amount = 1000;
@@ -22,7 +23,7 @@ class Doctrine_Ticket_741_TestCase extends Doctrine_UnitTestCase
         $moo->Cows[] = $cow;
         $cow->Moo    = $moo;
         $moo->save();
-        $this->assertEqual($moo->amount, 0);
+        $this->assertEquals(0, $moo->amount);
     }
 }
 

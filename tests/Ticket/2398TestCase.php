@@ -30,13 +30,14 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2398_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2398TestCase extends Doctrine_UnitTestCase
 {
     // Since this file is the subject of the test, we need to add some utf-8 chars to mess up
     // the non-binary-safe count.
     private $randomUtf8 = 'øåæØÅÆØÅæøåøæØÅæøåØÆØåøÆØÅøæøåøæøåÅØÆØ';
 
-    public function testIsValidLength()
+    public function testIsValidLength(): void
     {
         $binaryValue = fread(fopen(__FILE__, 'r'), filesize(__FILE__));
 

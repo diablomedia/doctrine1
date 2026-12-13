@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Connection_TestCase
+ * Doctrine_ConnectionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,39 +30,66 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Connection_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 {
-    public function testUnknownModule()
+    protected function setUp(): void
     {
-        try {
-            $this->connection->unknown;
-            $this->fail();
-        } catch (Doctrine_Connection_Exception $e) {
-            $this->pass();
-        }
-    }
-
-    public function testGetModule()
-    {
-        $this->assertTrue($this->connection->unitOfWork instanceof Doctrine_Connection_UnitOfWork);
-        //$this->assertTrue($this->connection->dataDict instanceof Doctrine_DataDict);
-        $this->assertTrue($this->connection->expression instanceof Doctrine_Expression_Driver);
-        $this->assertTrue($this->connection->transaction instanceof Doctrine_Transaction);
-        $this->assertTrue($this->connection->export instanceof Doctrine_Export);
-    }
-
-    public function testFetchAll()
-    {
+        parent::setUp();
         $this->conn->exec('DROP TABLE entity');
         $this->conn->exec('CREATE TABLE entity (id INT, name TEXT)');
 
         $this->conn->exec("INSERT INTO entity (id, name) VALUES (1, 'zYne')");
         $this->conn->exec("INSERT INTO entity (id, name) VALUES (2, 'John')");
 
+    }
+
+    public function testPortableStatementsConvertEmptyParametersToNull(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EMPTY_TO_NULL);
+        $row = $this->conn->fetchRow('SELECT ? AS empty_value, ? AS zero_value', ['', '0']);
+        $this->assertSame(['empty_value' => null, 'zero_value' => '0'], $row);
+    }
+
+    public function testFailedStatementIsWrappedByDriver(): void
+    {
+        $listener = $this->createMock(Doctrine_EventListener::class);
+        $listener->expects($this->once())->method('preError')->with(
+            $this->callback(static fn (Doctrine_Event $event) => $event->getCode() === Doctrine_Event::CONN_ERROR)
+        );
+        $this->conn->addListener($listener);
+
+        $this->expectException(Doctrine_Connection_Sqlite_Exception::class);
+        $this->conn->exec('DROP TABLE missing_table');
+    }
+
+    public function testQueryFailureIsWrappedByDriver(): void
+    {
+        $this->expectException(Doctrine_Connection_Sqlite_Exception::class);
+        $this->conn->execute('SELECT * FROM missing_table');
+    }
+
+    public function testUnknownModule(): void
+    {
+        $this->expectException(Doctrine_Connection_Exception::class);
+        $this->connection->unknown;
+    }
+
+    public function testGetModule(): void
+    {
+        $this->assertInstanceOf(Doctrine_Connection_UnitOfWork::class, $this->connection->unitOfWork);
+        //$this->assertTrue($this->connection->dataDict instanceof Doctrine_DataDict);
+        $this->assertInstanceOf(Doctrine_Expression_Driver::class, $this->connection->expression);
+        $this->assertInstanceOf(Doctrine_Transaction::class, $this->connection->transaction);
+        $this->assertInstanceOf(Doctrine_Export::class, $this->connection->export);
+    }
+
+    public function testFetchAll(): void
+    {
         $a = $this->conn->fetchAll('SELECT * FROM entity');
 
 
-        $this->assertEqual($a, array(
+        $this->assertEquals(array(
                             0 => array(
                               'id'   => '1',
                               'name' => 'zYne',
@@ -71,95 +98,94 @@ class Doctrine_Connection_TestCase extends Doctrine_UnitTestCase
                               'id'   => '2',
                               'name' => 'John',
                             ),
-                          ));
+                          ), $a);
     }
 
-    public function testFetchOne()
+    public function testFetchOne(): void
     {
         $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity');
 
-        $this->assertEqual($c, 2);
+        $this->assertEquals(2, $c);
 
         $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity WHERE id = ?', array(1));
 
-        $this->assertEqual($c, 1);
+        $this->assertEquals(1, $c);
     }
 
 
-    public function testFetchColumn()
+    public function testFetchColumn(): void
     {
         $a = $this->conn->fetchColumn('SELECT * FROM entity');
 
-        $this->assertEqual($a, array(
+        $this->assertEquals(array(
                               0 => '1',
                               1 => '2',
-                            ));
+                            ), $a);
 
         $a = $this->conn->fetchColumn('SELECT * FROM entity WHERE id = ?', array(1));
 
-        $this->assertEqual($a, array(
+        $this->assertEquals(array(
                               0 => '1',
-                            ));
+                            ), $a);
     }
 
-    public function testFetchArray()
+    public function testFetchArray(): void
     {
         $a = $this->conn->fetchArray('SELECT * FROM entity');
 
-        $this->assertEqual($a, array(
+        $this->assertEquals(array(
                               0 => '1',
                               1 => 'zYne',
-                            ));
+                            ), $a);
 
         $a = $this->conn->fetchArray('SELECT * FROM entity WHERE id = ?', array(1));
 
-        $this->assertEqual($a, array(
+        $this->assertEquals(array(
                               0 => '1',
                               1 => 'zYne',
-                            ));
+                            ), $a);
     }
 
-    public function testFetchRow()
+    public function testFetchRow(): void
     {
         $c = $this->conn->fetchRow('SELECT * FROM entity');
 
-        $this->assertEqual($c, array(
+        $this->assertEquals(array(
                               'id'   => '1',
                               'name' => 'zYne',
-                            ));
+                            ), $c);
 
         $c = $this->conn->fetchRow('SELECT * FROM entity WHERE id = ?', array(1));
 
-        $this->assertEqual($c, array(
+        $this->assertEquals(array(
                               'id'   => '1',
                               'name' => 'zYne',
-                            ));
+                            ), $c);
     }
 
-    public function testFetchPairs()
+    public function testFetchPairs(): void
     {
+        $rows = $this->conn->fetchAll('SELECT id, name FROM entity ORDER BY id');
+        $this->assertSame([1 => 'zYne', 2 => 'John'], array_column($rows, 'name', 'id'));
         $this->conn->exec('DROP TABLE entity');
     }
 
-    public function testGetManager()
+    public function testGetManager(): void
     {
         $this->assertTrue($this->connection->getManager() === $this->manager);
     }
 
-    public function testDeleteOnTransientRecordIsIgnored()
+    public function testDeleteOnTransientRecordIsIgnored(): void
     {
         $user = $this->connection->create('User');
-        try {
-            $this->connection->unitOfWork->delete($user);
-        } catch (Doctrine_Connection_Exception $e) {
-            $this->fail();
-        }
+        $this->connection->unitOfWork->delete($user);
+        $this->assertFalse($user->exists());
     }
 
-    public function testGetTable()
+    public function testGetTable(): void
     {
         $table = $this->connection->getTable('Group');
-        $this->assertTrue($table instanceof Doctrine_Table);
+        $this->assertInstanceOf(Doctrine_Table::class, $table);
         try {
             $table = $this->connection->getTable('Unknown');
             $f     = false;
@@ -169,82 +195,77 @@ class Doctrine_Connection_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue($f);
 
         $table = $this->connection->getTable('User');
-        $this->assertTrue($table instanceof UserTable);
+        $this->assertInstanceOf(UserTable::class, $table);
     }
 
-    public function testCreate()
+    public function testCreate(): void
     {
         $email = $this->connection->create('Email');
-        $this->assertTrue($email instanceof Email);
+        $this->assertInstanceOf(Email::class, $email);
     }
 
-    public function testGetDbh()
+    public function testGetDbh(): void
     {
-        $this->assertTrue($this->connection->getDbh() instanceof PDO);
+        $this->assertInstanceOf(PDO::class, $this->connection->getDbh());
     }
 
-    public function testCount()
+    public function testCount(): void
     {
         $this->assertTrue(is_int(count($this->connection)));
     }
 
-    public function testGetIterator()
+    public function testGetIterator(): void
     {
-        $this->assertTrue($this->connection->getIterator() instanceof ArrayIterator);
+        $this->assertInstanceOf(ArrayIterator::class, $this->connection->getIterator());
     }
 
-    public function testGetState()
+    public function testGetState(): void
     {
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_SLEEP);
-        $this->assertEqual(Doctrine_Lib::getConnectionStateAsString($this->connection->transaction->getState()), 'open');
+        $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->connection->transaction->getState());
+        $this->assertEquals('open', Doctrine_Lib::getConnectionStateAsString($this->connection->transaction->getState()));
     }
 
-    public function testGetTables()
+    public function testGetTables(): void
     {
         $this->assertTrue(is_array($this->connection->getTables()));
     }
 
-    public function testRollback()
+    public function testRollback(): void
     {
         $this->connection->beginTransaction();
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 1);
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_ACTIVE);
+        $this->assertEquals(1, $this->connection->transaction->getTransactionLevel());
+        $this->assertEquals(Doctrine_Transaction::STATE_ACTIVE, $this->connection->transaction->getState());
         $this->connection->rollback();
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_SLEEP);
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 0);
+        $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->connection->transaction->getState());
+        $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
     }
 
-    public function testNestedTransactions()
+    public function testNestedTransactions(): void
     {
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 0);
+        $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
         $this->connection->beginTransaction();
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 1);
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_ACTIVE);
+        $this->assertEquals(1, $this->connection->transaction->getTransactionLevel());
+        $this->assertEquals(Doctrine_Transaction::STATE_ACTIVE, $this->connection->transaction->getState());
         $this->connection->beginTransaction();
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_BUSY);
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 2);
+        $this->assertEquals(Doctrine_Transaction::STATE_BUSY, $this->connection->transaction->getState());
+        $this->assertEquals(2, $this->connection->transaction->getTransactionLevel());
         $this->connection->commit();
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_ACTIVE);
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 1);
+        $this->assertEquals(Doctrine_Transaction::STATE_ACTIVE, $this->connection->transaction->getState());
+        $this->assertEquals(1, $this->connection->transaction->getTransactionLevel());
         $this->connection->commit();
-        $this->assertEqual($this->connection->transaction->getState(), Doctrine_Transaction::STATE_SLEEP);
-        $this->assertEqual($this->connection->transaction->getTransactionLevel(), 0);
+        $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->connection->transaction->getState());
+        $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
     }
 
-    public function testSqliteDsn()
+    public function testSqliteDsn(): void
     {
         $conn = Doctrine_Manager::connection('sqlite:foo.sq3');
 
-        try {
-            $conn->connect();
+        $conn->connect();
 
-            $expectedPdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
-            $this->assertTrue($conn->getDbh() instanceof $expectedPdoClass);
-            $conn->close();
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $expectedPdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
+        $this->assertTrue($conn->getDbh() instanceof $expectedPdoClass);
+        $conn->close();
         unlink('foo.sq3');
     }
 }

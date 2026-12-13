@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_I18n_TestCase
+ * Doctrine_I18nTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_I18n_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -38,63 +41,11 @@ class Doctrine_I18n_TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
-        $this->tables = array();
-
+        $this->tables = ['I18nTest'];
         parent::prepareTables();
     }
 
-    public function testTranslationTableGetsExported()
-    {
-        $this->conn->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
-
-        $this->assertTrue(Doctrine_Core::EXPORT_ALL & Doctrine_Core::EXPORT_TABLES);
-        $this->assertTrue(Doctrine_Core::EXPORT_ALL & Doctrine_Core::EXPORT_CONSTRAINTS);
-        $this->assertTrue(Doctrine_Core::EXPORT_ALL & Doctrine_Core::EXPORT_PLUGINS);
-
-        $sql = $this->conn->export->exportClassesSql(array('I18nTest'));
-
-        foreach ($sql as $query) {
-            $this->conn->exec($query);
-        }
-    }
-
-    public function testTranslatedColumnsAreRemovedFromMainComponent()
-    {
-        $i = new I18nTest();
-
-        $columns = $i->getTable()->getColumns();
-
-        $this->assertFalse(isset($columns['title']));
-        $this->assertFalse(isset($columns['name']));
-    }
-
-    public function testTranslationTableIsInitializedProperly()
-    {
-        $i     = new I18nTest();
-        $i->id = 1;
-
-        $i->Translation['EN']->name  = 'some name';
-        $i->Translation['EN']->title = 'some title';
-        $this->assertEqual($i->Translation->getTable()->getComponentName(), 'I18nTestTranslation');
-
-
-        $i->Translation['FI']->name  = 'joku nimi';
-        $i->Translation['FI']->title = 'joku otsikko';
-        $i->Translation['FI']->lang  = 'FI';
-
-        $i->save();
-
-        $this->conn->clear();
-
-        $t = Doctrine_Query::create()->from('I18nTestTranslation')->fetchOne();
-
-        $this->assertEqual($t->name, 'some name');
-        $this->assertEqual($t->title, 'some title');
-        $this->assertEqual($t->lang, 'EN');
-    }
-
-
-    public function testUpdatingI18nItems()
+    private function updateTranslation(): void
     {
         $i = Doctrine_Query::create()->query('FROM I18nTest')->getFirst();
 
@@ -104,38 +55,96 @@ class Doctrine_I18n_TestCase extends Doctrine_UnitTestCase
         $i->Translation->save();
 
         $this->conn->clear();
+    }
+
+    public function testTranslationTableGetsExported(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
+
+        $this->assertNotSame(0, Doctrine_Core::EXPORT_ALL & Doctrine_Core::EXPORT_TABLES);
+        $this->assertNotSame(0, Doctrine_Core::EXPORT_ALL & Doctrine_Core::EXPORT_CONSTRAINTS);
+        $this->assertNotSame(0, Doctrine_Core::EXPORT_ALL & Doctrine_Core::EXPORT_PLUGINS);
+
+        $this->assertContains('i18n_test_translation', $this->conn->import->listTables());
+    }
+
+    private function insertTranslations(): void
+    {
+        $i = new I18nTest();
+        $i->id = 1;
+        $i->Translation['EN']->name  = 'some name';
+        $i->Translation['EN']->title = 'some title';
+
+
+
+        $i->Translation['FI']->name  = 'joku nimi';
+        $i->Translation['FI']->title = 'joku otsikko';
+        $i->Translation['FI']->lang  = 'FI';
+
+        $i->save();
+
+        $this->conn->clear();
+    }
+
+    public function testTranslatedColumnsAreRemovedFromMainComponent(): void
+    {
+        $columns = (new I18nTest())->getTable()->getColumns();
+        $this->assertArrayNotHasKey('title', $columns);
+        $this->assertArrayNotHasKey('name', $columns);
+    }
+
+    public function testTranslationTableIsInitializedProperly(): void
+    {
+        $this->insertTranslations();
+        $this->assertSame('I18nTestTranslation', $this->conn->getTable('I18nTest')->getRelation('Translation')->getTable()->getComponentName());
 
         $t = Doctrine_Query::create()->from('I18nTestTranslation')->fetchOne();
 
-        $this->assertEqual($t->name, 'updated name');
-        $this->assertEqual($t->title, 'updated title');
+        $this->assertEquals('some name', $t->name);
+        $this->assertEquals('some title', $t->title);
+        $this->assertEquals('EN', $t->lang);
     }
 
 
-    public function testDataFetching()
+    public function testUpdatingI18nItems(): void
     {
+        $this->insertTranslations();
+        $this->updateTranslation();
+
+        $t = Doctrine_Query::create()->from('I18nTestTranslation')->fetchOne();
+
+        $this->assertEquals('updated name', $t->name);
+        $this->assertEquals('updated title', $t->title);
+    }
+
+
+    public function testDataFetching(): void
+    {
+        $this->insertTranslations();
+        $this->updateTranslation();
         $i = Doctrine_Query::create()->from('I18nTest i')->innerJoin('i.Translation t INDEXBY t.lang')->orderby('t.lang')->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($i['Translation']['EN']['name'], 'updated name');
-        $this->assertEqual($i['Translation']['EN']['title'], 'updated title');
-        $this->assertEqual($i['Translation']['EN']['lang'], 'EN');
+        $this->assertEquals('updated name', $i['Translation']['EN']['name']);
+        $this->assertEquals('updated title', $i['Translation']['EN']['title']);
+        $this->assertEquals('EN', $i['Translation']['EN']['lang']);
 
-        $this->assertEqual($i['Translation']['FI']['name'], 'joku nimi');
-        $this->assertEqual($i['Translation']['FI']['title'], 'joku otsikko');
-        $this->assertEqual($i['Translation']['FI']['lang'], 'FI');
+        $this->assertEquals('joku nimi', $i['Translation']['FI']['name']);
+        $this->assertEquals('joku otsikko', $i['Translation']['FI']['title']);
+        $this->assertEquals('FI', $i['Translation']['FI']['lang']);
     }
 
-    public function testIndexByLangIsAttachedToNewlyCreatedCollections()
+    public function testIndexByLangIsAttachedToNewlyCreatedCollections(): void
     {
         $coll = new Doctrine_Collection('I18nTestTranslation');
 
         $coll['EN']['name'] = 'some name';
 
-        $this->assertEqual($coll['EN']->lang, 'EN');
+        $this->assertEquals('EN', $coll['EN']->lang);
     }
 
-    public function testIndexByLangIsAttachedToFetchedCollections()
+    public function testIndexByLangIsAttachedToFetchedCollections(): void
     {
+        $this->insertTranslations();
         $coll = Doctrine_Query::create()->from('I18nTestTranslation')->execute();
 
         $this->assertTrue($coll['FI']->exists());

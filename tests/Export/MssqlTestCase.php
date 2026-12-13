@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_Mssql_TestCase
+ * Doctrine_Export_MssqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,8 +30,12 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Mssql';
+    protected const MODULE = 'export';
+
     public function prepareTables()
     {
     }
@@ -39,15 +43,15 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testAlterTableName()
+    public function testAlterTableName(): void
     {
         $this->export->alterTable('user', array(
             'name' => 'userlist'
         ));
 
-        $this->assertEqual($this->adapter->pop(), "EXECUTE sp_RENAME '[user]', 'userlist';");
+        $this->assertEquals("EXECUTE sp_RENAME '[user]', 'userlist';", $this->adapter->pop());
     }
-    public function testAlterTableRename()
+    public function testAlterTableRename(): void
     {
         $this->export->alterTable('user', array(
             'rename' => array(
@@ -62,9 +66,9 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
             )
         ));
 
-        $this->assertEqual($this->adapter->pop(), "EXECUTE sp_RENAME '[user].[sex]', 'gender', 'COLUMN';");
+        $this->assertEquals("EXECUTE sp_RENAME '[user].[sex]', 'gender', 'COLUMN';", $this->adapter->pop());
     }
-    public function testAlterTableRemove()
+    public function testAlterTableRemove(): void
     {
         $this->export->alterTable('user', array(
             'remove' => array(
@@ -73,9 +77,9 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
             )
         ));
 
-        $this->assertEqual($this->adapter->pop(), 'ALTER TABLE user DROP COLUMN file_limit, time_limit;');
+        $this->assertEquals('ALTER TABLE user DROP COLUMN file_limit, time_limit;', $this->adapter->pop());
     }
-    public function testAlterTableChange()
+    public function testAlterTableChange(): void
     {
         $this->export->alterTable('user', array(
             'change' => array(
@@ -89,19 +93,14 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
             )
         ));
 
-        $this->assertEqual($this->adapter->pop(), 'ALTER TABLE user ALTER COLUMN name VARCHAR(20) NULL;');
+        $this->assertEquals('ALTER TABLE user ALTER COLUMN name VARCHAR(20) NULL;', $this->adapter->pop());
     }
-    public function testAlterTableThrowsExceptionWithoutValidTableName()
+    public function testAlterTableThrowsExceptionWithoutValidTableName(): void
     {
-        try {
-            $this->export->alterTable(0, array(), array());
-
-            $this->fail();
-        } catch (Doctrine_Export_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->alterTable(0, array(), array());
     }
-    public function testAlterTableMultipleColumnAlterationsRequireMultipleAlterTableQueries()
+    public function testAlterTableMultipleColumnAlterationsRequireMultipleAlterTableQueries(): void
     {
         $this->export->alterTable('user', array(
             'change' => array(
@@ -122,9 +121,9 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
             )
         ));
 
-        $this->assertEqual($this->adapter->pop(), 'ALTER TABLE user ALTER COLUMN name VARCHAR(20) NULL; ALTER TABLE user ALTER COLUMN name2 VARCHAR(20) NULL;');
+        $this->assertEquals('ALTER TABLE user ALTER COLUMN name VARCHAR(20) NULL; ALTER TABLE user ALTER COLUMN name2 VARCHAR(20) NULL;', $this->adapter->pop());
     }
-    public function testCreateTableExecutesSql()
+    public function testCreateTableExecutesSql(): void
     {
         $name = 'mytable';
 
@@ -133,9 +132,9 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id BIGINT NULL)');
+        $this->assertEquals('CREATE TABLE mytable (id BIGINT NULL)', $this->adapter->pop());
     }
-    public function testCreateTableSupportsMultiplePks()
+    public function testCreateTableSupportsMultiplePks(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10, 'notnull' => true),
@@ -144,9 +143,9 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('name', 'type'));
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10) NOT NULL, type INT NOT NULL, PRIMARY KEY([name], [type]))');
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10) NOT NULL, type INT NOT NULL, PRIMARY KEY([name], [type]))', $this->adapter->pop());
     }
-    public function testCreateTableSupportsAutoincPks()
+    public function testCreateTableSupportsAutoincPks(): void
     {
         $name = 'mytable';
 
@@ -155,9 +154,9 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields, $options);
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id BIGINT NOT NULL identity, PRIMARY KEY([id]))');
+        $this->assertEquals('CREATE TABLE mytable (id BIGINT NOT NULL identity, PRIMARY KEY([id]))', $this->adapter->pop());
     }
-    public function testCreateTableSupportsForeignKeys()
+    public function testCreateTableSupportsForeignKeys(): void
     {
         $name = 'mytable';
 
@@ -172,29 +171,29 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql($name, $fields, $options);
 
-        $this->assertEqual(count($sql), 2);
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (id BIT NOT NULL, foreignKey INT NULL, PRIMARY KEY([id]))');
-        $this->assertEqual($sql[1], 'ALTER TABLE [mytable] ADD FOREIGN KEY ([foreignKey]) REFERENCES [sometable]([id])');
+        $this->assertCount(2, $sql);
+        $this->assertEquals('CREATE TABLE mytable (id BIT NOT NULL, foreignKey INT NULL, PRIMARY KEY([id]))', $sql[0]);
+        $this->assertEquals('ALTER TABLE [mytable] ADD FOREIGN KEY ([foreignKey]) REFERENCES [sometable]([id])', $sql[1]);
     }
-    public function testCreateDatabaseExecutesSql()
+    public function testCreateDatabaseExecutesSql(): void
     {
         $this->export->createDatabase('db');
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE DATABASE db');
+        $this->assertEquals('CREATE DATABASE db', $this->adapter->pop());
     }
-    public function testDropDatabaseExecutesSql()
+    public function testDropDatabaseExecutesSql(): void
     {
         $this->export->dropDatabase('db');
 
-        $this->assertEqual($this->adapter->pop(), 'DROP DATABASE db');
+        $this->assertEquals('DROP DATABASE db', $this->adapter->pop());
     }
-    public function testDropIndexExecutesSql()
+    public function testDropIndexExecutesSql(): void
     {
         $this->export->dropIndex('sometable', 'relevancy');
 
-        $this->assertEqual($this->adapter->pop(), 'DROP INDEX [relevancy_idx] ON [sometable]');
+        $this->assertEquals('DROP INDEX [relevancy_idx] ON [sometable]', $this->adapter->pop());
     }
-    public function testCreateTableSupportsIndexesUsingSingleFieldString()
+    public function testCreateTableSupportsIndexesUsingSingleFieldString(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true, 'unique' => true, 'notnull' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -206,10 +205,10 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
                          );
 
         $this->export->createTable('sometable', $fields, $options);
-        $this->assertEqual($this->adapter->pop(), 'CREATE INDEX [myindex] ON [sometable] ([name])');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE sometable (id BIGINT NOT NULL identity, name VARCHAR(4) NULL, PRIMARY KEY([id]))');
+        $this->assertEquals('CREATE INDEX [myindex] ON [sometable] ([name])', $this->adapter->pop());
+        $this->assertEquals('CREATE TABLE sometable (id BIGINT NOT NULL identity, name VARCHAR(4) NULL, PRIMARY KEY([id]))', $this->adapter->pop());
     }
-    public function testCreateTableSupportsCompoundForeignKeys()
+    public function testCreateTableSupportsCompoundForeignKeys(): void
     {
         $name = 'mytable';
 
@@ -223,8 +222,8 @@ class Doctrine_Export_Mssql_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql($name, $fields, $options);
 
-        $this->assertEqual(count($sql), 2);
-        $this->assertEqual($sql[0], 'CREATE TABLE mytable (id BIT NOT NULL, lang INT NOT NULL, PRIMARY KEY([id], [lang]))');
-        $this->assertEqual($sql[1], 'ALTER TABLE [mytable] ADD FOREIGN KEY ([id], [lang]) REFERENCES [sometable]([id], [lang])');
+        $this->assertCount(2, $sql);
+        $this->assertEquals('CREATE TABLE mytable (id BIT NOT NULL, lang INT NOT NULL, PRIMARY KEY([id], [lang]))', $sql[0]);
+        $this->assertEquals('ALTER TABLE [mytable] ADD FOREIGN KEY ([id], [lang]) REFERENCES [sometable]([id], [lang])', $sql[1]);
     }
 }

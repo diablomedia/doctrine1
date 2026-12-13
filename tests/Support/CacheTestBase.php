@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Cache_Abstract_TestCase
+ * Doctrine_Cache_AbstractTestCase
  *
  * @package     Doctrine
  * @subpackage  Doctrine_Cache
@@ -31,7 +31,7 @@
  * @since       1.0
  * @version     $Revision: 7490 $
  */
-abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
+abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
 {
     protected $cache;
 
@@ -48,12 +48,8 @@ abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testAsResultCache()
+    public function testAsResultCache(): void
     {
-        if (!$this->_isEnabled()) {
-            $this->skip();
-            return;
-        }
         $this->_clearCache();
         $cache = $this->_getCacheDriver();
 
@@ -66,8 +62,8 @@ abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
                 ->useResultCache($cache, 3600, 'hans_query')
                 ->execute();
 
-            $this->assertEqual(1, count($u));
-            $this->assertEqual('Hans', $u[0]->name);
+            $this->assertEquals(1, count($u));
+            $this->assertEquals('Hans', $u[0]->name);
 
             if ($i == 0) {
                 // Store where we're at with query count
@@ -78,35 +74,27 @@ abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
         }
 
         // Query count should not have changed after first loop run
-        $this->assertEqual($queryCount, $this->conn->count());
-        $this->assertTrue($cache->contains('hans_query'));
+        $this->assertEquals($queryCount, $this->conn->count());
+        $this->assertNotEmpty($cache->contains('hans_query'));
     }
 
-    public function testCacheCore()
+    public function testCacheCore(): void
     {
-        if (!$this->_isEnabled()) {
-            $this->skip();
-            return;
-        }
         $this->_clearCache();
         $cache = $this->_getCacheDriver();
 
         $object = 'test_data';
         $cache->save('foo', $object, 3600);
-        $this->assertTrue($cache->contains('foo'));
+        $this->assertNotEmpty($cache->contains('foo'));
 
-        $this->assertEqual($cache->fetch('foo'), 'test_data');
+        $this->assertEquals('test_data', $cache->fetch('foo'));
 
         $cache->delete('foo');
         $this->assertFalse($cache->contains('foo'));
     }
 
-    public function testDeleteByPrefix()
+    public function testDeleteByPrefix(): void
     {
-        if (!$this->_isEnabled()) {
-            $this->skip();
-            return;
-        }
         $this->_clearCache();
         $cache = $this->_getCacheDriver();
 
@@ -118,15 +106,11 @@ abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
         $cache->deleteByPrefix('prefix_');
         $this->assertFalse($cache->contains('prefix_foo'));
         $this->assertFalse($cache->contains('prefix_bar'));
-        $this->assertTrue($cache->contains('foo'));
+        $this->assertNotEmpty($cache->contains('foo'));
     }
 
-    public function testDeleteBySuffix()
+    public function testDeleteBySuffix(): void
     {
-        if (!$this->_isEnabled()) {
-            $this->skip();
-            return;
-        }
         $this->_clearCache();
         $cache = $this->_getCacheDriver();
 
@@ -138,15 +122,11 @@ abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
         $cache->deleteBySuffix('_suffix');
         $this->assertFalse($cache->contains('foo_suffix'));
         $this->assertFalse($cache->contains('bar_suffix'));
-        $this->assertTrue($cache->contains('foo'));
+        $this->assertNotEmpty($cache->contains('foo'));
     }
 
-    public function testDeleteByRegex()
+    public function testDeleteByRegex(): void
     {
-        if (!$this->_isEnabled()) {
-            $this->skip();
-            return;
-        }
         $this->_clearCache();
         $cache = $this->_getCacheDriver();
 
@@ -158,10 +138,9 @@ abstract class Doctrine_Cache_Abstract_TestCase extends Doctrine_UnitTestCase
         $cache->deleteByRegex('/match/');
         $this->assertFalse($cache->contains('foo_match_me'));
         $this->assertFalse($cache->contains('bar_match_me'));
-        $this->assertTrue($cache->contains('foo'));
+        $this->assertNotEmpty($cache->contains('foo'));
     }
 
     abstract protected function _clearCache();
-    abstract protected function _isEnabled();
     abstract protected function _getCacheDriver();
 }

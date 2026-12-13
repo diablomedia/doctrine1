@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1537_TestCase
+ * Doctrine_Ticket_1537TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1537_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1537TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1537_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $q = Doctrine_Query::create()
@@ -46,15 +47,15 @@ class Doctrine_Ticket_1537_TestCase extends Doctrine_UnitTestCase
             ->set('password', '?', 'changeme')
             ->set('email_address', '?', 'jonwage@gmail.com')
             ->where('username = ?', 'jwage');
-        $this->assertEqual($q->getSqlQuery(), 'UPDATE ticket_1537__user SET password = ?, email_address = ?, updated_at = ? WHERE (username = ?)');
+        $this->assertEquals('UPDATE ticket_1537__user SET password = ?, email_address = ?, updated_at = ? WHERE (username = ?)', $q->getSqlQuery());
         $params = $q->getFlattenedParams();
 
         // make sure order of params are correct
-        $this->assertEqual(count($params), 4);
-        $this->assertEqual($params[0], 'changeme');
-        $this->assertEqual($params[1], 'jonwage@gmail.com');
-        $this->assertTrue($params[2]);
-        $this->assertEqual($params[3], 'jwage');
+        $this->assertCount(4, $params);
+        $this->assertEquals('changeme', $params[0]);
+        $this->assertEquals('jonwage@gmail.com', $params[1]);
+        $this->assertNotEmpty($params[2]);
+        $this->assertEquals('jwage', $params[3]);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

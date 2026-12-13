@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC95_TestCase
+ * Doctrine_Ticket_DC95TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC95_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC95TestCase extends Doctrine_UnitTestCase
 {
-    public function testClassDoesNotExistBeforeImport()
+    public function testClassDoesNotExistBeforeImport(): void
     {
         $this->assertFalse(class_exists('Base_DC95_Article'));
         $this->assertFalse(class_exists('Base_DC95_Article_Category'));
@@ -40,7 +41,7 @@ class Doctrine_Ticket_DC95_TestCase extends Doctrine_UnitTestCase
         $this->assertFalse(class_exists('DC95_Article_Category'));
     }
 
-    public function testClassExistsAfterImport()
+    public function testClassExistsAfterImport(): void
     {
         Doctrine_Core::setModelsDirectory(dirname(__FILE__) . '/DC95/models');
 
@@ -62,6 +63,7 @@ class Doctrine_Ticket_DC95_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(file_exists($modelsPath . '/DC95/Article/Category.php'));
         */
 
+        $this->assertFileExists($modelsPath . '/DC95/Article.php');
         Doctrine_Core::setModelsDirectory(null);
         Doctrine_Lib::removeDirectories(dirname(__FILE__) . '/DC95/models');
     }

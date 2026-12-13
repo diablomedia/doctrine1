@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2159_TestCase
+ * Doctrine_Ticket_2159TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,29 +30,30 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2159_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2159TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Core::getTable('User')
           ->createQuery('u');
 
         $sql = 'SELECT COUNT(*) AS num_results FROM entity e WHERE (e.type = 0)';
-        $this->assertEqual($q->getCountSqlQuery(), $sql);
+        $this->assertEquals($sql, $q->getCountSqlQuery());
         $results1 = $q->execute();
         $count1   = $q->count();
-        $this->assertEqual($q->getCountSqlQuery(), $sql);
+        $this->assertEquals($sql, $q->getCountSqlQuery());
         $results2 = $q->execute();
         $count2   = $q->count();
-        $this->assertEqual($results1, $results2);
-        $this->assertEqual($count1, $count2);
+        $this->assertEquals($results1, $results2);
+        $this->assertEquals($count1, $count2);
 
         $q->leftJoin('u.Phonenumber p');
         $sql = $q->getSqlQuery();
-        $this->assertEqual($sql, 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $sql);
         $results3 = $q->execute();
-        $this->assertEqual($results2, $results3);
+        $this->assertEquals($results2, $results3);
         $count3 = $q->count();
-        $this->assertEqual($count2, $count3);
+        $this->assertEquals($count2, $count3);
     }
 }

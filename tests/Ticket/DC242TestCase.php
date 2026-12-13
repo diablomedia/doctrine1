@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC242_TestCase
+ * Doctrine_Ticket_DC242TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC242_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC242TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -41,7 +42,7 @@ class Doctrine_Ticket_DC242_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $role       = new Ticket_DC242_Role();
         $role->name = 'publisher';
@@ -69,8 +70,8 @@ class Doctrine_Ticket_DC242_TestCase extends Doctrine_UnitTestCase
         $user->save();
         $user->refresh(true);
 
-        $this->assertEqual($user->Roles[0]->id, 1);
-        $this->assertEqual($user->Roles[1]->id, 3);
+        $this->assertEquals(1, $user->Roles[0]->id);
+        $this->assertEquals(3, $user->Roles[1]->id);
     }
 }
 

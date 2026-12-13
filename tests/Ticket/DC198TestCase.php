@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC198_TestCase
+ * Doctrine_Ticket_DC198TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC198_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -50,7 +51,7 @@ class Doctrine_Ticket_DC198_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testRemoveEmail()
+    public function testRemoveEmail(): void
     {
         $u       = Doctrine_Query::create()->from('Ticket_DC198_User')->fetchOne();
         $u->name = 'test2';

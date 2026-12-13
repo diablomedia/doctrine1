@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Relation_TestCase
+ * Doctrine_RelationTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Relation_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -42,8 +43,9 @@ class Doctrine_Relation_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testInitData()
+    protected function setUp(): void
     {
+        parent::setUp();
         $user = new User();
 
         $user->name           = 'zYne';
@@ -60,30 +62,35 @@ class Doctrine_Relation_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testUnlinkSupportsManyToManyRelations()
+    public function testInitData(): void
+    {
+        $this->assertCount(1, $this->conn->query('FROM User'));
+    }
+
+    public function testUnlinkSupportsManyToManyRelations(): void
     {
         $users = Doctrine_Query::create()->from('User u')->where('u.name = ?', array('zYne'))->execute();
 
         $user = $users[0];
 
-        $this->assertEqual($user->Group->count(), 3);
+        $this->assertEquals(3, $user->Group->count());
 
         $user->unlink('Group', array(2, 3, 4), true);
 
-        $this->assertEqual($user->Group->count(), 0);
+        $this->assertEquals(0, $user->Group->count());
 
         $this->conn->clear();
 
         $groups = Doctrine_Query::create()->from('Group g')->execute();
 
-        $this->assertEqual($groups->count(), 3);
+        $this->assertCount(3, $groups);
 
         $links = Doctrine_Query::create()->from('GroupUser gu')->execute();
 
-        $this->assertEqual($links->count(), 0);
+        $this->assertEquals(0, $links->count());
     }
 
-    public function testUnlinkSupportsOneToManyRelations()
+    public function testUnlinkSupportsOneToManyRelations(): void
     {
         $this->conn->clear();
 
@@ -91,81 +98,65 @@ class Doctrine_Relation_TestCase extends Doctrine_UnitTestCase
 
         $user = $users[0];
 
-        $this->assertEqual($user->Phonenumber->count(), 3);
+        $this->assertEquals(3, $user->Phonenumber->count());
 
         $user->unlink('Phonenumber', array(1, 2, 3), true);
 
-        $this->assertEqual($user->Phonenumber->count(), 0);
+        $this->assertEquals(0, $user->Phonenumber->count());
 
         $this->conn->clear();
 
         $phonenumber = Doctrine_Query::create()->from('Phonenumber p')->execute();
 
-        $this->assertEqual($phonenumber->count(), 3);
-        $this->assertEqual($phonenumber[0]->entity_id, null);
-        $this->assertEqual($phonenumber[1]->entity_id, null);
-        $this->assertEqual($phonenumber[2]->entity_id, null);
+        $this->assertEquals(3, $phonenumber->count());
+        $this->assertEquals(null, $phonenumber[0]->entity_id);
+        $this->assertEquals(null, $phonenumber[1]->entity_id);
+        $this->assertEquals(null, $phonenumber[2]->entity_id);
     }
 
-    public function testOneToManyTreeRelationWithConcreteInheritance()
+    public function testOneToManyTreeRelationWithConcreteInheritance(): void
     {
         $component = new RelationTestChild();
 
-        try {
-            $rel = $component->getTable()->getRelation('Children');
+        $rel = $component->getTable()->getRelation('Children');
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $rel);
 
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($rel instanceof Doctrine_Relation_ForeignKey);
-
-        $this->assertTrue($component->Children instanceof Doctrine_Collection);
-        $this->assertTrue($component->Children[0] instanceof RelationTestChild);
+        $this->assertInstanceOf(Doctrine_Collection::class, $component->Children);
+        $this->assertInstanceOf(RelationTestChild::class, $component->Children[0]);
     }
 
-    public function testOneToOneTreeRelationWithConcreteInheritance()
+    public function testOneToOneTreeRelationWithConcreteInheritance(): void
     {
         $component = new RelationTestChild();
 
-        try {
-            $rel = $component->getTable()->getRelation('Parent');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-        $this->assertTrue($rel instanceof Doctrine_Relation_LocalKey);
+        $rel = $component->getTable()->getRelation('Parent');
+        $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $rel);
     }
-    public function testManyToManyRelation()
+    public function testManyToManyRelation(): void
     {
         $user = new User();
 
         // test that join table relations can be initialized even before the association have been initialized
-        try {
-            $user->Groupuser;
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $user->Groupuser;
         //$this->assertTrue($user->getTable()->getRelation('Groupuser') instanceof Doctrine_Relation_ForeignKey);
-        $this->assertTrue($user->getTable()->getRelation('Group') instanceof Doctrine_Relation_Association);
+        $this->assertInstanceOf(Doctrine_Relation_Association::class, $user->getTable()->getRelation('Group'));
     }
-    public function testOneToOneLocalKeyRelation()
+    public function testOneToOneLocalKeyRelation(): void
     {
         $user = new User();
 
-        $this->assertTrue($user->getTable()->getRelation('Email') instanceof Doctrine_Relation_LocalKey);
+        $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $user->getTable()->getRelation('Email'));
     }
-    public function testOneToOneForeignKeyRelation()
+    public function testOneToOneForeignKeyRelation(): void
     {
         $user = new User();
 
-        $this->assertTrue($user->getTable()->getRelation('Account') instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $user->getTable()->getRelation('Account'));
     }
-    public function testOneToManyForeignKeyRelation()
+    public function testOneToManyForeignKeyRelation(): void
     {
         $user = new User();
 
-        $this->assertTrue($user->getTable()->getRelation('Phonenumber') instanceof Doctrine_Relation_ForeignKey);
+        $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $user->getTable()->getRelation('Phonenumber'));
     }
 }

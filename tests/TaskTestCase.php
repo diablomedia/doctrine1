@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Task_TestCase
+ * Doctrine_TaskTestCase
  *
  * N.B. Invalid task classes are loaded just-in-time to avoid clashes with the CLI tests.  Other test-specific
  * subclasses are declared at the bottom of this file.
@@ -33,22 +33,23 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Task_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('cli')]
+class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
     }
 
-    public function testDerivetasknameReturnsTheNameOfATaskFromItsClassName()
+    public function testDerivetasknameReturnsTheNameOfATaskFromItsClassName(): void
     {
-        $this->assertEqual('migrate', Doctrine_Task::deriveTaskName('Doctrine_Task_Migrate'));
-        $this->assertEqual('create-db', Doctrine_Task::deriveTaskName('Doctrine_Task_CreateDb'));
-        $this->assertEqual('generate-models-db', Doctrine_Task::deriveTaskName('Doctrine_Task_GenerateModelsDb'));
-        $this->assertEqual('custom-task', Doctrine_Task::deriveTaskName('CustomTask'));
+        $this->assertEquals('migrate', Doctrine_Task::deriveTaskName('Doctrine_Task_Migrate'));
+        $this->assertEquals('create-db', Doctrine_Task::deriveTaskName('Doctrine_Task_CreateDb'));
+        $this->assertEquals('generate-models-db', Doctrine_Task::deriveTaskName('Doctrine_Task_GenerateModelsDb'));
+        $this->assertEquals('custom-task', Doctrine_Task::deriveTaskName('CustomTask'));
 
         /*
          * PHP 5.3-specific tests
@@ -56,21 +57,21 @@ class Doctrine_Task_TestCase extends Doctrine_UnitTestCase
          * One would hope that authors of custom tasks would name their tasks manually, but since we can't guarantee
          * anything, we'll have to _try_ to create a sensible name
          */
-        $this->assertEqual('fully-qualified-custom-task', Doctrine_Task::deriveTaskName('fully\qualified\CustomTask'));
-        //$this->assertEqual('fully-qualified-custom-task', Doctrine_Task::deriveTaskName('fully\qualified\Doctrine_Task_CustomTask'));
+        $this->assertEquals('fully-qualified-custom-task', Doctrine_Task::deriveTaskName('fully\qualified\CustomTask'));
+        //$this->assertEquals('fully-qualified-custom-task', Doctrine_Task::deriveTaskName('fully\qualified\Doctrine_Task_CustomTask'));
     }
 
-    public function testNameByDefaultIsDerivedFromTheNameOfTheClass()
+    public function testNameByDefaultIsDerivedFromTheNameOfTheClass(): void
     {
         $oTask = new Doctrine_Task_TestCase_TestTask001();
-        $this->assertEqual('test-case--test-task001', $oTask->taskName);  /*@todo Temporary, maybe*/
-        $this->assertEqual('test-case--test-task001', $oTask->getTaskName());
+        $this->assertEquals('test-case--test-task001', $oTask->taskName);  /*@todo Temporary, maybe*/
+        $this->assertEquals('test-case--test-task001', $oTask->getTaskName());
     }
 
-    public function testSettasknameSetsTheNameOfTheTask()
+    public function testSettasknameSetsTheNameOfTheTask(): void
     {
         $oTask = new Doctrine_Task_TestCase_TestTask002();
-        $this->assertEqual('better-task-name', $oTask->getTaskName());
+        $this->assertEquals('better-task-name', $oTask->getTaskName());
     }
 
     /**
@@ -84,30 +85,27 @@ class Doctrine_Task_TestCase extends Doctrine_UnitTestCase
         require_once(dirname(__FILE__) . '/TaskTestCase/' . $basename);
     }
 
-    public function testSettasknameThrowsAnExceptionIfTheTaskNameIsInvalid()
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testSettasknameThrowsAnExceptionIfTheTaskNameIsInvalid(): void
     {
         $this->loadPhpFixture('TestTask006.php');
 
-        try {
-            new Doctrine_Task_TestCase_TestTask006();
-        } catch (InvalidArgumentException $e) {
-            if ($e->getMessage() == 'The task name "invalid_task_name", in Doctrine_Task_TestCase_TestTask006, is invalid') {
-                $this->pass();
-                return;
-            }
-        }
-
-        $this->fail();
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The task name "invalid_task_name", in Doctrine_Task_TestCase_TestTask006, is invalid');
+        new Doctrine_Task_TestCase_TestTask006();
     }
 
     //This gives us a way to set an alternate task name that's in keeping with how we currently set-up tasks
-    public function testDoesNotAutomaticallySetTheNameOfTheTaskIfItWasSetManually()
+    public function testDoesNotAutomaticallySetTheNameOfTheTaskIfItWasSetManually(): void
     {
         $oTask = new Doctrine_Task_TestCase_TestTask003();
-        $this->assertEqual('better-task-name', $oTask->getTaskName());
+        $this->assertEquals('better-task-name', $oTask->getTaskName());
     }
 
-    public function testThrowsAnExceptionIfTheTaskNameIsInvalid()
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testThrowsAnExceptionIfTheTaskNameIsInvalid(): void
     {
         $this->loadPhpFixture('TestTask004.php');
         $this->loadPhpFixture('TestTask005.php');
@@ -129,11 +127,7 @@ class Doctrine_Task_TestCase extends Doctrine_UnitTestCase
             }
         }
 
-        if ($numPasses == count($aClassWithInvalidTaskName)) {
-            $this->pass();
-        } else {
-            $this->fail();
-        }
+        $this->assertSame(count($aClassWithInvalidTaskName), $numPasses);
     }
 }
 

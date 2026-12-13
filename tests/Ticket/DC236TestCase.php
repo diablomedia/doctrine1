@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC236_TestCase
+ * Doctrine_Ticket_DC236TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC236_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC236TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -58,12 +59,12 @@ class Doctrine_Ticket_DC236_TestCase extends Doctrine_UnitTestCase
         $node4->getNode()->insertAsLastChildOf($node2);
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $treeMngr    = $this->conn->getTable('Ticket_DC236_File')->getTree();
         $root        = $treeMngr->fetchRoot();
         $descendants = $root->getNode()->getDescendants()->toHierarchy();
-        $this->assertEqual(2, count($descendants[0]['__children']));
+        $this->assertCount(2, $descendants[0]['__children']);
     }
 }
 

@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_935_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_935TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -45,18 +46,14 @@ class Doctrine_Ticket_935_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            $q = new Doctrine_Query();
-            $q->update('EnumUpdateBug')
-            ->set('bla_id', '?', 5)
-            ->set('separator', '?', 'pipe')
-            ->where('id = 1')
-            ->execute();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q = new Doctrine_Query();
+        $q->update('EnumUpdateBug')
+        ->set('bla_id', '?', 5)
+        ->set('separator', '?', 'pipe')
+        ->where('id = 1')
+        ->execute();
 
         $q   = new Doctrine_Query();
         $row = $q->select('a.*')
@@ -64,7 +61,7 @@ class Doctrine_Ticket_935_TestCase extends Doctrine_UnitTestCase
                  ->where('a.id = 1')
                  ->fetchOne();
 
-        $this->assertEqual($row->bla_id, 5);
+        $this->assertEquals(5, $row->bla_id);
     }
 }
 

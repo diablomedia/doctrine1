@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC101_TestCase
+ * Doctrine_Ticket_DC101TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,16 +30,17 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC101_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC101TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $dbh = new Doctrine_Adapter_Mock('mysql');
 
         $conn = Doctrine_Manager::getInstance()->connection($dbh, 'mysql', false);
 
         $sql = $conn->export->exportSortedClassesSql(array('Ticket_DC101_User', 'Ticket_DC101_Profile'), false);
-        $this->assertEqual($sql[2], 'ALTER TABLE ticket__d_c101__profile ADD CONSTRAINT user_id_fk FOREIGN KEY (user_id) REFERENCES ticket__d_c101__user(id)');
+        $this->assertEquals('ALTER TABLE ticket__d_c101__profile ADD CONSTRAINT user_id_fk FOREIGN KEY (user_id) REFERENCES ticket__d_c101__user(id)', $sql[2]);
     }
 }
 

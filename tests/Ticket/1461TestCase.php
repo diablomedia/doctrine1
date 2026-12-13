@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1461_TestCase
+ * Doctrine_Ticket_1461TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1461_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1461TestCase extends Doctrine_UnitTestCase
 {
-    public function testFetchArraySupportsTwoAggregates()
+    public function testFetchArraySupportsTwoAggregates(): void
     {
         $q = new Doctrine_Query();
 
@@ -43,12 +44,12 @@ class Doctrine_Ticket_1461_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($users[0]['concat1'], 'zYne_1');
+        $this->assertEquals('zYne_1', $users[0]['concat1']);
 
-        $this->assertEqual($users[0]['concat2'], 'zYne_2');
+        $this->assertEquals('zYne_2', $users[0]['concat2']);
     }
 
-    public function testFetchArraySupportsTwoAggregatesInRelation()
+    public function testFetchArraySupportsTwoAggregatesInRelation(): void
     {
         $q = new Doctrine_Query();
 
@@ -59,12 +60,12 @@ class Doctrine_Ticket_1461_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($users[0]['concat2'], '123 123_2');
+        $this->assertEquals('123 123_2', $users[0]['concat2']);
 
-        $this->assertEqual($users[0]['concat1'], '123 123_1');
+        $this->assertEquals('123 123_1', $users[0]['concat1']);
     }
 
-    public function testFetchArraySupportsTwoAggregatesInRelationAndRoot()
+    public function testFetchArraySupportsTwoAggregatesInRelationAndRoot(): void
     {
         $q = new Doctrine_Query();
 
@@ -75,11 +76,11 @@ class Doctrine_Ticket_1461_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($users[0]['concat1'], 'zYne_1');
+        $this->assertEquals('zYne_1', $users[0]['concat1']);
 
-        $this->assertEqual($users[0]['concat2'], 'zYne_2');
+        $this->assertEquals('zYne_2', $users[0]['concat2']);
 
-        $this->assertEqual($users[0]['concat3'], '123 123_3');
+        $this->assertEquals('123 123_3', $users[0]['concat3']);
 
         $this->assertTrue(isset($users[0]['concat4']));
     }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1106_TestCase
+ * Doctrine_Ticket_1106TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1106_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1106TestCase extends Doctrine_UnitTestCase
 {
     protected $user_id;
 
@@ -49,14 +50,14 @@ class Doctrine_Ticket_1106_TestCase extends Doctrine_UnitTestCase
         $this->user_id = $user['id'];
     }
 
-    public function testAfterOriginalSave()
+    public function testAfterOriginalSave(): void
     {
         $user = Doctrine_Query::create()->from('User u, u.Group')->fetchOne();
-        $this->assertEqual($user->name, 'John');
-        $this->assertEqual($user->Group[0]->name, 'Original Group');
+        $this->assertEquals('John', $user->name);
+        $this->assertEquals('Original Group', $user->Group[0]->name);
     }
 
-    public function testModifyRelatedRecord()
+    public function testModifyRelatedRecord(): void
     {
         $user = Doctrine_Query::create()->from('User u, u.Group')->fetchOne();
 
@@ -65,20 +66,27 @@ class Doctrine_Ticket_1106_TestCase extends Doctrine_UnitTestCase
         $user->Group[0]->name = 'New Group';
 
         // Test After change and before save
-        $this->assertEqual($user->name, 'Stephen');
-        $this->assertEqual($user->Group[0]->name, 'New Group');
+        $this->assertEquals('Stephen', $user->name);
+        $this->assertEquals('New Group', $user->Group[0]->name);
 
         $user->save();
 
         // Test after save
-        $this->assertEqual($user->name, 'Stephen');
-        $this->assertEqual($user->Group[0]->name, 'New Group');
+        $this->assertEquals('Stephen', $user->name);
+        $this->assertEquals('New Group', $user->Group[0]->name);
     }
 
-    public function testQueryAfterSave()
+    public function testQueryAfterSave(): void
     {
+        $user = Doctrine_Query::create()->from('User u, u.Group')->fetchOne();
+
+        // Modify Record
+        $user->name           = 'Stephen';
+        $user->Group[0]->name = 'New Group';
+        $user->save();
+        $this->conn->clear();
         $user = Doctrine_Core::getTable('User')->find($this->user_id);
-        $this->assertEqual($user->name, 'Stephen');
-        $this->assertEqual($user->Group[0]->name, 'New Group');
+        $this->assertEquals('Stephen', $user->name);
+        $this->assertEquals('New Group', $user->Group[0]->name);
     }
 }

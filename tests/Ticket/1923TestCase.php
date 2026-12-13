@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1923_TestCase
+ * Doctrine_Ticket_1923TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1923_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1923TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -40,13 +41,13 @@ class Doctrine_Ticket_1923_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1923_User'));
-        $this->assertEqual($sql[1], 'CREATE INDEX username_idx ON ticket_1923__user (login)');
+        $this->assertEquals('CREATE INDEX username_idx ON ticket_1923__user (login)', $sql[1]);
 
         $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1923_User2'));
-        $this->assertEqual($sql[1], 'CREATE INDEX username2_idx ON ticket_1923__user2 (login DESC)');
+        $this->assertEquals('CREATE INDEX username2_idx ON ticket_1923__user2 (login DESC)', $sql[1]);
     }
 }
 

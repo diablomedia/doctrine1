@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Transaction_TestCase
+ * Doctrine_TransactionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Transaction_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('transaction')]
+class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
 {
-    public function testInit()
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'transaction';
+
+    protected function useSavepointListener(): void
     {
         $this->transaction = new Doctrine_Transaction_Mock();
 
@@ -41,154 +45,128 @@ class Doctrine_Transaction_TestCase extends Doctrine_UnitTestCase
         $this->conn->setListener($this->listener);
     }
 
-    public function testCreateSavepointListenersGetInvoked()
+    public function testInit(): void
     {
-        try {
-            $this->transaction->beginTransaction('point');
-
-            $this->pass();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->fail();
-        }
-
-        $this->assertEqual($this->listener->pop(), 'postSavepointCreate');
-        $this->assertEqual($this->listener->pop(), 'preSavepointCreate');
+        $this->useSavepointListener();
+        $this->assertSame($this->listener, $this->conn->getListener());
     }
 
-    public function testCommitSavepointListenersGetInvoked()
+    public function testCreateSavepointListenersGetInvoked(): void
     {
-        try {
-            $this->transaction->commit('point');
+        $this->useSavepointListener();
+        $this->transaction->beginTransaction('point');
 
-            $this->pass();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->fail();
-        }
-
-        $this->assertEqual($this->listener->pop(), 'postSavepointCommit');
-        $this->assertEqual($this->listener->pop(), 'preSavepointCommit');
-        $this->assertEqual($this->transaction->getTransactionLevel(), 0);
+        $this->assertEquals('postSavepointCreate', $this->listener->pop());
+        $this->assertEquals('preSavepointCreate', $this->listener->pop());
     }
 
-    public function testNestedSavepoints()
+    public function testCommitSavepointListenersGetInvoked(): void
     {
-        $this->assertEqual($this->transaction->getTransactionLevel(), 0);
+        $this->useSavepointListener();
+        $this->transaction->beginTransaction('point');
+        $this->transaction->commit('point');
+
+        $this->assertEquals('postSavepointCommit', $this->listener->pop());
+        $this->assertEquals('preSavepointCommit', $this->listener->pop());
+        $this->assertEquals(0, $this->transaction->getTransactionLevel());
+    }
+
+    public function testNestedSavepoints(): void
+    {
+        $this->useSavepointListener();
+        $this->assertEquals(0, $this->transaction->getTransactionLevel());
         $this->transaction->beginTransaction();
-        $this->assertEqual($this->transaction->getTransactionLevel(), 1);
+        $this->assertEquals(1, $this->transaction->getTransactionLevel());
         $this->transaction->beginTransaction('point 1');
-        $this->assertEqual($this->transaction->getTransactionLevel(), 2);
+        $this->assertEquals(2, $this->transaction->getTransactionLevel());
         $this->transaction->beginTransaction('point 2');
-        $this->assertEqual($this->transaction->getTransactionLevel(), 3);
+        $this->assertEquals(3, $this->transaction->getTransactionLevel());
         $this->transaction->commit('point 2');
-        $this->assertEqual($this->transaction->getTransactionLevel(), 2);
+        $this->assertEquals(2, $this->transaction->getTransactionLevel());
         $this->transaction->commit('point 1');
-        $this->assertEqual($this->transaction->getTransactionLevel(), 1);
+        $this->assertEquals(1, $this->transaction->getTransactionLevel());
         $this->transaction->commit();
-        $this->assertEqual($this->transaction->getTransactionLevel(), 0);
+        $this->assertEquals(0, $this->transaction->getTransactionLevel());
     }
 
-    public function testRollbackSavepointListenersGetInvoked()
+    public function testRollbackSavepointListenersGetInvoked(): void
     {
-        try {
-            $this->transaction->beginTransaction('point');
-            $this->transaction->rollback('point');
+        $this->useSavepointListener();
+        $this->transaction->beginTransaction('point');
+        $this->transaction->rollback('point');
 
-            $this->pass();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->fail();
-        }
-
-        $this->assertEqual($this->listener->pop(), 'postSavepointRollback');
-        $this->assertEqual($this->listener->pop(), 'preSavepointRollback');
-        $this->assertEqual($this->listener->pop(), 'postSavepointCreate');
-        $this->assertEqual($this->listener->pop(), 'preSavepointCreate');
-        $this->assertEqual($this->transaction->getTransactionLevel(), 0);
+        $this->assertEquals('postSavepointRollback', $this->listener->pop());
+        $this->assertEquals('preSavepointRollback', $this->listener->pop());
+        $this->assertEquals('postSavepointCreate', $this->listener->pop());
+        $this->assertEquals('preSavepointCreate', $this->listener->pop());
+        $this->assertEquals(0, $this->transaction->getTransactionLevel());
 
         $this->listener = new Doctrine_Eventlistener();
         $this->conn->setListener($this->listener);
     }
 
-    public function testCreateSavepointIsOnlyImplementedAtDriverLevel()
+    public function testCreateSavepointIsOnlyImplementedAtDriverLevel(): void
     {
-        try {
-            $this->transaction->beginTransaction('savepoint');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->beginTransaction('savepoint');
     }
 
-    public function testReleaseSavepointIsOnlyImplementedAtDriverLevel()
+    public function testReleaseSavepointIsOnlyImplementedAtDriverLevel(): void
     {
-        try {
-            $this->transaction->commit('savepoint');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->commit('savepoint');
     }
 
-    public function testRollbackSavepointIsOnlyImplementedAtDriverLevel()
+    public function testRollbackSavepointIsOnlyImplementedAtDriverLevel(): void
     {
-        try {
-            $this->transaction->rollback('savepoint');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->rollback('savepoint');
     }
 
-    public function testSetIsolationIsOnlyImplementedAtDriverLevel()
+    public function testSetIsolationIsOnlyImplementedAtDriverLevel(): void
     {
-        try {
-            $this->transaction->setIsolation('READ UNCOMMITTED');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->transaction = new Doctrine_Transaction_Mock();
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->setIsolation('READ UNCOMMITTED');
     }
 
-    public function testGetIsolationIsOnlyImplementedAtDriverLevel()
+    public function testGetIsolationIsOnlyImplementedAtDriverLevel(): void
     {
-        try {
-            $this->transaction->GetIsolation('READ UNCOMMITTED');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->GetIsolation('READ UNCOMMITTED');
     }
 
-    public function testTransactionLevelIsInitiallyZero()
+    public function testTransactionLevelIsInitiallyZero(): void
     {
-        $this->assertEqual($this->transaction->getTransactionLevel(), 0);
+        $this->assertEquals(0, $this->transaction->getTransactionLevel());
     }
 
-    public function testSubsequentTransactionsAfterRollback()
+    public function testSubsequentTransactionsAfterRollback(): void
     {
         try {
-            $this->assertEqual(0, $this->transaction->getTransactionLevel());
-            $this->assertEqual(0, $this->transaction->getInternalTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getInternalTransactionLevel());
             $this->transaction->beginTransaction();
-            $this->assertEqual(1, $this->transaction->getTransactionLevel());
-            $this->assertEqual(0, $this->transaction->getInternalTransactionLevel());
+            $this->assertEquals(1, $this->transaction->getTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getInternalTransactionLevel());
             throw new Exception();
         } catch (Exception $e) {
             $this->transaction->rollback();
-            $this->assertEqual(0, $this->transaction->getTransactionLevel());
-            $this->assertEqual(0, $this->transaction->getInternalTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getInternalTransactionLevel());
             $this->transaction->beginTransaction();
-            $this->assertEqual(1, $this->transaction->getTransactionLevel());
-            $this->assertEqual(0, $this->transaction->getInternalTransactionLevel());
+            $this->assertEquals(1, $this->transaction->getTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getInternalTransactionLevel());
             $this->transaction->commit();
-            $this->assertEqual(0, $this->transaction->getTransactionLevel());
-            $this->assertEqual(0, $this->transaction->getInternalTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getInternalTransactionLevel());
         }
 
         $i = 0;
         while ($i < 5) {
-            $this->assertEqual(0, $this->transaction->getTransactionLevel());
+            $this->assertEquals(0, $this->transaction->getTransactionLevel());
             $this->transaction->beginTransaction();
-            $this->assertEqual(1, $this->transaction->getTransactionLevel());
+            $this->assertEquals(1, $this->transaction->getTransactionLevel());
             try {
                 if ($i == 0) {
                     throw new Exception();
@@ -196,51 +174,44 @@ class Doctrine_Transaction_TestCase extends Doctrine_UnitTestCase
                 $this->transaction->commit();
             } catch (Exception $e) {
                 $this->transaction->rollback();
-                $this->assertEqual(0, $this->transaction->getTransactionLevel());
+                $this->assertEquals(0, $this->transaction->getTransactionLevel());
             }
             ++$i;
         }
     }
 
-    public function testGetStateReturnsStateConstant()
+    public function testGetStateReturnsStateConstant(): void
     {
-        $this->assertEqual($this->transaction->getState(), Doctrine_Transaction::STATE_SLEEP);
+        $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->transaction->getState());
     }
 
-    public function testCommittingWithNoActiveTransactionThrowsException()
+    public function testCommittingWithNoActiveTransactionThrowsException(): void
     {
-        try {
-            $this->transaction->commit();
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->commit();
     }
 
-    public function testExceptionIsThrownWhenUsingRollbackOnNotActiveTransaction()
+    public function testExceptionIsThrownWhenUsingRollbackOnNotActiveTransaction(): void
     {
-        try {
-            $this->transaction->rollback();
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->rollback();
     }
 
-    public function testBeginTransactionStartsNewTransaction()
+    public function testBeginTransactionStartsNewTransaction(): void
     {
         $this->transaction->beginTransaction();
 
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals('BEGIN TRANSACTION', $this->adapter->pop());
     }
 
-    public function testCommitMethodCommitsCurrentTransaction()
+    public function testCommitMethodCommitsCurrentTransaction(): void
     {
+        $this->transaction->beginTransaction();
         $this->transaction->commit();
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
+        $this->assertEquals('COMMIT', $this->adapter->pop());
     }
-    public function testNestedTransaction()
+    public function testNestedTransaction(): void
     {
         $conn = Doctrine_Manager::connection();
 
@@ -267,14 +238,14 @@ class Doctrine_Transaction_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue($phonenumber->id > 0);
     }
 
-    public function testAddDuplicateRecordToTransactionShouldSkipSecond()
+    public function testAddDuplicateRecordToTransactionShouldSkipSecond(): void
     {
         $transaction = new Doctrine_Transaction();
         $user        = new User();
         $transaction->addInvalid($user);
-        $this->assertEqual(1, count($transaction->getInvalid()));
+        $this->assertCount(1, $transaction->getInvalid());
         $transaction->addInvalid($user);
-        $this->assertEqual(1, count($transaction->getInvalid()));
+        $this->assertCount(1, $transaction->getInvalid());
     }
 }
 class TransactionListener extends Doctrine_EventListener

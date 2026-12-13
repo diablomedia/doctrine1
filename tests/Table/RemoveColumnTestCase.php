@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Table_RemoveColumn_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_Table_RemoveColumnTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -42,29 +43,29 @@ class Doctrine_Table_RemoveColumn_TestCase extends Doctrine_UnitTestCase
     {
         $nrColumns = $table->getColumnCount();
 
-        $this->assertEqual($nrColumns, $nrExpected);
-        $this->assertEqual($nrColumns, count($table->getColumns()));
+        $this->assertEquals($nrColumns, $nrExpected);
+        $this->assertEquals($nrColumns, count($table->getColumns()));
 
-        $this->assertEqual($nrColumns, count($table->getFieldNames()));
+        $this->assertEquals($nrColumns, count($table->getFieldNames()));
         foreach ($table->getFieldNames() as $field) {
             $this->assertTrue($table->hasField($field));
         }
 
         // the following are trivial because both getColumnNames and
         // hasColumn use Table::_columns instead of Table::_fieldNames
-        $this->assertEqual($nrColumns, count($table->getColumnNames()));
+        $this->assertEquals($nrColumns, count($table->getColumnNames()));
         foreach ($table->getColumnNames() as $column) {
             $this->assertTrue($table->hasColumn($column));
         }
     }
 
-    public function testAfterDefinition()
+    public function testAfterDefinition(): void
     {
         $table = $this->connection->getTable('RemoveColumnTest');
         $this->_verifyNrColumnsAndFields($table, 4);
     }
 
-    public function testAfterRemoveColumn()
+    public function testAfterRemoveColumn(): void
     {
         $table = $this->connection->getTable('RemoveColumnTest');
         $table->removeColumn('bb');

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1623_TestCase
+ * Doctrine_Ticket_1623TestCase
  *
  * @package     Doctrine
  * @author      floriank
@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1623_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1623TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -66,7 +67,7 @@ class Doctrine_Ticket_1623_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testPerformance()
+    public function testPerformance(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
@@ -85,7 +86,7 @@ class Doctrine_Ticket_1623_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue($diff < 1);
     }
 
-    public function testImplicitSave()
+    public function testImplicitSave(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_CASCADE_SAVES, false);
@@ -101,7 +102,7 @@ class Doctrine_Ticket_1623_TestCase extends Doctrine_UnitTestCase
         $user = Doctrine_Core::getTable('Ticket_1623_User')->findByName('myGrandGrandChild');
         //as of Doctrine's default behaviour $newChild should have
         //been implicitly saved with $user->save()
-        $this->assertEqual($user->count(), 0);
+        $this->assertEquals(0, $user->count());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_CASCADE_SAVES, true);

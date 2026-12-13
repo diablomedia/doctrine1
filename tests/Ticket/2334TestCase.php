@@ -30,14 +30,15 @@
  * @since           1.0
  * @version         $Revision$
  */
-class Doctrine_Ticket_2334_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2334TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_2334_TestMSSQLUnsignedInt';
         parent::prepareTables();
     }
-    public function testMSSQLUnsignedInt()
+    public function testMSSQLUnsignedInt(): void
     {
         $dbh = new Doctrine_Adapter_Mock('mssql');
 
@@ -45,7 +46,7 @@ class Doctrine_Ticket_2334_TestCase extends Doctrine_UnitTestCase
 
         list($sql) = $conn->export->exportSortedClassesSql(array('Ticket_2334_TestMSSQLUnsignedInt'), false);
 
-        $this->assertEqual($sql, 'CREATE TABLE test_string_length (id INT NOT NULL identity, test_int BIGINT NULL, PRIMARY KEY([id]))');
+        $this->assertEquals('CREATE TABLE test_string_length (id INT NOT NULL identity, test_int BIGINT NULL, PRIMARY KEY([id]))', $sql);
 
         unset($conn);
         unset($dbh);

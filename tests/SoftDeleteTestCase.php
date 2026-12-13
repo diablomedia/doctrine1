@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_SoftDelete_TestCase
+ * Doctrine_SoftDeleteTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_SoftDelete_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('behaviors')]
+class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_SoftDelete_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testDoctrineRecordDeleteSetsFlag()
+    public function testDoctrineRecordDeleteSetsFlag(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $test            = new SoftDeleteTest();
@@ -51,24 +52,24 @@ class Doctrine_SoftDelete_TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 
-    public function testDoctrineQueryIsFilteredWithDeleteFlagCondition()
+    public function testDoctrineQueryIsFilteredWithDeleteFlagCondition(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $q = Doctrine_Query::create()
                     ->from('SoftDeleteTest s')
                     ->where('s.name = ?', array('test'));
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT s.name AS s__name, s.something AS s__something, s.deleted_at AS s__deleted_at FROM soft_delete_test s WHERE (s.name = ? AND (s.deleted_at IS NULL))');
+        $this->assertEquals('SELECT s.name AS s__name, s.something AS s__something, s.deleted_at AS s__deleted_at FROM soft_delete_test s WHERE (s.name = ? AND (s.deleted_at IS NULL))', $q->getSqlQuery());
         $params = $q->getFlattenedParams();
-        $this->assertEqual(count($params), 1);
-        $this->assertEqual($params[0], 'test');
+        $this->assertCount(1, $params);
+        $this->assertEquals('test', $params[0]);
 
         $test = $q->fetchOne();
         $this->assertFalse($test);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 
-    public function testTicket1132()
+    public function testTicket1132(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $test            = new SoftDeleteTest();
@@ -82,14 +83,14 @@ class Doctrine_SoftDelete_TestCase extends Doctrine_UnitTestCase
                 ->addWhere('s.something = ?');
 
         $results = $q->execute(array('test1', 'test2'));
-        $this->assertEqual($q->getSqlQuery(), 'SELECT s.name AS s__name, s.something AS s__something, s.deleted_at AS s__deleted_at FROM soft_delete_test s WHERE (s.name = ? AND s.something = ? AND (s.deleted_at IS NULL))');
-        $this->assertEqual($q->getFlattenedParams(array('test1', 'test2')), array('test1', 'test2'));
-        $this->assertEqual($results->count(), 1);
+        $this->assertEquals('SELECT s.name AS s__name, s.something AS s__something, s.deleted_at AS s__deleted_at FROM soft_delete_test s WHERE (s.name = ? AND s.something = ? AND (s.deleted_at IS NULL))', $q->getSqlQuery());
+        $this->assertEquals(array('test1', 'test2'), $q->getFlattenedParams(array('test1', 'test2')));
+        $this->assertCount(1, $results);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 
     // Test Doctrine_Query::count() applies dql hooks
-    public function testTicket1170()
+    public function testTicket1170(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -103,8 +104,8 @@ class Doctrine_SoftDelete_TestCase extends Doctrine_UnitTestCase
                 ->addWhere('s.name = ?', 'test1')
                 ->addWhere('s.something = ?', 'test2');
 
-        $this->assertEqual($q->getCountSqlQuery(), 'SELECT COUNT(*) AS num_results FROM soft_delete_test s WHERE s.name = ? AND s.something = ? AND (s.deleted_at IS NULL)');
-        $this->assertEqual($q->count(), 0);
+        $this->assertEquals('SELECT COUNT(*) AS num_results FROM soft_delete_test s WHERE s.name = ? AND s.something = ? AND (s.deleted_at IS NULL)', $q->getCountSqlQuery());
+        $this->assertEquals(0, $q->count());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

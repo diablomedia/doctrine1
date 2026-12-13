@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Record_SerializeUnserialize_TestCase
+ * Doctrine_Record_SerializeUnserializeTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_SerializeUnserialize_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -44,7 +45,7 @@ class Doctrine_Record_SerializeUnserialize_TestCase extends Doctrine_UnitTestCas
     {
     }
 
-    public function testSerializeUnserialize()
+    public function testSerializeUnserialize(): void
     {
         $object                = new SerializeTest();
         $object->booltest      = true;
@@ -67,22 +68,39 @@ class Doctrine_Record_SerializeUnserialize_TestCase extends Doctrine_UnitTestCas
         $serialized    = serialize($object);
         $object_after  = unserialize($serialized);
 
-        $this->assertIdentical($object_before->booltest, $object_after->booltest);
-        $this->assertIdentical($object_before->integertest, $object_after->integertest);
-        $this->assertIdentical($object_before->floattest, $object_after->floattest);
-        $this->assertIdentical($object_before->stringtest, $object_after->stringtest);
-        $this->assertIdentical($object_before->arraytest, $object_after->arraytest);
-        $this->assertIdentical($object_before->enumtest, $object_after->enumtest);
-        $this->assertEqual($object_before->objecttest, $object_after->objecttest);
-        $this->assertIdentical($object_before->blobtest, $object_after->blobtest);
-        $this->assertIdentical($object_before->clobtest, $object_after->clobtest);
-        $this->assertIdentical($object_before->gziptest, $object_after->gziptest);
-        $this->assertIdentical($object_before->timestamptest, $object_after->timestamptest);
-        $this->assertIdentical($object_before->timetest, $object_after->timetest);
-        $this->assertIdentical($object_before->datetest, $object_after->datetest);
+        $this->assertSame($object_before->booltest, $object_after->booltest);
+        $this->assertSame($object_before->integertest, $object_after->integertest);
+        $this->assertSame($object_before->floattest, $object_after->floattest);
+        $this->assertSame($object_before->stringtest, $object_after->stringtest);
+        $this->assertSame($object_before->arraytest, $object_after->arraytest);
+        $this->assertSame($object_before->enumtest, $object_after->enumtest);
+        $this->assertEquals($object_before->objecttest, $object_after->objecttest);
+        $this->assertSame($object_before->blobtest, $object_after->blobtest);
+        $this->assertSame($object_before->clobtest, $object_after->clobtest);
+        $this->assertSame($object_before->gziptest, $object_after->gziptest);
+        $this->assertSame($object_before->timestamptest, $object_after->timestamptest);
+        $this->assertSame($object_before->timetest, $object_after->timetest);
+        $this->assertSame($object_before->datetest, $object_after->datetest);
     }
 
-    public function testSerializeUnserializeRecord()
+    public function testNullGzipFieldSurvivesRecordSerialization(): void
+    {
+        $record             = new SerializeTest();
+        $record->stringtest = 'example';
+        $record->gziptest   = null;
+        $record->save();
+
+        $table = $record->getTable();
+        $table->clear();
+        $loaded = $table->find($record->id);
+        $this->assertInstanceOf(SerializeTest::class, $loaded);
+        $this->assertSame(null, $loaded->gziptest);
+
+        $restored = unserialize(serialize($loaded));
+        $this->assertSame(null, $restored->gziptest);
+    }
+
+    public function testSerializeUnserializeRecord(): void
     {
         $test = new TestRecord();
         $test->save();
@@ -97,7 +115,7 @@ class Doctrine_Record_SerializeUnserialize_TestCase extends Doctrine_UnitTestCas
         $serialized   = serialize($object);
         $object_after = unserialize($serialized);
 
-        $this->assertIdentical(get_class($object_after->objecttest), 'TestRecord');
+        $this->assertSame('TestRecord', get_class($object_after->objecttest));
     }
 }
 

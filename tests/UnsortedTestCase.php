@@ -7,7 +7,9 @@
  */
 class Doctrine_UnsortedTestCase extends Doctrine_UnitTestCase
 {
-    public function testCascadingInsert()
+    protected $tables = ['Package', 'PackageVersion', 'PackageVersionNotes'];
+
+    public function testCascadingInsert(): void
     {
         $package              = new Package();
         $package->description = 'Package';

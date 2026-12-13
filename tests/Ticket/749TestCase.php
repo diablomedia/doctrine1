@@ -1,6 +1,6 @@
 <?php
 /**
- * Doctrine_Ticket_749_TestCase
+ * Doctrine_Ticket_749TestCase
  *
  * @package     Doctrine
  * @author      David Brewer <dbrewer@secondstory.com>
@@ -22,7 +22,8 @@
  * an issue that keeps arising for me so it seemed worth a test case.
  */
 
-class Doctrine_Ticket_749_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,14 +44,14 @@ class Doctrine_Ticket_749_TestCase extends Doctrine_UnitTestCase
         $record->save();
     }
 
-    public function testSelectDataFromSubclassAsCollection()
+    public function testSelectDataFromSubclassAsCollection(): void
     {
         $records = Doctrine_Query::create()->query('FROM Record749 r ORDER BY r.title', array());
 
         $this->verifyRecords($records);
     }
 
-    public function testSelectDataFromParentClassAsCollection()
+    public function testSelectDataFromParentClassAsCollection(): void
     {
         $records = Doctrine_Query::create()->query('FROM Parent749 p ORDER BY p.title', array());
         $this->verifyRecords($records);
@@ -68,14 +69,10 @@ class Doctrine_Ticket_749_TestCase extends Doctrine_UnitTestCase
         );
 
         foreach ($records as $record) {
-            $this->assertTrue($record instanceof Record749);
+            $this->assertInstanceOf(Record749::class, $record);
             $expected = array_shift($expected_values);
-            $this->assertEqual($record['title'], $expected['title']);
-            try {
-                $this->assertEqual($record['Related']['content'], $expected['content']);
-            } catch (Exception $e) {
-                $this->fail('Caught exception when trying to get related content: ' . $e->getMessage());
-            }
+            $this->assertEquals($expected['title'], $record['title']);
+            $this->assertEquals($expected['content'], $record['Related']['content']);
         }
     }
 }

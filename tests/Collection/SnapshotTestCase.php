@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Collection_Snapshot_TestCase
+ * Doctrine_Collection_SnapshotTestCase
  *
  * This test case is used for testing the snapshot functionality
  * of the Doctrine_Collection
@@ -36,7 +36,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Collection_Snapshot_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -45,20 +46,20 @@ class Doctrine_Collection_Snapshot_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testDiffForSimpleCollection()
+    public function testDiffForSimpleCollection(): void
     {
         $q = Doctrine_Query::create()->from('User u')->orderby('u.id');
 
         $coll = $q->execute();
-        $this->assertEqual($coll->count(), 8);
+        $this->assertCount(8, $coll);
 
         unset($coll[0]);
         unset($coll[1]);
 
         $coll[]->name = 'new user';
 
-        $this->assertEqual($coll->count(), 7);
-        $this->assertEqual(count($coll->getSnapshot()), 8);
+        $this->assertCount(7, $coll);
+        $this->assertCount(8, $coll->getSnapshot());
 
         $count = $this->conn->count();
 
@@ -66,10 +67,10 @@ class Doctrine_Collection_Snapshot_TestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
         $coll = Doctrine_Query::create()->from('User u')->execute();
-        $this->assertEqual($coll->count(), 7);
+        $this->assertCount(7, $coll);
     }
 
-    public function testDiffForOneToManyRelatedCollection()
+    public function testDiffForOneToManyRelatedCollection(): void
     {
         $q = new Doctrine_Query();
         $q->from('User u LEFT JOIN u.Phonenumber p')
@@ -77,18 +78,18 @@ class Doctrine_Collection_Snapshot_TestCase extends Doctrine_UnitTestCase
 
         $coll = $q->execute();
 
-        $this->assertEqual($coll->count(), 1);
+        $this->assertCount(1, $coll);
 
-        $this->assertEqual($coll[0]->Phonenumber->count(), 3);
-        $this->assertTrue($coll[0]->Phonenumber instanceof Doctrine_Collection);
+        $this->assertEquals(3, $coll[0]->Phonenumber->count());
+        $this->assertInstanceOf(Doctrine_Collection::class, $coll[0]->Phonenumber);
 
         unset($coll[0]->Phonenumber[0]);
         $coll[0]->Phonenumber->remove(2);
 
-        $this->assertEqual(count($coll[0]->Phonenumber->getSnapshot()), 3);
+        $this->assertCount(3, $coll[0]->Phonenumber->getSnapshot());
         $coll[0]->save();
 
-        $this->assertEqual($coll[0]->Phonenumber->count(), 1);
+        $this->assertEquals(1, $coll[0]->Phonenumber->count());
 
         $this->connection->clear();
 
@@ -97,10 +98,10 @@ class Doctrine_Collection_Snapshot_TestCase extends Doctrine_UnitTestCase
 
         $coll = $q->execute();
 
-        $this->assertEqual($coll[0]->Phonenumber->count(), 1);
+        $this->assertEquals(1, $coll[0]->Phonenumber->count());
     }
 
-    public function testDiffForManyToManyRelatedCollection()
+    public function testDiffForManyToManyRelatedCollection(): void
     {
         $user                 = new User();
         $user->name           = 'zYne';
@@ -113,28 +114,28 @@ class Doctrine_Collection_Snapshot_TestCase extends Doctrine_UnitTestCase
         $users = Doctrine_Query::create()->from('User u LEFT JOIN u.Group g')
                  ->where('u.id = ' . $user->id)->execute();
 
-        $this->assertEqual($users[0]->Group[0]->name, 'PHP');
-        $this->assertEqual($users[0]->Group[1]->name, 'Web');
-        $this->assertEqual(count($user->Group->getSnapshot()), 2);
+        $this->assertEquals('PHP', $users[0]->Group[0]->name);
+        $this->assertEquals('Web', $users[0]->Group[1]->name);
+        $this->assertCount(2, $user->Group->getSnapshot());
         unset($user->Group[0]);
 
         $user->save();
-        $this->assertEqual(count($user->Group), 1);
+        $this->assertCount(1, $user->Group);
 
-        $this->assertEqual(count($user->Group->getSnapshot()), 1);
+        $this->assertCount(1, $user->Group->getSnapshot());
         unset($user->Group[1]);
-        $this->assertEqual(count($user->Group->getSnapshot()), 1);
+        $this->assertCount(1, $user->Group->getSnapshot());
 
         $count = count($this->conn);
         $user->save();
 
-        $this->assertEqual(count($user->Group->getSnapshot()), 0);
+        $this->assertCount(0, $user->Group->getSnapshot());
 
         $this->conn->clear();
 
         $users = Doctrine_Query::create()->from('User u LEFT JOIN u.Group g')
                  ->where('u.id = ' . $user->id)->execute();
 
-        $this->assertEqual(count($user->Group), 0);
+        $this->assertCount(0, $user->Group);
     }
 }

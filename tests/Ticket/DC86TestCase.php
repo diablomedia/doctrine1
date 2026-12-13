@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC86_TestCase
+ * Doctrine_Ticket_DC86TestCase
  *
  * @package     Doctrine
  * @author      Jacek Dębowczyk <j.debowczyk@gmail.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC86_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC86TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -56,16 +57,16 @@ class Doctrine_Ticket_DC86_TestCase extends Doctrine_UnitTestCase
         $r->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $past = Doctrine_Query::create()->from('Ticket_DC86_Test')->addWhere('date < now()')->orderBy('date')->execute();
-        $this->assertEqual(2, count($past));
-        $this->assertEqual(1, $past[0]->id);
-        $this->assertEqual(2, $past[1]->id);
+        $this->assertCount(2, $past);
+        $this->assertEquals(1, $past[0]->id);
+        $this->assertEquals(2, $past[1]->id);
 
         $future = Doctrine_Query::create()->from('Ticket_DC86_Test')->addWhere('date > now()')->orderBy('date')->execute();
-        $this->assertEqual(1, count($future));
-        $this->assertEqual(3, $future[0]->id);
+        $this->assertCount(1, $future);
+        $this->assertEquals(3, $future[0]->id);
     }
 }
 

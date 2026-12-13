@@ -30,13 +30,16 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_UnitTestCase extends UnitTestCase
+abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 {
+    protected const MOCK_DRIVER = null;
+    protected const MODULE = null;
+
+    private string $workingDirectory;
+    protected $query;
     protected $manager;
     protected $connection;
     protected $objTable;
-    protected $new;
-    protected $old;
     protected $dbh;
     protected $listener;
     protected $import;
@@ -44,11 +47,8 @@ class Doctrine_UnitTestCase extends UnitTestCase
     protected $exc;
 
     protected $users;
-    protected $valueHolder;
     protected $tables = array();
     protected $unitOfWork;
-    protected $driverName = false;
-    protected $generic    = false;
 
     /**
      * @var Doctrine_Connection
@@ -59,20 +59,17 @@ class Doctrine_UnitTestCase extends UnitTestCase
     protected $expr;
     protected $dataDict;
     protected $transaction;
-    protected $_name;
 
-
-    protected $init = false;
-
-    public function getName()
+    #[PHPUnit\Framework\Attributes\Before]
+    protected function enterTestDirectory(): void
     {
-        return $this->_name;
+        $this->workingDirectory = getcwd();
+        chdir(dirname(__DIR__));
     }
 
-    public function init()
+    protected function setUp(): void
     {
-        $this->_name = get_class($this);
-
+        parent::setUp();
         $this->manager = Doctrine_Manager::getInstance();
         $this->manager->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
 
@@ -99,118 +96,55 @@ class Doctrine_UnitTestCase extends UnitTestCase
             )
         );
 
-
-        $class = get_class($this);
-        $e     = explode('_', $class);
-
-
-        if (! $this->driverName) {
-            $this->driverName = 'main';
-
-            switch ($e[1]) {
-                case 'Export':
-                case 'Import':
-                case 'Transaction':
-                case 'DataDict':
-                case 'Sequence':
-                    $this->driverName = 'Sqlite';
-                    break;
+        if (static::MOCK_DRIVER === null) {
+            $pdo = class_exists(Pdo\Sqlite::class) ? Pdo\Sqlite::class : PDO::class;
+            $this->dbh = new $pdo('sqlite::memory:');
+            if (method_exists($this->dbh, 'createFunction')) {
+                $this->dbh->createFunction('trim', 'trim', 1);
+            } else {
+                $this->dbh->sqliteCreateFunction('trim', 'trim', 1);
             }
-
-            $module = $e[1];
-
-            if (count($e) > 3) {
-                $driver = $e[2];
-                switch ($e[2]) {
-                    case 'Mysql':
-                    case 'Mssql':
-                    case 'Oracle':
-                    case 'Pgsql':
-                    case 'Sqlite':
-                        $this->driverName = $e[2];
-                        break;
-                }
-            }
+        } else {
+            $this->dbh = $this->adapter = new Doctrine_Adapter_Mock(static::MOCK_DRIVER);
+            $exception = 'Doctrine_Connection_' . static::MOCK_DRIVER . '_Exception';
+            $this->exc = new $exception();
         }
 
-        try {
-            $this->conn = $this->connection = $this->manager->getConnection($this->driverName);
-            $this->manager->setCurrentConnection($this->driverName);
-
-            $this->connection->evictTables();
-            $this->dbh      = $this->adapter = $this->connection->getDbh();
-            $this->listener = $this->manager->getAttribute(Doctrine_Core::ATTR_LISTENER);
-
-            $this->manager->setAttribute(Doctrine_Core::ATTR_LISTENER, $this->listener);
-        } catch (Doctrine_Manager_Exception $e) {
-            if ($this->driverName == 'main') {
-                $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
-                $this->dbh = new $pdoClass('sqlite::memory:');
-                if (method_exists($this->dbh, 'createFunction')) {
-                    $this->dbh->createFunction('trim', 'trim', 1);
-                } else {
-                    $this->dbh->sqliteCreateFunction('trim', 'trim', 1);
-                }
-            } else {
-                $this->dbh = $this->adapter = new Doctrine_Adapter_Mock($this->driverName);
-            }
-
-            $this->conn = $this->connection = $this->manager->openConnection($this->dbh, $this->driverName);
-
-            if ($this->driverName !== 'main') {
-                $exc = 'Doctrine_Connection_' . ucwords($this->driverName) . '_Exception';
-
-                $this->exc = new $exc();
-            } else {
-            }
-
-            $this->listener = new Doctrine_EventListener();
-            $this->manager->setAttribute(Doctrine_Core::ATTR_LISTENER, $this->listener);
-        }
-        if ($this->driverName !== 'main') {
-            if (isset($module)) {
-                switch ($module) {
-                    case 'Export':
-                    case 'Import':
-                    case 'Transaction':
-                    case 'Sequence':
-                    case 'Expression':
-                        $lower = strtolower($module);
-
-                        $this->$lower = $this->connection->$lower;
-                        break;
-                    case 'DataDict':
-                        $this->dataDict = $this->connection->dataDict;
-                        break;
-                }
-            }
+        $this->conn = $this->connection = $this->manager->openConnection($this->dbh, static::MOCK_DRIVER ?? 'main');
+        $this->listener = new Doctrine_EventListener();
+        $this->manager->setAttribute(Doctrine_Core::ATTR_LISTENER, $this->listener);
+        if (static::MODULE !== null) {
+            $module = static::MODULE;
+            $this->$module = $this->connection->$module;
         }
         $this->unitOfWork = $this->connection->unitOfWork;
         $this->connection->setListener(new Doctrine_EventListener());
         $this->query = new Doctrine_Query($this->connection);
 
-        if ($this->driverName === 'main') {
+        if (static::MOCK_DRIVER === null) {
             $this->prepareTables();
             $this->prepareData();
             foreach ($this->tables as $name) {
                 $this->connection->getTable(ucwords($name))->clear();
             }
+            $this->objTable?->clear();
         }
+
+        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_SET, false);
+        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, false);
     }
+
     public function prepareTables()
     {
         foreach ($this->tables as $name) {
             $name  = ucwords($name);
             $table = $this->connection->getTable($name);
-            $query = 'DROP TABLE ' . $table->getTableName();
-            try {
-                $this->conn->exec($query);
-            } catch (Doctrine_Connection_Exception $e) {
-            }
+            $this->conn->exec('DROP TABLE IF EXISTS ' . $table->getTableName());
         }
         $this->conn->export->exportClasses($this->tables);
         $this->objTable = $this->connection->getTable('User');
     }
+
     public function prepareData()
     {
         $groups = new Doctrine_Collection($this->connection->getTable('Group'));
@@ -219,13 +153,11 @@ class Doctrine_UnitTestCase extends UnitTestCase
 
         $groups[1]->name = 'Quality Actors';
 
-
         $groups[2]->name                          = 'Action Actors';
         $groups[2]['Phonenumber'][0]->phonenumber = '123 123';
         $groups->save();
 
         $users = new Doctrine_Collection('User');
-
 
         $users[0]->name                          = 'zYne';
         $users[0]['Email']->address              = 'zYne@example.com';
@@ -269,10 +201,12 @@ class Doctrine_UnitTestCase extends UnitTestCase
         $this->users = $users;
         $this->users->save();
     }
+
     public function getConnection()
     {
         return $this->connection;
     }
+
     public function assertDeclarationType($type, $type2)
     {
         $dec = $this->getDeclaration($type);
@@ -281,28 +215,20 @@ class Doctrine_UnitTestCase extends UnitTestCase
             $type2 = array($type2);
         }
 
-        $this->assertEqual($dec['type'], $type2);
+        $this->assertEquals($type2, $dec['type']);
     }
+
     public function getDeclaration($type)
     {
         return $this->dataDict->getPortableDeclaration(array('type' => $type, 'name' => 'colname', 'length' => 1, 'fixed' => true));
     }
-    public function setUp()
+
+    #[PHPUnit\Framework\Attributes\After]
+    protected function resetManager(): void
     {
-        if (! $this->init) {
-            $this->init();
-        }
-        if (isset($this->objTable)) {
-            $this->objTable->clear();
-        }
-
-        $this->init = true;
-
-        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_SET, false);
-        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, false);
-    }
-
-    public function tearDown()
-    {
+        chdir($this->workingDirectory);
+        // A failed table lookup can leave an incomplete table without a repository.
+        $this->connection?->evictTables();
+        Doctrine_Manager::resetInstance();
     }
 }

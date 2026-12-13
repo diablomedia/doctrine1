@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1843_TestCase
+ * Doctrine_Ticket_1843TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1843_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1843TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1843_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $user           = new Ticket_1843_User();
@@ -54,7 +55,7 @@ class Doctrine_Ticket_1843_TestCase extends Doctrine_UnitTestCase
           'postInsert' => 1,
           'postSave'   => 1,
         );
-        $this->assertEqual($check, $user->hooks);
+        $this->assertEquals($check, $user->hooks);
         $user->hooks = array();
 
         $check = array(
@@ -65,7 +66,7 @@ class Doctrine_Ticket_1843_TestCase extends Doctrine_UnitTestCase
         );
         $user->username = 'test';
         $user->save();
-        $this->assertEqual($check, $user->hooks);
+        $this->assertEquals($check, $user->hooks);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }

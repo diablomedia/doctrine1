@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_NotExists_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_NotExistsTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,11 +44,12 @@ class Doctrine_Query_NotExists_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testInitData()
+    public function testInitData(): void
     {
+        $this->assertCount(0, $this->conn->query('FROM User'));
     }
 
-    public function testQueryDoesNotSeparateNotAndExists()
+    public function testQueryDoesNotSeparateNotAndExists(): void
     {
         $q = new Doctrine_Query();
 
@@ -55,6 +57,6 @@ class Doctrine_Query_NotExists_TestCase extends Doctrine_UnitTestCase
           ->from('User u')
           ->where('NOT EXISTS (SELECT g.id FROM Group g)');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id FROM entity e WHERE (NOT EXISTS (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.type = 1)) AND (e.type = 0))');
+        $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (NOT EXISTS (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.type = 1)) AND (e.type = 0))', $q->getSqlQuery());
     }
 }

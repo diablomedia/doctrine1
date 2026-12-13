@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1617_TestCase
+ * Doctrine_Ticket_1617TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,13 +29,14 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1617_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1617TestCase extends Doctrine_UnitTestCase
 {
-    public function testBuildSchema()
+    public function testBuildSchema(): void
     {
         $import = new Doctrine_Import_Schema();
         $array  = $import->buildSchema('Ticket/1617_schema.yml', 'yml');
 
-        $this->assertEqual($array['term']['columns']['language']['name'], 'lang as language');
+        $this->assertEquals('lang as language', $array['term']['columns']['language']['name']);
     }
 }

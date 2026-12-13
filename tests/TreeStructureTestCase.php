@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_TreeStructure_TestCase
+ * Doctrine_TreeStructureTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_TreeStructure_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('relation')]
+class Doctrine_TreeStructureTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,33 +44,29 @@ class Doctrine_TreeStructure_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testSelfReferentialRelationship()
-    {
-        $component = new TreeLeaf();
-
-        try {
-            $rel = $component->getTable()->getRelation('Parent');
-            $rel = $component->getTable()->getRelation('Children');
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
-    }
-
-    public function testLocalAndForeignKeysAreSetCorrectly()
+    public function testSelfReferentialRelationship(): void
     {
         $component = new TreeLeaf();
 
         $rel = $component->getTable()->getRelation('Parent');
-        $this->assertEqual($rel->getLocal(), 'parent_id');
-        $this->assertEqual($rel->getForeign(), 'id');
-
         $rel = $component->getTable()->getRelation('Children');
-        $this->assertEqual($rel->getLocal(), 'id');
-        $this->assertEqual($rel->getForeign(), 'parent_id');
+        $this->assertInstanceOf(Doctrine_Relation::class, $rel);
     }
 
-    public function testTreeLeafRelationships()
+    public function testLocalAndForeignKeysAreSetCorrectly(): void
+    {
+        $component = new TreeLeaf();
+
+        $rel = $component->getTable()->getRelation('Parent');
+        $this->assertEquals('parent_id', $rel->getLocal());
+        $this->assertEquals('id', $rel->getForeign());
+
+        $rel = $component->getTable()->getRelation('Children');
+        $this->assertEquals('id', $rel->getLocal());
+        $this->assertEquals('parent_id', $rel->getForeign());
+    }
+
+    public function testTreeLeafRelationships(): void
     {
         /* structure:
          *
@@ -113,7 +110,7 @@ class Doctrine_TreeStructure_TestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(count($o4->Children) == 0);
     }
-    public function testTreeStructureFetchingWorksWithDql()
+    public function testTreeStructureFetchingWorksWithDql(): void
     {
         $q = new Doctrine_Query();
         $q->select('l.*, c.*')
@@ -122,5 +119,6 @@ class Doctrine_TreeStructure_TestCase extends Doctrine_UnitTestCase
           ->groupby('l.id, c.id');
 
         $coll = $q->execute();
+        $this->assertInstanceOf(Doctrine_Collection::class, $coll);
     }
 }

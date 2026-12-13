@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC828_TestCase
+ * Doctrine_Ticket_DC828TestCase
  *
  * @package     Doctrine
  * @author      Enrico Stahn <mail@enricostahn.com>
@@ -30,33 +30,36 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC828_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
 {
-    private $sqlStackCounter = 0;
-
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_DC828_Model';
         parent::prepareTables();
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('mssql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC828');
     }
 
-    public function testLimit()
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
+
+    public function testLimit(): void
     {
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->limit(10)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 10 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t]) AS [inner_tbl]) AS [outer_tbl]';
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testLimitOffsetWithoutOrderBy()
+    public function testLimitOffsetWithoutOrderBy(): void
     {
         $exception = false;
 
@@ -64,50 +67,42 @@ class Doctrine_Ticket_DC828_TestCase extends Doctrine_UnitTestCase
             Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->limit(10)->offset(5)->execute();
         } catch (Doctrine_Connection_Exception $e) {
             $exception = true;
-            $this->assertEqual($e->getMessage(), 'OFFSET cannot be used in MSSQL without ORDER BY due to emulation reasons.');
+            $this->assertEquals('OFFSET cannot be used in MSSQL without ORDER BY due to emulation reasons.', $e->getMessage());
         }
 
         $this->assertTrue($exception);
     }
 
-    public function testOrderBy()
+    public function testOrderBy(): void
     {
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username')->execute();
 
         $expected = 'SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username]';
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testOrderByLimit()
+    public function testOrderByLimit(): void
     {
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username')->limit(10)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 10 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username]) AS [inner_tbl] ORDER BY [inner_tbl].[t__username] DESC) AS [outer_tbl] ORDER BY [outer_tbl].[t__username] ASC';
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testOrderByLimitOffset()
+    public function testOrderByLimitOffset(): void
     {
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username')->limit(10)->offset(5)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 15 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username]) AS [inner_tbl] ORDER BY [inner_tbl].[t__username] DESC) AS [outer_tbl] ORDER BY [outer_tbl].[t__username] ASC';
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 
-    public function testMultipleOrderByFields()
+    public function testMultipleOrderByFields(): void
     {
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username, password')->limit(10)->offset(5)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 15 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username], [t].[password]) AS [inner_tbl] ORDER BY [inner_tbl].[t__username] DESC, [inner_tbl].[t__password] DESC) AS [outer_tbl] ORDER BY [outer_tbl].[t__username] ASC, [outer_tbl].[t__password] ASC';
-        $sql      = current(array_slice($this->dbh->getAll(), $this->sqlStackCounter++, 1));
-
-        $this->assertEqual($expected, $sql);
+        $this->assertContains($expected, $this->dbh->getAll());
     }
 }
 

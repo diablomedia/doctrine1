@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_7745_TestCase
+ * Doctrine_Ticket_7745TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_7745_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_7745TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_7745_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testDqlCallbacks()
+    public function testDqlCallbacks(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -65,7 +66,7 @@ class Doctrine_Ticket_7745_TestCase extends Doctrine_UnitTestCase
 
         $test2->load();
 
-        $this->assertTrue($test2->RecordTest1 instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $test2->RecordTest1);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

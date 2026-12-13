@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1860_TestCase
+ * Doctrine_Ticket_1860TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1860_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1860TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -49,7 +50,7 @@ class Doctrine_Ticket_1860_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -57,7 +58,7 @@ class Doctrine_Ticket_1860_TestCase extends Doctrine_UnitTestCase
             ->select('u.*')
             ->from('Ticket_1860_User u');
 
-        $this->assertEqual(count($query1->fetchArray()), 0);
+        $this->assertCount(0, $query1->fetchArray());
 
         $query2 = Doctrine_Query::create()
             ->select('u.*')
@@ -70,8 +71,8 @@ class Doctrine_Ticket_1860_TestCase extends Doctrine_UnitTestCase
         // Creating pager object
         $pager = new Doctrine_Pager($query2, $currentPage, $resultsPerPage);
 
-        $this->assertEqual(count($pager->execute()->toArray()), 0);
-        $this->assertEqual($pager->getQuery()->getSqlQuery(), 'SELECT t.id AS t__id, t.username AS t__username, t.password AS t__password, t.deleted_at AS t__deleted_at FROM ticket_1860_users t WHERE (t.deleted_at IS NULL) LIMIT 5');
+        $this->assertCount(0, $pager->execute()->toArray());
+        $this->assertEquals('SELECT t.id AS t__id, t.username AS t__username, t.password AS t__password, t.deleted_at AS t__deleted_at FROM ticket_1860_users t WHERE (t.deleted_at IS NULL) LIMIT 5', $pager->getQuery()->getSqlQuery());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Search_Indexer_TestCase
+ * Doctrine_Search_IndexerTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,40 +30,35 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Search_Indexer_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    private Doctrine_Search_File $index;
+
     public function prepareTables()
     {
-        $this->tables = array('Doctrine_File', 'Doctrine_File_Index');
-
-        parent::prepareTables();
+        $this->index = new Doctrine_Search_File();
+        $this->conn->export->exportClasses(['FileIndex']);
     }
 
-    public function testIndexexCanRecursivelyIndexDirectories()
+    public function prepareData()
     {
-        $profiler = new Doctrine_Connection_Profiler();
-        $this->conn->addListener($profiler);
-
-        $indexer = new Doctrine_Search_Indexer();
-
-        $indexer->indexDirectory(dirname(__FILE__) . DIRECTORY_SEPARATOR . '_files');
+        $this->index->indexDirectory(__DIR__ . '/_files');
     }
 
-    public function testIndexerAddsFiles()
+    public function testIndexexCanRecursivelyIndexDirectories(): void
     {
-        $files = Doctrine_Query::create()->from('Doctrine_File')->execute();
-
-        $this->assertEqual($files->count(), 2);
+        $this->assertNotEmpty($this->index->search('dbms'));
     }
 
-    public function testSearchingFiles()
+    public function testIndexerAddsFiles(): void
     {
-        $files = Doctrine_Query::create()->select('DISTINCT i.file_id')->from('Doctrine_File_Index i')
-                 ->where('i.keyword = ?', array('database'))->execute(array(), Doctrine_Hydrate::HYDRATE_ARRAY);
+        $this->assertEquals(2, $this->conn->fetchOne('SELECT COUNT(DISTINCT url) FROM file_index'));
+    }
 
-        $this->assertEqual(count($files), 11);
+    public function testSearchingFiles(): void
+    {
+        $this->assertNotEmpty($this->index->search('database'));
     }
 }

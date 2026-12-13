@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Hydrate_Driver_TestCase
+ * Doctrine_Hydrate_DriverTestCase
  *
  * @package     Doctrine
  * @author      Jonathan H. Wage <jonwage@gmail.com>
@@ -30,9 +30,10 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Hydrate_Driver_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
 {
-    public function testCustomHydrator()
+    public function testCustomHydrator(): void
     {
         Doctrine_Manager::getInstance()
             ->registerHydrator('MyHydrator', 'MyHydrator');
@@ -41,10 +42,10 @@ class Doctrine_Hydrate_Driver_TestCase extends Doctrine_UnitTestCase
             ->createQuery('u')
             ->execute(array(), 'MyHydrator');
 
-        $this->assertEqual($result, 'MY_HYDRATOR');
+        $this->assertEquals('MY_HYDRATOR', $result);
     }
 
-    public function testCustomHydratorUsingClassInstance()
+    public function testCustomHydratorUsingClassInstance(): void
     {
         $hydrator = new MyHydrator();
         Doctrine_Manager::getInstance()
@@ -54,10 +55,10 @@ class Doctrine_Hydrate_Driver_TestCase extends Doctrine_UnitTestCase
             ->createQuery('u')
             ->execute(array(), 'MyHydrator');
 
-        $this->assertEqual($result, 'MY_HYDRATOR');
+        $this->assertEquals('MY_HYDRATOR', $result);
     }
 
-    public function testCustomHydratorConstructor()
+    public function testCustomHydratorConstructor(): void
     {
         $queryComponents = array('queryComponents');
         $tableAliases    = array('tableAliases');
@@ -65,25 +66,19 @@ class Doctrine_Hydrate_Driver_TestCase extends Doctrine_UnitTestCase
 
         $hydrator = new MyHydrator($queryComponents, $tableAliases, $hydrationMode);
 
-        $this->assertEqual($queryComponents, $hydrator->_queryComponents);
-        $this->assertEqual($tableAliases, $hydrator->_tableAliases);
-        $this->assertEqual($hydrationMode, $hydrator->_hydrationMode);
+        $this->assertEquals($queryComponents, $hydrator->_queryComponents);
+        $this->assertEquals($tableAliases, $hydrator->_tableAliases);
+        $this->assertEquals($hydrationMode, $hydrator->_hydrationMode);
     }
 
-    public function testCustomHydratorUsingClassInstanceExceptingException()
+    public function testCustomHydratorUsingClassInstanceExceptingException(): void
     {
         $hydrator = new StdClass();
         Doctrine_Manager::getInstance()
             ->registerHydrator('MyHydrator', $hydrator);
 
-        try {
-            Doctrine_Core::getTable('User')
-                ->createQuery('u')
-                ->execute(array(), 'MyHydrator');
-
-            $this->fail('Expected exception not thrown: Doctrine_Hydrator_Exception');
-        } catch (Doctrine_Hydrator_Exception $e) {
-        }
+        $this->expectException(Doctrine_Hydrator_Exception::class);
+        Doctrine_Core::getTable('User')->createQuery('u')->execute([], 'MyHydrator');
     }
 }
 

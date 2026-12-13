@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1729_TestCase
+ * Doctrine_Ticket_1729TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1729_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1729TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1729_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -56,10 +57,10 @@ class Doctrine_Ticket_1729_TestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()
             ->select('u.id')
             ->from('Ticket_1729_User u');
-        $this->assertEqual($q->count(), 1);
+        $this->assertEquals(1, $q->count());
         $results = $q->execute();
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.id AS t__id FROM ticket_1729__user t WHERE (t.deleted_at IS NULL)');
-        $this->assertEqual(count($results), 1);
+        $this->assertEquals('SELECT t.id AS t__id FROM ticket_1729__user t WHERE (t.deleted_at IS NULL)', $q->getSqlQuery());
+        $this->assertCount(1, $results);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

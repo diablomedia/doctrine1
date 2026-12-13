@@ -30,17 +30,15 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Hydrate_Performance_TestCase extends Doctrine_UnitTestCase
+class Doctrine_Hydrate_PerformanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
-        for ($i = 0; $i < 10000; $i++) {
-            $test = new HydratePerformance();
-            for ($j = 1; $j <= 6; $j++) {
-                $test->set('column' . $j, 'Test value');
-            }
-            $test->save();
-        }
+        // Populate the table in one statement so the test measures hydration, not inserts.
+        $this->conn->exec("WITH RECURSIVE rows(i) AS (
+            VALUES(1) UNION ALL SELECT i + 1 FROM rows WHERE i < 10000
+        ) INSERT INTO hydrate_performance (column1, column2, column3, column4, column5, column6)
+        SELECT 'a', 'b', 'c', 'd', 'e', 'f' FROM rows");
     }
 
     public function prepareTables()
@@ -49,19 +47,12 @@ class Doctrine_Hydrate_Performance_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testPerformance()
+    public function testPerformance(): void
     {
-        $s = microtime(true);
-
-        $q = Doctrine_Core::getTable('HydratePerformance')
-            ->createQuery('u');
-
-        $records = $q->execute();
-
-        $e    = microtime(true);
-        $time = $e - $s;
-
-        echo PHP_EOL . 'Hydration for ' . count($records) . ' records took ' . $time . PHP_EOL;
+        $records = Doctrine_Core::getTable('HydratePerformance')->createQuery('u')->execute();
+        $this->assertCount(10000, $records);
+        $this->assertSame('a', $records[0]->column1);
+        $this->assertSame('f', $records[9999]->column6);
     }
 }
 
@@ -74,6 +65,6 @@ class HydratePerformance extends Doctrine_Record
         $this->hasColumn('column3', 'string', 255);
         $this->hasColumn('column4', 'string', 255);
         $this->hasColumn('column5', 'string', 255);
-        $this->hasColumn('column6 ', 'string', 255);
+        $this->hasColumn('column6', 'string', 255);
     }
 }

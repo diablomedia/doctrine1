@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Orderby_TestCase
+ * Doctrine_Query_OrderbyTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Orderby_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
 {
-    public function testOrderByRandomIsSupported()
+    public function testOrderByRandomIsSupported(): void
     {
         $q = new Doctrine_Query();
 
@@ -40,10 +41,10 @@ class Doctrine_Query_Orderby_TestCase extends Doctrine_UnitTestCase
           ->from('User u')
           ->orderby('rand DESC');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, ((RANDOM() + 2147483648) / 4294967296) AS e__0 FROM entity e WHERE (e.type = 0) ORDER BY e__0 DESC');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, ((RANDOM() + 2147483648) / 4294967296) AS e__0 FROM entity e WHERE (e.type = 0) ORDER BY e__0 DESC', $q->getSqlQuery());
     }
 
-    public function testOrderByAggregateValueIsSupported()
+    public function testOrderByAggregateValueIsSupported(): void
     {
         $q = new Doctrine_Query();
 
@@ -52,55 +53,40 @@ class Doctrine_Query_Orderby_TestCase extends Doctrine_UnitTestCase
           ->leftJoin('u.Phonenumber p')
           ->orderby('count DESC');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, COUNT(p.phonenumber) AS p__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) ORDER BY p__0 DESC');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, COUNT(p.phonenumber) AS p__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) ORDER BY p__0 DESC', $q->getSqlQuery());
     }
 
     // ticket #681
-    public function testOrderByWithCoalesce()
+    public function testOrderByWithCoalesce(): void
     {
-        try {
-            $q = new Doctrine_Query();
+        $q = new Doctrine_Query();
 
-            $q->select('u.name')
-              ->from('User u')
-              ->orderby('COALESCE(u.id, u.name) DESC');
-            // nonsense results expected, but query is syntatically ok.
-            $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY COALESCE(e.id, e.name) DESC');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q->select('u.name')
+          ->from('User u')
+          ->orderby('COALESCE(u.id, u.name) DESC');
+        // nonsense results expected, but query is syntatically ok.
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY COALESCE(e.id, e.name) DESC', $q->getSqlQuery());
     }
 
-    public function testOrderByWithMultipleCoalesce()
+    public function testOrderByWithMultipleCoalesce(): void
     {
-        try {
-            $q = new Doctrine_Query();
+        $q = new Doctrine_Query();
 
-            $q->select('u.name')
-              ->from('User u')
-              ->orderby('COALESCE(u.id, u.name) DESC, COALESCE(u.name, u.id) ASC');
-            // nonsense results expected, but query is syntatically ok.
-            $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY COALESCE(e.id, e.name) DESC, COALESCE(e.name, e.id) ASC');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q->select('u.name')
+          ->from('User u')
+          ->orderby('COALESCE(u.id, u.name) DESC, COALESCE(u.name, u.id) ASC');
+        // nonsense results expected, but query is syntatically ok.
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY COALESCE(e.id, e.name) DESC, COALESCE(e.name, e.id) ASC', $q->getSqlQuery());
     }
 
-    public function testOrderByWithDifferentOrdering()
+    public function testOrderByWithDifferentOrdering(): void
     {
-        try {
-            $q = new Doctrine_Query();
+        $q = new Doctrine_Query();
 
-            $q->select('u.name')
-              ->from('User u')
-              ->orderby('u.id ASC, u.name DESC');
-            // nonsense results expected, but query is syntatically ok.
-            $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY e.id ASC, e.name DESC');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q->select('u.name')
+          ->from('User u')
+          ->orderby('u.id ASC, u.name DESC');
+        // nonsense results expected, but query is syntatically ok.
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY e.id ASC, e.name DESC', $q->getSqlQuery());
     }
 }

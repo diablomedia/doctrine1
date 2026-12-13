@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2184_TestCase
+ * Doctrine_Ticket_2184TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,10 +30,11 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2184_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2184TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
-        $this->assertEqual(Doctrine_Inflector::classify('test_do$llar_sign'), 'TestDollarSign');
+        $this->assertEquals('TestDollarSign', Doctrine_Inflector::classify('test_do$llar_sign'));
     }
 }

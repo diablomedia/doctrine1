@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1653_TestCase
+ * Doctrine_Ticket_1653TestCase
  *
  * @package     Doctrine
  * @author      floriank
@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1653_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -44,7 +45,7 @@ class Doctrine_Ticket_1653_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testValidate()
+    public function testValidate(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
@@ -63,7 +64,7 @@ class Doctrine_Ticket_1653_TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
-    public function testModified()
+    public function testModified(): void
     {
         $user           = new Ticket_1653_User();
         $mail           = new Ticket_1653_Email();

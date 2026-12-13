@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1305_TestCase
+ * Doctrine_Ticket_1305TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1305_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1305TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -40,22 +41,22 @@ class Doctrine_Ticket_1305_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $t = new Ticket_1305_Record();
         $t->save();
 
-        $this->assertEqual($t['name'], 'test');
+        $this->assertEquals('test', $t['name']);
 
         $t->name = 'foo';
         $t->save();
 
-        $this->assertEqual($t['name'], 'foo');
+        $this->assertEquals('foo', $t['name']);
 
         $t->name = null;
         $t->save();
 
-        $this->assertEqual($t['name'], 'test');
+        $this->assertEquals('test', $t['name']);
     }
 }
 

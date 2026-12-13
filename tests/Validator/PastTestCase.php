@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Validator_Past_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('validators')]
+class Doctrine_Validator_PastTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -42,7 +43,7 @@ class Doctrine_Validator_Past_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testInvalidPastDates()
+    public function testInvalidPastDates(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
@@ -63,7 +64,7 @@ class Doctrine_Validator_Past_TestCase extends Doctrine_UnitTestCase
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
-    public function testValidPastDates()
+    public function testValidPastDates(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 

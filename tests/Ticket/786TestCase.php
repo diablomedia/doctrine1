@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_786_TestCase
+ * Doctrine_Ticket_786TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_786_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_786TestCase extends Doctrine_UnitTestCase
 {
-    public function testConflictingQueriesHydration()
+    public function testConflictingQueriesHydration(): void
     {
         // Query for the User with Phonenumbers joined in
         // So you can access User->Phonenumber instanceof Doctrine_Collection
@@ -48,10 +49,7 @@ class Doctrine_Ticket_786_TestCase extends Doctrine_UnitTestCase
         $user2 = $query->execute()->getFirst();
 
         // Now if we try and see if Phonenumber is present in $user1 after the 2nd query
-        if (! isset($user1->Phonenumber)) {
-            $this->fail('Phonenumber overwritten by 2nd query hydrating');
-        } else {
-            $this->pass();
-        }
+        $this->assertTrue(isset($user1->Phonenumber));
+        $this->assertSame($user1, $user2);
     }
 }

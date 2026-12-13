@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1527_TestCase
+ * Doctrine_Ticket_1527TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1527_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1527TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $yml = <<<END
 ---
@@ -48,7 +49,7 @@ END;
 
         $import = new Doctrine_Import_Schema();
         $schema = $import->buildSchema($yml, 'yml');
-        $this->assertEqual($schema['Ticket_1527_User']['columns']['username']['extra']['test'], '123');
+        $this->assertEquals('123', $schema['Ticket_1527_User']['columns']['username']['extra']['test']);
 
         $path = dirname(__FILE__) . '/../tmp';
         $import->importSchema($yml, 'yml', $path);
@@ -56,6 +57,6 @@ END;
         require_once($path . '/generated/BaseTicket_1527_User.php');
         require_once($path . '/Ticket_1527_User.php');
         $username = Doctrine_Core::getTable('Ticket_1527_User')->getDefinitionOf('username');
-        $this->assertEqual($username['extra']['test'], '123');
+        $this->assertEquals('123', $username['extra']['test']);
     }
 }

@@ -33,7 +33,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_424C_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_424CTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -66,7 +67,7 @@ class Doctrine_Ticket_424C_TestCase extends Doctrine_UnitTestCase
         return $u;
     }
 
-    public function testManyManyRelationWithAliasColumns()
+    public function testManyManyRelationWithAliasColumns(): void
     {
         $groupA = $this->newGroup(1, 'Group A');
         $groupB = $this->newGroup(2, 'Group B');
@@ -78,12 +79,12 @@ class Doctrine_Ticket_424C_TestCase extends Doctrine_UnitTestCase
 
         $q  = Doctrine_Query::create();
         $gu = $q->from('mmrGroupUser_C')->execute();
-        $this->assertEqual(count($gu), 6);
+        $this->assertCount(6, $gu);
 
         // Direct query
         $q  = Doctrine_Query::create();
         $gu = $q->from('mmrGroupUser_C')->where('group_id = ?', $groupA->id)->execute();
-        $this->assertEqual(count($gu), 2);
+        $this->assertCount(2, $gu);
 
         // Query by join
         $q = Doctrine_Query::create()
@@ -92,6 +93,6 @@ class Doctrine_Ticket_424C_TestCase extends Doctrine_UnitTestCase
 
         $userOfGroupAByName = $q->execute();
 
-        $this->assertEqual(count($userOfGroupAByName), 2);
+        $this->assertCount(2, $userOfGroupAByName);
     }
 }

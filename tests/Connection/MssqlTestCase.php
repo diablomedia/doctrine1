@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Connection_Mssql_TestCase
+ * Doctrine_Connection_MssqlTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,96 +30,99 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Connection_Mssql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('driver')]
+class Doctrine_Connection_MssqlTestCase extends Doctrine_UnitTestCase
 {
-    public function testAlreadyExistsErrorIsSupported()
+    protected const MOCK_DRIVER = 'Mssql';
+
+    public function testAlreadyExistsErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 2714, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_ALREADY_EXISTS);
+        $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
-    public function testAlreadyExistsErrorIsSupported2()
+    public function testAlreadyExistsErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 1913, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_ALREADY_EXISTS);
+        $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
-    public function testValueCountOnRowErrorIsSupported()
+    public function testValueCountOnRowErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 110, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_VALUE_COUNT_ON_ROW);
+        $this->assertEquals(Doctrine_Core::ERR_VALUE_COUNT_ON_ROW, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported()
+    public function testNoSuchFieldErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 155, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchFieldErrorIsSupported2()
+    public function testNoSuchFieldErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 207, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHFIELD);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchTableErrorIsSupported()
+    public function testNoSuchTableErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 208, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testNoSuchTableErrorIsSupported2()
+    public function testNoSuchTableErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 3701, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_NOSUCHTABLE);
+        $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
-    public function testSyntaxErrorIsSupported()
+    public function testSyntaxErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 170, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_SYNTAX);
+        $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
-    public function testInvalidNumberErrorIsSupported()
+    public function testInvalidNumberErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 245, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_INVALID_NUMBER);
+        $this->assertEquals(Doctrine_Core::ERR_INVALID_NUMBER, $this->exc->getPortableCode());
     }
 
-    public function testNotNullConstraintErrorIsSupported()
+    public function testNotNullConstraintErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 515, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT_NOT_NULL);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT_NOT_NULL, $this->exc->getPortableCode());
     }
 
-    public function testConstraintErrorIsSupported()
+    public function testConstraintErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 547, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testConstraintErrorIsSupported2()
+    public function testConstraintErrorIsSupported2(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 2627, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_CONSTRAINT);
+        $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
-    public function testDivZeroErrorIsSupported()
+    public function testDivZeroErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 8134, '')));
 
-        $this->assertEqual($this->exc->getPortableCode(), Doctrine_Core::ERR_DIVZERO);
+        $this->assertEquals(Doctrine_Core::ERR_DIVZERO, $this->exc->getPortableCode());
     }
 }

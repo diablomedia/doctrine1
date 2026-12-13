@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_Oracle_TestCase
+ * Doctrine_Export_OracleTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateSequenceExecutesSql()
+    protected const MOCK_DRIVER = 'Oracle';
+    protected const MODULE = 'export';
+
+    public function testCreateSequenceExecutesSql(): void
     {
         $sequenceName = 'sequence';
         $start        = 1;
@@ -40,10 +44,10 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createSequence($sequenceName, $start);
 
-        $this->assertEqual($this->adapter->pop(), $query);
+        $this->assertEquals($query, $this->adapter->pop());
     }
 
-    public function testDropSequenceExecutesSql()
+    public function testDropSequenceExecutesSql(): void
     {
         $sequenceName = 'sequence';
 
@@ -51,9 +55,9 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
 
         $this->export->dropSequence($sequenceName);
 
-        $this->assertEqual($this->adapter->pop(), $query . '_seq');
+        $this->assertEquals($this->adapter->pop(), $query . '_seq');
     }
-    public function testCreateTableExecutesSql()
+    public function testCreateTableExecutesSql(): void
     {
         $name = 'mytable';
 
@@ -62,11 +66,11 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields);
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id INTEGER)');
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals('COMMIT', $this->adapter->pop());
+        $this->assertEquals('CREATE TABLE mytable (id INTEGER)', $this->adapter->pop());
+        $this->assertEquals('BEGIN TRANSACTION', $this->adapter->pop());
     }
-    public function testCreateTableSupportsDefaultAttribute()
+    public function testCreateTableSupportsDefaultAttribute(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10, 'default' => 'def'),
@@ -77,12 +81,12 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable($name, $fields, $options);
 
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10) DEFAULT \'def\', type NUMBER(8) DEFAULT 12, PRIMARY KEY(name, type))');
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals('COMMIT', $this->adapter->pop());
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10) DEFAULT \'def\', type NUMBER(8) DEFAULT 12, PRIMARY KEY(name, type))', $this->adapter->pop());
+        $this->assertEquals('BEGIN TRANSACTION', $this->adapter->pop());
     }
 
-    public function testCreateTableWithOwnParams()
+    public function testCreateTableWithOwnParams(): void
     {
         $this->conn->setParam('char_unit', 'CHAR');
         $this->conn->setParam('varchar2_max_length', 1000);
@@ -94,13 +98,13 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
         );
 
         $sql = $this->export->createTableSql('mytable', $fields);
-        $this->assertEqual($sql[0], "CREATE TABLE mytable (type CHAR(10 CHAR) DEFAULT 'admin', name VARCHAR2(1000 CHAR), about CLOB DEFAULT 'def')");
+        $this->assertEquals("CREATE TABLE mytable (type CHAR(10 CHAR) DEFAULT 'admin', name VARCHAR2(1000 CHAR), about CLOB DEFAULT 'def')", $sql[0]);
 
         $this->conn->setParam('char_unit', null);
         $this->conn->setParam('varchar2_max_length', 4000);
     }
 
-    public function testCreateTableSupportsMultiplePks()
+    public function testCreateTableSupportsMultiplePks(): void
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10),
@@ -110,11 +114,11 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable($name, $fields, $options);
 
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (name CHAR(10), type NUMBER(8), PRIMARY KEY(name, type))');
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals('COMMIT', $this->adapter->pop());
+        $this->assertEquals('CREATE TABLE mytable (name CHAR(10), type NUMBER(8), PRIMARY KEY(name, type))', $this->adapter->pop());
+        $this->assertEquals('BEGIN TRANSACTION', $this->adapter->pop());
     }
-    public function testCreateTableSupportsAutoincPks()
+    public function testCreateTableSupportsAutoincPks(): void
     {
         $name = 'mytable';
 
@@ -123,15 +127,15 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
 
         $this->export->createTable($name, $fields);
 
-        $this->assertEqual($this->adapter->pop(), 'COMMIT');
-        $this->assertEqual(substr($this->adapter->pop(), 0, 14), 'CREATE TRIGGER');
-        $this->assertEqual($this->adapter->pop(), 'CREATE SEQUENCE MYTABLE_seq START WITH 1 INCREMENT BY 1 NOCACHE');
-        $this->assertEqual(substr($this->adapter->pop(), 0, 7), 'DECLARE');
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id INTEGER)');
-        $this->assertEqual($this->adapter->pop(), 'BEGIN TRANSACTION');
+        $this->assertEquals('COMMIT', $this->adapter->pop());
+        $this->assertEquals('CREATE TRIGGER', substr($this->adapter->pop(), 0, 14));
+        $this->assertEquals('CREATE SEQUENCE MYTABLE_seq START WITH 1 INCREMENT BY 1 NOCACHE', $this->adapter->pop());
+        $this->assertEquals('DECLARE', substr($this->adapter->pop(), 0, 7));
+        $this->assertEquals('CREATE TABLE mytable (id INTEGER)', $this->adapter->pop());
+        $this->assertEquals('BEGIN TRANSACTION', $this->adapter->pop());
     }
 
-    public function testCreateTableSupportsCharType()
+    public function testCreateTableSupportsCharType(): void
     {
         $name = 'mytable';
 
@@ -140,9 +144,9 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
         $this->export->createTable($name, $fields);
 
         $this->adapter->pop();
-        $this->assertEqual($this->adapter->pop(), 'CREATE TABLE mytable (id CHAR(3))');
+        $this->assertEquals('CREATE TABLE mytable (id CHAR(3))', $this->adapter->pop());
     }
-    public function testCreateTableSupportsUniqueConstraint()
+    public function testCreateTableSupportsUniqueConstraint(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true, 'unique' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -153,9 +157,9 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql('sometable', $fields, $options);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE sometable (id INTEGER UNIQUE, name VARCHAR2(4), PRIMARY KEY(id))');
+        $this->assertEquals('CREATE TABLE sometable (id INTEGER UNIQUE, name VARCHAR2(4), PRIMARY KEY(id))', $sql[0]);
     }
-    public function testCreateTableSupportsIndexes()
+    public function testCreateTableSupportsIndexes(): void
     {
         $fields = array('id'    => array('type' => 'integer', 'unsigned' => 1, 'autoincrement' => true, 'unique' => true),
                          'name' => array('type' => 'string', 'length' => 4),
@@ -167,8 +171,8 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
 
         $sql = $this->export->createTableSql('sometable', $fields, $options);
 
-        $this->assertEqual($sql[0], 'CREATE TABLE sometable (id INTEGER UNIQUE, name VARCHAR2(4), PRIMARY KEY(id))');
-        $this->assertEqual($sql[4], 'CREATE INDEX myindex ON sometable (id, name)');
+        $this->assertEquals('CREATE TABLE sometable (id INTEGER UNIQUE, name VARCHAR2(4), PRIMARY KEY(id))', $sql[0]);
+        $this->assertEquals('CREATE INDEX myindex ON sometable (id, name)', $sql[4]);
 
         $fields = array('id'       => array('type' => 'integer', 'unisgned' => 1, 'autoincrement' => true),
                         'name'     => array('type' => 'string', 'length' => 4),
@@ -178,11 +182,11 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
                          'indexes' => array('category_index' => array('fields' => array('category')), 'unique_index' => array('type' => 'unique', 'fields' => array('id', 'name'))),
                          );
         $sql = $this->export->createTableSql('sometable', $fields, $options);
-        $this->assertEqual($sql[0], 'CREATE TABLE sometable (id INTEGER, name VARCHAR2(4), category NUMBER(5), PRIMARY KEY(id), CONSTRAINT unique_index UNIQUE (id, name))');
-        $this->assertEqual($sql[4], 'CREATE INDEX category_index ON sometable (category)');
+        $this->assertEquals('CREATE TABLE sometable (id INTEGER, name VARCHAR2(4), category NUMBER(5), PRIMARY KEY(id), CONSTRAINT unique_index UNIQUE (id, name))', $sql[0]);
+        $this->assertEquals('CREATE INDEX category_index ON sometable (category)', $sql[4]);
     }
 
-    public function testIdentifierQuoting()
+    public function testIdentifierQuoting(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
@@ -194,17 +198,17 @@ class Doctrine_Export_Oracle_TestCase extends Doctrine_UnitTestCase
                          );
 
         $sql = $this->export->createTableSql('sometable', $fields, $options);
-        $this->assertEqual($sql[0], 'CREATE TABLE "sometable" ("id" INTEGER, "name" VARCHAR2(4), PRIMARY KEY("id"))');
-        $this->assertEqual($sql[1], 'DECLARE
+        $this->assertEquals('CREATE TABLE "sometable" ("id" INTEGER, "name" VARCHAR2(4), PRIMARY KEY("id"))', $sql[0]);
+        $this->assertEquals('DECLARE
   constraints_Count NUMBER;
 BEGIN
   SELECT COUNT(CONSTRAINT_NAME) INTO constraints_Count FROM USER_CONSTRAINTS WHERE TABLE_NAME = \'sometable\' AND CONSTRAINT_TYPE = \'P\';
   IF constraints_Count = 0 THEN
     EXECUTE IMMEDIATE \'ALTER TABLE "sometable" ADD CONSTRAINT "sometable_AI_PK_idx" PRIMARY KEY ("id")\';
   END IF;
-END;');
-        $this->assertEqual($sql[2], 'CREATE SEQUENCE "sometable_seq" START WITH 1 INCREMENT BY 1 NOCACHE');
-        $this->assertEqual($sql[3], 'CREATE TRIGGER "sometable_AI_PK"
+END;', $sql[1]);
+        $this->assertEquals('CREATE SEQUENCE "sometable_seq" START WITH 1 INCREMENT BY 1 NOCACHE', $sql[2]);
+        $this->assertEquals('CREATE TRIGGER "sometable_AI_PK"
    BEFORE INSERT
    ON "sometable"
    FOR EACH ROW
@@ -223,12 +227,12 @@ BEGIN
          SELECT "sometable_seq".NEXTVAL INTO last_Sequence FROM DUAL;
       END LOOP;
    END IF;
-END;');
-        $this->assertEqual($sql[4], 'CREATE INDEX "myindex" ON "sometable" ("id", "name")');
+END;', $sql[3]);
+        $this->assertEquals('CREATE INDEX "myindex" ON "sometable" ("id", "name")', $sql[4]);
 
         // test dropping sequence
         $sql = $this->export->dropSequenceSql('sometable');
-        $this->assertEqual($sql, 'DROP SEQUENCE "sometable_seq"');
+        $this->assertEquals('DROP SEQUENCE "sometable_seq"', $sql);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }

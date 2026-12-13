@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_973_TestCase
+ * Doctrine_Ticket_973TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_973_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_973TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -45,13 +46,13 @@ class Doctrine_Ticket_973_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $query = Doctrine_Query::create()
                 ->from('T973_Day d')
                 ->where('d.id IN(46)');
-        $this->assertEqual(' FROM T973_Day d WHERE d.id IN(46)', $query->getDql());
-        $this->assertEqual($query->getSqlQuery(), 'SELECT t.id AS t__id, t.number AS t__number FROM t973_days t WHERE (d.id IN(46))');
+        $this->assertEquals(' FROM T973_Day d WHERE d.id IN(46)', $query->getDql());
+        $this->assertEquals('SELECT t.id AS t__id, t.number AS t__number FROM t973_days t WHERE (d.id IN(46))', $query->getSqlQuery());
     }
 }
 

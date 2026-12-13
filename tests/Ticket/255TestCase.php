@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_255_TestCase
+ * Doctrine_Ticket_255TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_255_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_255_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, true);
         $user                = new Ticket_255_User();
@@ -55,19 +56,19 @@ class Doctrine_Ticket_255_TestCase extends Doctrine_UnitTestCase
             $user->save();
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Exception::class, $e);
         }
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, false);
     }
 
-    public function testTest2()
+    public function testTest2(): void
     {
         $dbh  = new Doctrine_Adapter_Mock('mysql');
         $conn = Doctrine_Manager::connection($dbh);
         $sql  = $conn->export->exportClassesSql(array('Ticket_255_User'));
 
-        $this->assertEqual($sql[0], 'CREATE TABLE ticket_255__user (id BIGINT AUTO_INCREMENT, username VARCHAR(255), email_address VARCHAR(255), password VARCHAR(255), UNIQUE INDEX username_email_address_unqidx_idx (username, email_address), PRIMARY KEY(id)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE ticket_255__user (id BIGINT AUTO_INCREMENT, username VARCHAR(255), email_address VARCHAR(255), password VARCHAR(255), UNIQUE INDEX username_email_address_unqidx_idx (username, email_address), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
     }
 }
 

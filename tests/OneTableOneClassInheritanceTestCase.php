@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_OneTableOneClassInheritance_TestCase
+ * Doctrine_OneTableOneClassInheritanceTestCase
  *
  * @package     Doctrine
  * @author      Bjarte Stien Karlsen <bjartka@pvv.ntnu.no>
@@ -30,7 +30,7 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_OneTableOneClassInheritance_TestCase extends Doctrine_UnitTestCase
+class Doctrine_OneTableOneClassInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -38,11 +38,11 @@ class Doctrine_OneTableOneClassInheritance_TestCase extends Doctrine_UnitTestCas
     public function prepareTables()
     {
     }
-    public function testTableExporting()
+    public function testTableExporting(): void
     {
         $sql = $this->conn->export->exportClassesSql(array('ConcreteInheritanceTestParent',
                                                            'ConcreteInheritanceTestChild'));
-        $this->assertEqual($sql[0], 'CREATE TABLE concrete_inheritance_test_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(2147483647))');
-        $this->assertEqual($sql[1], 'CREATE TABLE concrete_inheritance_test_child (id INTEGER PRIMARY KEY AUTOINCREMENT, age INTEGER, name VARCHAR(2147483647))');
+        $this->assertEquals('CREATE TABLE concrete_inheritance_test_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)', $sql[0]);
+        $this->assertEquals('CREATE TABLE concrete_inheritance_test_child (id INTEGER PRIMARY KEY AUTOINCREMENT, age INTEGER, name TEXT)', $sql[1]);
     }
 }

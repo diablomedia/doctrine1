@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC187_TestCase
+ * Doctrine_Ticket_DC187TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC187_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC187TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_DC187_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
@@ -49,16 +50,11 @@ class Doctrine_Ticket_DC187_TestCase extends Doctrine_UnitTestCase
         $user->save();
         $user->delete();
 
-        try {
-            $user           = new Ticket_DC187_User();
-            $user->username = 'jwage';
-            $user->email    = 'jonwage@gmail.com';
-            $user->password = 'changeme';
-            $user->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $user           = new Ticket_DC187_User();
+        $user->username = 'jwage';
+        $user->email    = 'jonwage@gmail.com';
+        $user->password = 'changeme';
+        $user->save();
 
         try {
             $user           = new Ticket_DC187_User();
@@ -68,7 +64,7 @@ class Doctrine_Ticket_DC187_TestCase extends Doctrine_UnitTestCase
             $user->save();
             $this->fail();
         } catch (Exception $e) {
-            $this->pass();
+            $this->assertInstanceOf(Exception::class, $e);
         }
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1134_TestCase
+ * Doctrine_Ticket_1134TestCase
  *
  * @package     Doctrine
  * @author      Jeff Hansen <jhansen@hivalley.com>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1134_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1134TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -47,17 +48,17 @@ class Doctrine_Ticket_1134_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testAfterOriginalSave()
+    public function testAfterOriginalSave(): void
     {
         $user = Doctrine_Query::create()->from('Ticket_1134_User u')->fetchOne();
-        $this->assertEqual($user->is_pimp, true);
+        $this->assertEquals(true, $user->is_pimp);
     }
 
-    public function testAfterModification()
+    public function testAfterModification(): void
     {
         $user          = Doctrine_Query::create()->from('Ticket_1134_User u')->fetchOne();
         $user->is_pimp = '1';
-        $this->assertEqual($user->getModified(), false);
+        $this->assertSame([], $user->getModified());
     }
 }
 

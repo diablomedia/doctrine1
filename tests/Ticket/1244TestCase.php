@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1244_TestCase
+ * Doctrine_Ticket_1244TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1244_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1244TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,21 +39,17 @@ class Doctrine_Ticket_1244_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $original = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_VALIDATE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
-        try {
-            $test       = new Ticket_1244_Test();
-            $test->test = null;
-            $test->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $test       = new Ticket_1244_Test();
+        $test->test = null;
+        $test->save();
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, $original);
+        $this->assertTrue($test->exists());
     }
 }
 

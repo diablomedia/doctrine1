@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_TestCase
+ * Doctrine_ImportTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,8 +30,12 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'import';
+
     public function prepareTables()
     {
     }
@@ -39,7 +43,7 @@ class Doctrine_Import_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testImport()
+    public function testImport(): void
     {
         $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
         $this->dbh = new $pdoClass('sqlite::memory:');

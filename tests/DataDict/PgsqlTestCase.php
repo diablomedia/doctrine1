@@ -30,343 +30,347 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_DataDict_Pgsql_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('data_dict')]
+class Doctrine_DataDict_PgsqlTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Pgsql';
+    protected const MODULE = 'dataDict';
+
     public function getDeclaration($type)
     {
         return $this->dataDict->getPortableDeclaration(array('type' => $type, 'name' => 'colname', 'length' => 2, 'fixed' => true));
     }
 
-    public function testGetPortableDeclarationSupportsNativeBlobTypes()
+    public function testGetPortableDeclarationSupportsNativeBlobTypes(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'blob'));
 
-        $this->assertEqual($type, array('type'     => array('blob'),
+        $this->assertEquals(array('type'     => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'tinyblob'));
 
-        $this->assertEqual($type, array('type'     => array('blob'),
+        $this->assertEquals(array('type'     => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'mediumblob'));
 
-        $this->assertEqual($type, array('type'     => array('blob'),
+        $this->assertEquals(array('type'     => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'longblob'));
 
-        $this->assertEqual($type, array('type'     => array('blob'),
+        $this->assertEquals(array('type'     => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'bytea'));
 
-        $this->assertEqual($type, array('type'     => array('blob'),
+        $this->assertEquals(array('type'     => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'oid'));
 
-        $this->assertEqual($type, array('type'     => array('blob', 'clob'),
+        $this->assertEquals(array('type'     => array('blob', 'clob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeTimestampTypes()
+    public function testGetPortableDeclarationSupportsNativeTimestampTypes(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'timestamp'));
 
-        $this->assertEqual($type, array('type'     => array('timestamp'),
+        $this->assertEquals(array('type'     => array('timestamp'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'datetime'));
 
-        $this->assertEqual($type, array('type'     => array('timestamp'),
+        $this->assertEquals(array('type'     => array('timestamp'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeDecimalTypes()
+    public function testGetPortableDeclarationSupportsNativeDecimalTypes(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'decimal'));
 
-        $this->assertEqual($type, array('type'     => array('decimal'),
+        $this->assertEquals(array('type'     => array('decimal'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'money'));
 
-        $this->assertEqual($type, array('type'     => array('decimal'),
+        $this->assertEquals(array('type'     => array('decimal'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'numeric'));
 
-        $this->assertEqual($type, array('type'     => array('decimal'),
+        $this->assertEquals(array('type'     => array('decimal'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeFloatTypes()
+    public function testGetPortableDeclarationSupportsNativeFloatTypes(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'float'));
 
-        $this->assertEqual($type, array('type'     => array('float'),
+        $this->assertEquals(array('type'     => array('float'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'double'));
 
-        $this->assertEqual($type, array('type'     => array('float'),
+        $this->assertEquals(array('type'     => array('float'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'real'));
 
-        $this->assertEqual($type, array('type'     => array('float'),
+        $this->assertEquals(array('type'     => array('float'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeYearType()
+    public function testGetPortableDeclarationSupportsNativeYearType(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'year'));
 
-        $this->assertEqual($type, array('type'     => array('integer', 'date'),
+        $this->assertEquals(array('type'     => array('integer', 'date'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeDateType()
+    public function testGetPortableDeclarationSupportsNativeDateType(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'date'));
 
-        $this->assertEqual($type, array('type'     => array('date'),
+        $this->assertEquals(array('type'     => array('date'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeTimeType()
+    public function testGetPortableDeclarationSupportsNativeTimeType(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'time'));
 
-        $this->assertEqual($type, array('type'     => array('time'),
+        $this->assertEquals(array('type'     => array('time'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeStringTypes()
+    public function testGetPortableDeclarationSupportsNativeStringTypes(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'text'));
 
-        $this->assertEqual($type, array('type'     => array('string', 'clob'),
+        $this->assertEquals(array('type'     => array('string', 'clob'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => null));
+                                        'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'interval'));
 
-        $this->assertEqual($type, array('type'     => array('string'),
+        $this->assertEquals(array('type'     => array('string'),
                                         'length'   => null,
                                         'unsigned' => null,
-                                        'fixed'    => false));
+                                        'fixed'    => false), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'varchar', 'length' => 1));
 
-        $this->assertEqual($type, array('type'     => array('string', 'boolean'),
+        $this->assertEquals(array('type'     => array('string', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
-                                        'fixed'    => false));
+                                        'fixed'    => false), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'unknown', 'length' => 1));
 
-        $this->assertEqual($type, array('type'     => array('string', 'boolean'),
+        $this->assertEquals(array('type'     => array('string', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
-                                        'fixed'    => true));
+                                        'fixed'    => true), $type);
 
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'char', 'length' => 1));
 
-        $this->assertEqual($type, array('type'     => array('string', 'boolean'),
+        $this->assertEquals(array('type'     => array('string', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
-                                        'fixed'    => true));
+                                        'fixed'    => true), $type);
 
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'bpchar', 'length' => 1));
 
-        $this->assertEqual($type, array('type'     => array('string', 'boolean'),
+        $this->assertEquals(array('type'     => array('string', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
-                                        'fixed'    => true));
+                                        'fixed'    => true), $type);
     }
 
-    public function testGetPortableDeclarationSupportsNativeIntegerTypes()
+    public function testGetPortableDeclarationSupportsNativeIntegerTypes(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'smallint'));
 
-        $this->assertEqual($this->getDeclaration('smallint'), array('type' => array('integer', 'boolean'), 'length' => 2, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('int2'), array('type' => array('integer', 'boolean'), 'length' => 2, 'unsigned' => false, 'fixed' => null));
+        $this->assertEquals(array('type' => array('integer', 'boolean'), 'length' => 2, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('smallint'));
+        $this->assertEquals(array('type' => array('integer', 'boolean'), 'length' => 2, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('int2'));
 
-        $this->assertEqual($this->getDeclaration('int'), array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('int4'), array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('integer'), array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('serial'), array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('serial4'), array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('int'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('int4'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('integer'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('serial'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 4, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('serial4'));
 
-        $this->assertEqual($this->getDeclaration('bigint'), array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('int8'), array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('bigserial'), array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('serial8'), array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('bigint'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('int8'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('bigserial'));
+        $this->assertEquals(array('type' => array('integer'), 'length' => 8, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('serial8'));
     }
 
-    public function testGetPortableDeclarationSupportsNativeBooleanTypes()
+    public function testGetPortableDeclarationSupportsNativeBooleanTypes(): void
     {
-        $this->assertEqual($this->getDeclaration('bool'), array('type' => array('boolean'), 'length' => 1, 'unsigned' => false, 'fixed' => null));
-        $this->assertEqual($this->getDeclaration('boolean'), array('type' => array('boolean'), 'length' => 1, 'unsigned' => false, 'fixed' => null));
+        $this->assertEquals(array('type' => array('boolean'), 'length' => 1, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('bool'));
+        $this->assertEquals(array('type' => array('boolean'), 'length' => 1, 'unsigned' => false, 'fixed' => null), $this->getDeclaration('boolean'));
     }
 
-    public function testGetNativeDefinitionSupportsIntegerType()
+    public function testGetNativeDefinitionSupportsIntegerType(): void
     {
         $a = array('type' => 'integer', 'length' => 20, 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'BIGINT');
+        $this->assertEquals('BIGINT', $this->dataDict->getNativeDeclaration($a));
 
         $a['length'] = 4;
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'INT');
+        $this->assertEquals('INT', $this->dataDict->getNativeDeclaration($a));
 
         $a['length'] = 2;
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'SMALLINT');
+        $this->assertEquals('SMALLINT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsIntegerTypeWithAutoinc()
+    public function testGetNativeDefinitionSupportsIntegerTypeWithAutoinc(): void
     {
         $a = array('type' => 'integer', 'length' => 20, 'fixed' => false, 'autoincrement' => true);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'BIGSERIAL');
+        $this->assertEquals('BIGSERIAL', $this->dataDict->getNativeDeclaration($a));
 
         $a['length'] = 4;
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'SERIAL');
+        $this->assertEquals('SERIAL', $this->dataDict->getNativeDeclaration($a));
 
         $a['length'] = 2;
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'SERIAL');
+        $this->assertEquals('SERIAL', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsFloatType()
+    public function testGetNativeDefinitionSupportsFloatType(): void
     {
         $a = array('type' => 'float', 'length' => 20, 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'FLOAT');
+        $this->assertEquals('FLOAT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsBooleanType()
+    public function testGetNativeDefinitionSupportsBooleanType(): void
     {
         $a = array('type' => 'boolean', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'BOOLEAN');
+        $this->assertEquals('BOOLEAN', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsDateType()
+    public function testGetNativeDefinitionSupportsDateType(): void
     {
         $a = array('type' => 'date', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'DATE');
+        $this->assertEquals('DATE', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsTimestampType()
+    public function testGetNativeDefinitionSupportsTimestampType(): void
     {
         $a = array('type' => 'timestamp', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TIMESTAMP');
+        $this->assertEquals('TIMESTAMP', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsTimeType()
+    public function testGetNativeDefinitionSupportsTimeType(): void
     {
         $a = array('type' => 'time', 'fixed' => false);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TIME');
+        $this->assertEquals('TIME', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsClobType()
+    public function testGetNativeDefinitionSupportsClobType(): void
     {
         $a = array('type' => 'clob');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsBlobType()
+    public function testGetNativeDefinitionSupportsBlobType(): void
     {
         $a = array('type' => 'blob');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'BYTEA');
+        $this->assertEquals('BYTEA', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsCharType()
+    public function testGetNativeDefinitionSupportsCharType(): void
     {
         $a = array('type' => 'char', 'length' => 10);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'CHAR(10)');
+        $this->assertEquals('CHAR(10)', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsVarcharType()
+    public function testGetNativeDefinitionSupportsVarcharType(): void
     {
         $a = array('type' => 'varchar', 'length' => 10);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'VARCHAR(10)');
+        $this->assertEquals('VARCHAR(10)', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsArrayType()
+    public function testGetNativeDefinitionSupportsArrayType(): void
     {
         $a = array('type' => 'array', 'length' => 40);
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'VARCHAR(40)');
+        $this->assertEquals('VARCHAR(40)', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsStringType()
+    public function testGetNativeDefinitionSupportsStringType(): void
     {
         $a = array('type' => 'string');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsArrayType2()
+    public function testGetNativeDefinitionSupportsArrayType2(): void
     {
         $a = array('type' => 'array');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
-    public function testGetNativeDefinitionSupportsObjectType()
+    public function testGetNativeDefinitionSupportsObjectType(): void
     {
         $a = array('type' => 'object');
 
-        $this->assertEqual($this->dataDict->getNativeDeclaration($a), 'TEXT');
+        $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
 }

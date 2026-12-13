@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC292_TestCase
+ * Doctrine_Ticket_DC292TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC292_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC292TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $dir = dirname(__FILE__) . '/DC292/migrations';
         if (! is_dir($dir)) {
@@ -41,7 +42,7 @@ class Doctrine_Ticket_DC292_TestCase extends Doctrine_UnitTestCase
         $migration = new Doctrine_Migration($dir);
         $diff      = new Doctrine_Migration_Diff(dirname(__FILE__) . '/DC292/from.yml', dirname(__FILE__) . '/DC292/to.yml', $migration);
         $changes   = $diff->generateChanges();
-        $this->assertEqual(2, count($changes['created_columns']['article']));
+        $this->assertCount(2, $changes['created_columns']['article']);
         $this->assertTrue(isset($changes['created_columns']['article']['created_at']));
         $this->assertTrue(isset($changes['created_columns']['article']['updated_at']));
     }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1716_TestCase
+ * Doctrine_Ticket_1716TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1716_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1716TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1716_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
@@ -46,14 +47,10 @@ class Doctrine_Ticket_1716_TestCase extends Doctrine_UnitTestCase
         $user->username = 'jwage';
         $user->password = 'changeme';
 
-        try {
-            $user->save();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail('Validation should not have failed');
-        }
+        $user->save();
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $this->assertTrue($user->exists());
     }
 }
 

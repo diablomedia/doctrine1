@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1125_TestCase
+ * Doctrine_Ticket_1125TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,15 +30,16 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1125_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1125TestCase extends Doctrine_UnitTestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         $this->dbh  = new Doctrine_Adapter_Mock('mysql');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $fields = array('id' => array('primary'          => true,
                                          'autoincrement' => true,
@@ -46,6 +47,6 @@ class Doctrine_Ticket_1125_TestCase extends Doctrine_UnitTestCase
                                          'length'        => 4),
                         'name' => array('type' => 'string'));
         $this->conn->export->createTable('test', $fields);
-        $this->assertEqual($this->dbh->pop(), 'CREATE TABLE test (id INT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB');
+        $this->assertEquals('CREATE TABLE test (id INT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB', $this->dbh->pop());
     }
 }

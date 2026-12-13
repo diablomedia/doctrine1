@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Migration_TestCase
+ * Doctrine_MigrationTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Migration_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('migration')]
+class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -40,23 +41,31 @@ class Doctrine_Migration_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testMigration()
+    public function testVersionPersistsAcrossMigrationInstances(): void
+    {
+        $first = new Doctrine_Migration('migration_classes');
+        $first->setCurrentVersion(3);
+        $second = new Doctrine_Migration('migration_classes');
+        $this->assertEquals(3, $second->getCurrentVersion());
+    }
+
+    public function testMigration(): void
     {
         $migration = new Doctrine_Migration('migration_classes');
         $this->assertFalse($migration->hasMigrated());
         $migration->setCurrentVersion(3);
         $migration->migrate(0);
-        $this->assertEqual($migration->getCurrentVersion(), 0);
-        $this->assertEqual($migration->getLatestVersion(), 11);
-        $this->assertEqual($migration->getNextVersion(), 12);
+        $this->assertEquals(0, $migration->getCurrentVersion());
+        $this->assertEquals(11, $migration->getLatestVersion());
+        $this->assertEquals(12, $migration->getNextVersion());
         $current = $migration->getCurrentVersion();
         $migration->setCurrentVersion(100);
-        $this->assertEqual($migration->getCurrentVersion(), 100);
+        $this->assertEquals(100, $migration->getCurrentVersion());
         $migration->setCurrentVersion($current);
 
         $migration->migrate(3);
         $this->assertTrue($migration->hasMigrated());
-        $this->assertEqual($migration->getCurrentVersion(), 3);
+        $this->assertEquals(3, $migration->getCurrentVersion());
         $this->assertTrue($this->conn->import->tableExists('migration_phonenumber'));
         $this->assertTrue($this->conn->import->tableExists('migration_user'));
         $this->assertTrue($this->conn->import->tableExists('migration_profile'));
@@ -64,15 +73,15 @@ class Doctrine_Migration_TestCase extends Doctrine_UnitTestCase
         $this->assertFalse($this->conn->import->tableExists('migration_profile'));
 
         $migration->migrate(0);
-        $this->assertEqual($migration->getCurrentVersion(), 0);
-        $this->assertTrue($migration->getMigrationClass(1) instanceof AddPhonenumber);
-        $this->assertTrue($migration->getMigrationClass(2) instanceof AddUser);
-        $this->assertTrue($migration->getMigrationClass(3) instanceof AddProfile);
-        $this->assertTrue($migration->getMigrationClass(4) instanceof DropProfile);
+        $this->assertEquals(0, $migration->getCurrentVersion());
+        $this->assertInstanceOf(AddPhonenumber::class, $migration->getMigrationClass(1));
+        $this->assertInstanceOf(AddUser::class, $migration->getMigrationClass(2));
+        $this->assertInstanceOf(AddProfile::class, $migration->getMigrationClass(3));
+        $this->assertInstanceOf(DropProfile::class, $migration->getMigrationClass(4));
         $this->assertFalse($this->conn->import->tableExists('migration_phonenumber'));
         $this->assertFalse($this->conn->import->tableExists('migration_user'));
         $this->assertFalse($this->conn->import->tableExists('migration_profile'));
-        $this->assertEqual(array(
+        $this->assertEquals(array(
           1  => 'AddPhonenumber',
           2  => 'AddUser',
           3  => 'AddProfile',
@@ -87,24 +96,27 @@ class Doctrine_Migration_TestCase extends Doctrine_UnitTestCase
         ), $migration->getMigrationClasses());
     }
 
-    public function testMigrationDefaultsToLatestVersion()
+    public function testMigrationDefaultsToLatestVersion(): void
     {
+        $this->conn->exec('DROP TABLE migration_phonenumber');
+        $this->conn->exec('DROP TABLE migration_user');
+        $this->conn->exec('DROP TABLE migration_profile');
         $migration = new Doctrine_Migration('migration_classes');
         $migration->setCurrentVersion(0);
         $latest = $migration->getLatestVersion();
 
-        $this->assertEqual($latest, $migration->migrateDryRun());
-        $this->assertEqual(0, $migration->getCurrentVersion());
+        $this->assertEquals($latest, $migration->migrateDryRun());
+        $this->assertEquals(0, $migration->getCurrentVersion());
         $this->assertFalse($this->conn->import->tableExists('migration_phonenumber'));
 
-        $this->assertEqual($latest, $migration->migrate());
-        $this->assertEqual($latest, $migration->getCurrentVersion());
+        $this->assertEquals($latest, $migration->migrate());
+        $this->assertEquals($latest, $migration->getCurrentVersion());
         $this->assertTrue($this->conn->import->tableExists('migration_phonenumber'));
 
         $migration->migrate(0);
     }
 
-    public function testMigrateClearsErrors()
+    public function testMigrateClearsErrors(): void
     {
         $migration = new Doctrine_Migration('migration_classes');
         $migration->setCurrentVersion(3);
@@ -112,22 +124,22 @@ class Doctrine_Migration_TestCase extends Doctrine_UnitTestCase
             $migration->migrate(3);
         } catch (Doctrine_Migration_Exception $e) {
             $this->assertTrue($migration->hasErrors());
-            $this->assertEqual(1, $migration->getNumErrors());
+            $this->assertEquals(1, $migration->getNumErrors());
         }
 
         try {
             $migration->migrate(3);
         } catch (Doctrine_Migration_Exception $e) {
             $this->assertTrue($migration->hasErrors());
-            $this->assertEqual(1, $migration->getNumErrors());
+            $this->assertEquals(1, $migration->getNumErrors());
         }
 
         $migration->clearErrors();
         $this->assertFalse($migration->hasErrors());
-        $this->assertEqual(0, $migration->getNumErrors());
+        $this->assertEquals(0, $migration->getNumErrors());
     }
 
-    public function testMigrationClassNameInflected()
+    public function testMigrationClassNameInflected(): void
     {
         $tests = array('test-class-Name',
                        'test_class_name',
@@ -141,7 +153,7 @@ class Doctrine_Migration_TestCase extends Doctrine_UnitTestCase
 
         foreach ($tests as $test) {
             $code = $builder->generateMigrationClass($test);
-            $this->assertTrue($code);
+            $this->assertStringContainsString('class TestClassName', $code);
         }
     }
 }

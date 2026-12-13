@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC112TestCase extends Doctrine_UnitTestCase
 {
-    public function testResultCacheSetHash()
+    public function testResultCacheSetHash(): void
     {
         $cacheDriver = new Doctrine_Cache_Array();
 
@@ -43,12 +44,12 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
         $coll = $q1->execute();
 
         $this->assertTrue($cacheDriver->contains('test1'));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
 
         $coll = $q1->execute();
 
         $this->assertTrue($cacheDriver->contains('test1'));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
 
         $q2 = Doctrine_Query::create()
             ->from('User u')
@@ -57,7 +58,7 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
         $coll = $q2->execute();
         $this->assertTrue($cacheDriver->contains('test1'));
         $this->assertTrue($cacheDriver->contains('test2'));
-        $this->assertEqual(count($coll), 8);
+        $this->assertCount(8, $coll);
 
         $q2->clearResultCache();
         $this->assertTrue($cacheDriver->contains('test1'));
@@ -74,12 +75,12 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
         $coll = $q->execute();
         $this->assertTrue($cacheDriver->contains('testing'));
 
-        $this->assertEqual($q->getResultCacheHash(), 'testing');
+        $this->assertEquals('testing', $q->getResultCacheHash());
         $q->setResultCacheHash(null);
-        $this->assertEqual($q->getResultCacheHash(), '9b6aafa501ac37b902719cd5061f412d');
+        $this->assertEquals('9b6aafa501ac37b902719cd5061f412d', $q->getResultCacheHash());
     }
 
-    public function testDeleteByRegex()
+    public function testDeleteByRegex(): void
     {
         $cacheDriver = new Doctrine_Cache_Array(array(
             'prefix' => 'test_'
@@ -96,12 +97,12 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $count = $cacheDriver->deleteByRegex('/test_doctrine_query_.*/');
-        $this->assertEqual($count, 2);
+        $this->assertEquals(2, $count);
         $this->assertFalse($cacheDriver->contains('doctrine_query_one'));
         $this->assertFalse($cacheDriver->contains('doctrine_query_two'));
     }
 
-    public function testDeleteByPrefix()
+    public function testDeleteByPrefix(): void
     {
         $cacheDriver = new Doctrine_Cache_Array(array(
             'prefix' => 'test_'
@@ -118,12 +119,12 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $count = $cacheDriver->deleteByPrefix('test_');
-        $this->assertEqual($count, 2);
+        $this->assertEquals(2, $count);
         $this->assertFalse($cacheDriver->contains('doctrine_query_one'));
         $this->assertFalse($cacheDriver->contains('doctrine_query_two'));
     }
 
-    public function testDeleteBySuffix()
+    public function testDeleteBySuffix(): void
     {
         $cacheDriver = new Doctrine_Cache_Array();
 
@@ -138,12 +139,12 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $count = $cacheDriver->deleteBySuffix('_query');
-        $this->assertEqual($count, 2);
+        $this->assertEquals(2, $count);
         $this->assertFalse($cacheDriver->contains('one_query'));
         $this->assertFalse($cacheDriver->contains('two_query'));
     }
 
-    public function testDeleteWithWildcard()
+    public function testDeleteWithWildcard(): void
     {
         $cacheDriver = new Doctrine_Cache_Array();
 
@@ -158,7 +159,7 @@ class Doctrine_Ticket_DC112_TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $count = $cacheDriver->delete('user_query_*');
-        $this->assertEqual($count, 2);
+        $this->assertEquals(2, $count);
         $this->assertFalse($cacheDriver->contains('user_query_one'));
         $this->assertFalse($cacheDriver->contains('user_query_two'));
     }

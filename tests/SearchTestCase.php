@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Search_TestCase
+ * Doctrine_SearchTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('search')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,20 +46,21 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testBuildingOfSearchRecordDefinition()
+    public function testBuildingOfSearchRecordDefinition(): void
     {
         $e = new SearchTest();
 
-        $this->assertTrue($e->SearchTestIndex instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $e->SearchTestIndex);
 
         $rel = $e->getTable()->getRelation('SearchTestIndex');
 
-        $this->assertIdentical($rel->getLocal(), 'id');
-        $this->assertIdentical($rel->getForeign(), 'id');
+        $this->assertSame('id', $rel->getLocal());
+        $this->assertSame('id', $rel->getForeign());
     }
 
-    public function testSavingEntriesUpdatesIndex()
+    protected function setUp(): void
     {
+        parent::setUp();
         $e = new SearchTest();
 
         $e->title   = 'Once there was an ORM framework';
@@ -72,19 +76,24 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
         $e->save();
     }
 
-    public function testSearchFromTableObject()
+    public function testSavingEntriesUpdatesIndex(): void
+    {
+        $this->assertNotEmpty(Doctrine_Core::getTable('SearchTest')->search('orm'));
+    }
+
+    public function testSearchFromTableObject(): void
     {
         $results = Doctrine_Core::getTable('SearchTest')->search('orm');
-        $this->assertEqual($results[0]['id'], 1);
+        $this->assertEquals(1, $results[0]['id']);
         $query = Doctrine_Query::create()
             ->from('SearchTest s');
         $query = Doctrine_Core::getTable('SearchTest')->search('orm', $query);
-        $this->assertEqual($query->getSqlQuery(), 'SELECT s.id AS s__id, s.title AS s__title, s.content AS s__content FROM search_test s WHERE (s.id IN (SELECT id FROM search_test_index WHERE keyword = ? GROUP BY id))');
+        $this->assertEquals('SELECT s.id AS s__id, s.title AS s__title, s.content AS s__content FROM search_test s WHERE (s.id IN (SELECT id FROM search_test_index WHERE keyword = ? GROUP BY id))', $query->getSqlQuery());
         $results = $query->fetchArray();
-        $this->assertEqual($results[0]['id'], 1);
+        $this->assertEquals(1, $results[0]['id']);
     }
 
-    public function testQuerying()
+    public function testQuerying(): void
     {
         $q = new Doctrine_Query();
 
@@ -95,7 +104,7 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
 
         $array = $q->execute(array('orm'), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($array[0]['title'], 'Once there was an ORM framework');
+        $this->assertEquals('Once there was an ORM framework', $array[0]['title']);
 
         $q = new Doctrine_Query();
 
@@ -106,10 +115,10 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
 
         $array = $q->execute(array('007'), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($array[0]['title'], '007');
+        $this->assertEquals('007', $array[0]['title']);
     }
 
-    public function testUsingWordRange()
+    public function testUsingWordRange(): void
     {
         $q = new Doctrine_Query();
 
@@ -120,10 +129,10 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
 
         $array = $q->execute(array('orm', 'framework'), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($array[0]['title'], 'Once there was an ORM framework');
+        $this->assertEquals('Once there was an ORM framework', $array[0]['title']);
     }
 
-    public function testQueryingReturnsEmptyArrayForStopKeyword()
+    public function testQueryingReturnsEmptyArrayForStopKeyword(): void
     {
         $q = new Doctrine_Query();
 
@@ -134,10 +143,10 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
 
         $array = $q->execute(array('was'), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($array), 0);
+        $this->assertCount(0, $array);
     }
 
-    public function testQueryingReturnsEmptyArrayForUnknownKeyword()
+    public function testQueryingReturnsEmptyArrayForUnknownKeyword(): void
     {
         $q = new Doctrine_Query();
 
@@ -148,10 +157,10 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
 
         $array = $q->execute(array('someunknownword'), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($array), 0);
+        $this->assertCount(0, $array);
     }
 
-    public function testUpdateIndexInsertsNullValuesForBatchUpdatedEntries()
+    private function insertPendingEntry(): void
     {
         $e   = new SearchTest();
         $tpl = $e->getTable()->getTemplate('Doctrine_Template_Searchable');
@@ -161,6 +170,11 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
         $e->content = 'Some searchable content';
 
         $e->save();
+    }
+
+    public function testUpdateIndexInsertsNullValuesForBatchUpdatedEntries(): void
+    {
+        $this->insertPendingEntry();
 
         $coll = Doctrine_Query::create()
                 ->from('SearchTestIndex s')
@@ -169,14 +183,16 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
                 ->setHydrationMode(Doctrine_Core::HYDRATE_ARRAY)
                 ->fetchOne();
 
-        $this->assertEqual($coll['id'], 3);
-        $this->assertEqual($coll['keyword'], null);
-        $this->assertEqual($coll['field'], null);
-        $this->assertEqual($coll['position'], null);
+        $this->assertEquals(3, $coll['id']);
+        $this->assertEquals(null, $coll['keyword']);
+        $this->assertEquals(null, $coll['field']);
+        $this->assertEquals(null, $coll['position']);
     }
 
-    public function testBatchUpdatesUpdateAllPendingEntries()
+    public function testBatchUpdatesUpdateAllPendingEntries(): void
     {
+        // Rows imported directly have no index entries yet.
+        $this->conn->exec("INSERT INTO search_test (title, content) VALUES ('Some searchable title', 'Some searchable content')");
         $e = new SearchTest();
         $e->batchUpdateIndex();
 
@@ -185,47 +201,48 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
                 ->setHydrationMode(Doctrine_Core::HYDRATE_ARRAY)
                 ->execute();
 
-        $coll = $this->conn->fetchAll('SELECT * FROM search_test_index');
+        $this->assertContains('searchable', array_column($coll, 'keyword'));
+        $this->assertNotContains(null, array_column($coll, 'keyword'));
     }
 
-    public function testThrowExceptionIfInvalidTable()
+    public function testThrowExceptionIfInvalidTable(): void
     {
         try {
             $oQuery = new Doctrine_Search_Query(new Doctrine_Query());
             $this->fail('Should throw exception');
         } catch (Doctrine_Search_Exception $exception) {
-            $this->assertEqual($exception->getMessage(), 'Invalid argument type. Expected instance of Doctrine_Table.');
+            $this->assertEquals('Invalid argument type. Expected instance of Doctrine_Table.', $exception->getMessage());
         }
     }
 
-    public function testGenerateSearchQueryForWeightedSearch()
+    public function testGenerateSearchQueryForWeightedSearch(): void
     {
         $oQuery = new Doctrine_Search_Query('SearchTest');
         $oQuery->query('^test');
-        $this->assertEqual($oQuery->getSqlQuery(), 'SELECT SUM(sub_relevance) AS relevance, id FROM search_test WHERE keyword = ? GROUP BY id ORDER BY relevance DESC');
+        $this->assertEquals('SELECT SUM(sub_relevance) AS relevance, id FROM search_test WHERE keyword = ? GROUP BY id ORDER BY relevance DESC', $oQuery->getSqlQuery());
     }
 
-    public function testStandardAnalyzerCanHandleAccentedCharactersGracefullyWorks()
+    public function testStandardAnalyzerCanHandleAccentedCharactersGracefullyWorks(): void
     {
         $analyzer = new Doctrine_Search_Analyzer_Standard();
 
         $words = $analyzer->analyze('un éléphant ça trompe énormément', 'utf-8');
-        $this->assertEqual($words[1], 'elephant');
-        $this->assertEqual($words[2], 'ca');
-        $this->assertEqual($words[4], 'enormement');
+        $this->assertEquals('elephant', $words[1]);
+        $this->assertEquals('ca', $words[2]);
+        $this->assertEquals('enormement', $words[4]);
     }
 
-    public function testUtf8AnalyzerWorks()
+    public function testUtf8AnalyzerWorks(): void
     {
         $analyzer = new Doctrine_Search_Analyzer_Utf8(array('encoding' => 'utf-8'));
 
         $words = $analyzer->analyze('un Éléphant ça trompe énormément');
-        $this->assertEqual($words[1], 'éléphant');
-        $this->assertEqual($words[2], 'ça');
-        $this->assertEqual($words[4], 'énormément');
+        $this->assertEquals('éléphant', $words[1]);
+        $this->assertEquals('ça', $words[2]);
+        $this->assertEquals('énormément', $words[4]);
     }
 
-    public function testUtf8AnalyzerKnowsToHandleOtherEncodingsWorks()
+    public function testUtf8AnalyzerKnowsToHandleOtherEncodingsWorks(): void
     {
         $analyzer = new Doctrine_Search_Analyzer_Utf8();
 
@@ -233,8 +250,8 @@ class Doctrine_Search_TestCase extends Doctrine_UnitTestCase
         $iso = iconv('UTF-8', 'ISO8859-15', 'un éléphant ça trompe énormément');
 
         $words = $analyzer->analyze($iso, 'ISO8859-15');
-        $this->assertEqual($words[1], 'éléphant');
-        $this->assertEqual($words[2], 'ça');
-        $this->assertEqual($words[4], 'énormément');
+        $this->assertEquals('éléphant', $words[1]);
+        $this->assertEquals('ça', $words[2]);
+        $this->assertEquals('énormément', $words[4]);
     }
 }

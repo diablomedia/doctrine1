@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_Schema_TestCase
+ * Doctrine_Export_SchemaTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,8 +30,12 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_Schema_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'export';
+
     public $tables = array('Entity',
                       'EntityReference',
                       'EntityAddress',
@@ -53,10 +57,11 @@ class Doctrine_Export_Schema_TestCase extends Doctrine_UnitTestCase
                       'ResourceType',
                       'ResourceReference');
 
-    public function testYmlExport()
+    public function testYmlExport(): void
     {
         $export = new Doctrine_Export_Schema();
         $export->exportSchema('schema-export.yml', 'yml', dirname(__FILE__, 2) . DIRECTORY_SEPARATOR . 'models', $this->tables);
+        $this->assertFileExists('schema-export.yml');
         unlink('schema-export.yml');
     }
 }

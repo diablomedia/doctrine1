@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Cache_Array_TestCase
+ * Doctrine_Cache_ArrayTestCase
  *
  * @package     Doctrine
  * @subpackage  Doctrine_Cache
@@ -31,16 +31,12 @@
  * @since       1.2
  * @version     $Revision: 7490 $
  */
-class Doctrine_Cache_Array_TestCase extends Doctrine_Cache_Abstract_TestCase
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+class Doctrine_Cache_ArrayTestCase extends Doctrine_Cache_AbstractTestCase
 {
     protected function _clearCache()
     {
         // do nothing
-    }
-
-    protected function _isEnabled()
-    {
-        return true;
     }
 
     protected function _getCacheDriver()

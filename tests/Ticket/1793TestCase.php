@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1793_TestCase
+ * Doctrine_Ticket_1793TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1793_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -59,48 +60,48 @@ class Doctrine_Ticket_1793_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         // Doesn't work:
         $order1 = Doctrine_Core::getTable('Ticket_1793_Order')->find(1);
         //echo $order1->status; // 'new'
         $order1->status = 'completed';
         $order1->save();
-        $this->assertEqual($order1->status, 'completed');
+        $this->assertEquals('completed', $order1->status);
 
         // Works because previous status was not one of the column aggregation's keyValue's
         $order2 = Doctrine_Core::getTable('Ticket_1793_Order')->find(2);
         //echo $order2->status; // 'shipping'
         $order2->status = 'new';
         $order2->save();
-        $this->assertEqual($order2->status, 'new');
+        $this->assertEquals('new', $order2->status);
 
         // This works because it reuses $order2 from above:
         //echo $order2->status; // 'new'
         $order2->status = 'completed';
         $order2->save();
-        $this->assertEqual($order2->status, 'completed');
+        $this->assertEquals('completed', $order2->status);
 
         // Works because previous status was not one of the column aggregation's keyValue's
         $order3 = Doctrine_Core::getTable('Ticket_1793_Order')->find(3);
         //echo $order2->status; // 'shipping'
         $order3->status = 'new';
         $order3->save();
-        $this->assertEqual($order3->status, 'new');
+        $this->assertEquals('new', $order3->status);
 
         // Now this doesn't work because it's re-finding order #3 instead of re-using $order3.
         $order3 = Doctrine_Core::getTable('Ticket_1793_Order')->find(3);
         //echo $order3->status; // 'new'
         $order3->status = 'completed';
         $order3->save();
-        $this->assertEqual($order3->status, 'completed');
+        $this->assertEquals('completed', $order3->status);
 
         /* Changing the table name to Ticket_1793_OrdersNew still fails. */
         $order4 = Doctrine_Core::getTable('Ticket_1793_OrdersNew')->find(4);
         //echo $order4->status; // 'new'
         $order4->status = 'completed';
         $order4->save();
-        $this->assertEqual($order4->status, 'completed');
+        $this->assertEquals('completed', $order4->status);
 
         // This works.
         $o1 = Doctrine_Query::create()
@@ -109,7 +110,7 @@ class Doctrine_Ticket_1793_TestCase extends Doctrine_UnitTestCase
             ->where('o.id = ?', 1)
             ->execute();
         $order1 = Doctrine_Core::getTable('Ticket_1793_Order')->find(1);
-        $this->assertEqual($order1->status, 'completed');
+        $this->assertEquals('completed', $order1->status);
     }
 }
 

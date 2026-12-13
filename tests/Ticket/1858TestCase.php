@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1858_TestCase
+ * Doctrine_Ticket_1858TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1858_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1858TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1858_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $foo_id     = 1234;
         $adjustment = -3;
@@ -52,7 +53,7 @@ class Doctrine_Ticket_1858_TestCase extends Doctrine_UnitTestCase
             )
             ->where('id = :id', array(':id' => $foo_id));
 
-        $this->assertEqual($query->getSqlQuery(), 'UPDATE t1858__foo SET quantity = GREATEST(CAST(quantity AS SIGNED + :adjustment,0)) WHERE (id = :id)');
+        $this->assertEquals('UPDATE t1858__foo SET quantity = GREATEST(CAST(quantity AS SIGNED + :adjustment,0)) WHERE (id = :id)', $query->getSqlQuery());
     }
 }
 

@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Ticket_1783_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1783TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -7,7 +8,7 @@ class Doctrine_Ticket_1783_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testValidateLargeIntegers()
+    public function testValidateLargeIntegers(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 

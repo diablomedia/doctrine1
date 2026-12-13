@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1192_TestCase
+ * Doctrine_Ticket_1192TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1192_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -56,16 +57,16 @@ class Doctrine_Ticket_1192_TestCase extends Doctrine_UnitTestCase
         $test3->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Query::create()
                 ->from('Ticket_1192_CPK t')
                 ->groupBy('t.user_id');
 
-        $this->assertEqual($q->getCountSqlQuery(), 'SELECT COUNT(*) AS num_results FROM ticket_1192__c_p_k t GROUP BY t.user_id');
+        $this->assertEquals('SELECT COUNT(*) AS num_results FROM ticket_1192__c_p_k t GROUP BY t.user_id', $q->getCountSqlQuery());
         $count = $q->count();
-        $this->assertEqual($count, 2);
-        $this->assertEqual($count, $q->execute()->count());
+        $this->assertEquals(2, $count);
+        $this->assertEquals($count, $q->execute()->count());
     }
 }
 

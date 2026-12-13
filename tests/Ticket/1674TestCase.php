@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1674_TestCase
+ * Doctrine_Ticket_1674TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1674_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1674TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $users = Doctrine_Query::create()
             ->from('User u')
@@ -49,8 +50,8 @@ class Doctrine_Ticket_1674_TestCase extends Doctrine_UnitTestCase
         $doc->loadXML($xml);
         $xml = $doc->saveXML(null, LIBXML_NOEMPTYTAG);
 
-        $this->assertEqual($xml, '<?xml version="1.0" encoding="utf-8"?>
+        $this->assertEquals('<?xml version="1.0" encoding="utf-8"?>
 <data><User id="4" type="0" email_id="1"><name>zYne</name><loginname></loginname><password></password><created></created><updated></updated><Phonenumber><Phonenumber id="2" entity_id="4"><phonenumber>123 123</phonenumber><Entity></Entity></Phonenumber></Phonenumber></User></data>
-');
+', $xml);
     }
 }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_NewCore_TestCase
+ * Doctrine_NewCoreTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,19 +30,20 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_NewCore_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('unsorted')]
+class Doctrine_NewCoreTestCase extends Doctrine_UnitTestCase
 {
-    public function testFromParser()
+    public function testFromParser(): void
     {
         $q = new Doctrine_Query();
 
         $q->load('User u', true);
 
-        $this->assertEqual($q->getSqlQueryPart('from'), array('entity e'));
-        $this->assertEqual(count($q->getQueryComponents()), 1);
+        $this->assertEquals(array('entity e'), $q->getSqlQueryPart('from'));
+        $this->assertCount(1, $q->getQueryComponents());
 
         $q->load('u.Phonenumber p', false);
 
-        $this->assertEqual($q->getSqlQueryPart('from'), array('entity e', 'p' => 'LEFT JOIN phonenumber p ON e.id = p.entity_id'));
+        $this->assertEquals(array('entity e', 'p' => 'LEFT JOIN phonenumber p ON e.id = p.entity_id'), $q->getSqlQueryPart('from'));
     }
 }

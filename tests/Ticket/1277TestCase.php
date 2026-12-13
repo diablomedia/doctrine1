@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1277_TestCase
+ * Doctrine_Ticket_1277TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1277_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -55,30 +56,30 @@ class Doctrine_Ticket_1277_TestCase extends Doctrine_UnitTestCase
      * Tests that:
      * 1) a record in PROXY state is switched to CLEAN state when he is queried again with all props.
      */
-    public function testTicket()
+    public function testTicket(): void
     {
         $this->conn->getTable('T1277_User')->clear(); // clear identity map
 
         $q = new Doctrine_Query();
         $u = $q->select('u.id')->from('T1277_User u')->where('u.id=1')->fetchOne();
 
-        $this->assertEqual(1, $u->id);
-        $this->assertEqual(Doctrine_Record::STATE_PROXY, $u->state());
+        $this->assertEquals(1, $u->id);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
 
         // In some other part of code I will query this table again and start making modifications to found records:
         $q     = new Doctrine_Query();
         $users = $q->select('u.*')->from('T1277_User u')->execute();
 
-        $this->assertEqual(2, count($users));
+        $this->assertCount(2, $users);
 
         foreach ($users as $u) {
-            $this->assertEqual(Doctrine_Record::STATE_CLEAN, $u->state());
+            $this->assertEquals(Doctrine_Record::STATE_CLEAN, $u->state());
 
             $u->username = 'new username' . $u->id;
             $u->email    = 'some' . $u->id . '@email';
 
-            $this->assertEqual('new username' . $u->id, $u->username);
-            $this->assertEqual('some' . $u->id . '@email', $u->email);
+            $this->assertEquals('new username' . $u->id, $u->username);
+            $this->assertEquals('some' . $u->id . '@email', $u->email);
         }
     }
 
@@ -89,32 +90,32 @@ class Doctrine_Ticket_1277_TestCase extends Doctrine_UnitTestCase
      *    if one of the uninitialized properties is accessed and some other (already initialized)
      *    properties have been modified before.
      */
-    public function testTicket2()
+    public function testTicket2(): void
     {
         $this->conn->getTable('T1277_User')->clear(); // clear identity map
 
         $q = new Doctrine_Query();
         $u = $q->select('u.id')->from('T1277_User u')->where('u.id=1')->fetchOne();
 
-        $this->assertEqual(1, $u->id);
-        $this->assertEqual(Doctrine_Record::STATE_PROXY, $u->state());
+        $this->assertEquals(1, $u->id);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
 
         // In some other part of code I will query this table again and start making modifications to found records:
         $q     = new Doctrine_Query();
         $users = $q->select('u.id, u.username')->from('T1277_User u')->execute();
 
-        $this->assertEqual(2, count($users));
+        $this->assertCount(2, $users);
 
         foreach ($users as $u) {
-            $this->assertEqual(Doctrine_Record::STATE_PROXY, $u->state());
+            $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
 
             $u->username = 'new username' . $u->id; // modify
             $u->email    = 'some' . $u->id . '@email'; // triggers load() to fill uninitialized props
 
-            $this->assertEqual('new username' . $u->id, $u->username);
-            $this->assertEqual('some' . $u->id . '@email', $u->email);
+            $this->assertEquals('new username' . $u->id, $u->username);
+            $this->assertEquals('some' . $u->id . '@email', $u->email);
 
-            $this->assertEqual(Doctrine_Record::STATE_DIRTY, $u->state());
+            $this->assertEquals(Doctrine_Record::STATE_DIRTY, $u->state());
         }
     }
 
@@ -124,34 +125,34 @@ class Doctrine_Ticket_1277_TestCase extends Doctrine_UnitTestCase
      * 2) a record in PROXY state is switched to CLEAN state and all uninitialized props loaded
      *    if one of the uninitialized properties is accessed.
      */
-    public function testTicket3()
+    public function testTicket3(): void
     {
         $this->conn->getTable('T1277_User')->clear(); // clear identity map
 
         $q = new Doctrine_Query();
         $u = $q->select('u.id')->from('T1277_User u')->where('u.id=1')->fetchOne();
 
-        $this->assertEqual(1, $u->id);
-        $this->assertEqual(Doctrine_Record::STATE_PROXY, $u->state());
+        $this->assertEquals(1, $u->id);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
 
         // In some other part of code I will query this table again and start making modifications to found records:
         $q     = new Doctrine_Query();
         $users = $q->select('u.id, u.username')->from('T1277_User u')->execute();
 
-        $this->assertEqual(2, count($users));
+        $this->assertCount(2, $users);
 
         foreach ($users as $u) {
-            $this->assertEqual(Doctrine_Record::STATE_PROXY, $u->state());
+            $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
 
             if ($u->id == 1) {
-                $this->assertEqual('User1', $u->username);
+                $this->assertEquals('User1', $u->username);
                 $u->email; // triggers load()
             } else {
-                $this->assertEqual('User2', $u->username);
-                $this->assertEqual('some@email', $u->email);
+                $this->assertEquals('User2', $u->username);
+                $this->assertEquals('some@email', $u->email);
             }
 
-            $this->assertEqual(Doctrine_Record::STATE_CLEAN, $u->state());
+            $this->assertEquals(Doctrine_Record::STATE_CLEAN, $u->state());
         }
     }
 
@@ -169,8 +170,8 @@ class Doctrine_Ticket_1277_TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $u = $q->select('u.id, u.username')->from('T1277_User u')->where('u.id=1')->fetchOne();
 
-        $this->assertEqual(1, $u->id);
-        $this->assertEqual(Doctrine_Record::STATE_PROXY, $u->state());
+        $this->assertEquals(1, $u->id);
+        $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
 
         $u->username = "superman";
 
@@ -178,16 +179,16 @@ class Doctrine_Ticket_1277_TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $users = $q->select('u.*')->from('T1277_User u')->execute();
 
-        $this->assertEqual(2, count($users));
+        $this->assertEquals(2, count($users));
 
         foreach ($users as $u) {
             if ($u->id == 1) {
-                $this->assertEqual(Doctrine_Record::STATE_DIRTY, $u->state());
-                $this->assertEqual("superman", $u->username);
+                $this->assertEquals(Doctrine_Record::STATE_DIRTY, $u->state());
+                $this->assertEquals("superman", $u->username);
             } else {
-                $this->assertEqual(Doctrine_Record::STATE_CLEAN, $u->state());
-                $this->assertEqual("User2", $u->username);
-                $this->assertEqual("some@email", $u->email);
+                $this->assertEquals(Doctrine_Record::STATE_CLEAN, $u->state());
+                $this->assertEquals("User2", $u->username);
+                $this->assertEquals("some@email", $u->email);
             }
         }
     }*/

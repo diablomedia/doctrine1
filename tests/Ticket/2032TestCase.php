@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2032_TestCase
+ * Doctrine_Ticket_2032TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,23 +29,20 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_2032_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2032TestCase extends Doctrine_UnitTestCase
 {
     /**
      * Tests non-spaced orderby parameters
      */
-    public function testNonSpacedOrderByIsParsedCorrectly()
+    public function testNonSpacedOrderByIsParsedCorrectly(): void
     {
         $q = Doctrine_Query::create()
                 ->select('u.*')
                 ->from('User u')
                 ->orderby('u.name,u.id,u.password');
 
-        try {
-            $u = $q->execute();
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $u = $q->execute();
+        $this->assertInstanceOf(Doctrine_Collection::class, $u);
     }
 }

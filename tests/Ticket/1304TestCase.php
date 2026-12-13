@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1304_TestCase
+ * Doctrine_Ticket_1304TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1304_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1304TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -37,40 +38,28 @@ class Doctrine_Ticket_1304_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         // run 1
-        try {
-            $r                             = new Doctrine_Ticket_1304_Slug();
-            $r->Translation['en']->title   = 'Title';
-            $r->Translation['en']->content = 'Content';
-            $r->save();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
-        $this->assertEqual('title', $r->Translation['en']->slug);
+        $r                             = new Doctrine_Ticket_1304_Slug();
+        $r->Translation['en']->title   = 'Title';
+        $r->Translation['en']->content = 'Content';
+        $r->save();
+        $this->assertEquals('title', $r->Translation['en']->slug);
 
         // run 2
-        try {
-            $r                             = new Doctrine_Ticket_1304_Slug();
-            $r->Translation['en']->title   = 'Title';
-            $r->Translation['en']->content = 'Content';
-            $r->save();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
-        $this->assertEqual('title-1', $r->Translation['en']->slug);
+        $r                             = new Doctrine_Ticket_1304_Slug();
+        $r->Translation['en']->title   = 'Title';
+        $r->Translation['en']->content = 'Content';
+        $r->save();
+        $this->assertEquals('title-1', $r->Translation['en']->slug);
 
         // run 3
-        try {
-            $r                             = new Doctrine_Ticket_1304_Slug();
-            $r->Translation['en']->title   = 'Title';
-            $r->Translation['en']->content = 'Content';
-            $r->save();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
-        $this->assertEqual('title-2', $r->Translation['en']->slug);
+        $r                             = new Doctrine_Ticket_1304_Slug();
+        $r->Translation['en']->title   = 'Title';
+        $r->Translation['en']->content = 'Content';
+        $r->save();
+        $this->assertEquals('title-2', $r->Translation['en']->slug);
     }
 }
 

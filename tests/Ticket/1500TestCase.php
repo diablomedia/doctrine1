@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1500_TestCase
+ * Doctrine_Ticket_1500TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1500_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1500TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -56,15 +57,15 @@ class Doctrine_Ticket_1500_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q = Doctrine_Query::create()
             ->from('T1500_User u')->innerJoin('u.Group g')->where('u.id = 1');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.user_id AS t__user_id, t.group_id AS t__group_id, t.name AS t__name, t2.group_id AS t2__group_id, t2.name AS t2__name FROM t1500__user t INNER JOIN t1500__group t2 ON t.group_id = t2.group_id WHERE (t.user_id = 1)');
+        $this->assertEquals('SELECT t.user_id AS t__user_id, t.group_id AS t__group_id, t.name AS t__name, t2.group_id AS t2__group_id, t2.name AS t2__name FROM t1500__user t INNER JOIN t1500__group t2 ON t.group_id = t2.group_id WHERE (t.user_id = 1)', $q->getSqlQuery());
 
         $q = Doctrine_Query::create()
             ->from('T1500_Group g')->innerJoin('g.Users u')->where('g.id = 1');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.group_id AS t__group_id, t.name AS t__name, t2.user_id AS t2__user_id, t2.group_id AS t2__group_id, t2.name AS t2__name FROM t1500__group t INNER JOIN t1500__user t2 ON t.group_id = t2.group_id WHERE (t.group_id = 1)');
+        $this->assertEquals('SELECT t.group_id AS t__group_id, t.name AS t__name, t2.user_id AS t2__user_id, t2.group_id AS t2__group_id, t2.name AS t2__name FROM t1500__group t INNER JOIN t1500__user t2 ON t.group_id = t2.group_id WHERE (t.group_id = 1)', $q->getSqlQuery());
     }
 }
 

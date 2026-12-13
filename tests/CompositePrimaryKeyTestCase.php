@@ -1,6 +1,12 @@
 <?php
-class Doctrine_Composite_PrimaryKey_TestCase extends Doctrine_UnitTestCase
+class Doctrine_CompositePrimaryKeyTestCase extends Doctrine_UnitTestCase
 {
+    public function testBothForeignKeysIdentifyTheAssociation(): void
+    {
+        $table = $this->conn->getTable('CPK_Association');
+        $this->assertSame(['test1_id', 'test2_id'], $table->getIdentifier());
+    }
+
     public function prepareData()
     {
     }

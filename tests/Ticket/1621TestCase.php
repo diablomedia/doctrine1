@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1621_TestCase
+ * Doctrine_Ticket_1621TestCase
  *
  * @package     Doctrine
  * @author      floriank
@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1621_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1621TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -48,65 +49,57 @@ class Doctrine_Ticket_1621_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testRelationAliases()
+    public function testRelationAliases(): void
     {
         // this should go to $this->prepareData(), but i need
         // it to fail in a test()-method
-        try {
-            $group       = new Ticket_1621_Group();
-            $group->name = 'group1';
-            $group->save();
+        $group       = new Ticket_1621_Group();
+        $group->name = 'group1';
+        $group->save();
 
-            $group2       = new Ticket_1621_Group();
-            $group2->name = 'group2';
-            $group2->save();
+        $group2       = new Ticket_1621_Group();
+        $group2->name = 'group2';
+        $group2->save();
 
-            $user                             = new Ticket_1621_User();
-            $user->name                       = 'floriank';
-            $user->groups[]                   = $group;
-            $user->emailAddresses[0]->address = 'floriank@localhost';
-            $user->save();
+        $user                             = new Ticket_1621_User();
+        $user->name                       = 'floriank';
+        $user->groups[]                   = $group;
+        $user->emailAddresses[0]->address = 'floriank@localhost';
+        $user->save();
 
-            $user2                             = new Ticket_1621_User();
-            $user2->name                       = 'test2';
-            $user2->emailAddresses[0]->address = 'test2@localhost';
-            $user2->save();
+        $user2                             = new Ticket_1621_User();
+        $user2->name                       = 'test2';
+        $user2->emailAddresses[0]->address = 'test2@localhost';
+        $user2->save();
 
-            $user3                             = new Ticket_1621_User();
-            $user3->name                       = 'test3';
-            $user3->emailAddresses[0]->address = 'test3@localhost';
-            $user3->save();
+        $user3                             = new Ticket_1621_User();
+        $user3->name                       = 'test3';
+        $user3->emailAddresses[0]->address = 'test3@localhost';
+        $user3->save();
 
-            $user4                             = new Ticket_1621_User();
-            $user4->name                       = 'test';
-            $user4->groups[]                   = $group2;
-            $user4->children[]                 = $user2;
-            $user4->parents[]                  = $user3;
-            $user4->emailAddresses[0]->address = 'test@localhost';
-            $user4->save();
-        } catch (Exception $e) {
-            $this->fail($e);
-        }
+        $user4                             = new Ticket_1621_User();
+        $user4->name                       = 'test';
+        $user4->groups[]                   = $group2;
+        $user4->children[]                 = $user2;
+        $user4->parents[]                  = $user3;
+        $user4->emailAddresses[0]->address = 'test@localhost';
+        $user4->save();
 
 
 
         //here is the testcode
-        try {
-            $user      = Doctrine_Core::getTable('Ticket_1621_User')->findOneByName('floriank');
-            $newChild  = Doctrine_Core::getTable('Ticket_1621_User')->findOneByName('test');
-            $newFriend = Doctrine_Core::getTable('Ticket_1621_User')->findOneByName('test2');
-            $newGroup  = Doctrine_Core::getTable('Ticket_1621_Group')->findOneByName('group2');
+        $user      = Doctrine_Core::getTable('Ticket_1621_User')->findOneByName('floriank');
+        $newChild  = Doctrine_Core::getTable('Ticket_1621_User')->findOneByName('test');
+        $newFriend = Doctrine_Core::getTable('Ticket_1621_User')->findOneByName('test2');
+        $newGroup  = Doctrine_Core::getTable('Ticket_1621_Group')->findOneByName('group2');
 
-            $user->children[] = $newChild;
-            $user->groups[]   = $newGroup;
-            $user->friends[]  = $newFriend;
+        $user->children[] = $newChild;
+        $user->groups[]   = $newGroup;
+        $user->friends[]  = $newFriend;
 
-            $user->save();
+        $user->save();
 
-            $this->assertEqual(count($user->children), 1);
-        } catch (Exception $e) {
-            $this->fail($e);
-        }
+        $this->assertCount(1, $user->children);
     }
 }
 

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC147_TestCase
+ * Doctrine_Ticket_DC147TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC147_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC147TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -41,7 +42,7 @@ class Doctrine_Ticket_DC147_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testInlineMultiple()
+    public function testInlineMultiple(): void
     {
         $yml = <<<END
 ---
@@ -70,43 +71,37 @@ DC147_Product:
         value: 232323233
         Multiple: ISBN3
 END;
-        try {
-            file_put_contents('test.yml', $yml);
-            Doctrine_Core::loadData('test.yml', true);
+        file_put_contents('test.yml', $yml);
+        Doctrine_Core::loadData('test.yml', true);
 
-            $this->conn->clear();
+        $this->conn->clear();
 
-            $query = new Doctrine_Query();
-            $query->from('DC147_Product p, p.MultipleValues v, v.Multiple m')
-                ->where('p.name = ?', 'book3');
+        $query = new Doctrine_Query();
+        $query->from('DC147_Product p, p.MultipleValues v, v.Multiple m')
+            ->where('p.name = ?', 'book3');
 
-            $product = $query->fetchOne();
+        $product = $query->fetchOne();
 
-            $this->assertEqual($product->name, 'book3');
-            $this->assertEqual($product->MultipleValues->count(), 2);
-            $this->assertEqual($product->MultipleValues[0]->value, '123345678');
-            $this->assertEqual(is_object($product->MultipleValues[0]->Multiple), true);
-            $this->assertEqual($product->MultipleValues[0]->Multiple->name, 'isbn2');
+        $this->assertEquals('book3', $product->name);
+        $this->assertEquals(2, $product->MultipleValues->count());
+        $this->assertEquals('123345678', $product->MultipleValues[0]->value);
+        $this->assertEquals(true, is_object($product->MultipleValues[0]->Multiple));
+        $this->assertEquals('isbn2', $product->MultipleValues[0]->Multiple->name);
 
-            $query = new Doctrine_Query();
-            $query->from('DC147_Product p, p.MultipleValues v, v.Multiple m')
-                ->where('p.name = ?', 'book4');
+        $query = new Doctrine_Query();
+        $query->from('DC147_Product p, p.MultipleValues v, v.Multiple m')
+            ->where('p.name = ?', 'book4');
 
-            $product = $query->fetchOne();
+        $product = $query->fetchOne();
 
-            $this->assertEqual($product->name, 'book4');
-            $this->assertEqual($product->MultipleValues->count(), 2);
-            $this->assertEqual($product->MultipleValues[0]->value, '444455555');
-            $this->assertEqual($product->MultipleValues[1]->value, '232323233');
-            $this->assertEqual(is_object($product->MultipleValues[0]->Multiple), true);
-            $this->assertEqual(is_object($product->MultipleValues[1]->Multiple), true);
-            $this->assertEqual($product->MultipleValues[0]->Multiple->name, 'isbn2');
-            $this->assertEqual($product->MultipleValues[1]->Multiple->name, 'isbn3');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('book4', $product->name);
+        $this->assertEquals(2, $product->MultipleValues->count());
+        $this->assertEquals('444455555', $product->MultipleValues[0]->value);
+        $this->assertEquals('232323233', $product->MultipleValues[1]->value);
+        $this->assertEquals(true, is_object($product->MultipleValues[0]->Multiple));
+        $this->assertEquals(true, is_object($product->MultipleValues[1]->Multiple));
+        $this->assertEquals('isbn2', $product->MultipleValues[0]->Multiple->name);
+        $this->assertEquals('isbn3', $product->MultipleValues[1]->Multiple->name);
 
         unlink('test.yml');
     }

@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1821_TestCase
+ * Doctrine_Ticket_1821TestCase
  *
  * @package     Doctrine
  * @license     http://www.opensource.org/licenses/lgpl-license.php LGPL
@@ -30,7 +30,8 @@
  * @version     $Revision$
  * @author      Andrea Baron <andrea@bhweb.it>
  */
-class Doctrine_Ticket_1821_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -55,35 +56,28 @@ class Doctrine_Ticket_1821_TestCase extends Doctrine_UnitTestCase
 
         $record       = new $klass();
         $record->name = 'test';
-        try {
-            $record->save();
-        } catch (Exception $e) {
-            $this->fail(
-                'Failed to execute validation with class = "' . $klass
-                . '". Exception message is: ' . $e->getMessage()
-            );
-        }
-        $this->pass();
+        $record->save();
+        $this->assertTrue($record->exists());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, $validation);
     }
 
-    public function testShouldAllowNotUsingAliases()
+    public function testShouldAllowNotUsingAliases(): void
     {
         $this->execTest('Doctrine_Ticket_1821_Record');
     }
 
-    public function testShouldAllowUsingAliasesOnId()
+    public function testShouldAllowUsingAliasesOnId(): void
     {
         $this->execTest('Doctrine_Ticket_1821_Record_ID_Aliased');
     }
 
-    public function testShouldAllowUsingAliasesOnColumn()
+    public function testShouldAllowUsingAliasesOnColumn(): void
     {
         $this->execTest('Doctrine_Ticket_1821_Record_Column_Aliased');
     }
 
-    public function testShouldAllowUsingAliasesOnBoth()
+    public function testShouldAllowUsingAliasesOnBoth(): void
     {
         $this->execTest('Doctrine_Ticket_1821_Record_Full_Aliased');
     }

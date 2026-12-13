@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_BatchIterator_TestCase
+ * Doctrine_BatchIteratorTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,21 +30,22 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_BatchIterator_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables = array('EntityAddress', 'Entity', 'User', 'Group', 'Address', 'Email', 'Phonenumber');
+        $this->tables = array('EntityAddress', 'Entity', 'User', 'Group', 'Address', 'Email', 'Phonenumber', 'Groupuser');
         parent::prepareTables();
     }
 
-    public function testIterator()
+    public function testIterator(): void
     {
         $graph    = new Doctrine_Query($this->connection);
         $entities = $graph->query('FROM Entity');
         $i        = 0;
         foreach ($entities as $entity) {
-            $this->assertEqual(gettype($entity->name), 'string');
+            $this->assertEquals('string', gettype($entity->name));
             $i++;
         }
         $this->assertTrue($i == $entities->count());
@@ -60,28 +61,28 @@ class Doctrine_BatchIterator_TestCase extends Doctrine_UnitTestCase
         $user->Address[0]->address = 'street 1';
         $user->Address[1]->address = 'street 2';
 
-        $this->assertEqual($user->name, 'tester');
-        $this->assertEqual($user->Address[0]->address, 'street 1');
-        $this->assertEqual($user->Address[1]->address, 'street 2');
+        $this->assertEquals('tester', $user->name);
+        $this->assertEquals('street 1', $user->Address[0]->address);
+        $this->assertEquals('street 2', $user->Address[1]->address);
 
         foreach ($user->Address as $address) {
             $a[] = $address->address;
         }
-        $this->assertEqual($a, array('street 1', 'street 2'));
+        $this->assertEquals(array('street 1', 'street 2'), $a);
 
         $user->save();
 
         $user = $user->getTable()->find($user->id);
-        $this->assertEqual($user->name, 'tester');
-        $this->assertEqual($user->Address[0]->address, 'street 1');
-        $this->assertEqual($user->Address[1]->address, 'street 2');
+        $this->assertEquals('tester', $user->name);
+        $this->assertEquals('street 1', $user->Address[0]->address);
+        $this->assertEquals('street 2', $user->Address[1]->address);
 
         $user = $user->getTable()->find($user->id);
         $a    = array();
         foreach ($user->Address as $address) {
             $a[] = $address->address;
         }
-        $this->assertEqual($a, array('street 1', 'street 2'));
+        $this->assertEquals(array('street 1', 'street 2'), $a);
 
 
         $user = $graph->query('FROM User');

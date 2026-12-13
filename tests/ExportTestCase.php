@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Export_TestCase
+ * Doctrine_ExportTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,65 +30,63 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Export_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('export')]
+class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
 {
-    public function testCreateTableThrowsExceptionWithoutValidTableName()
-    {
-        try {
-            $this->export->createTable(0, array(), array());
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'export';
 
-            $this->fail();
-        } catch (Doctrine_Export_Exception $e) {
-            $this->pass();
-        }
-    }
-    public function testCreateTableThrowsExceptionWithEmptyFieldsArray()
+    public function testCreateTableThrowsExceptionWithoutValidTableName(): void
     {
-        try {
-            $this->export->createTable('sometable', array(), array());
-
-            $this->fail();
-        } catch (Doctrine_Export_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->createTable(0, array(), array());
     }
-    public function testDropConstraintExecutesSql()
+    public function testCreateTableThrowsExceptionWithEmptyFieldsArray(): void
+    {
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->createTable('sometable', array(), array());
+    }
+    public function testDropConstraintExecutesSql(): void
     {
         $this->export->dropConstraint('sometable', 'relevancy');
 
-        $this->assertEqual($this->adapter->pop(), 'ALTER TABLE sometable DROP CONSTRAINT relevancy');
+        $this->assertEquals('ALTER TABLE sometable DROP CONSTRAINT relevancy', $this->adapter->pop());
     }
-    public function testCreateIndexExecutesSql()
+    public function testCreateIndexExecutesSql(): void
     {
         $this->export->createIndex('sometable', 'relevancy', array('fields' => array('title' => array(), 'content' => array())));
 
-        $this->assertEqual($this->adapter->pop(), 'CREATE INDEX relevancy_idx ON sometable (title, content)');
+        $this->assertEquals('CREATE INDEX relevancy_idx ON sometable (title, content)', $this->adapter->pop());
     }
 
-    public function testDropIndexExecutesSql()
+    public function testDropIndexExecutesSql(): void
     {
         $this->export->dropIndex('sometable', 'relevancy');
 
-        $this->assertEqual($this->adapter->pop(), 'DROP INDEX relevancy_idx');
+        $this->assertEquals('DROP INDEX relevancy_idx', $this->adapter->pop());
     }
-    public function testDropTableExecutesSql()
+    public function testDropTableExecutesSql(): void
     {
         $this->export->dropTable('sometable');
 
-        $this->assertEqual($this->adapter->pop(), 'DROP TABLE sometable');
+        $this->assertEquals('DROP TABLE sometable', $this->adapter->pop());
     }
-    public function testRecordIsExportedProperly()
+    public function testRecordIsExportedProperly(): void
     {
+        $sql = $this->export->exportClassesSql(['Email']);
+        $this->assertStringContainsString('CREATE TABLE email', implode("\n", $sql));
     }
-    public function testExport()
+    public function testExport(): void
     {
+        $this->export->exportClasses(['Email']);
+        $this->assertStringContainsString('CREATE TABLE email', implode("\n", $this->adapter->getAll()));
     }
-    public function testDropDottedForeignKey()
+    public function testDropDottedForeignKey(): void
     {
         $this->export->dropForeignKey('sometable', 'normal_foreign_key');
-        $this->assertEqual($this->adapter->pop(), 'ALTER TABLE sometable DROP CONSTRAINT normal_foreign_key');
+        $this->assertEquals('ALTER TABLE sometable DROP CONSTRAINT normal_foreign_key', $this->adapter->pop());
 
         $this->export->dropForeignKey('sometable', 'dotted.foreign.key');
-        $this->assertEqual($this->adapter->pop(), 'ALTER TABLE sometable DROP CONSTRAINT dotted_foreign_key');
+        $this->assertEquals('ALTER TABLE sometable DROP CONSTRAINT dotted_foreign_key', $this->adapter->pop());
     }
 }

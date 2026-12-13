@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1520_TestCase
+ * Doctrine_Ticket_1520TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1520_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1520_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $profiler = new Doctrine_Connection_Profiler();
         Doctrine_Manager::connection()->addListener($profiler);
@@ -52,7 +53,7 @@ class Doctrine_Ticket_1520_TestCase extends Doctrine_UnitTestCase
 
         $user        = Doctrine_Core::getTable('Ticket_1520_Product')->find($id);
         $user->price = $price;
-        $this->assertEqual($user->getModified(), array());
+        $this->assertEquals(array(), $user->getModified());
     }
 }
 

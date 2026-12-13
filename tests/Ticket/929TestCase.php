@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_929_TestCase
+ * Doctrine_Ticket_929TestCase
  *
  * @package     Doctrine
  * @author      David Stendardi <david.stendardi@adenclassifieds.com>
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_929_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_929TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -40,7 +41,6 @@ class Doctrine_Ticket_929_TestCase extends Doctrine_UnitTestCase
         $oPerson->Country->Translation['en']->name = 'United states';
         $oPerson->save();
 
-        parent::prepareData();
     }
 
     public function prepareTables()
@@ -54,22 +54,19 @@ class Doctrine_Ticket_929_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            $q = new Doctrine_Query();
-            $r = $q
-                ->from('T929_Person P')
-                ->leftJoin('P.Country Ct')
-                ->leftJoin('Ct.Translation T1 WITH T1.lang = ?', 'fr')
-                ->leftJoin('P.JobPositions J')
-                ->leftJoin('J.Category C')
-                ->leftJoin('C.Translation T2 WITH T2.lang = ?', 'fr')
-                ->where('P.name = ?', 'Jonathan')
-                ->fetchOne();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $q = new Doctrine_Query();
+        $r = $q
+            ->from('T929_Person P')
+            ->leftJoin('P.Country Ct')
+            ->leftJoin('Ct.Translation T1 WITH T1.lang = ?', 'fr')
+            ->leftJoin('P.JobPositions J')
+            ->leftJoin('J.Category C')
+            ->leftJoin('C.Translation T2 WITH T2.lang = ?', 'fr')
+            ->where('P.name = ?', 'Jonathan')
+            ->fetchOne();
+        $this->assertSame('Jonathan', $r->name);
     }
 }
 

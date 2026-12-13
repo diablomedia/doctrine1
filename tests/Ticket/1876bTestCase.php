@@ -1,36 +1,14 @@
 <?php
 
-class Doctrine_Ticket_1876b_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
 {
-    public function init()
-    {
-        Doctrine_Manager::connection('mysql://root:password@localhost/doctrine', 'Mysql');
-        $this->driverName = 'Mysql';
-        parent::init();
-        Doctrine_Manager::connection('mysql://root:password@localhost/doctrine', 'Mysql');
-        $this->prepareTables();
-        $this->prepareData();
-    }
-
-    public function run(?DoctrineTest_Reporter $reporter = null, $filter = null)
-    {
-        parent::run($reporter, $filter);
-        $this->manager->closeConnection($this->connection);
-    }
-
     public function prepareData()
     {
     }
 
     public function prepareTables()
     {
-        try {
-            $this->conn->exec('DROP TABLE t1876b_recipe_ingredient');
-            $this->conn->exec('DROP TABLE t1876b_recipe');
-            $this->conn->exec('DROP TABLE t1876b_company');
-        } catch (Doctrine_Connection_Exception $e) {
-        }
-
         $this->tables = array(
             'T1876b_Recipe', 'T1876b_Company', 'T1876b_RecipeIngredient'
         );
@@ -38,7 +16,7 @@ class Doctrine_Ticket_1876b_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testDuplicatedParamsInSubQuery()
+    public function testDuplicatedParamsInSubQuery(): void
     {
         $this->connection->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
@@ -69,18 +47,18 @@ class Doctrine_Ticket_1876b_TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('r.RecipeIngredients')
                 ->addWhere('c.id = ?', 2);
 
-            $this->assertEqual(
-                $q->getCountSqlQuery(),
+            $this->assertEquals(
                 'SELECT COUNT(*) AS num_results FROM ('
                     . 'SELECT t.id FROM t1876b__recipe t '
-                    . 'LEFT JOIN t1876b__company t2 ON t.company_id = t2.id AND t2.deleted_at IS NULL '
-                    . 'LEFT JOIN t1876b__recipe_ingredient t3 ON t.id = t3.recipe_id AND t3.deleted_at IS NULL '
+                    . 'LEFT JOIN t1876b__company t2 ON t.company_id = t2.id AND (t2.deleted_at IS NULL) '
+                    . 'LEFT JOIN t1876b__recipe_ingredient t3 ON t.id = t3.recipe_id AND (t3.deleted_at IS NULL) '
                     . 'WHERE t2.id = ? AND (t.deleted_at IS NULL) GROUP BY t.id'
-                . ') dctrn_count_query'
+                . ') dctrn_count_query',
+                $q->getCountSqlQuery()
             );
-            $this->assertEqual($q->count(), 3);
+            $this->assertEquals(3, $q->count());
         } catch (Exception $e) {
-            $this->fail($e->getMessage());
+            throw $e;
         }
 
         $this->connection->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);

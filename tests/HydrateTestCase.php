@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Hydrate_TestCase
+ * Doctrine_HydrateTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Hydrate_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_HydrateTestCase extends Doctrine_UnitTestCase
 {
     protected $testData1 = array(
                               array(
@@ -58,7 +59,7 @@ class Doctrine_Hydrate_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testHydrateHooks()
+    public function testHydrateHooks(): void
     {
         $user = new User();
         $user->getTable()->addRecordListener(new HydrationListener);
@@ -70,8 +71,8 @@ class Doctrine_Hydrate_TestCase extends Doctrine_UnitTestCase
 
         $user = Doctrine_Query::create()->from('User u')->fetchOne();
 
-        $this->assertEqual($user->name, 'ZYNE');
-        $this->assertEqual($user->password, 'DEFAULT PASS');
+        $this->assertEquals('ZYNE', $user->name);
+        $this->assertEquals('DEFAULT PASS', $user->password);
     }
 }
 

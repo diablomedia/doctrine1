@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_990_TestCase
+ * Doctrine_Ticket_990TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_990_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_990TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_990_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testOverwriteIdentityMap()
+    public function testOverwriteIdentityMap(): void
     {
         $person            = new Ticket_990_Person();
         $person->firstname = 'John';
@@ -48,17 +49,17 @@ class Doctrine_Ticket_990_TestCase extends Doctrine_UnitTestCase
 
         $person = Doctrine_Core::getTable('Ticket_990_Person')->find($person->id);
 
-        $this->assertEqual('John', $person->firstname);
+        $this->assertEquals('John', $person->firstname);
     }
 
-    public function testDontOverwriteIdentityMap()
+    public function testDontOverwriteIdentityMap(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, false);
 
         $user       = Doctrine_Core::getTable('User')->createQuery()->fetchOne();
         $user->name = 'test';
         $user       = Doctrine_Core::getTable('User')->find($user->id);
-        $this->assertEqual($user->name, 'test');
+        $this->assertEquals('test', $user->name);
 
 
         $person            = new Ticket_990_Person();
@@ -67,21 +68,21 @@ class Doctrine_Ticket_990_TestCase extends Doctrine_UnitTestCase
 
         $person->firstname = 'Alice';
 
-        $this->assertEqual(Doctrine_Record::STATE_DIRTY, $person->state());
+        $this->assertEquals(Doctrine_Record::STATE_DIRTY, $person->state());
         $this->assertTrue($person->isModified());
-        $this->assertEqual(array('firstname' => 'Alice'), $person->getModified());
+        $this->assertEquals(array('firstname' => 'Alice'), $person->getModified());
 
         $person = Doctrine_Core::getTable('Ticket_990_Person')->find($person->id);
 
-        $this->assertEqual('Alice', $person->firstname);
-        $this->assertEqual(Doctrine_Record::STATE_DIRTY, $person->state());
+        $this->assertEquals('Alice', $person->firstname);
+        $this->assertEquals(Doctrine_Record::STATE_DIRTY, $person->state());
         $this->assertTrue($person->isModified());
-        $this->assertEqual(array('firstname' => 'Alice'), $person->getModified());
+        $this->assertEquals(array('firstname' => 'Alice'), $person->getModified());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, true);
     }
 
-    public function testRefreshAlwaysOverwrites()
+    public function testRefreshAlwaysOverwrites(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, false);
 
@@ -93,7 +94,7 @@ class Doctrine_Ticket_990_TestCase extends Doctrine_UnitTestCase
 
         $person->refresh();
 
-        $this->assertEqual('John', $person->firstname);
+        $this->assertEquals('John', $person->firstname);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, true);
     }

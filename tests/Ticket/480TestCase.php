@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_480_TestCase
+ * Doctrine_Ticket_480TestCase
  *
  * @package     Doctrine
  * @author      Miloslav Kmet <adrive-nospam@hip-hop.sk>
@@ -41,22 +41,29 @@ class stComment extends Doctrine_Record
     }
 }
 
-class Doctrine_Ticket_480_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_480TestCase extends Doctrine_UnitTestCase
 {
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->dbh  = new Doctrine_Adapter_Mock('oracle');
         $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
     }
 
-    public function testTicket()
+    public function testInit(): void
+    {
+        $this->assertSame($this->dbh, $this->conn->getDbh());
+    }
+
+    public function testTicket(): void
     {
         $this->conn->export->exportClasses(array('stComment'));
         $queries = $this->dbh->getAll();
 
         // (2nd|1st except transaction init.) executed query must be CREATE TABLE or CREATE SEQUENCE, not CREATE TRIGGER
         // Trigger can be created after both CREATE TABLE and CREATE SEQUENCE
-        $this->assertFalse(preg_match('~^CREATE TRIGGER.*~', $queries[1]));
-        $this->assertFalse(preg_match('~^CREATE TRIGGER.*~', $queries[2]));
+        $this->assertSame(0, preg_match('~^CREATE TRIGGER.*~', $queries[1]));
+        $this->assertSame(0, preg_match('~^CREATE TRIGGER.*~', $queries[2]));
     }
 }

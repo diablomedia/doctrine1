@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_969_TestCase
+ * Doctrine_Ticket_969TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_969_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -61,7 +62,7 @@ class Doctrine_Ticket_969_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q      = new Doctrine_Query;
         $result = $q->select('a.*, b.*, c.*')
@@ -72,7 +73,7 @@ class Doctrine_Ticket_969_TestCase extends Doctrine_UnitTestCase
                 ->fetchOne();
 
         // there are 10 rows in T3, and they all have hello_id = 10, so we should have 10 rows here
-        $this->assertEqual(10, count($result['T2']['T3']));
+        $this->assertCount(10, $result['T2']['T3']);
 
         // now with object hydration.
         $q      = new Doctrine_Query;
@@ -85,8 +86,8 @@ class Doctrine_Ticket_969_TestCase extends Doctrine_UnitTestCase
         // test that no additional queries are executed when accessing the relations (lazy-loading).
         $queryCountBefore = $this->conn->count();
         // there are 10 rows in T3, and they all have hello_id = 10, so we should have 10 rows here
-        $this->assertEqual(10, count($result['T2']['T3']));
-        $this->assertEqual($queryCountBefore, $this->conn->count());
+        $this->assertCount(10, $result['T2']['T3']);
+        $this->assertEquals($queryCountBefore, $this->conn->count());
     }
 }
 

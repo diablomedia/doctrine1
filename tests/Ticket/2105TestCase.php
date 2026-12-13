@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_2105_TestCase
+ * Doctrine_Ticket_2105TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_2105_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_2105TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,42 +39,37 @@ class Doctrine_Ticket_2105_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testQuery()
+    public function testQuery(): void
     {
-        try {
-            $q = Doctrine_Query::create()
-                ->select('a.id, t.lang')
-                ->from('Ticket_2105_Article a')
-                ->innerJoin('a.Translation t WITH t.name != ?', 'test')
-                ;
-            $q->execute();
-            //echo $q->getSqlQuery().PHP_EOL;
+        $q = Doctrine_Query::create()
+            ->select('a.id, t.lang')
+            ->from('Ticket_2105_Article a')
+            ->innerJoin('a.Translation t WITH t.name != ?', 'test')
+            ;
+        $q->execute();
+        //echo $q->getSqlQuery().PHP_EOL;
 
-            $this->assertEqual(
-                $q->getSqlQuery(),
-                'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang ' .
-                'FROM ticket_2105__article t ' .
-                'INNER JOIN ticket_2105__article_translation t2 ' .
-                'ON t.id = t2.id AND (t2.name != ?)'
-            );
+        $this->assertEquals(
+            'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang ' .
+            'FROM ticket_2105__article t ' .
+            'INNER JOIN ticket_2105__article_translation t2 ' .
+            'ON t.id = t2.id AND (t2.name != ?)',
+            $q->getSqlQuery()
+        );
 
-            // we need to modify the query here - it can be anything, I've chosen addSelect
-            $q->addSelect('t.name');
-            $q->execute();
-            //echo $q->getSqlQuery().PHP_EOL;
+        // we need to modify the query here - it can be anything, I've chosen addSelect
+        $q->addSelect('t.name');
+        $q->execute();
+        //echo $q->getSqlQuery().PHP_EOL;
 
-            $this->assertEqual(
-                $q->getSqlQuery(),
-                'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang, t2.name AS t2__name ' .
-                'FROM ticket_2105__article t ' .
-                'INNER JOIN ticket_2105__article_translation t2 ' .
-                'ON t.id = t2.id AND (t2.name != ?)'
-            );
+        $this->assertEquals(
+            'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang, t2.name AS t2__name ' .
+            'FROM ticket_2105__article t ' .
+            'INNER JOIN ticket_2105__article_translation t2 ' .
+            'ON t.id = t2.id AND (t2.name != ?)',
+            $q->getSqlQuery()
+        );
 
-            //$this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
     }
 }
 

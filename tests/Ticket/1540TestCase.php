@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1540_TestCase
+ * Doctrine_Ticket_1540TestCase
  *
  * @package     Doctrine
  * @author      Andrea Baron <andrea@bhweb.it>
@@ -30,7 +30,8 @@
  * @since       1.0.2
  * @version     $Revision$
  */
-class Doctrine_Ticket_1540_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1540TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,20 +39,20 @@ class Doctrine_Ticket_1540_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testShouldNotConvertToAmpersandsInSelect()
+    public function testShouldNotConvertToAmpersandsInSelect(): void
     {
         $q = Doctrine_Query::create()
             ->select('if(1 AND 2, 1, 2)')
             ->from('Ticket_1540_TableName t');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT if(1 AND 2, 1, 2) AS t__0 FROM ticket_1540__table_name t');
+        $this->assertEquals('SELECT if(1 AND 2, 1, 2) AS t__0 FROM ticket_1540__table_name t', $q->getSqlQuery());
     }
 
-    public function testShouldNotConvertToAmpersandsInWhere()
+    public function testShouldNotConvertToAmpersandsInWhere(): void
     {
         $q = Doctrine_Query::create()
             ->from('Ticket_1540_TableName t')
             ->where('if(1 AND 2, 1, 2)', 1);
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.id AS t__id FROM ticket_1540__table_name t WHERE (if(1 AND 2, 1, 2))');
+        $this->assertEquals('SELECT t.id AS t__id FROM ticket_1540__table_name t WHERE (if(1 AND 2, 1, 2))', $q->getSqlQuery());
     }
 }
 

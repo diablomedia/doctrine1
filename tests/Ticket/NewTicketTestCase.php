@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_NewTicket_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_NewTicketTestCase extends Doctrine_UnitTestCase
 {
     private $p1;
     private $p2;
@@ -76,7 +77,7 @@ class Doctrine_Ticket_NewTicket_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q1 = new Doctrine_Query();
         $q1->select('p.*');
@@ -101,6 +102,10 @@ class Doctrine_Ticket_NewTicket_TestCase extends Doctrine_UnitTestCase
         $r2 = $q2->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
         //$r2 = $q2->execute();
         //var_dump($r2);
+        $this->assertSame('Basketball', $r1[0]['name']);
+        $this->assertCount(2, $r1[0]['Attributes']);
+        $this->assertSame('Football', $r2[0]['name']);
+        $this->assertSame([], $r2[0]['Attributes']);
     }
 }
 

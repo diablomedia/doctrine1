@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_626C_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_626CTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -33,32 +34,24 @@ class Doctrine_Ticket_626C_TestCase extends Doctrine_UnitTestCase
         return $u;
     }
 
-    public function testFieldNames()
+    public function testFieldNames(): void
     {
         $student1 = $this->newStudent('T626C_Student1', '07090002', 'First Student');
 
-        try {
-            $students = Doctrine_Query::create()
-          ->from('T626C_Student1 s INDEXBY s.id')
-          ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $students = Doctrine_Query::create()
+      ->from('T626C_Student1 s INDEXBY s.id')
+      ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertArrayHasKey('07090002', $students);
     }
 
-    public function testColNames()
+    public function testColNames(): void
     {
         $student1 = $this->newStudent('T626C_Student2', '07090002', 'First Student');
 
-        try {
-            $students = Doctrine_Query::create()
-          ->from('T626C_Student2 s INDEXBY s.id')
-          ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $students = Doctrine_Query::create()
+      ->from('T626C_Student2 s INDEXBY s.id')
+      ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertArrayHasKey('07090002', $students);
     }
 }
 

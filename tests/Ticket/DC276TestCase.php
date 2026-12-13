@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC276_TestCase
+ * Doctrine_Ticket_DC276TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC276_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC276TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,14 +40,14 @@ class Doctrine_Ticket_DC276_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Query::create()
             ->from('Ticket_DC276_Post p, p.Comments c')
             ->select('p.*, c.*, COUNT(c.id) AS comment_count')
             ->groupBy('p.id')
             ->having('comment_count <= p.max_comments');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT t.id AS t__id, t.content AS t__content, t.max_comments AS t__max_comments, t2.id AS t2__id, t2.post_id AS t2__post_id, t2.content AS t2__content, COUNT(t2.id) AS t2__0 FROM ticket__d_c276__post t LEFT JOIN ticket__d_c276__comment t2 ON t.id = t2.post_id GROUP BY t.id HAVING t2__0 <= t.max_comments');
+        $this->assertEquals('SELECT t.id AS t__id, t.content AS t__content, t.max_comments AS t__max_comments, t2.id AS t2__id, t2.post_id AS t2__post_id, t2.content AS t2__content, COUNT(t2.id) AS t2__0 FROM ticket__d_c276__post t LEFT JOIN ticket__d_c276__comment t2 ON t.id = t2.post_id GROUP BY t.id HAVING t2__0 <= t.max_comments', $q->getSqlQuery());
         $q->execute();
     }
 }

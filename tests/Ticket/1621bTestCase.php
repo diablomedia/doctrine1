@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1621b_TestCase
+ * Doctrine_Ticket_1621bTestCase
  *
  * @package     Doctrine
  * @author      floriank
@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1621b_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
 {
     const LANG = 'deu';
 
@@ -134,20 +135,16 @@ class Doctrine_Ticket_1621b_TestCase extends Doctrine_UnitTestCase
         $oak->save();
     }
 
-    public function testInheritance()
+    public function testInheritance(): void
     {
-        try {
-            $q = Doctrine_Query::create()
-                    ->from('Ticket_1621b_Concept c')
-                    ->innerJoin('c.preferedTerm p')
-                    ->leftJoin('c.narrowerConcepts n')
-                    ->where('c.id = ?', 2);
-            $rs = $q->fetchOne();
+        $q = Doctrine_Query::create()
+                ->from('Ticket_1621b_Concept c')
+                ->innerJoin('c.preferedTerm p')
+                ->leftJoin('c.narrowerConcepts n')
+                ->where('c.id = ?', 2);
+        $rs = $q->fetchOne();
 
-            $this->assertEqual($rs->preferedTerm->lexicalValue, 'Baum');
-        } catch (Exception $e) {
-            $this->fail($e);
-        }
+        $this->assertEquals('Baum', $rs->preferedTerm->lexicalValue);
     }
 }
 
@@ -199,7 +196,7 @@ class Ticket_1621b_Term extends Doctrine_Record
         $this->hasColumn('type', 'string', 20, array('notnull' => true, 'type' => 'string', 'length' => '20'));
         $this->hasColumn('lang_id as langId', 'string', 3, array('notnull' => true, 'type' => 'string', 'length' => '3'));
 
-        $this->setSubClasses(array('Ticket_1621b_AltTerm' => array('type' => 'alt'), 'Ticket_1621b_PrefTerm' => array('type' => 'pref'), 'Ticket_1621b_CurrentLanguagePrefTerm' => array('langId' => Doctrine_Ticket_1621b_TestCase::LANG)));
+        $this->setSubClasses(array('Ticket_1621b_AltTerm' => array('type' => 'alt'), 'Ticket_1621b_PrefTerm' => array('type' => 'pref'), 'Ticket_1621b_CurrentLanguagePrefTerm' => array('langId' => Doctrine_Ticket_1621bTestCase::LANG)));
     }
 
     public function setUp()

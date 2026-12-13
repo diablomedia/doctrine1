@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_626B_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_626BTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -61,7 +62,7 @@ class Doctrine_Ticket_626B_TestCase extends Doctrine_UnitTestCase
         return $sc;
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $group1   = $this->newGroup('1', 'Group 1');
         $student1 = $this->newStudent('07090002', 'First Student', $group1);
@@ -71,19 +72,10 @@ class Doctrine_Ticket_626B_TestCase extends Doctrine_UnitTestCase
         $this->newStudentCourse($student1, $course1);
         $this->newStudentCourse($student1, $course2);
 
-        try {
-            $group = $student1->get('Group');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $group = $student1->get('Group');
 
-        try {
-            $courses = $student1->get('StudyCourses');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->__toString());
-        }
+        $courses = $student1->get('StudyCourses');
+        $this->assertCount(2, $courses);
     }
 }
 

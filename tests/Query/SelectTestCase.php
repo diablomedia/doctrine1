@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Select_TestCase
+ * Doctrine_Query_SelectTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,114 +30,126 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Select_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
 {
-    public function testParseSelect()
+    public function testUnknownAggregateAliasIsAbsentInPortableMode(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EXPR);
+        $this->assertFalse($this->query->hasSqlAggregateAlias('unknown'));
+    }
+
+    public function testPortableHydrationHandlesNullColumns(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_RTRIM);
+        $rows = Doctrine_Query::create()->select('u.name, u.loginname')->from('User u')->orderBy('u.id')->fetchArray();
+        $this->assertSame('zYne', $rows[0]['name']);
+        $this->assertNull($rows[0]['loginname']);
+    }
+
+    public function testParseSelect(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('TRIM(u.name) name')->from('User u');
 
-        $q->execute();
+        $this->assertSame('zYne', $q->execute()[0]->name);
     }
 
-    public function testAggregateFunctionParsingSupportsMultipleComponentReferences()
+    public function testAggregateFunctionParsingSupportsMultipleComponentReferences(): void
     {
         $q = new Doctrine_Query();
         $q->select("CONCAT(u.name, ' ', e.address) value")
           ->from('User u')->innerJoin('u.Email e');
 
-        $this->assertEqual($q->getSqlQuery(), "SELECT CONCAT(e.name, ' ', e2.address) AS e__0 FROM entity e INNER JOIN email e2 ON e.email_id = e2.id WHERE (e.type = 0)");
+        $this->assertEquals("SELECT CONCAT(e.name, ' ', e2.address) AS e__0 FROM entity e INNER JOIN email e2 ON e.email_id = e2.id WHERE (e.type = 0)", $q->getSqlQuery());
 
         $users = $q->execute();
-        $this->assertEqual($users[0]->value, 'zYne zYne@example.com');
+        $this->assertEquals('zYne zYne@example.com', $users[0]->value);
     }
 
-    public function testSelectDistinctIsSupported()
+    public function testSelectDistinctIsSupported(): void
     {
         $q = new Doctrine_Query();
 
         $q->distinct()->select('u.name')->from('User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT DISTINCT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT DISTINCT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testSelectDistinctIsSupported2()
+    public function testSelectDistinctIsSupported2(): void
     {
         $q = new Doctrine_Query();
 
         $q->select('DISTINCT u.name')->from('User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT DISTINCT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT DISTINCT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testAggregateFunctionWithDistinctKeyword()
+    public function testAggregateFunctionWithDistinctKeyword(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT COUNT(DISTINCT u.name) FROM User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT COUNT(DISTINCT e.name) AS e__0 FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT COUNT(DISTINCT e.name) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testAggregateFunction()
+    public function testAggregateFunction(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT COUNT(u.id) FROM User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testSelectPartSupportsMultipleAggregateFunctions()
+    public function testSelectPartSupportsMultipleAggregateFunctions(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT MAX(u.id), MIN(u.name) FROM User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT MAX(e.id) AS e__0, MIN(e.name) AS e__1 FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT MAX(e.id) AS e__0, MIN(e.name) AS e__1 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testMultipleAggregateFunctionsWithMultipleComponents()
+    public function testMultipleAggregateFunctionsWithMultipleComponents(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT MAX(u.id), MIN(u.name), COUNT(p.id) FROM User u, u.Phonenumber p');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT MAX(e.id) AS e__0, MIN(e.name) AS e__1, COUNT(p.id) AS p__2 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)');
+        $this->assertEquals('SELECT MAX(e.id) AS e__0, MIN(e.name) AS e__1, COUNT(p.id) AS p__2 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
     }
 
-    public function testChangeUpdateToSelect()
+    public function testChangeUpdateToSelect(): void
     {
         $q = Doctrine_Query::create()
             ->update('User u')
             ->set('u.password', '?', 'newpassword')
             ->where('u.username = ?', 'jwage');
 
-        $this->assertEqual($q->getType(), Doctrine_Query_Abstract::UPDATE);
-        $this->assertEqual($q->getDql(), 'UPDATE User u SET u.password = ? WHERE u.username = ?');
+        $this->assertEquals(Doctrine_Query_Abstract::UPDATE, $q->getType());
+        $this->assertEquals('UPDATE User u SET u.password = ? WHERE u.username = ?', $q->getDql());
 
         $q->select();
 
-        $this->assertEqual($q->getType(), Doctrine_Query_Abstract::SELECT);
-        $this->assertEqual($q->getDql(), ' FROM User u WHERE u.username = ?');
+        $this->assertEquals(Doctrine_Query_Abstract::SELECT, $q->getType());
+        $this->assertEquals(' FROM User u WHERE u.username = ?', $q->getDql());
     }
 
-    public function testUnknownAggregateFunction()
+    public function testUnknownAggregateFunction(): void
     {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL);
         $q = new Doctrine_Query();
 
-        try {
-            $q->parseDqlQuery('SELECT UNKNOWN(u.id) FROM User u');
+        $this->expectException(Doctrine_Query_Exception::class);
+        $q->parseDqlQuery('SELECT UNKNOWN(u.id) FROM User u');
 
-            $q->getSqlQuery();
-            $this->fail();
-        } catch (Doctrine_Query_Exception $e) {
-            $this->pass();
-        }
+        $q->getSqlQuery();
     }
 
-    public function testAggregateFunctionValueHydration()
+    public function testAggregateFunctionValueHydration(): void
     {
         $q = new Doctrine_Query();
 
@@ -145,47 +157,47 @@ class Doctrine_Query_Select_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual($users[0]['COUNT'], 1);
+        $this->assertEquals(1, $users[0]['COUNT']);
 
-        $this->assertEqual($users[1]['COUNT'], 3);
-        $this->assertEqual($users[2]['COUNT'], 1);
-        $this->assertEqual($users[3]['COUNT'], 1);
-        $this->assertEqual($users[4]['COUNT'], 3);
+        $this->assertEquals(3, $users[1]['COUNT']);
+        $this->assertEquals(1, $users[2]['COUNT']);
+        $this->assertEquals(1, $users[3]['COUNT']);
+        $this->assertEquals(3, $users[4]['COUNT']);
     }
 
-    public function testSingleComponentWithAsterisk()
+    public function testSingleComponentWithAsterisk(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.* FROM User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
-    public function testSingleComponentWithMultipleColumns()
+    public function testSingleComponentWithMultipleColumns(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.name, u.type FROM User u');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.type AS e__type FROM entity e WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.type AS e__type FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
     }
-    public function testMultipleComponentsWithAsterisk()
+    public function testMultipleComponentsWithAsterisk(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.*, p.* FROM User u, u.Phonenumber p');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
     }
-    public function testMultipleComponentsWithMultipleColumns()
+    public function testMultipleComponentsWithMultipleColumns(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.id, u.name, p.id FROM User u, u.Phonenumber p');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
     }
-    public function testAggregateFunctionValueHydrationWithAliases()
+    public function testAggregateFunctionValueHydrationWithAliases(): void
     {
         $q = new Doctrine_Query();
 
@@ -193,32 +205,32 @@ class Doctrine_Query_Select_TestCase extends Doctrine_UnitTestCase
 
         $users = $q->execute();
 
-        $this->assertEqual($users[0]->count, 1);
-        $this->assertEqual($users[1]->count, 3);
-        $this->assertEqual($users[2]->count, 1);
-        $this->assertEqual($users[3]->count, 1);
-        $this->assertEqual($users[4]->count, 3);
+        $this->assertEquals(1, $users[0]->count);
+        $this->assertEquals(3, $users[1]->count);
+        $this->assertEquals(1, $users[2]->count);
+        $this->assertEquals(1, $users[3]->count);
+        $this->assertEquals(3, $users[4]->count);
     }
-    public function testMultipleAggregateFunctionValueHydrationWithAliases()
+    public function testMultipleAggregateFunctionValueHydrationWithAliases(): void
     {
         $q = new Doctrine_Query();
 
         $q->parseDqlQuery('SELECT u.id, COUNT(p.id) count, MAX(p.phonenumber) max FROM User u, u.Phonenumber p GROUP BY u.id');
 
         $users = $q->execute();
-        $this->assertEqual($users[0]->count, 1);
-        $this->assertEqual($users[1]->count, 3);
-        $this->assertEqual($users[2]->count, 1);
-        $this->assertEqual($users[3]->count, 1);
-        $this->assertEqual($users[4]->count, 3);
+        $this->assertEquals(1, $users[0]->count);
+        $this->assertEquals(3, $users[1]->count);
+        $this->assertEquals(1, $users[2]->count);
+        $this->assertEquals(1, $users[3]->count);
+        $this->assertEquals(3, $users[4]->count);
 
-        $this->assertEqual($users[0]->max, '123 123');
-        $this->assertEqual($users[1]->max, '789 789');
-        $this->assertEqual($users[2]->max, '123 123');
-        $this->assertEqual($users[3]->max, '111 222 333');
-        $this->assertEqual($users[4]->max, '444 555');
+        $this->assertEquals('123 123', $users[0]->max);
+        $this->assertEquals('789 789', $users[1]->max);
+        $this->assertEquals('123 123', $users[2]->max);
+        $this->assertEquals('111 222 333', $users[3]->max);
+        $this->assertEquals('444 555', $users[4]->max);
     }
-    public function testMultipleAggregateFunctionValueHydrationWithAliasesAndCleanRecords()
+    public function testMultipleAggregateFunctionValueHydrationWithAliasesAndCleanRecords(): void
     {
         $this->connection->clear();
 
@@ -226,24 +238,24 @@ class Doctrine_Query_Select_TestCase extends Doctrine_UnitTestCase
 
         $q->parseDqlQuery('SELECT u.id, COUNT(p.id) count, MAX(p.phonenumber) max FROM User u, u.Phonenumber p GROUP BY u.id');
 
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, COUNT(p.id) AS p__0, MAX(p.phonenumber) AS p__1 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) GROUP BY e.id');
+        $this->assertEquals('SELECT e.id AS e__id, COUNT(p.id) AS p__0, MAX(p.phonenumber) AS p__1 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) GROUP BY e.id', $q->getSqlQuery());
 
         $users = $q->execute();
 
-        $this->assertEqual($users[0]->count, 1);
-        $this->assertEqual($users[1]->count, 3);
-        $this->assertEqual($users[2]->count, 1);
-        $this->assertEqual($users[3]->count, 1);
-        $this->assertEqual($users[4]->count, 3);
+        $this->assertEquals(1, $users[0]->count);
+        $this->assertEquals(3, $users[1]->count);
+        $this->assertEquals(1, $users[2]->count);
+        $this->assertEquals(1, $users[3]->count);
+        $this->assertEquals(3, $users[4]->count);
 
-        $this->assertEqual($users[0]->max, '123 123');
-        $this->assertEqual($users[1]->max, '789 789');
-        $this->assertEqual($users[2]->max, '123 123');
-        $this->assertEqual($users[3]->max, '111 222 333');
-        $this->assertEqual($users[4]->max, '444 555');
+        $this->assertEquals('123 123', $users[0]->max);
+        $this->assertEquals('789 789', $users[1]->max);
+        $this->assertEquals('123 123', $users[2]->max);
+        $this->assertEquals('111 222 333', $users[3]->max);
+        $this->assertEquals('444 555', $users[4]->max);
     }
 
-    public function testWhereInSupportInDql()
+    public function testWhereInSupportInDql(): void
     {
         $q = Doctrine_Query::create()
             ->select('u.id, p.id')
@@ -253,13 +265,13 @@ class Doctrine_Query_Select_TestCase extends Doctrine_UnitTestCase
 
         $params = array(array(4, 5, 6));
 
-        $this->assertEqual(
-            $q->getSqlQuery($params),
-            'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.id IN (?, ?, ?) AND (e.type = 0))'
+        $this->assertEquals(
+            'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.id IN (?, ?, ?) AND (e.type = 0))',
+            $q->getSqlQuery($params)
         );
 
         $users = $q->execute($params, Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertEqual(count($users), 3);
+        $this->assertCount(3, $users);
     }
 }

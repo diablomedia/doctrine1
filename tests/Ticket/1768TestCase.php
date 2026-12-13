@@ -1,7 +1,8 @@
 <?php
-class Doctrine_Ticket_1768_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1768TestCase extends Doctrine_UnitTestCase
 {
-    public function testResultCacheHashShouldProduceDifferentHashesWhenPassingParamsToWhereMethod()
+    public function testResultCacheHashShouldProduceDifferentHashesWhenPassingParamsToWhereMethod(): void
     {
         $queryOne = Doctrine_Query::create()
             ->from('Ticket_1768_Foo f')
@@ -12,6 +13,6 @@ class Doctrine_Ticket_1768_TestCase extends Doctrine_UnitTestCase
             ->where('f.bar = ?', 2);
 
         //Result hashes should be different
-        $this->assertNotEqual($queryOne->calculateResultCacheHash(), $queryTwo->calculateResultCacheHash());
+        $this->assertNotEquals($queryOne->calculateResultCacheHash(), $queryTwo->calculateResultCacheHash());
     }
 }

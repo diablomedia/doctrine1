@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1395_TestCase
+ * Doctrine_Ticket_1395TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1395_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -47,16 +48,12 @@ class Doctrine_Ticket_1395_TestCase extends Doctrine_UnitTestCase
         $myModel->save();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            $myModel = $this->conn->getTable('T1395_MyModel')->find(0);
-            $this->assertTrue(isset($myModel->dt_created));
-            $this->assertTrue(isset($myModel->days_old)); // This is a calculated field from within the T1395_Listener::preHydrate
-            $this->assertTrue(isset($myModel->dt_created_tx)); // This is a calculated field from within the T1395_Listener::preHydrate
-        } catch (Doctrine_Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $myModel = $this->conn->getTable('T1395_MyModel')->find(0);
+        $this->assertTrue(isset($myModel->dt_created));
+        $this->assertTrue(isset($myModel->days_old)); // This is a calculated field from within the T1395_Listener::preHydrate
+        $this->assertTrue(isset($myModel->dt_created_tx)); // This is a calculated field from within the T1395_Listener::preHydrate
     }
 }
 

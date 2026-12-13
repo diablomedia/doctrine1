@@ -1,5 +1,6 @@
 <?php
-class Doctrine_RecordFilter_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_RecordFilterTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -11,7 +12,7 @@ class Doctrine_RecordFilter_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testValueWrapper()
+    public function testValueWrapper(): void
     {
         $orig = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
@@ -20,38 +21,38 @@ class Doctrine_RecordFilter_TestCase extends Doctrine_UnitTestCase
         $e->name     = 'something';
         $e->password = '123';
 
-        $this->assertEqual($e->get('name'), 'SOMETHING');
+        $this->assertEquals('SOMETHING', $e->get('name'));
 
         // test repeated calls
-        $this->assertEqual($e->get('name'), 'SOMETHING');
-        $this->assertEqual($e->id, null);
-        $this->assertEqual($e->rawGet('name'), 'something');
-        $this->assertEqual($e->password, '202cb962ac59075b964b07152d234b70');
+        $this->assertEquals('SOMETHING', $e->get('name'));
+        $this->assertEquals(null, $e->id);
+        $this->assertEquals('something', $e->rawGet('name'));
+        $this->assertEquals('202cb962ac59075b964b07152d234b70', $e->password);
 
         $e->save();
 
-        $this->assertEqual($e->id, 1);
-        $this->assertEqual($e->name, 'SOMETHING');
-        $this->assertEqual($e->rawGet('name'), 'something');
-        $this->assertEqual($e->password, '202cb962ac59075b964b07152d234b70');
+        $this->assertEquals(1, $e->id);
+        $this->assertEquals('SOMETHING', $e->name);
+        $this->assertEquals('something', $e->rawGet('name'));
+        $this->assertEquals('202cb962ac59075b964b07152d234b70', $e->password);
 
         $this->connection->clear();
 
         $e->refresh();
 
-        $this->assertEqual($e->id, 1);
-        $this->assertEqual($e->name, 'SOMETHING');
-        $this->assertEqual($e->rawGet('name'), 'something');
-        $this->assertEqual($e->password, '202cb962ac59075b964b07152d234b70');
+        $this->assertEquals(1, $e->id);
+        $this->assertEquals('SOMETHING', $e->name);
+        $this->assertEquals('something', $e->rawGet('name'));
+        $this->assertEquals('202cb962ac59075b964b07152d234b70', $e->password);
 
         $this->connection->clear();
 
         $e = $e->getTable()->find($e->id);
 
-        $this->assertEqual($e->id, 1);
-        $this->assertEqual($e->name, 'SOMETHING');
-        $this->assertEqual($e->rawGet('name'), 'something');
-        $this->assertEqual($e->password, '202cb962ac59075b964b07152d234b70');
+        $this->assertEquals(1, $e->id);
+        $this->assertEquals('SOMETHING', $e->name);
+        $this->assertEquals('something', $e->rawGet('name'));
+        $this->assertEquals('202cb962ac59075b964b07152d234b70', $e->password);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, $orig);
     }

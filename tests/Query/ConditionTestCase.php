@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Condition_TestCase
+ * Doctrine_Query_ConditionTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Condition_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_ConditionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -40,83 +41,83 @@ class Doctrine_Query_Condition_TestCase extends Doctrine_UnitTestCase
     }
 
     /** @todo belongs in TokenizerTestCase? */
-    public function testBracktExplode()
+    public function testBracktExplode(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
         $str       = 'item OR item OR item';
         $parts     = $tokenizer->bracketExplode($str, array(' OR '), '(', ')');
 
-        $this->assertEqual($parts, array('item','item','item'));
+        $this->assertEquals(array('item','item','item'), $parts);
     }
-    public function testConditionParser()
+    public function testConditionParser(): void
     {
         $query = new Doctrine_Query($this->connection);
 
         $query->select('User.id')->from('User')->where("User.name LIKE 'z%' OR User.name LIKE 's%'");
 
         $sql = "SELECT e.id AS e__id FROM entity e WHERE (e.name LIKE 'z%' OR e.name LIKE 's%') AND (e.type = 0)";
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(User.name LIKE 'z%') OR (User.name LIKE 's%')");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("((User.name LIKE 'z%') OR (User.name LIKE 's%'))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(((User.name LIKE 'z%') OR (User.name LIKE 's%')))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(((User.name LIKE 'z%') OR User.name LIKE 's%'))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(User.name LIKE 'z%') OR User.name LIKE 's%' AND User.name LIKE 'a%'");
 
-        $this->assertEqual($query->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name LIKE 'z%' OR (e.name LIKE 's%' AND e.name LIKE 'a%')) AND (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name LIKE 'z%' OR (e.name LIKE 's%' AND e.name LIKE 'a%')) AND (e.type = 0)", $query->getSqlQuery());
 
         $query->where("(((User.name LIKE 'z%') OR User.name LIKE 's%')) AND User.name LIKE 'a%'");
-        $this->assertEqual($query->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)", $query->getSqlQuery());
 
         $query->where("((((User.name LIKE 'z%') OR User.name LIKE 's%')) AND User.name LIKE 'a%')");
-        $this->assertEqual($query->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)", $query->getSqlQuery());
 
         $query->where("(((((User.name LIKE 'z%') OR User.name LIKE 's%')) AND User.name LIKE 'a%'))");
-        $this->assertEqual($query->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)", $query->getSqlQuery());
     }
 
-    public function testConditionParser2()
+    public function testConditionParser2(): void
     {
         $query = new Doctrine_Query($this->connection);
 
         $query->select('User.id')->from('User')->where("User.name LIKE 'z%' OR User.name LIKE 's%'");
 
         $sql = "SELECT e.id AS e__id FROM entity e WHERE (e.name LIKE 'z%' OR e.name LIKE 's%') AND (e.type = 0)";
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(User.name LIKE 'z%') OR (User.name LIKE 's%')");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("((User.name LIKE 'z%') OR (User.name LIKE 's%'))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(((User.name LIKE 'z%') OR (User.name LIKE 's%')))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(((User.name LIKE 'z%') OR User.name LIKE 's%'))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(User.name LIKE 'z%') OR User.name LIKE 's%' AND User.name LIKE 'a%'");
 
         $sql = "SELECT e.id AS e__id FROM entity e WHERE ((e.name LIKE 'z%' OR e.name LIKE 's%') AND e.name LIKE 'a%') AND (e.type = 0)";
 
-        $this->assertEqual($query->getSqlQuery(), "SELECT e.id AS e__id FROM entity e WHERE (e.name LIKE 'z%' OR (e.name LIKE 's%' AND e.name LIKE 'a%')) AND (e.type = 0)");
+        $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name LIKE 'z%' OR (e.name LIKE 's%' AND e.name LIKE 'a%')) AND (e.type = 0)", $query->getSqlQuery());
 
         $query->where("(((User.name LIKE 'z%') OR User.name LIKE 's%')) AND User.name LIKE 'a%'");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("((((User.name LIKE 'z%') OR User.name LIKE 's%')) AND User.name LIKE 'a%')");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
 
         $query->where("(((((User.name LIKE 'z%') OR User.name LIKE 's%')) AND User.name LIKE 'a%'))");
-        $this->assertEqual($query->getSqlQuery(), $sql);
+        $this->assertEquals($sql, $query->getSqlQuery());
     }
 }

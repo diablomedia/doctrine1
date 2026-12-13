@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_Ayoub_TestCase
+ * Doctrine_Ticket_AyoubTestCase
  *
  * @package     Doctrine
  * @author      pascal borreli
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_Ayoub_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_AyoubTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,26 +40,20 @@ class Doctrine_Ticket_Ayoub_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $name      = 'Sura Name';
         $placeName = 'Place Name';
 
-        try {
-            $sura                                                           = new Ticket_Ayoub_Sura;
-            $sura->Translation['transliteration']->name                     = $name;
-            $sura->Ticket_Ayoub_Place->Translation['transliteration']->name = $placeName;
-            $sura->Ticket_Ayoub_Place->state('TDIRTY');
-            $sura->save();
-            $reopened = Doctrine_Core::getTable('Ticket_Ayoub_Sura')->findOneById($sura->id);
-            $this->assertEqual($name, $reopened->Translation['transliteration']->name);
-            $this->assertEqual(1, $reopened->place_id);
-            $this->assertEqual($placeName, $reopened->Ticket_Ayoub_Place->Translation['transliteration']->name);
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $sura                                                           = new Ticket_Ayoub_Sura;
+        $sura->Translation['transliteration']->name                     = $name;
+        $sura->Ticket_Ayoub_Place->Translation['transliteration']->name = $placeName;
+        $sura->Ticket_Ayoub_Place->state('TDIRTY');
+        $sura->save();
+        $reopened = Doctrine_Core::getTable('Ticket_Ayoub_Sura')->findOneById($sura->id);
+        $this->assertEquals($name, $reopened->Translation['transliteration']->name);
+        $this->assertEquals(1, $reopened->place_id);
+        $this->assertEquals($placeName, $reopened->Ticket_Ayoub_Place->Translation['transliteration']->name);
     }
 }
 

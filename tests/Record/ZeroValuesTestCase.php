@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_ZeroValues_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -49,30 +50,30 @@ class Doctrine_Record_ZeroValues_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testZeroValuesMaintained()
+    public function testZeroValuesMaintained(): void
     {
         $users = $this->dbh->query('SELECT * FROM zero_value_test')->fetchAll(PDO::FETCH_ASSOC);
 
-        $this->assertEqual($users[0]['is_super_admin'], '0');
+        $this->assertEquals('0', $users[0]['is_super_admin']);
     }
 
-    public function testZeroValuesMaintained2()
+    public function testZeroValuesMaintained2(): void
     {
         $q = new Doctrine_Query();
         $q->from('ZeroValueTest');
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertIdentical($users[0]['is_super_admin'], false);
+        $this->assertSame(false, $users[0]['is_super_admin']);
         // check for aggregate bug
         $this->assertTrue(! isset($users[0][0]));
     }
 
-    public function testZeroValuesMaintained3()
+    public function testZeroValuesMaintained3(): void
     {
         $q = new Doctrine_Query();
         $q->from('ZeroValueTest');
         $users = $q->execute();
 
-        $this->assertIdentical($users[0]['is_super_admin'], false);
+        $this->assertSame(false, $users[0]['is_super_admin']);
     }
 }

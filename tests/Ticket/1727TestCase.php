@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1727_TestCase
+ * Doctrine_Ticket_1727TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,40 +30,41 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1727_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1727TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $models1 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models1', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
         $models2 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models1', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models1');
         $models2 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models1');
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models1', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
         $models2 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models1', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models2', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
         $models2 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models2', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models2');
         $models2 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models2');
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models2', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
         $models2 = Doctrine_Core::loadModels(dirname(__FILE__) . '/1727/models2', Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(array(dirname(__FILE__) . '/1727/models1', dirname(__FILE__) . '/1727/models2'));
         $models2 = Doctrine_Core::loadModels(array(dirname(__FILE__) . '/1727/models1', dirname(__FILE__) . '/1727/models2'));
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
 
         $models1 = Doctrine_Core::loadModels(array(dirname(__FILE__) . '/1727/models1', dirname(__FILE__) . '/1727/models2'), Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
         $models2 = Doctrine_Core::loadModels(array(dirname(__FILE__) . '/1727/models1', dirname(__FILE__) . '/1727/models2'), Doctrine_Core::MODEL_LOADING_CONSERVATIVE);
-        $this->assertEqual($models1, $models2);
+        $this->assertEquals($models1, $models2);
     }
 }

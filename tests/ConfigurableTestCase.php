@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Configurable_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('core')]
+class Doctrine_ConfigurableTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -9,213 +10,170 @@ class Doctrine_Configurable_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testGetIndexNameFormatAttribute()
+    public function testGetIndexNameFormatAttribute(): void
     {
         // default index name format is %_idx
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT), '%s_idx');
+        $this->assertEquals('%s_idx', $this->manager->getAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT));
     }
 
-    public function testGetSequenceNameFormatAttribute()
+    public function testGetSequenceNameFormatAttribute(): void
     {
         // default sequence name format is %_seq
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT), '%s_seq');
+        $this->assertEquals('%s_seq', $this->manager->getAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT));
     }
 
-    public function testSetIndexNameFormatAttribute()
+    public function testSetIndexNameFormatAttribute(): void
     {
         $original = $this->manager->getAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT);
         $this->manager->setAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT, '%_index');
 
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT), '%_index');
+        $this->assertEquals('%_index', $this->manager->getAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT));
         $this->manager->setAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT, $original);
     }
 
-    public function testSetSequenceNameFormatAttribute()
+    public function testSetSequenceNameFormatAttribute(): void
     {
         $original = $this->manager->getAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT);
         $this->manager->setAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT, '%_sequence');
 
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT), '%_sequence');
+        $this->assertEquals('%_sequence', $this->manager->getAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT));
         $this->manager->setAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT, $original);
     }
 
-    public function testExceptionIsThrownWhenSettingIndexNameFormatAttributeAtTableLevel()
+    public function testExceptionIsThrownWhenSettingIndexNameFormatAttributeAtTableLevel(): void
     {
-        try {
-            $this->connection->getTable('Entity')->setAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT, '%s_idx');
-            $this->fail();
-        } catch (Doctrine_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Exception::class);
+        $this->connection->getTable('Entity')->setAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT, '%s_idx');
     }
 
-    public function testExceptionIsThrownWhenSettingSequenceNameFormatAttributeAtTableLevel()
+    public function testExceptionIsThrownWhenSettingSequenceNameFormatAttributeAtTableLevel(): void
     {
-        try {
-            $this->connection->getTable('Entity')->setAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT, '%s_seq');
-            $this->fail();
-        } catch (Doctrine_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Exception::class);
+        $this->connection->getTable('Entity')->setAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT, '%s_seq');
     }
 
-    public function testSettingFieldCaseIsSuccesfulWithZero()
+    public function testSettingFieldCaseIsSuccesfulWithZero(): void
     {
         $original = $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE);
-        try {
-            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, 0);
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, 0);
+        $this->assertSame(0, $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE));
         $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, $original);
     }
 
-    public function testSettingFieldCaseIsSuccesfulWithCaseConstants()
+    public function testSettingFieldCaseIsSuccesfulWithCaseConstants(): void
     {
         $original = $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE);
-        try {
-            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, CASE_LOWER);
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, CASE_LOWER);
+        $this->assertSame(CASE_LOWER, $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE));
         $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, $original);
     }
 
-    public function testSettingFieldCaseIsSuccesfulWithCaseConstants2()
+    public function testSettingFieldCaseIsSuccesfulWithCaseConstants2(): void
     {
         $original = $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE);
-        try {
-            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, CASE_UPPER);
-            $this->pass();
-        } catch (Doctrine_Exception $e) {
-            $this->fail();
-        }
+        $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, CASE_UPPER);
+        $this->assertSame(CASE_UPPER, $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE));
         $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, $original);
     }
 
-    public function testExceptionIsThrownWhenSettingFieldCaseToNotZeroOneOrTwo()
+    public function testExceptionIsThrownWhenSettingFieldCaseToNotZeroOneOrTwo(): void
     {
-        try {
-            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, -1);
-            $this->fail();
-        } catch (Doctrine_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Exception::class);
+        $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, -1);
     }
 
-    public function testExceptionIsThrownWhenSettingFieldCaseToNotZeroOneOrTwo2()
+    public function testExceptionIsThrownWhenSettingFieldCaseToNotZeroOneOrTwo2(): void
     {
-        try {
-            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, 5);
-            $this->fail();
-        } catch (Doctrine_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Exception::class);
+        $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, 5);
     }
 
-    public function testDefaultQuoteIdentifierAttributeValueIsFalse()
+    public function testDefaultQuoteIdentifierAttributeValueIsFalse(): void
     {
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER), false);
+        $this->assertEquals(false, $this->manager->getAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER));
     }
 
-    public function testQuoteIdentifierAttributeAcceptsBooleans()
+    public function testQuoteIdentifierAttributeAcceptsBooleans(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER), true);
+        $this->assertEquals(true, $this->manager->getAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER));
         $this->manager->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
 
-    public function testDefaultSequenceColumnNameAttributeValueIsId()
+    public function testDefaultSequenceColumnNameAttributeValueIsId(): void
     {
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_SEQCOL_NAME), 'id');
+        $this->assertEquals('id', $this->manager->getAttribute(Doctrine_Core::ATTR_SEQCOL_NAME));
     }
 
-    public function testSequenceColumnNameAttributeAcceptsStrings()
+    public function testSequenceColumnNameAttributeAcceptsStrings(): void
     {
         $original = $this->manager->getAttribute(Doctrine_Core::ATTR_SEQCOL_NAME);
         $this->manager->setAttribute(Doctrine_Core::ATTR_SEQCOL_NAME, 'sequence');
 
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_SEQCOL_NAME), 'sequence');
+        $this->assertEquals('sequence', $this->manager->getAttribute(Doctrine_Core::ATTR_SEQCOL_NAME));
         $this->manager->setAttribute(Doctrine_Core::ATTR_SEQCOL_NAME, $original);
     }
 
-    public function testValidatorAttributeAcceptsBooleans()
+    public function testValidatorAttributeAcceptsBooleans(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, true);
 
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_VALIDATE), true);
+        $this->assertEquals(true, $this->manager->getAttribute(Doctrine_Core::ATTR_VALIDATE));
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, false);
     }
 
-    public function testDefaultPortabilityAttributeValueIsAll()
+    public function testDefaultPortabilityAttributeValueIsAll(): void
     {
-        $this->assertEqual($this->manager->getAttribute(Doctrine_Core::ATTR_PORTABILITY), Doctrine_Core::PORTABILITY_NONE);
+        $this->assertEquals(Doctrine_Core::PORTABILITY_NONE, $this->manager->getAttribute(Doctrine_Core::ATTR_PORTABILITY));
     }
 
-    public function testPortabilityAttributeAcceptsPortabilityConstants()
+    public function testPortabilityAttributeAcceptsPortabilityConstants(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_RTRIM | Doctrine_Core::PORTABILITY_FIX_CASE);
 
-        $this->assertEqual(
+        $this->assertEquals(
             $this->manager->getAttribute(Doctrine_Core::ATTR_PORTABILITY),
             Doctrine_Core::PORTABILITY_RTRIM | Doctrine_Core::PORTABILITY_FIX_CASE
         );
         $this->manager->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL);
     }
 
-    public function testDefaultListenerIsDoctrineEventListener()
+    public function testDefaultListenerIsDoctrineEventListener(): void
     {
-        $this->assertTrue($this->manager->getAttribute(Doctrine_Core::ATTR_LISTENER) instanceof Doctrine_EventListener);
+        $this->assertInstanceOf(Doctrine_EventListener::class, $this->manager->getAttribute(Doctrine_Core::ATTR_LISTENER));
     }
 
-    public function testListenerAttributeAcceptsEventListenerObjects()
+    public function testListenerAttributeAcceptsEventListenerObjects(): void
     {
         $original = $this->manager->getAttribute(Doctrine_Core::ATTR_LISTENER);
         $this->manager->setAttribute(Doctrine_Core::ATTR_LISTENER, new Doctrine_EventListener());
 
-        $this->assertTrue($this->manager->getAttribute(Doctrine_Core::ATTR_LISTENER) instanceof Doctrine_EventListener);
+        $this->assertInstanceOf(Doctrine_EventListener::class, $this->manager->getAttribute(Doctrine_Core::ATTR_LISTENER));
         $this->manager->setAttribute(Doctrine_Core::ATTR_LISTENER, $original);
     }
 
-    public function testCollectionKeyAttributeAcceptsValidColumnName()
+    public function testCollectionKeyAttributeAcceptsValidColumnName(): void
     {
         $original = $this->connection->getTable('User')->getAttribute(Doctrine_Core::ATTR_COLL_KEY);
-        try {
-            $this->connection->getTable('User')->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'name');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $this->connection->getTable('User')->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'name');
+        $this->assertSame('name', $this->connection->getTable('User')->getAttribute(Doctrine_Core::ATTR_COLL_KEY));
         $this->connection->getTable('User')->setAttribute(Doctrine_Core::ATTR_COLL_KEY, $original);
     }
 
-    public function testSettingInvalidColumnNameToCollectionKeyAttributeThrowsException()
+    public function testSettingInvalidColumnNameToCollectionKeyAttributeThrowsException(): void
     {
-        try {
-            $this->connection->getTable('User')->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'unknown');
-
-            $this->fail();
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Exception::class);
+        $this->connection->getTable('User')->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'unknown');
     }
 
-    public function testSettingCollectionKeyAttributeOnOtherThanTableLevelThrowsException()
+    public function testSettingCollectionKeyAttributeOnOtherThanTableLevelThrowsException(): void
     {
-        try {
-            $this->connection->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'name');
-
-            $this->fail();
-        } catch (Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Exception::class);
+        $this->connection->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'name');
     }
 
-    public function testGetAttributes()
+    public function testGetAttributes(): void
     {
         $this->assertTrue(is_array($this->manager->getAttributes()));
     }

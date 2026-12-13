@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Ticket_1099_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1099TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -21,15 +22,15 @@ class Doctrine_Ticket_1099_TestCase extends Doctrine_UnitTestCase
         $subPage->getNode()->insertAsLastChildOf($page);
     }
 
-    public function testCAINestedSet()
+    public function testCAINestedSet(): void
     {
         $child = Doctrine_Query::create()
            ->from('T1099_Page p')
            ->where('p.type = \'subpage\'')
            ->fetchOne();
 
-        $this->assertEqual('T1099_SubPage', get_class($child));
-        $this->assertNotEqual(false, $child->getNode()->getParent());
+        $this->assertEquals('T1099_SubPage', get_class($child));
+        $this->assertNotEquals(false, $child->getNode()->getParent());
     }
 }
 

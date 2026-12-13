@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1208_TestCase
+ * Doctrine_Ticket_1208TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1208_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1208TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -46,7 +47,7 @@ class Doctrine_Ticket_1208_TestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $q = Doctrine_Query::create()
             ->from('Ticket_1208_User u');

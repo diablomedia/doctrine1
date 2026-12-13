@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_Sqlite_TestCase
+ * Doctrine_Import_SqliteTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,32 +30,36 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_Sqlite_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_SqliteTestCase extends Doctrine_UnitTestCase
 {
-    public function testListSequencesExecutesSql()
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'import';
+
+    public function testListSequencesExecutesSql(): void
     {
         $this->import->listSequences('table');
 
-        $this->assertEqual($this->adapter->pop(), "SELECT name FROM sqlite_master WHERE type='table' AND sql NOT NULL ORDER BY name");
+        $this->assertEquals("SELECT name FROM sqlite_master WHERE type='table' AND sql NOT NULL ORDER BY name", $this->adapter->pop());
     }
-    public function testListTableColumnsExecutesSql()
+    public function testListTableColumnsExecutesSql(): void
     {
         $this->import->listTableColumns('table');
 
-        $this->assertEqual($this->adapter->pop(), 'PRAGMA table_info(table)');
+        $this->assertEquals('PRAGMA table_info(table)', $this->adapter->pop());
     }
-    public function testListTableIndexesExecutesSql()
+    public function testListTableIndexesExecutesSql(): void
     {
         $this->import->listTableIndexes('table');
 
-        $this->assertEqual($this->adapter->pop(), 'PRAGMA index_list(table)');
+        $this->assertEquals('PRAGMA index_list(table)', $this->adapter->pop());
     }
-    public function testListTablesExecutesSql()
+    public function testListTablesExecutesSql(): void
     {
         $this->import->listTables();
 
         $q = "SELECT name FROM sqlite_master WHERE type = 'table' AND name != 'sqlite_sequence' UNION ALL SELECT name FROM sqlite_temp_master WHERE type = 'table' ORDER BY name";
 
-        $this->assertEqual($this->adapter->pop(), $q);
+        $this->assertEquals($q, $this->adapter->pop());
     }
 }

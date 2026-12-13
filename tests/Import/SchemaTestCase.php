@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_Schema_TestCase
+ * Doctrine_Import_SchemaTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,12 +30,16 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_Schema_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
 {
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'import';
+
     public $buildSchema;
     public $schema;
 
-    public function testYmlImport()
+    public function testYmlImport(): void
     {
         $path = dirname(__FILE__) . '/import_builder_test';
 
@@ -50,12 +54,12 @@ class Doctrine_Import_Schema_TestCase extends Doctrine_UnitTestCase
             $this->fail();
         }
 
-        $this->assertEqual(Doctrine_Core::getTable('AliasTest')->getFieldName('test_col'), 'test_col_alias');
+        $this->assertEquals('test_col_alias', Doctrine_Core::getTable('AliasTest')->getFieldName('test_col'));
 
         Doctrine_Lib::removeDirectories($path);
     }
 
-    public function testBuildSchema()
+    public function testBuildSchema(): void
     {
         $schema = new Doctrine_Import_Schema();
         $array  = $schema->buildSchema('schema.yml', 'yml');
@@ -75,25 +79,20 @@ class Doctrine_Import_Schema_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(array_key_exists('package', $model));
         $this->assertTrue(array_key_exists('inheritance', $model) && is_array($model['inheritance']));
         $this->assertTrue(array_key_exists('detect_relations', $model) && is_bool($model['detect_relations']));
-        $this->assertEqual($array['AliasTest']['columns']['test_col']['name'], 'test_col as test_col_alias');
+        $this->assertEquals('test_col as test_col_alias', $array['AliasTest']['columns']['test_col']['name']);
     }
 
-    public function testSchemaRelationshipCompletion()
+    public function testSchemaRelationshipCompletion(): void
     {
         $this->buildSchema = new Doctrine_Import_Schema();
         $this->schema      = $this->buildSchema->buildSchema('schema.yml', 'yml');
 
         foreach ($this->schema as $name => $properties) {
             foreach ($properties['relations'] as $alias => $relation) {
-                if (! $this->_verifyMultiDirectionalRelationship($name, $alias, $relation)) {
-                    $this->fail();
-
-                    return false;
-                }
+                $this->assertTrue($this->_verifyMultiDirectionalRelationship($name, $alias, $relation));
             }
         }
 
-        $this->pass();
     }
 
     protected function _verifyMultiDirectionalRelationship($class, $relationAlias, $relation)

@@ -21,7 +21,7 @@
  */
 
 /**
- * Doctrine_Ticket_1116_TestCase
+ * Doctrine_Ticket_1116TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -31,9 +31,10 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1116_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         //switch to a real db to trigger the Exception
         $this->dbh = new Doctrine_Adapter_Mock('mysql');
@@ -44,7 +45,7 @@ class Doctrine_Ticket_1116_TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function testTicket()
+    public function testTicket(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $q = new Doctrine_Query();
@@ -58,10 +59,10 @@ class Doctrine_Ticket_1116_TestCase extends Doctrine_UnitTestCase
 
         $sql    = $q->getSqlQuery(); // just getSql()?!?! and it works ? the params are ok after this call
         $params = $q->getFlattenedParams();
-        $this->assertEqual(count($params), 1); // now we have array('test',null) very strange .....
+        $this->assertCount(1, $params); // now we have array('test',null) very strange .....
 
-        $this->assertEqual($sql, 'SELECT u.id AS u__id, u.username AS u__username, u.deleted_at AS u__deleted_at FROM user u WHERE (u.username = ? AND (u.deleted_at IS NULL))');
-        $this->assertEqual($params, array('test'));
+        $this->assertEquals('SELECT u.id AS u__id, u.username AS u__username, u.deleted_at AS u__deleted_at FROM user u WHERE (u.username = ? AND (u.deleted_at IS NULL))', $sql);
+        $this->assertEquals(array('test'), $params);
 
         //now also this works! (always works witch mock only fails with mysql)
         $test = $q->fetchOne();

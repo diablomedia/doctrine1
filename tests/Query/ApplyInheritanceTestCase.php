@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_ApplyInheritance_TestCase
+ * Doctrine_Query_ApplyInheritanceTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_ApplyInheritance_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('inheritance')]
+class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -43,7 +44,7 @@ class Doctrine_Query_ApplyInheritance_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testApplyInheritance()
+    public function testApplyInheritance(): void
     {
         $query = new Doctrine_Query();
         $query->from('InheritanceDeal d, d.Users u');
@@ -51,6 +52,6 @@ class Doctrine_Query_ApplyInheritance_TestCase extends Doctrine_UnitTestCase
 
         $sql = 'SELECT i.id AS i__id, i.name AS i__name, i2.id AS i2__id, i2.username AS i2__username FROM inheritance_deal i LEFT JOIN inheritance_entity_user i3 ON (i.id = i3.entity_id) AND i3.type = 1 LEFT JOIN inheritance_user i2 ON i2.id = i3.user_id WHERE (i2.id = 1)';
 
-        $this->assertEqual($sql, $query->getSqlQuery());
+        $this->assertEquals($sql, $query->getSqlQuery());
     }
 }

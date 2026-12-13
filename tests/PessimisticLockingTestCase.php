@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_PessimisticLocking_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('unsorted')]
+class Doctrine_PessimisticLockingTestCase extends Doctrine_UnitTestCase
 {
     private $lockingManager;
 
@@ -39,8 +40,9 @@ class Doctrine_PessimisticLocking_TestCase extends Doctrine_UnitTestCase
      *
      * Creates a locking manager and a test record to work with.
      */
-    public function testInitData()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->lockingManager = new Doctrine_Locking_Manager_Pessimistic($this->connection);
 
         // Create sample data to test on
@@ -48,6 +50,11 @@ class Doctrine_PessimisticLocking_TestCase extends Doctrine_UnitTestCase
         $entry1->author = 'Bart Simpson';
         $entry1->topic  = 'I love donuts!';
         $entry1->save();
+    }
+
+    public function testInitData(): void
+    {
+        $this->assertCount(1, $this->conn->query('FROM Forum_Entry'));
     }
 
     public function prepareTables()
@@ -61,7 +68,7 @@ class Doctrine_PessimisticLocking_TestCase extends Doctrine_UnitTestCase
      *
      * Currently tested: successful lock, failed lock, release lock
      */
-    public function testLock()
+    public function testLock(): void
     {
         $entries = $this->connection->query("FROM Forum_Entry WHERE Forum_Entry.author = 'Bart Simpson'");
 
@@ -82,29 +89,29 @@ class Doctrine_PessimisticLocking_TestCase extends Doctrine_UnitTestCase
      * Tests the release mechanism of aged locks
      * This test implicitly tests getLock().
      */
-    public function testReleaseAgedLocks()
+    public function testReleaseAgedLocks(): void
     {
         $entries = $this->connection->query("FROM Forum_Entry WHERE Forum_Entry.author = 'Bart Simpson'");
         $this->lockingManager->getLock($entries[0], 'romanb');
         $released = $this->lockingManager->releaseAgedLocks(-1); // age -1 seconds => release all
-        $this->assertEqual(1, $released);
+        $this->assertEquals(1, $released);
 
         // A second call should return false (no locks left)
         $released = $this->lockingManager->releaseAgedLocks(-1);
-        $this->assertEqual(0, $released);
+        $this->assertEquals(0, $released);
 
         // Test with further parameters
         $this->lockingManager->getLock($entries[0], 'romanb');
         $released = $this->lockingManager->releaseAgedLocks(-1, 'User'); // shouldnt release anything
-        $this->assertEqual(0, $released);
+        $this->assertEquals(0, $released);
         $released = $this->lockingManager->releaseAgedLocks(-1, 'Forum_Entry'); // should release the lock
-        $this->assertEqual(1, $released);
+        $this->assertEquals(1, $released);
 
         $this->lockingManager->getLock($entries[0], 'romanb');
         $released = $this->lockingManager->releaseAgedLocks(-1, 'Forum_Entry', 'zyne'); // shouldnt release anything
-        $this->assertEqual(0, $released);
+        $this->assertEquals(0, $released);
         $released = $this->lockingManager->releaseAgedLocks(-1, 'Forum_Entry', 'romanb'); // should release the lock
-        $this->assertEqual(1, $released);
+        $this->assertEquals(1, $released);
     }
 
     /**
@@ -113,10 +120,10 @@ class Doctrine_PessimisticLocking_TestCase extends Doctrine_UnitTestCase
      *
      * @param Doctrine_Record $lockedRecord
      */
-    public function testGetLockOwner()
+    public function testGetLockOwner(): void
     {
         $entries = $this->connection->query("FROM Forum_Entry WHERE Forum_Entry.author = 'Bart Simpson'");
         $gotLock = $this->lockingManager->getLock($entries[0], 'romanb');
-        $this->assertEqual('romanb', $this->lockingManager->getLockOwner($entries[0]));
+        $this->assertEquals('romanb', $this->lockingManager->getLockOwner($entries[0]));
     }
 }

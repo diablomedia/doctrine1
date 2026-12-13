@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Query_Registry_TestCase
+ * Doctrine_Query_RegistryTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Query_Registry_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('query')]
+class Doctrine_Query_RegistryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -42,22 +43,22 @@ class Doctrine_Query_Registry_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testAddingQueries()
+    public function testAddingQueries(): void
     {
         $registry = new Doctrine_Query_Registry();
 
         $registry->add('all-users', 'SELECT u.* FROM User u');
 
-        $this->assertEqual($registry->get('all-users')->getDql(), 'SELECT u.* FROM User u');
+        $this->assertEquals('SELECT u.* FROM User u', $registry->get('all-users')->getDql());
     }
 
-    public function testAddingQueriesWithNamespaces()
+    public function testAddingQueriesWithNamespaces(): void
     {
         $registry = new Doctrine_Query_Registry();
 
         $registry->add('User/all', 'SELECT u.* FROM User u');
 
-        $this->assertEqual($registry->get('all', 'User')->getDql(), 'SELECT u.* FROM User u');
+        $this->assertEquals('SELECT u.* FROM User u', $registry->get('all', 'User')->getDql());
 
         $this->manager->setQueryRegistry($registry);
 

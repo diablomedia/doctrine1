@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC23_TestCase
+ * Doctrine_Ticket_DC23TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC23_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC23TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,7 +44,7 @@ class Doctrine_Ticket_DC23_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $yml = <<<END
 ---
@@ -93,17 +94,16 @@ END;
             $results = $q->fetchArray();
 
             $this->assertTrue(isset($results[0]['Contact']['address_id']));
-            $this->assertEqual(count($results[0]['Contact']['Phonenumbers']), 2);
-            $this->assertEqual(count($results[1]['Contact']['Phonenumbers']), 1);
+            $this->assertCount(2, $results[0]['Contact']['Phonenumbers']);
+            $this->assertCount(1, $results[1]['Contact']['Phonenumbers']);
 
             $q = Doctrine_Query::create()
                 ->from('Ticket_DC23_BlogPost p')
                 ->leftJoin('p.Translation t');
             $results = $q->fetchArray();
 
-            $this->assertEqual(count($results[0]['Translation']), 1);
+            $this->assertCount(1, $results[0]['Translation']);
 
-            $this->pass();
         } catch (Exception $e) {
             echo $e->getTraceAsString();
             $this->fail($e->getMessage());

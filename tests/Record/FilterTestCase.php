@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Record_Filter_TestCase
+ * Doctrine_Record_FilterTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_Filter_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
@@ -41,48 +42,34 @@ class Doctrine_Record_Filter_TestCase extends Doctrine_UnitTestCase
 
         parent::prepareTables();
     }
-    public function testStandardFiltersThrowsExceptionWhenGettingUnknownProperties()
+    public function testStandardFiltersThrowsExceptionWhenGettingUnknownProperties(): void
     {
         $u = new User();
 
-        try {
-            $u->unknown;
-
-            $this->fail();
-        } catch (Doctrine_Record_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Record_Exception::class);
+        $u->unknown;
     }
 
-    public function testStandardFiltersThrowsExceptionWhenSettingUnknownProperties()
+    public function testStandardFiltersThrowsExceptionWhenSettingUnknownProperties(): void
     {
         $u = new User();
 
-        try {
-            $u->unknown = 'something';
-
-            $this->fail();
-        } catch (Doctrine_Record_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Record_Exception::class);
+        $u->unknown = 'something';
     }
 
-    public function testCompoundFilterSupportsAccessingRelatedComponentProperties()
+    public function testCompoundFilterSupportsAccessingRelatedComponentProperties(): void
     {
         $u = new CompositeRecord();
 
-        try {
-            $u->name    = 'someone';
-            $u->address = 'something';
+        $u->name    = 'someone';
+        $u->address = 'something';
 
-            $u->save();
+        $u->save();
 
-            $this->assertEqual($u->name, 'someone');
-            $this->assertEqual($u->address, 'something');
-            $this->assertEqual($u->Related->address, 'something');
-        } catch (Doctrine_Record_Exception $e) {
-            $this->fail();
-        }
+        $this->assertEquals('someone', $u->name);
+        $this->assertEquals('something', $u->address);
+        $this->assertEquals('something', $u->Related->address);
     }
 }
 class CompositeRecord extends Doctrine_Record

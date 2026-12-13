@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC317_TestCase
+ * Doctrine_Ticket_DC317TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC317_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_DC317_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $page        = new Ticket_DC317_Page();
         $page->topic = 'my-topic';
@@ -48,10 +49,10 @@ class Doctrine_Ticket_DC317_TestCase extends Doctrine_UnitTestCase
         $tree = Doctrine::getTable('Ticket_DC317_Page')->getTree();
         $tree->createRoot($page);
 
-        $this->assertEqual($page->topic, 'my-topic');
+        $this->assertEquals('my-topic', $page->topic);
 
         $tree = $tree->fetchTree(array('root_id' => 'my-topic'));
-        $this->assertTrue($tree instanceof Doctrine_Collection);
+        $this->assertInstanceOf(Doctrine_Collection::class, $tree);
     }
 }
 

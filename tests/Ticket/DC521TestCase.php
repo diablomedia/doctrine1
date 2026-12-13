@@ -59,7 +59,7 @@ class DC521IdOnlyTestModel extends Doctrine_Record
 }
 
 /**
- * Doctrine_Ticket_DC521_TestCase
+ * Doctrine_Ticket_DC521TestCase
  *
  * @package     Doctrine
  * @author      Gergely Kis <gergely.kis@mattakis.com>
@@ -69,73 +69,76 @@ class DC521IdOnlyTestModel extends Doctrine_Record
  * @since       1.2
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC521_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC521TestCase extends Doctrine_UnitTestCase
 {
-    public function init()
+    public function prepareData()
     {
-        Doctrine_Manager::connection('pgsql://test:test@localhost/doctrine', 'Pgsql');
-        $this->driverName = 'Pgsql';
-        parent::init();
-        $this->prepareTables();
     }
 
-    public function setUp()
+    protected function setUp(): void
     {
-        $this->driverName = 'Pgsql';
-        Doctrine_Manager::connection('pgsql://test:test@localhost/doctrine', 'Pgsql');
         parent::setUp();
+        $adapter = new class('pgsql') extends Doctrine_Adapter_Mock {
+            public function query($queryString)
+            {
+                if (!str_starts_with($queryString, 'SELECT CURRVAL(')) {
+                    return parent::query($queryString);
+                }
+
+                $this->addQuery($queryString);
+                return new class($this) extends Doctrine_Adapter_Statement_Mock {
+                    public function fetchColumn($columnIndex = 0)
+                    {
+                        return 1;
+                    }
+                };
+            }
+        };
+        $this->conn = $this->manager->openConnection($adapter, 'Pgsql');
+        $this->adapter = $adapter;
     }
 
-    public function testEmptyPgsqlAutoIncrementField()
+    public function testEmptyPgsqlAutoIncrementField(): void
     {
         $m = new DC521TestModel();
         $m->save();
-        $this->assertEqual($m->id, 1);
+        $this->assertEquals(1, $m->id);
+        $this->assertStringContainsString('SELECT CURRVAL(', implode(' ', $this->adapter->getAll()));
     }
 
-    public function testIdOnlyPgsqlAutoIncrementField()
+    public function testIdOnlyPgsqlAutoIncrementField(): void
     {
         $m = new DC521IdOnlyTestModel();
         $m->save();
-        $this->assertEqual($m->id, 1);
+        $this->assertEquals(1, $m->id);
+        $this->assertStringContainsString('SELECT CURRVAL(', implode(' ', $this->adapter->getAll()));
     }
 
-    public function testIdOnlyPgsqlAutoIncrementFieldWithDefinedValue()
+    public function testIdOnlyPgsqlAutoIncrementFieldWithDefinedValue(): void
     {
         $m     = new DC521IdOnlyTestModel();
         $m->id = 9999;
         $m->save();
-        $this->assertEqual($m->id, 9999);
+        $this->assertEquals(9999, $m->id);
     }
 
-    public function testPgsqlAutoIncrementFieldWithDefinedValue()
+    public function testPgsqlAutoIncrementFieldWithDefinedValue(): void
     {
         $m     = new DC521TestModel();
         $m->id = 9999;
         $m->save();
-        $this->assertEqual($m->id, 9999);
+        $this->assertEquals(9999, $m->id);
     }
 
-    public function testPgsqlAutoIncrementFieldWithDefinedValueAndData()
+    public function testPgsqlAutoIncrementFieldWithDefinedValueAndData(): void
     {
         $m = new DC521TestModel();
-        $this->assertEqual($m->id, null);
+        $this->assertEquals(null, $m->id);
         $m->id   = 111111;
         $m->data = 'testdata';
         $m->save();
-        $this->assertEqual($m->id, 111111);
+        $this->assertEquals(111111, $m->id);
     }
 
-    public function prepareTables()
-    {
-        $this->tables = array('DC521TestModel', 'DC521IdOnlyTestModel');
-        parent::prepareTables();
-    }
-
-    public function tearDown()
-    {
-        Doctrine_Manager::resetInstance();
-        $this->driverName = null;
-        parent::tearDown();
-    }
 }

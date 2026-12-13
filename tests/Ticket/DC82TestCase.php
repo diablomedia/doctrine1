@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC82_TestCase
+ * Doctrine_Ticket_DC82TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,18 +30,19 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC82_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC82TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest()
+    public function testTest(): void
     {
         $this->dbh  = new Doctrine_Adapter_Mock('pgsql');
         $this->conn = $this->manager->openConnection($this->dbh);
 
         $sql = $this->conn->export->exportClassesSql(array('Ticket_DC82_Article'));
-        $this->assertEqual($sql, array(
+        $this->assertEquals(array(
             'CREATE UNIQUE INDEX model_unique_title ON ticket__d_c82__article (title) WHERE deleted = false',
             "CREATE TABLE ticket__d_c82__article (id BIGSERIAL, title VARCHAR(128) NOT NULL UNIQUE, deleted BOOLEAN DEFAULT 'false' NOT NULL, PRIMARY KEY(id))"
-        ));
+        ), $sql);
     }
 }
 

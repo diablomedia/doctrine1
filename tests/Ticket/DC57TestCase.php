@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_DC57_TestCase
+ * Doctrine_Ticket_DC57TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_DC57_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_DC57TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_DC57_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         $test            = new Ticket_DC57_Article();
         $test->date      = '1985-09-01';
@@ -50,7 +51,7 @@ class Doctrine_Ticket_DC57_TestCase extends Doctrine_UnitTestCase
         $this->assertFalse($test->isModified());
     }
 
-    public function testOldDates()
+    public function testOldDates(): void
     {
         $test            = new Ticket_DC57_Article();
         $test->timestamp = '1776-07-04';

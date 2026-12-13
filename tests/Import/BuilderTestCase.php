@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Import_Builder_TestCase
+ * Doctrine_Import_BuilderTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,9 +30,13 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Import_Builder_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('import')]
+class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
 {
-    public function testInheritanceGeneration()
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'import';
+
+    public function testInheritanceGeneration(): void
     {
         $path = dirname(__FILE__) . '/import_builder_test';
 
@@ -94,32 +98,32 @@ class Doctrine_Import_Builder_TestCase extends Doctrine_UnitTestCase
         $schemaTestColumnAggregationInheritanceChild  = new ReflectionClass('SchemaTestColumnAggregationInheritanceChild');
 
         $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestSimpleInheritanceParent', 'SchemaTestSimpleInheritanceChild'));
-        $this->assertEqual(count($sql), 1);
-        $this->assertEqual($sql[0], 'CREATE TABLE schema_test_simple_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), description VARCHAR(255))');
+        $this->assertCount(1, $sql);
+        $this->assertEquals('CREATE TABLE schema_test_simple_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), description VARCHAR(255))', $sql[0]);
 
         $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestClassTableInheritanceParent', 'SchemaTestClassTableInheritanceChild'));
-        $this->assertEqual(count($sql), 2);
-        $this->assertEqual($sql[0], 'CREATE TABLE schema_test_class_table_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255))');
-        $this->assertEqual($sql[1], 'CREATE TABLE schema_test_class_table_inheritance_child (id INTEGER, title VARCHAR(255), description VARCHAR(255), PRIMARY KEY(id))');
+        $this->assertCount(2, $sql);
+        $this->assertEquals('CREATE TABLE schema_test_class_table_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255))', $sql[0]);
+        $this->assertEquals('CREATE TABLE schema_test_class_table_inheritance_child (id INTEGER, title VARCHAR(255), description VARCHAR(255), PRIMARY KEY(id))', $sql[1]);
 
         $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestConcreteInheritanceParent', 'SchemaTestConcreteInheritanceChild'));
-        $this->assertEqual(count($sql), 2);
-        $this->assertEqual($sql[0], 'CREATE TABLE schema_test_concrete_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255))');
-        $this->assertEqual($sql[1], 'CREATE TABLE schema_test_concrete_inheritance_child (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), title VARCHAR(255), description VARCHAR(255))');
+        $this->assertCount(2, $sql);
+        $this->assertEquals('CREATE TABLE schema_test_concrete_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255))', $sql[0]);
+        $this->assertEquals('CREATE TABLE schema_test_concrete_inheritance_child (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), title VARCHAR(255), description VARCHAR(255))', $sql[1]);
 
         $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestColumnAggregationInheritanceParent', 'SchemaTestColumnAggregationInheritanceChild'));
-        $this->assertEqual(count($sql), 2);
-        $this->assertEqual($sql[0], 'CREATE TABLE schema_test_column_aggregation_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), type VARCHAR(255), title VARCHAR(255), description VARCHAR(255))');
-        $this->assertEqual($sql[1], 'CREATE INDEX schema_test_column_aggregation_inheritance_parent_type_idx ON schema_test_column_aggregation_inheritance_parent (type)');
+        $this->assertCount(2, $sql);
+        $this->assertEquals('CREATE TABLE schema_test_column_aggregation_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), type VARCHAR(255), title VARCHAR(255), description VARCHAR(255))', $sql[0]);
+        $this->assertEquals('CREATE INDEX schema_test_column_aggregation_inheritance_parent_type_idx ON schema_test_column_aggregation_inheritance_parent (type)', $sql[1]);
 
         Doctrine_Lib::removeDirectories($path);
     }
 
-    public function testBaseTableClass()
+    public function testBaseTableClass(): void
     {
         $builder = new Doctrine_Import_Builder();
         $builder->setOption('baseTableClassName', 'MyBaseTable');
         $class = $builder->buildTableClassDefinition('MyTestTable', array('className' => 'MyTest'));
-        $this->assertTrue(strpos($class, 'class MyTestTable extends MyBaseTable'));
+        $this->assertStringContainsString('class MyTestTable extends MyBaseTable', $class);
     }
 }

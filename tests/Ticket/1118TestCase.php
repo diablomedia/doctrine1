@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1118_TestCase
+ * Doctrine_Ticket_1118TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,11 +30,12 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1118_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1118TestCase extends Doctrine_UnitTestCase
 {
     // Test that when a foreign key is detected that it sets the foreign key to the same type and length
     // of the related table primary key
-    public function testTest()
+    public function testTest(): void
     {
         $yml = <<<END
 ---
@@ -53,20 +54,14 @@ Ticket_1118_Profile:
       primary: true
     name: string(255)
 END;
-        try {
-            file_put_contents('test.yml', $yml);
+        file_put_contents('test.yml', $yml);
 
-            $import = new Doctrine_Import_Schema();
-            $array  = $import->buildSchema('test.yml', 'yml');
-            // Test that ticket__1118__profile_id is changed to to be integer(4) since the primary key of
-            // the relationship is set to that
-            $this->assertEqual($array['Ticket_1118_User']['columns']['ticket__1118__profile_id']['type'], 'integer');
-            $this->assertEqual($array['Ticket_1118_User']['columns']['ticket__1118__profile_id']['length'], '4');
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail();
-        }
+        $import = new Doctrine_Import_Schema();
+        $array  = $import->buildSchema('test.yml', 'yml');
+        // Test that ticket__1118__profile_id is changed to to be integer(4) since the primary key of
+        // the relationship is set to that
+        $this->assertEquals('integer', $array['Ticket_1118_User']['columns']['ticket__1118__profile_id']['type']);
+        $this->assertEquals('4', $array['Ticket_1118_User']['columns']['ticket__1118__profile_id']['length']);
 
         unlink('test.yml');
     }

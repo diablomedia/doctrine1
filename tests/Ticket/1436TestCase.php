@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1436_TestCase
+ * Doctrine_Ticket_1436TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1436_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1436TestCase extends Doctrine_UnitTestCase
 {
     protected $group_one;
     protected $group_two;
@@ -64,7 +65,7 @@ class Doctrine_Ticket_1436_TestCase extends Doctrine_UnitTestCase
         $this->group_three = $group['id'];
     }
 
-    public function testSynchronizeAddMNLinks()
+    private function addLinks(): void
     {
         $user      = Doctrine_Query::create()->from('User u')->fetchOne();
         $userArray = array(
@@ -76,21 +77,25 @@ class Doctrine_Ticket_1436_TestCase extends Doctrine_UnitTestCase
 
         $user->synchronizeWithArray($userArray);
 
-        try {
-            $user->save();
-        } catch (Exception $e) {
-            $this->fail('Failed saving with ' . $e->getMessage());
-        }
+        $user->save();
     }
-    public function testSynchronizeAddMNLinksAfterSave()
+
+    public function testSynchronizeAddMNLinks(): void
     {
+        $this->addLinks();
+        $this->assertCount(2, $this->conn->query('FROM Groupuser'));
+    }
+    public function testSynchronizeAddMNLinksAfterSave(): void
+    {
+        $this->addLinks();
         $user = Doctrine_Query::create()->from('User u, u.Group g')->fetchOne();
-        $this->assertEqual($user->Group[0]->name, 'Group One');
-        $this->assertEqual($user->Group[1]->name, 'Group Two');
+        $this->assertEquals('Group One', $user->Group[0]->name);
+        $this->assertEquals('Group Two', $user->Group[1]->name);
         $this->assertTrue(!isset($user->Group[2]));
     }
-    public function testSynchronizeChangeMNLinks()
+    public function testSynchronizeChangeMNLinks(): void
     {
+        $this->addLinks();
         $user      = Doctrine_Query::create()->from('User u, u.Group g')->fetchOne();
         $userArray = array(
             'Group' => array(
@@ -103,34 +108,30 @@ class Doctrine_Ticket_1436_TestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(!isset($user->Groups));
 
-        try {
-            $user->save();
-        } catch (Exception $e) {
-            $this->fail('Failed saving with ' . $e->getMessage());
-        }
+        $user->save();
 
         $user->refresh();
         $user->loadReference('Group');
 
-        $this->assertEqual($user->Group[0]->name, 'Group Two');
-        $this->assertEqual($user->Group[1]->name, 'Group Three');
+        $this->assertEquals('Group Two', $user->Group[0]->name);
+        $this->assertEquals('Group Three', $user->Group[1]->name);
         $this->assertTrue(!isset($user->Group[2]));
     }
 
-    public function testFromArray()
+    public function testFromArray(): void
     {
         $user      = new User();
         $userArray = array('Group' => array($this->group_two, $this->group_three));
         $user->fromArray($userArray);
-        $this->assertEqual($user->Group[0]->name, 'Group Two');
-        $this->assertEqual($user->Group[1]->name, 'Group Three');
+        $this->assertEquals('Group Two', $user->Group[0]->name);
+        $this->assertEquals('Group Three', $user->Group[1]->name);
     }
 
-    public function testSynchronizeMNRecordsDontDeleteAfterUnlink()
+    public function testSynchronizeMNRecordsDontDeleteAfterUnlink(): void
     {
         $group = Doctrine_Core::getTable('Group')->find($this->group_one);
 
         $this->assertTrue(!empty($group));
-        $this->assertEqual($group->name, 'Group One');
+        $this->assertEquals('Group One', $group->name);
     }
 }

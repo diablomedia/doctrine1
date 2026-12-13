@@ -1,5 +1,6 @@
 <?php
-class Doctrine_Ticket_1225_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1225TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -11,41 +12,40 @@ class Doctrine_Ticket_1225_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testMoveAsSameNodeThrowsException()
+    public function testMoveAsSameNodeThrowsException(): void
     {
-        $root1 = new Ticket_1225_Tree();
-        $tree  = $root1->getTable()->getTree();
+        $root1 = $this->createRoot();
+        $this->expectException(Doctrine_Tree_Exception::class);
+        $root1->getNode()->moveAsPrevSiblingOf($root1);
+    }
 
-        $root1->name = 'Name 1';
-        $tree->createRoot($root1);
+    public function testMoveAsNextSiblingOfRejectsSelf(): void
+    {
+        $root1 = $this->createRoot();
+        $this->expectException(Doctrine_Tree_Exception::class);
+        $root1->getNode()->moveAsNextSiblingOf($root1);
+    }
 
-        try {
-            $root1->getNode()->moveAsPrevSiblingOf($root1);
-            $this->fail();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->pass();
-        }
+    public function testMoveAsFirstChildOfRejectsSelf(): void
+    {
+        $root1 = $this->createRoot();
+        $this->expectException(Doctrine_Tree_Exception::class);
+        $root1->getNode()->moveAsFirstChildOf($root1);
+    }
 
-        try {
-            $root1->getNode()->moveAsNextSiblingOf($root1);
-            $this->fail();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->pass();
-        }
+    public function testMoveAsLastChildOfRejectsSelf(): void
+    {
+        $root1 = $this->createRoot();
+        $this->expectException(Doctrine_Tree_Exception::class);
+        $root1->getNode()->moveAsLastChildOf($root1);
+    }
 
-        try {
-            $root1->getNode()->moveAsFirstChildOf($root1);
-            $this->fail();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->pass();
-        }
-
-        try {
-            $root1->getNode()->moveAsLastChildOf($root1);
-            $this->fail();
-        } catch (Doctrine_Tree_Exception $e) {
-            $this->pass();
-        }
+    private function createRoot(): Ticket_1225_Tree
+    {
+        $root = new Ticket_1225_Tree();
+        $root->name = 'Name 1';
+        $root->getTable()->getTree()->createRoot($root);
+        return $root;
     }
 }
 

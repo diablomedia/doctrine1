@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_912_TestCase
+ * Doctrine_Ticket_912TestCase
  *
  * @package     Doctrine
  * @author      David Stendardi <david.stendardi@adenclassifieds.com>
@@ -29,7 +29,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_912_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_912TestCase extends Doctrine_UnitTestCase
 {
 
   /**
@@ -68,7 +69,7 @@ class Doctrine_Ticket_912_TestCase extends Doctrine_UnitTestCase
      * Test the existence expected indexes
      */
 
-    public function testTicket()
+    public function testTicket(): void
     {
         $q = new Doctrine_Query();
 

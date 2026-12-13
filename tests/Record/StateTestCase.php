@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Record_State_TestCase
+ * Doctrine_Record_StateTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Record_State_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('record')]
+class Doctrine_Record_StateTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -43,21 +44,21 @@ class Doctrine_Record_State_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testAssigningAutoincId()
+    public function testAssigningAutoincId(): void
     {
         $user = new User();
 
-        $this->assertEqual($user->id, null);
+        $this->assertEquals(null, $user->id);
 
         $user->name = 'zYne';
 
         $user->save();
 
-        $this->assertEqual($user->id, 1);
+        $this->assertEquals(1, $user->id);
 
         $user->id = 2;
 
-        $this->assertEqual($user->id, 2);
+        $this->assertEquals(2, $user->id);
 
         $user->save();
     }

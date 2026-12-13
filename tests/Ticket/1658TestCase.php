@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1658_TestCase
+ * Doctrine_Ticket_1658TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1658_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1658TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,7 +39,7 @@ class Doctrine_Ticket_1658_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTest()
+    public function testTest(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
         try {
@@ -46,8 +47,8 @@ class Doctrine_Ticket_1658_TestCase extends Doctrine_UnitTestCase
             $user->password = 'test';
             $this->fail();
         } catch (Doctrine_Exception $e) {
-            $this->pass();
-            $this->assertEqual($e->getMessage(), 'Set password called');
+            $this->assertInstanceOf(Doctrine_Exception::class, $e);
+            $this->assertEquals('Set password called', $e->getMessage());
         }
 
         try {
@@ -55,8 +56,8 @@ class Doctrine_Ticket_1658_TestCase extends Doctrine_UnitTestCase
             $user->fromArray(array('password' => 'test'));
             $this->fail();
         } catch (Doctrine_Exception $e) {
-            $this->pass();
-            $this->assertEqual($e->getMessage(), 'Set password called');
+            $this->assertInstanceOf(Doctrine_Exception::class, $e);
+            $this->assertEquals('Set password called', $e->getMessage());
         }
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, false);
     }

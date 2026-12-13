@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1325_TestCase
+ * Doctrine_Ticket_1325TestCase
  *
  * @package     Doctrine
  * @author      Andrea Baron <andrea@bhweb.it>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1325_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1325TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -39,7 +40,7 @@ class Doctrine_Ticket_1325_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testShouldInsertWithoutAlias()
+    public function testShouldInsertWithoutAlias(): void
     {
         $elem     = new Ticket_1325_TableName_NoAlias();
         $elem->id = 1;
@@ -54,7 +55,7 @@ class Doctrine_Ticket_1325_TestCase extends Doctrine_UnitTestCase
         $this->assertTrue(($now + 5 >= $time) && ($time >= $now));
     }
 
-    public function testShouldInsertWithAlias()
+    public function testShouldInsertWithAlias(): void
     {
         $elem     = new Ticket_1325_TableName_Aliased();
         $elem->id = 1;

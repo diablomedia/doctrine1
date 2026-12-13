@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1622_TestCase
+ * Doctrine_Ticket_1622TestCase
  *
  * @package     Doctrine
  * @author      floriank
@@ -30,7 +30,8 @@
  * @since       1.1
  * @version     $Revision$
  */
-class Doctrine_Ticket_1622_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1622TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -52,7 +53,7 @@ class Doctrine_Ticket_1622_TestCase extends Doctrine_UnitTestCase
         $user2->save();
     }
 
-    public function testUnlink()
+    public function testUnlink(): void
     {
         $user  = Doctrine_Core::getTable('Ticket_1622_User')->findOneByName('floriank');
         $child = Doctrine_Core::getTable('Ticket_1622_User')->findOneByName('test');
@@ -61,13 +62,13 @@ class Doctrine_Ticket_1622_TestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue($user->hasReference('children'));
         $this->assertTrue($user->hasRelation('children'));
-        $this->assertEqual(count($user->children), 0);
+        $this->assertCount(0, $user->children);
 
         $user->save();
 
         $user->refresh();
         $user = Doctrine_Core::getTable('Ticket_1622_User')->findOneByName('floriank');
-        $this->assertEqual(count($user->children), 0);
+        $this->assertCount(0, $user->children);
     }
 }
 

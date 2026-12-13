@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_1452_TestCase
+ * Doctrine_Ticket_1452TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_1452_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_1452TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,26 +39,20 @@ class Doctrine_Ticket_1452_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testFindByIdAutomaticallyLoadsRelationsForInstanceTranslation()
+    public function testFindByIdAutomaticallyLoadsRelationsForInstanceTranslation(): void
     {
         $name        = 'New York';
         $description = 'En dansk beskrivelse';
 
-        try {
-            $item                                 = new Model_Product;
-            $item->name                           = $name;
-            $item->Translation['DK']->description = $description;
-            $item->Translation['EN']->description = 'Some english description';
-            $item->save();
+        $item                                 = new Model_Product;
+        $item->name                           = $name;
+        $item->Translation['DK']->description = $description;
+        $item->Translation['EN']->description = 'Some english description';
+        $item->save();
 
-            $reopened = Doctrine_Core::getTable('Model_Product')->findOneById($item->id);
-            $this->assertEqual($name, $reopened->name);
-            $this->assertEqual($description, $reopened->Translation['DK']->description);
-
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $reopened = Doctrine_Core::getTable('Model_Product')->findOneById($item->id);
+        $this->assertEquals($name, $reopened->name);
+        $this->assertEquals($description, $reopened->Translation['DK']->description);
     }
 }
 

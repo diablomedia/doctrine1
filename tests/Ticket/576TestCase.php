@@ -12,7 +12,8 @@
  * @version     $Revision$
  */
 
-class Doctrine_Ticket_576_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_576TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -24,23 +25,29 @@ class Doctrine_Ticket_576_TestCase extends Doctrine_UnitTestCase
     {
     }
 
-    public function testInit()
+    protected function setUp(): void
     {
+        parent::setUp();
         $entity            = new Entity();
         $entity->name      = 'myname';
         $entity->loginname = 'test';
         $entity->save();
     }
 
-    public function testBug()
+    public function testInit(): void
+    {
+        $this->assertCount(1, $this->conn->query('FROM Entity'));
+    }
+
+    public function testBug(): void
     {
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->from('Entity')->fetchOne();
-        $this->assertEqual($user->name, 'myname');
-        $this->assertEqual($user->loginname, 'test');
+        $this->assertEquals('myname', $user->name);
+        $this->assertEquals('test', $user->loginname);
 
         $user->name = null;
-        $this->assertEqual($user->name, null);
+        $this->assertEquals(null, $user->name);
 
         $data = Doctrine_Query::create()
             ->select('name')
@@ -48,7 +55,7 @@ class Doctrine_Ticket_576_TestCase extends Doctrine_UnitTestCase
             ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
 
         $user->hydrate($data);
-        $this->assertEqual($user->name, 'myname');
-        $this->assertEqual($user->loginname, 'test'); // <<----- this is what the bug is about
+        $this->assertEquals('myname', $user->name);
+        $this->assertEquals('test', $user->loginname); // <<----- this is what the bug is about
     }
 }

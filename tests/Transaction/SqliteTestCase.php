@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Transaction_Sqlite_TestCase
+ * Doctrine_Transaction_SqliteTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,27 +30,27 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Transaction_Sqlite_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('transaction')]
+class Doctrine_Transaction_SqliteTestCase extends Doctrine_UnitTestCase
 {
-    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode()
+    protected const MOCK_DRIVER = 'Sqlite';
+    protected const MODULE = 'transaction';
+
+    public function testSetIsolationThrowsExceptionOnUnknownIsolationMode(): void
     {
-        try {
-            $this->transaction->setIsolation('unknown');
-            $this->fail();
-        } catch (Doctrine_Transaction_Exception $e) {
-            $this->pass();
-        }
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->transaction->setIsolation('unknown');
     }
-    public function testSetIsolationExecutesSql()
+    public function testSetIsolationExecutesSql(): void
     {
         $this->transaction->setIsolation('READ UNCOMMITTED');
         $this->transaction->setIsolation('READ COMMITTED');
         $this->transaction->setIsolation('REPEATABLE READ');
         $this->transaction->setIsolation('SERIALIZABLE');
 
-        $this->assertEqual($this->adapter->pop(), 'PRAGMA read_uncommitted = 1');
-        $this->assertEqual($this->adapter->pop(), 'PRAGMA read_uncommitted = 1');
-        $this->assertEqual($this->adapter->pop(), 'PRAGMA read_uncommitted = 1');
-        $this->assertEqual($this->adapter->pop(), 'PRAGMA read_uncommitted = 0');
+        $this->assertEquals('PRAGMA read_uncommitted = 1', $this->adapter->pop());
+        $this->assertEquals('PRAGMA read_uncommitted = 1', $this->adapter->pop());
+        $this->assertEquals('PRAGMA read_uncommitted = 1', $this->adapter->pop());
+        $this->assertEquals('PRAGMA read_uncommitted = 0', $this->adapter->pop());
     }
 }

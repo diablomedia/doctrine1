@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_Ticket_904_TestCase
+ * Doctrine_Ticket_904TestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -30,7 +30,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_Ticket_904_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('tickets')]
+class Doctrine_Ticket_904TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
@@ -38,22 +39,17 @@ class Doctrine_Ticket_904_TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testTicket()
+    public function testTicket(): void
     {
-        try {
-            $s = new T904_Section();
-            $s->state('TDIRTY');
-            $s->Translation['en']->title   = 'Test title';
-            $s->Translation['en']->summary = 'Test summary';
-            $s->save();
+        $s = new T904_Section();
+        $s->state('TDIRTY');
+        $s->Translation['en']->title   = 'Test title';
+        $s->Translation['en']->summary = 'Test summary';
+        $s->save();
 
-            $this->assertTrue($s->id > 0);
-            $this->assertEqual($s->Translation['en']->title, 'Test title');
-            $this->assertEqual($s->Translation['en']->summary, 'Test summary');
-            $this->pass();
-        } catch (Exception $e) {
-            $this->fail($e->getMessage());
-        }
+        $this->assertTrue($s->id > 0);
+        $this->assertEquals('Test title', $s->Translation['en']->title);
+        $this->assertEquals('Test summary', $s->Translation['en']->summary);
     }
 }
 

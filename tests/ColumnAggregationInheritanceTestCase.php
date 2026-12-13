@@ -20,7 +20,7 @@
  */
 
 /**
- * Doctrine_ColumnAggregationInheritance_TestCase
+ * Doctrine_ColumnAggregationInheritanceTestCase
  *
  * @package     Doctrine
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
@@ -31,7 +31,8 @@
  * @since       1.0
  * @version     $Revision$
  */
-class Doctrine_ColumnAggregationInheritance_TestCase extends Doctrine_UnitTestCase
+#[\PHPUnit\Framework\Attributes\Group('inheritance')]
+class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCase
 {
     protected $otherEntity = null;
 
@@ -46,38 +47,38 @@ class Doctrine_ColumnAggregationInheritance_TestCase extends Doctrine_UnitTestCa
         $this->otherEntity = $entity;
     }
 
-    public function testQueriedClassReturnedIfNoSubclassMatch()
+    public function testQueriedClassReturnedIfNoSubclassMatch(): void
     {
         $q           = new Doctrine_Query();
         $entityOther = $q->from('Entity')->where('id = ?')->execute(array($this->otherEntity->id))->getFirst();
-        $this->assertTrue($entityOther instanceof Entity);
+        $this->assertInstanceOf(Entity::class, $entityOther);
     }
 
-    public function testSubclassReturnedIfInheritanceMatches()
+    public function testSubclassReturnedIfInheritanceMatches(): void
     {
         $q     = new Doctrine_Query();
         $group = $q->from('Entity')->where('id=?')->execute(array(1))->getFirst();
-        $this->assertTrue($group instanceof Group);
+        $this->assertInstanceOf(Group::class, $group);
 
         $q    = new Doctrine_Query();
         $user = $q->from('Entity')->where('id=?')->execute(array(5))->getFirst();
-        $this->assertTrue($user instanceof User);
+        $this->assertInstanceOf(User::class, $user);
     }
 
-    public function testStringColumnInheritance()
+    public function testStringColumnInheritance(): void
     {
         $q = new Doctrine_Query();
         $q->select('g.name')->from('Group g');
-        $this->assertEqual($q->getSqlQuery(), 'SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 1)');
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 1)', $q->getSqlQuery());
     }
 
-    public function testSubclassFieldSetWhenCreatingNewSubclassedRecord()
+    public function testSubclassFieldSetWhenCreatingNewSubclassedRecord(): void
     {
         $child       = new User();
         $child->name = 'Pedro';
         $this->assertTrue(isset($child->type));
 
         $child->save();
-        $this->assertEqual($child->type, '0');
+        $this->assertEquals('0', $child->type);
     }
 }

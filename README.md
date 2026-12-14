@@ -36,7 +36,9 @@ When a test writes files, use `$this->fixtureDirectory()` for a temporary direct
 
 ### Running the same tests on different drivers
 
-The PHPUnit `database` group covers persistence, change tracking, collection snapshots, hydration, column aliases and pagination. The default and parallel suites run these tests on SQLite. To run just this group, pass a driver to `composer test-db`. You can pass PHPUnit options after the driver.
+The PHPUnit `database` group exercises connections, transactions, record persistence, table lookups, hydration, inheritance, collections and relationships, including circular links and collection ordering. It also covers boolean and enum conversion, validation and database constraints. Query tests cover SQL expressions, aliases, identifier quoting, query hooks, prepared statements, filters, conditional joins, self-referencing relationships, pagination, aggregates and subqueries. They also cover bulk updates and deletes, raw SQL, query copies, named queries and caching. The group also checks record hooks, array synchronization, cascading and soft deletes, audit history, translations, slug generation, search indexing and YAML fixture imports and exports.
+
+The default and parallel suites run these tests on SQLite. To run just this group, pass a driver to `composer test-db`. You can pass PHPUnit options after the driver.
 
 ```sh
 composer test-db -- sqlite
@@ -47,7 +49,7 @@ MYSQL_VERSION=9 composer test-mysql
 
 `composer test-mysql` is an alias for `composer test-db -- mysql`. Enable `pdo_mysql` in PHP CLI and start Docker with Linux containers and Docker Compose v2. Each run starts MySQL (8.4 by default) on a random port on `127.0.0.1` with a fresh password and a RAM-backed `tmpfs` capped at 2 GiB. The runner waits for a successful query and removes the container and its data on exit. The Build workflow runs both MySQL 8.4 and 9 on PHP 8.5 using the same Compose file.
 
-To share an existing `Doctrine_UnitTestCase`, add `#[\PHPUnit\Framework\Attributes\Group('database')]` to the class. Include all referenced models in `prepareTables()`, specify ordering when asserting row positions, and run both drivers. Keep MySQL-specific checks in `tests/Integration/Mysql/*Test.php` with the same group. Driver startup lives in `tools/test-db.sh` and connection and schema setup live in `tests/Support/TestDatabase.php`.
+To share an existing `Doctrine_UnitTestCase`, add `#[\PHPUnit\Framework\Attributes\Group('database')]` to the class or to individual methods if the class also contains SQLite-specific tests. Include all referenced models in `prepareTables()`, specify ordering when asserting row positions, and run both drivers. Use `self::USER_TABLES` for the default user fixture. Keep MySQL-specific checks in `tests/Integration/Mysql/*Test.php` with the same group. Driver startup lives in `tools/test-db.sh` and connection and schema setup live in `tests/Support/TestDatabase.php`.
 
 ## Mutation testing
 

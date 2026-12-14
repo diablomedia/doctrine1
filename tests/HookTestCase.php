@@ -31,8 +31,44 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        $users = [
+            ['Ada', 'ada1'],
+            ['Jack Daniels', 'TheMan'],
+            ['Ada', 'ada2'],
+            ['Jack Hill', 'hill'],
+            ['some guy', 'guy'],
+            ['zYne', 'zyne'],
+            ['zYne Jr', 'junior'],
+        ];
+        foreach ($users as $offset => [$name, $login]) {
+            $this->objTable->create([
+                'name' => $name,
+                'loginname' => $login,
+                'created' => 1998 + $offset,
+            ])->save();
+        }
+    }
+
+    private function matchingIds(Doctrine_Hook_Parser $parser): array
+    {
+        $rows = $this->query->select('u.id')->from('User u')
+            ->where($parser->getCondition(), $parser->getParams())
+            ->orderBy('u.id')->fetchArray();
+
+        return array_column($rows, 'id');
+    }
+
     public function testWordLikeParserSupportsHyphens(): void
     {
         $parser = new Doctrine_Hook_WordLike();
@@ -41,6 +77,7 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('(u.name LIKE ? OR u.name LIKE ?)', $parser->getCondition());
         $this->assertEquals(array('%some guy%', '%zYne%'), $parser->getParams());
+        $this->assertSame([5, 6, 7], $this->matchingIds($parser));
     }
 
     public function testHookOrderbyAcceptsArray(): void
@@ -51,6 +88,10 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 
         $hook->hookOrderBy($a['orderby']);
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) ORDER BY e.name ASC', $hook->getQuery()->getSqlQuery());
+        $this->assertSame(
+            ['Ada', 'Ada', 'Jack Daniels', 'Jack Hill', 'some guy', 'zYne', 'zYne Jr'],
+            array_column($hook->getQuery()->fetchArray(), 'name')
+        );
     }
 
     public function testHookOrderbyAcceptsDescendingOrder(): void
@@ -61,6 +102,10 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 
         $hook->hookOrderBy($a['orderby']);
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) ORDER BY e.name DESC', $hook->getQuery()->getSqlQuery());
+        $this->assertSame(
+            ['zYne Jr', 'zYne', 'some guy', 'Jack Hill', 'Jack Daniels', 'Ada', 'Ada'],
+            array_column($hook->getQuery()->fetchArray(), 'name')
+        );
     }
 
     public function testHookOrderbyDoesntAcceptUnknownColumn(): void
@@ -71,6 +116,7 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 
         $hook->hookOrderBy($a['orderby']);
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $hook->getQuery()->getSqlQuery());
+        $this->assertEqualsCanonicalizing(range(1, 7), array_column($hook->getQuery()->fetchArray(), 'id'));
     }
 
     public function testHookOrderbyAcceptsMultipleParameters(): void
@@ -82,7 +128,7 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
         $hook->hookOrderBy($a['orderby']);
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) ORDER BY e.name ASC, e.id DESC', $hook->getQuery()->getSqlQuery());
 
-        $users = $hook->getQuery()->execute();
+        $this->assertSame([3, 1, 2, 4, 5, 6, 7], array_column($hook->getQuery()->fetchArray(), 'id'));
     }
 
     public function testHookWhereAcceptsArrays(): void
@@ -95,17 +141,19 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
         $hook->hookWhere($a['where']);
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.name LIKE ? OR e.name LIKE ?) AND e.loginname LIKE ? AND (e.type = 0)', $hook->getQuery()->getSqlQuery());
         $this->assertEquals(array('%Jack%', '%Daniels%', '%TheMan%'), $hook->getQuery()->getFlattenedParams());
+        $this->assertEqualsCanonicalizing([2], array_column($hook->getQuery()->fetchArray(), 'id'));
     }
 
     public function testHookWhereSupportsIntegerTypes(): void
     {
         $hook = new Doctrine_Hook('SELECT u.name FROM User u LEFT JOIN u.Phonenumber p');
 
-        $a['where'] = array('u.id' => 10000);
+        $a['where'] = array('u.id' => 4);
 
         $hook->hookWhere($a['where']);
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.id = ? AND (e.type = 0))', $hook->getQuery()->getSqlQuery());
-        $this->assertEquals(array(10000), $hook->getQuery()->getFlattenedParams());
+        $this->assertEquals(array(4), $hook->getQuery()->getFlattenedParams());
+        $this->assertEqualsCanonicalizing([4], array_column($hook->getQuery()->fetchArray(), 'id'));
     }
 
     public function testHookWhereDoesntAcceptUnknownColumn(): void
@@ -117,6 +165,7 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
         $hook->hookWhere($a['where']);
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $hook->getQuery()->getSqlQuery());
+        $this->assertEqualsCanonicalizing(range(1, 7), array_column($hook->getQuery()->fetchArray(), 'id'));
     }
 
     public function testEqualParserUsesEqualOperator(): void
@@ -127,6 +176,7 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('u.name = ?', $parser->getCondition());
         $this->assertEquals(array('zYne'), $parser->getParams());
+        $this->assertSame([6], $this->matchingIds($parser));
     }
 
     public function testWordLikeParserUsesLikeOperator(): void
@@ -137,35 +187,68 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('u.name LIKE ?', $parser->getCondition());
         $this->assertEquals(array('%zYne%'), $parser->getParams());
+        $this->assertSame([6, 7], $this->matchingIds($parser));
     }
 
     public function testIntegerParserSupportsIntervals(): void
     {
         $parser = new Doctrine_Hook_Integer();
 
-        $parser->parse('m', 'year', '1998-2000');
+        $parser->parse('u', 'created', '1998-2000');
 
-        $this->assertEquals('(m.year > ? AND m.year < ?)', $parser->getCondition());
+        $this->assertEquals('(u.created > ? AND u.created < ?)', $parser->getCondition());
         $this->assertEquals(array('1998', '2000'), $parser->getParams());
+        $this->assertSame([2], $this->matchingIds($parser));
     }
 
     public function testIntegerParserSupportsEqualOperator(): void
     {
         $parser = new Doctrine_Hook_Integer();
 
-        $parser->parse('m', 'year', '1998');
+        $parser->parse('u', 'created', '1998');
 
-        $this->assertEquals('m.year = ?', $parser->getCondition());
+        $this->assertEquals('u.created = ?', $parser->getCondition());
         $this->assertEquals(array('1998'), $parser->getParams());
+        $this->assertSame([1], $this->matchingIds($parser));
     }
 
     public function testIntegerParserSupportsNestingConditions(): void
     {
         $parser = new Doctrine_Hook_Integer();
 
-        $parser->parse('m', 'year', '1998-2000 OR 2001');
+        $parser->parse('u', 'created', '1998-2000 OR 2001');
 
-        $this->assertEquals('((m.year > ? AND m.year < ?) OR m.year = ?)', $parser->getCondition());
+        $this->assertEquals('((u.created > ? AND u.created < ?) OR u.created = ?)', $parser->getCondition());
         $this->assertEquals(array('1998', '2000', '2001'), $parser->getParams());
+        $this->assertSame([2, 4], $this->matchingIds($parser));
+    }
+
+    public function testLimitAndOffsetApplyAfterOrdering(): void
+    {
+        $hook = new Doctrine_Hook($this->query->from('User u'));
+        $hook->hookOrderBy(['u.id DESC']);
+        $hook->hookLimit('2');
+        $hook->hookOffset('1');
+
+        $this->assertSame([6, 5], array_column($hook->getQuery()->fetchArray(), 'id'));
+    }
+
+    public function testEmptyFiltersLeaveBoundConditionsIntact(): void
+    {
+        $query = $this->query->from('User u')->where('u.id = ?', 4);
+        $hook = new Doctrine_Hook($query);
+        $hook->hookWhere(['u.name' => '', 'u.loginname' => '-']);
+
+        $this->assertSame([4], $query->getFlattenedParams());
+        $this->assertSame(['Jack Hill'], array_column($query->fetchArray(), 'name'));
+    }
+
+    public function testOverriddenStringParserUsesExactMatches(): void
+    {
+        $hook = new Doctrine_Hook('FROM User u');
+        $hook->setTypeParser('string', Doctrine_Hook_Equal::class);
+        $hook->hookWhere(['u.name' => 'zYne']);
+
+        $this->assertSame([6], array_column($hook->getQuery()->fetchArray(), 'id'));
     }
 }

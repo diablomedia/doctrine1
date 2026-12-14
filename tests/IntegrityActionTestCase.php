@@ -30,6 +30,7 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -64,6 +65,9 @@ class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
 
         $c->delete();
         $this->assertFalse($c->exists());
-        $this->assertCount(2, $this->conn->query('FROM CascadeDeleteRelatedTest2'));
+        $this->conn->clear();
+        $this->assertCount(0, $this->conn->query('FROM CascadeDeleteTest'));
+        $survivors = $this->conn->query('FROM CascadeDeleteRelatedTest2');
+        $this->assertEqualsCanonicalizing(['r r 1', 'r r 2'], array_column($survivors->getData(), 'name'));
     }
 }

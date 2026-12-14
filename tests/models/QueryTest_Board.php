@@ -22,8 +22,7 @@ class QueryTest_Board extends Doctrine_Record
         $this->hasColumn(
             'lastEntryId as lastEntryId',
             'integer',
-            4,
-            array('default' => 0)
+            4
         );
         $this->hasColumn(
             'position as position',

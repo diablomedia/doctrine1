@@ -1,8 +1,15 @@
 <?php
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
 {
     private Doctrine_Connection_Profiler $events;
+
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
 
     public function prepareData()
     {
@@ -65,6 +72,40 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
         $users->save();
         $this->commitAndCheckEvents();
         $this->assertSame(['Jack', 'Jill'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
+
+    public function testOuterRollbackUndoesWritesAfterNestedCommit(): void
+    {
+        $this->insertUsers(['John', 'Jane']);
+        $this->conn->beginTransaction();
+        $this->conn->exec('UPDATE entity SET name = ? WHERE id = ?', ['Jack', 1]);
+        $this->conn->beginTransaction();
+        $this->conn->exec('DELETE FROM entity WHERE id = ?', [2]);
+        $this->conn->commit();
+
+        $this->assertSame(1, $this->conn->getTransactionLevel());
+        $this->assertSame(['Jack'], $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->conn->rollback();
+        $this->assertSame(Doctrine_Event::TX_ROLLBACK, $this->events->lastEvent()->getCode());
+        $this->assertSame(0, $this->conn->getTransactionLevel());
+        $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
+
+    public function testRollbackAfterDuplicateKeyAllowsAnotherTransaction(): void
+    {
+        $this->insertUsers(['John']);
+        $this->conn->beginTransaction();
+        $this->conn->exec('UPDATE entity SET name = ? WHERE id = ?', ['Jack', 1]);
+        try {
+            $this->conn->exec('INSERT INTO entity (id, name) VALUES (?, ?)', [1, 'Duplicate']);
+            $this->fail('The primary key should reject a duplicate id.');
+        } catch (Doctrine_Connection_Exception $error) {
+            $this->assertInstanceOf($this->conn::class . '_Exception', $error);
+            $this->conn->rollback();
+        }
+
+        $this->insertUsers(['Jane']);
+        $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testDelete(): void

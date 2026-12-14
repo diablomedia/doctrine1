@@ -1,7 +1,14 @@
 <?php
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CollectionOffsetTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testExpand(): void
     {
         $this->objTable->setAttribute(Doctrine_Core::ATTR_COLL_LIMIT, 3);

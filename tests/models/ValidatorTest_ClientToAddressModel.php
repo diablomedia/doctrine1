@@ -3,7 +3,7 @@ class ValidatorTest_ClientToAddressModel extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('client_id', 'integer', 11, array('primary' => true));
+        $this->hasColumn('client_id', 'integer', 4, array('primary' => true, 'unsigned' => true));
         $this->hasColumn('address_id', 'integer', 11, array('primary' => true));
     }
 

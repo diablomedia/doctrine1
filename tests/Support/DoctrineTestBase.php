@@ -34,6 +34,9 @@ require_once __DIR__ . '/TestDatabase.php';
  */
 abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 {
+    // Minimum schema required by the default prepareData() fixture.
+    protected const USER_TABLES = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
+
     protected const MOCK_DRIVER = null;
     protected const MODULE = null;
 
@@ -99,6 +102,26 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         }
     }
 
+    private function isDatabaseTest(): bool
+    {
+        $groups = $this->groups();
+        if ($groups !== []) {
+            return in_array('database', $groups, true);
+        }
+
+        // PHPUnit recreates isolated tests without the groups assigned during discovery.
+        $class = new ReflectionClass($this);
+        foreach ([$class, $class->getMethod($this->name())] as $target) {
+            foreach ($target->getAttributes(PHPUnit\Framework\Attributes\Group::class) as $group) {
+                if ($group->newInstance()->name() === 'database') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -129,8 +152,8 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         );
 
         if (static::MOCK_DRIVER === null) {
-            $driver = in_array('database', $this->groups(), true) ? getenv('DOCTRINE_TEST_DRIVER') : false;
-            $this->dbh = Doctrine_TestDatabase::connect($driver ?: 'sqlite');
+            $driver = getenv('DOCTRINE_TEST_DRIVER');
+            $this->dbh = Doctrine_TestDatabase::connect($driver && $this->isDatabaseTest() ? $driver : 'sqlite');
         } else {
             $this->dbh = $this->adapter = new Doctrine_Adapter_Mock(static::MOCK_DRIVER);
             $exception = 'Doctrine_Connection_' . static::MOCK_DRIVER . '_Exception';

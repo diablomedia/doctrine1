@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -58,6 +59,17 @@ class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
         $f3->save();
     }
 
+
+    public function testNamedQueryBindsEachIdAndPreservesZero(): void
+    {
+        $this->conn->clear();
+        $query = $this->conn->getTable('MyFoo')->createNamedQuery('get.by.id');
+        $first = $query->fetchOne([1]);
+        $this->assertSame('jwage', $first->name);
+        $this->assertSame(0, $first->value0);
+        $this->assertSame('jonwage', $query->fetchOne([2])->name);
+        $this->assertFalse($query->fetchOne([0]));
+    }
 
     public function testNamedQuerySupport(): void
     {

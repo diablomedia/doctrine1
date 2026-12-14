@@ -32,9 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('inheritance')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCase
 {
     protected $otherEntity = null;
+
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
 
     public function prepareData()
     {
@@ -51,7 +58,7 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
     {
         $q           = new Doctrine_Query();
         $entityOther = $q->from('Entity')->where('id = ?')->execute(array($this->otherEntity->id))->getFirst();
-        $this->assertInstanceOf(Entity::class, $entityOther);
+        $this->assertSame(Entity::class, $entityOther::class);
     }
 
     public function testSubclassReturnedIfInheritanceMatches(): void
@@ -70,6 +77,10 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
         $q = new Doctrine_Query();
         $q->select('g.name')->from('Group g');
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 1)', $q->getSqlQuery());
+        $this->assertEqualsCanonicalizing(
+            ['Drama Actors', 'Quality Actors', 'Action Actors'],
+            array_column($q->fetchArray(), 'name')
+        );
     }
 
     public function testSubclassFieldSetWhenCreatingNewSubclassedRecord(): void
@@ -80,5 +91,10 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
 
         $child->save();
         $this->assertEquals('0', $child->type);
+
+        $this->conn->clear();
+        $entity = $this->conn->getTable('Entity')->find($child->id);
+        $this->assertInstanceOf(User::class, $entity);
+        $this->assertSame('Pedro', $entity->name);
     }
 }

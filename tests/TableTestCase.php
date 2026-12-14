@@ -35,7 +35,7 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'FieldNameTest';
+        $this->tables = self::USER_TABLES;
         parent::prepareTables();
     }
 
@@ -48,6 +48,8 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
 
     public function testFieldConversion(): void
     {
+        // MySQL rejects the serialized defaults on this fixture's TEXT columns.
+        $this->connection->export->exportClasses(['FieldNameTest']);
         $this->dbh->setAttribute(PDO::ATTR_CASE, PDO::CASE_UPPER);
 
         $t = new FieldNameTest();
@@ -152,51 +154,25 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertTrue($record->state() == Doctrine_Record::STATE_TCLEAN);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFind(): void
     {
         $record = $this->objTable->find(4);
-        $this->assertInstanceOf(Doctrine_Record::class, $record);
+        $this->assertInstanceOf(User::class, $record);
+        $this->assertSame($record, $this->objTable->find('4'));
 
-        try {
-            $record = $this->objTable->find('4');
-            $this->assertInstanceOf(Doctrine_Record::class, $record);
-        } catch (Exception $e) {
-            $this->assertTrue(false);
-        }
+        $row = $this->objTable->find('4', Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertIsArray($row);
+        $this->assertEquals(4, $row['id']);
+        $this->assertSame('zYne', $row['name']);
 
-        try {
-            $record = $this->objTable->find('4', Doctrine_Core::HYDRATE_ARRAY);
-            $this->assertTrue(is_array($record));
-            $this->assertTrue(! is_object($record));
-            $this->assertTrue(array_key_exists('id', $record));
-            $this->assertTrue(array_key_exists('name', $record));
-            $this->assertTrue(! $record instanceof Doctrine_Record);
-        } catch (Exception $e) {
-            $this->assertTrue(false);
-        }
-
-        try {
-            $record = $this->objTable->find(123);
-            $this->assertTrue($record === false);
-        } catch (Exception $e) {
-            $this->assertTrue(false);
-        }
-
-        try {
-            $record = $this->objTable->find(null);
-            $this->assertTrue($record === false);
-        } catch (Exception $e) {
-            $this->assertTrue(false);
-        }
-
-        try {
-            $record = $this->objTable->find(false);
-            $this->assertTrue($record === false);
-        } catch (Exception $e) {
-            $this->assertTrue(false);
-        }
+        $this->assertFalse($this->objTable->find(1)); // Group sharing the entity table
+        $this->assertFalse($this->objTable->find(123));
+        $this->assertFalse($this->objTable->find(null));
+        $this->assertFalse($this->objTable->find(false));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFindAll(): void
     {
         $users = $this->objTable->findAll();
@@ -204,36 +180,37 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(Doctrine_Collection::class, $users);
 
         $users = $this->objTable->findAll(Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertTrue(! $users instanceof Doctrine_Collection);
-        $this->assertTrue(is_array($users));
-        $this->assertTrue(! is_object($users));
-        $this->assertCount(8, $users);
+        $this->assertIsArray($users);
+        $this->assertEqualsCanonicalizing(range(4, 11), array_column($users, 'id'));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFindByDql(): void
     {
         $users = $this->objTable->findByDql("name LIKE '%Arnold%'");
         $this->assertCount(1, $users);
         $this->assertInstanceOf(Doctrine_Collection::class, $users);
+        $this->assertEquals('Arnold Schwarzenegger', $users[0]->name);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFindByXXX(): void
     {
         $users = $this->objTable->findByName('zYne');
         $this->assertCount(1, $users);
         $this->assertInstanceOf(Doctrine_Collection::class, $users);
+        $this->assertEquals(4, $users[0]->id);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetProxy(): void
     {
         $user = $this->objTable->getProxy(4);
-        $this->assertInstanceOf(Doctrine_Record::class, $user);
-
-        try {
-            $record = $this->objTable->find(123);
-        } catch (Exception $e) {
-            $this->assertInstanceOf(Doctrine_Find_Exception::class, $e);
-        }
+        $this->assertInstanceOf(User::class, $user);
+        $this->assertSame(Doctrine_Record::STATE_PROXY, $user->state());
+        $this->assertSame('zYne', $user->name);
+        $this->assertSame(Doctrine_Record::STATE_CLEAN, $user->state());
+        $this->assertFalse($this->objTable->getProxy(123));
     }
 
     public function testGetColumns(): void

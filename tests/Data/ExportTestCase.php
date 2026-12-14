@@ -33,12 +33,17 @@
 #[\PHPUnit\Framework\Attributes\Group('data_fixtures')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'I18nTestExport';
+        $this->tables = ['I18nTestExport'];
         parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
     }
 
     public function testI18nExport(): void
@@ -46,9 +51,10 @@ class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
         $i                           = new I18nTestExport();
         $i->Translation['en']->title = 'english test';
         $i->Translation['fr']->title = 'french test';
-        $i->test_object              = new stdClass();
+        $i->test_object              = (object) ['code' => '007'];
         $i->save();
 
+        $this->conn->clear();
         $data = new Doctrine_Data();
         $file = $this->fixtureDirectory() . '/test.yml';
         $data->exportData($file, 'yml', array('I18nTestExport', 'I18nTestExportTranslation'));
@@ -60,17 +66,24 @@ class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(isset($array['I18nTestExportTranslation']['I18nTestExportTranslation_1_en']));
         $this->assertTrue(isset($array['I18nTestExportTranslation']['I18nTestExportTranslation_1_fr']));
 
+        $i = $this->conn->getTable('I18nTestExport')->find($i->id);
         $i->Translation->delete();
         $i->delete();
 
         Doctrine_Core::loadData($file);
+        $this->conn->clear();
 
         $q = Doctrine_Query::create()
             ->from('I18nTestExport e')
             ->leftJoin('e.Translation t');
 
         $results = $q->execute();
-        $this->assertEquals('stdClass', get_class($results[0]->test_object));
+        $this->assertCount(1, $results);
+        $this->assertInstanceOf(stdClass::class, $results[0]->test_object);
+        $this->assertSame('007', $results[0]->test_object->code);
+        $this->assertCount(2, $results[0]->Translation);
+        $this->assertSame('english test', $results[0]->Translation['en']->title);
+        $this->assertSame('french test', $results[0]->Translation['fr']->title);
     }
 }
 

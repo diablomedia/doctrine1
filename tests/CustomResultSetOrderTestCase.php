@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('unsorted')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
 {
 
@@ -85,98 +86,41 @@ class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
      */
     public function prepareTables()
     {
-        $this->tables[] = 'CategoryWithPosition';
-        $this->tables[] = 'BoardWithPosition';
+        $this->tables = ['CategoryWithPosition', 'BoardWithPosition'];
         parent::prepareTables();
     }
 
-    /**
-     * Checks whether the boards are correctly assigned to the categories.
-     *
-     * The 'evil' result set that confuses the object population is displayed below.
-     *
-     * catId | catPos | catName  | boardPos | board.category_id
-     *  1    | 0      | First    | 0        | 1
-     *  2    | 0      | Second   | 0        | 2   <-- The split that confuses the object population
-     *  1    | 0      | First    | 1        | 1
-     *  1    | 0      | First    | 2        | 1
-     *  3    | 2      | Third    | NULL
-     */
     public function testQueryWithOrdering2(): void
     {
-        $q = new Doctrine_Query($this->connection);
-
-        $categories = $q->select('c.*, b.*')
-                ->from('CategoryWithPosition c')
-                ->leftJoin('c.Boards b')
-                ->orderBy('c.position ASC, b.position ASC')
-                ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-
-        $this->assertEquals(3, count($categories), 'Some categories were doubled!');
-
-        // Check each category
-        foreach ($categories as $category) {
-            switch ($category['name']) {
-                case 'First':
-                    // The first category should have 3 boards, right?
-                    // It has only 1! The other two slipped to the 2nd category!
-                    $this->assertCount(3, $category['Boards']);
-                break;
-                case 'Second':
-                    // The second category should have 1 board, but it got 3 now
-                    $this->assertCount(1, $category['Boards']);;
-                break;
-                case 'Third':
-                    // The third has no boards as expected.
-                    //print $category->Boards[0]->position;
-                    $this->assertCount(0, $category['Boards']);
-                break;
-            }
-        }
+        $this->assertBoardOrder(Doctrine_Core::HYDRATE_ARRAY);
     }
 
-    /**
-     * Checks whether the boards are correctly assigned to the categories.
-     *
-     * The 'evil' result set that confuses the object population is displayed below.
-     *
-     * catId | catPos | catName  | boardPos | board.category_id
-     *  1    | 0      | First    | 0        | 1
-     *  2    | 0      | Second   | 0        | 2   <-- The split that confuses the object population
-     *  1    | 0      | First    | 1        | 1
-     *  1    | 0      | First    | 2        | 1
-     *  3    | 2      | Third    | NULL
-     */
     public function testQueryWithOrdering(): void
     {
-        $q          = new Doctrine_Query($this->connection);
-        $categories = $q->select('c.*, b.*')
-                ->from('CategoryWithPosition c')
-                ->leftJoin('c.Boards b')
-                ->orderBy('c.position ASC, b.position ASC')
-                ->execute();
+        $this->assertBoardOrder(Doctrine_Core::HYDRATE_RECORD);
+    }
 
-        $this->assertEquals(3, $categories->count(), 'Some categories were doubled!');
+    private function assertBoardOrder(int $hydration): void
+    {
+        // Break ties by category so the first category's rows straddle the second.
+        $before = $this->conn->count();
+        $categories = $this->query->select('c.*, b.*')
+            ->from('CategoryWithPosition c')
+            ->leftJoin('c.Boards b')
+            ->orderBy('c.position, b.position, c.name')
+            ->execute([], $hydration);
 
-        // Check each category
+        $actual = [];
         foreach ($categories as $category) {
-            switch ($category->name) {
-                case 'First':
-                    // The first category should have 3 boards
-
-                    $this->assertEquals(3, $category->Boards->count());
-                break;
-                case 'Second':
-                    // The second category should have 1 board
-
-                    $this->assertEquals(1, $category->Boards->count());
-                break;
-                case 'Third':
-                    // The third has no boards as expected.
-                    //print $category->Boards[0]->position;
-                    $this->assertEquals(0, $category->Boards->count());
-                break;
+            $positions = [];
+            foreach ($category['Boards'] as $board) {
+                $this->assertSame($category['id'], $board['category_id']);
+                $positions[] = $board['position'];
             }
+            $actual[] = [$category['name'], $positions];
         }
+
+        $this->assertSame([['First', [0, 1, 2]], ['Second', [0]], ['Third', []]], $actual);
+        $this->assertSame($before + 1, $this->conn->count());
     }
 }

@@ -31,11 +31,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = [...self::USER_TABLES, 'Resource', 'ResourceType', 'ResourceReference'];
+        parent::prepareTables();
+    }
+
     public function testLoadRelatedForAssociation(): void
     {
-        $coll = $this->connection->query('FROM User');
+        $coll = $this->connection->query('FROM User u ORDER BY u.id');
 
         $this->assertCount(8, $coll);
 
@@ -55,7 +62,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
 
-        $coll = $this->connection->query('FROM User');
+        $coll = $this->connection->query('FROM User u ORDER BY u.id');
 
         $this->assertCount(8, $coll);
         $this->assertEquals(2, $coll[0]->Group->count());
@@ -65,7 +72,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
 
-        $coll = $this->connection->query('FROM User');
+        $coll = $this->connection->query('FROM User u ORDER BY u.id');
 
         $this->assertCount(8, $coll);
 
@@ -100,7 +107,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('zYne', $coll[0]->name);
     }
 
-    public function testLoadRelatedForNormalAssociation(): void
+    private function saveResourcesWithTypes(): void
     {
         $resource                   = new Doctrine_Collection('Resource');
         $resource[0]->name          = 'resource 1';
@@ -111,24 +118,36 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $resource[1]->Type[1]->type = 'type 4';
 
         $resource->save();
-
         $this->connection->clear();
+    }
 
-        $resources = $this->connection->query('FROM Resource');
+    public function testLoadRelatedForNormalAssociation(): void
+    {
+        $this->saveResourcesWithTypes();
+        $resources = $this->connection->query('FROM Resource r ORDER BY r.id');
 
         $count = $this->connection->count();
         $resources->loadRelated('Type');
 
         $this->assertEquals(($count + 1), $this->connection->count());
-        $this->assertEquals('resource 1', $resources[0]->name);
-        $this->assertEquals('type 1', $resource[0]->Type[0]->type);
-        $this->assertEquals('type 2', $resource[0]->Type[1]->type);
-        $this->assertEquals(($count + 1), $this->connection->count());
+        $this->assertSame('resource 1', $resources[0]->name);
+        $this->assertSame('resource 2', $resources[1]->name);
 
-        $this->assertEquals('resource 2', $resource[1]->name);
-        $this->assertEquals('type 3', $resource[1]->Type[0]->type);
-        $this->assertEquals('type 4', $resource[1]->Type[1]->type);
-        $this->assertEquals(($count + 1), $this->connection->count());
+        // Aliased associations can still lazy-load on first access after loadRelated().
+        $this->assertEqualsCanonicalizing(['type 1', 'type 2'], array_column($resources[0]->Type->getData(), 'type'));
+        $this->assertEqualsCanonicalizing(['type 3', 'type 4'], array_column($resources[1]->Type->getData(), 'type'));
+    }
+
+    public function testJoinedAssociationAliasLoadsBothCollectionsInOneQuery(): void
+    {
+        $this->saveResourcesWithTypes();
+        $count = $this->connection->count();
+        $resources = $this->connection->query('FROM Resource r LEFT JOIN r.Type t ORDER BY r.id, t.id');
+
+        $this->assertCount(2, $resources);
+        $this->assertSame(['type 1', 'type 2'], array_column($resources[0]->Type->getData(), 'type'));
+        $this->assertSame(['type 3', 'type 4'], array_column($resources[1]->Type->getData(), 'type'));
+        $this->assertSame($count + 1, $this->connection->count());
     }
 
     public function testAdd(): void
@@ -169,7 +188,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 
     public function testLoadRelatedForLocalKeyRelation(): void
     {
-        $coll = $this->connection->query('FROM User');
+        $coll = $this->connection->query('FROM User u ORDER BY u.id');
 
         $this->assertCount(8, $coll);
 
@@ -195,7 +214,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 
     public function testLoadRelatedForForeignKey(): void
     {
-        $coll = $this->connection->query('FROM User');
+        $coll = $this->connection->query('FROM User u ORDER BY u.id');
         $this->assertCount(8, $coll);
 
         $count = $this->connection->count();
@@ -211,16 +230,15 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(($count + 1), $this->connection->count());
 
-        $this->assertEquals('111 555 333', $coll[4]->Phonenumber[0]->phonenumber);
-        $this->assertEquals('123 213', $coll[4]['Phonenumber'][1]->phonenumber);
-        $this->assertEquals('444 555', $coll[4]['Phonenumber'][2]->phonenumber);
-
+        $this->assertEqualsCanonicalizing(
+            ['111 555 333', '123 213', '444 555'],
+            array_column($coll[4]->Phonenumber->getData(), 'phonenumber')
+        );
         $this->assertEquals('111 222 333', $coll[5]->Phonenumber[0]->phonenumber);
-
-
-        $this->assertEquals('111 222 333', $coll[6]->Phonenumber[0]->phonenumber);
-        $this->assertEquals('222 123', $coll[6]['Phonenumber'][1]->phonenumber);
-        $this->assertEquals('123 456', $coll[6]['Phonenumber'][2]->phonenumber);
+        $this->assertEqualsCanonicalizing(
+            ['111 222 333', '222 123', '123 456'],
+            array_column($coll[6]['Phonenumber']->getData(), 'phonenumber')
+        );
 
         $this->assertEquals(($count + 1), $this->connection->count());
 

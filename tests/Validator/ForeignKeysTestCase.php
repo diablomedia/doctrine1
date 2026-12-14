@@ -1,6 +1,7 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('validators')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -25,6 +26,7 @@ class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
         $errors = $table->validateField('person_id', $address->person_id, $address);
 
         $this->assertEquals(0, $errors->count());
+        $this->assertAssociationPersists($address);
     }
 
     public function testForeignKeyIsValidIfForeignRelationIsSet(): void
@@ -37,6 +39,7 @@ class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
         $errors  = $table->validateField('person_id', $address->person_id, $address);
 
         $this->assertEquals(0, $errors->count());
+        $this->assertAssociationPersists($person);
     }
 
     public function testSynchronizedForeignKeyIsValidIfLocalRelationIsSet(): void
@@ -49,6 +52,7 @@ class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
 
         $errors = $table->validateField('person_id', $address->person_id, $address);
         $this->assertEquals(0, $errors->count());
+        $this->assertAssociationPersists($person);
     }
 
     public function testSynchronizedForeignKeyIsValidIfForeignRelationIsSet(): void
@@ -59,6 +63,23 @@ class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
         $table  = $address->getTable();
         $errors = $table->validateField('person_id', $address->person_id, $address);
         $this->assertEquals(0, $errors->count());
+        $this->assertAssociationPersists($address);
+    }
+
+    private function assertAssociationPersists(TestPerson|TestAddress $root): void
+    {
+        $person = $root instanceof TestPerson ? $root : $root->Person;
+        $address = $root instanceof TestAddress ? $root : $root->Addresses[0];
+        $person->first_name = 'Alex';
+        $address->street = 'Main Street';
+        $root->save();
+        $this->conn->clear();
+
+        $stored = $this->conn->getTable('TestAddress')->find($address->id);
+        $this->assertInstanceOf(TestAddress::class, $stored);
+        $this->assertSame('Main Street', $stored->street);
+        $this->assertEquals($person->id, $stored->person_id);
+        $this->assertSame('Alex', $stored->Person->first_name);
     }
 }
 

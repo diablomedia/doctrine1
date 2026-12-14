@@ -33,6 +33,13 @@
 #[\PHPUnit\Framework\Attributes\Group('core')]
 class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCustomHydrator(): void
     {
         Doctrine_Manager::getInstance()
@@ -45,6 +52,7 @@ class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('MY_HYDRATOR', $result);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCustomHydratorUsingClassInstance(): void
     {
         $hydrator = new MyHydrator();
@@ -61,6 +69,7 @@ class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
         $this->assertSame('MyHydrator', $hydrator->_hydrationMode);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSimpleColumnsAndScalarAggregatesBypassTableConversion(): void
     {
         $table = $this->getMockBuilder(Doctrine_Table::class)
@@ -94,6 +103,7 @@ class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($hydrationMode, $hydrator->_hydrationMode);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCustomHydratorUsingClassInstanceExceptingException(): void
     {
         $hydrator = new StdClass();

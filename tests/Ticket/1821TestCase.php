@@ -31,6 +31,7 @@
  * @author      Andrea Baron <andrea@bhweb.it>
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -50,16 +51,21 @@ class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
 
     public function execTest($klass)
     {
-        //stores old validation setting
-        $validation = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_VALIDATE);
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $validation = $this->manager->getAttribute(Doctrine_Core::ATTR_VALIDATE);
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        try {
+            $record = new $klass();
+            $record->name = 'test';
+            $record->save();
+            $this->assertTrue($record->exists());
+            $this->conn->clear();
 
-        $record       = new $klass();
-        $record->name = 'test';
-        $record->save();
-        $this->assertTrue($record->exists());
-
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, $validation);
+            $reloaded = $record->getTable()->find($record->id);
+            $this->assertInstanceOf($klass, $reloaded);
+            $this->assertSame('test', $reloaded->name);
+        } finally {
+            $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, $validation);
+        }
     }
 
     public function testShouldAllowNotUsingAliases(): void

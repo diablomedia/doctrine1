@@ -3,6 +3,7 @@ class QueryTest_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
+        $this->hasColumn('id', 'integer', 4, array('primary', 'autoincrement', 'notnull'));
         $this->hasColumn(
             'username as username',
             'string',

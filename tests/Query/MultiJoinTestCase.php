@@ -31,12 +31,12 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'Book';
-        $this->tables[] = 'Author';
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser', 'Album', 'Song', 'Book', 'Author'];
         parent::prepareTables();
     }
     public function prepareData()
@@ -103,13 +103,14 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
     public function testInitializeData(): void
     {
-        $user = $this->objTable->find(4);
-
-        $this->assertCount(3, $user->Album[0]->Song);
-        $this->assertCount(4, $user->Album[1]->Song);
-        $user = $this->connection->getTable('User')->find(5);
-        $this->assertCount(0, $user->Album[0]->Song);
-        $this->assertCount(2, $user->Album[1]->Song);
+        foreach ([4 => ['Damage Done' => 3, 'Haven' => 4], 5 => ['Clayman' => 0, 'Colony' => 2]] as $id => $expected) {
+            $albums = $this->objTable->find($id)->Album;
+            $this->assertCount(count($expected), $albums);
+            foreach ($albums as $album) {
+                $this->assertArrayHasKey($album->name, $expected);
+                $this->assertCount($expected[$album->name], $album->Song);
+            }
+        }
     }
     public function testMultipleOneToManyFetching(): void
     {
@@ -117,7 +118,7 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
         $query = new Doctrine_Query();
 
-        $users = $query->query('FROM User.Album.Song, User.Phonenumber WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title');
+        $users = $query->query('FROM User.Album.Song, User.Phonenumber WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title, User.Phonenumber.id');
 
         $this->assertCount(2, $users);
 

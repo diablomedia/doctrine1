@@ -1,6 +1,7 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -185,5 +186,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
         $component->save();
 
         $this->assertEquals('changed name', $component->name);
+        $this->conn->clear();
+        $this->assertSame('changed name', $this->conn->getTable('M2MTest')->find(1)->name);
     }
 }

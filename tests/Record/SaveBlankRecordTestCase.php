@@ -31,12 +31,12 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_SaveBlankRecordTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'MyUserGroup';
-        $this->tables[] = 'MyUser';
+        $this->tables = ['MyGroup', 'MyUser', 'MyUserGroup'];
 
         parent::prepareTables();
     }
@@ -51,7 +51,11 @@ class Doctrine_Record_SaveBlankRecordTestCase extends Doctrine_UnitTestCase
         $user->state('TDIRTY');
         $user->save();
 
-        $this->assertTrue(isset($user['id']) && $user['id']);
+        $this->assertGreaterThan(0, $user->id);
+        $this->conn->clear();
+        $loaded = $user->getTable()->find($user->id);
+        $this->assertInstanceOf(MyUser::class, $loaded);
+        $this->assertNull($loaded->name);
     }
 
     public function testSaveBlankRecord2(): void
@@ -60,6 +64,11 @@ class Doctrine_Record_SaveBlankRecordTestCase extends Doctrine_UnitTestCase
         $group->state('TDIRTY');
         $group->save();
 
-        $this->assertTrue(isset($group['id']) && $group['id']);
+        $this->assertGreaterThan(0, $group->id);
+        $this->conn->clear();
+        $loaded = $group->getTable()->find($group->id);
+        $this->assertInstanceOf(MyUserGroup::class, $loaded);
+        $this->assertNull($loaded->user_id);
+        $this->assertNull($loaded->group_id);
     }
 }

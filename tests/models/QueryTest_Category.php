@@ -18,14 +18,12 @@ class QueryTest_Category extends Doctrine_Record
         $this->hasColumn(
             'rootCategoryId as rootCategoryId',
             'integer',
-            4,
-            array('notnull', 'default' => 0)
+            4
         );
         $this->hasColumn(
             'parentCategoryId as parentCategoryId',
             'integer',
-            4,
-            array('notnull', 'default' => 0)
+            4
         );
         $this->hasColumn(
             'name as name',

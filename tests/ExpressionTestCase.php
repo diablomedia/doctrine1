@@ -33,10 +33,17 @@
 #[\PHPUnit\Framework\Attributes\Group('expression')]
 class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
+
     public function prepareData()
     {
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSavingWithAnExpression(): void
     {
         $e = new Doctrine_Expression("CONCAT('some', 'one')");
@@ -49,10 +56,12 @@ class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('someone', $u->name);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testExpressionParserSupportsNumericalClauses(): void
     {
         $e = new Doctrine_Expression('1 + 2');
         $this->assertEquals('1 + 2', $e->getSql());
+        $this->assertSame(3, $this->conn->fetchOne('SELECT ' . $e->getSql()));
     }
 
     public function testExpressionParserSupportsFunctionComposition(): void
@@ -61,9 +70,18 @@ class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("SUBSTR(CONCAT('some', 'one'), 0, 3)", $e->getSql());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testNestedFunctionsReturnTheRequestedSubstring(): void
+    {
+        $expression = new Doctrine_Expression("SUBSTRING(CONCAT('some', 'one'), 5, 3)", $this->conn);
+        $this->assertSame('one', $this->conn->fetchOne('SELECT ' . $expression->getSql()));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testExpressionParserSupportsParensInClauses(): void
     {
         $e = new Doctrine_Expression("CONCAT('(some)', '(one)')");
         $this->assertEquals("CONCAT('(some)', '(one)')", $e->getSql());
+        $this->assertSame('(some)(one)', $this->conn->fetchOne('SELECT ' . $e->getSql()));
     }
 }

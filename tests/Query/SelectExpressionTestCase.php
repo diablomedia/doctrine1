@@ -32,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_SelectExpressionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -42,7 +43,7 @@ class Doctrine_Query_SelectExpressionTestCase extends Doctrine_UnitTestCase
     }
     public function prepareTables()
     {
-        $this->tables = array('User');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
     public function testAdditionExpression(): void
@@ -90,9 +91,11 @@ class Doctrine_Query_SelectExpressionTestCase extends Doctrine_UnitTestCase
         $query = new Doctrine_Query();
         $query->select('u.*, (u.id * u.id) multiplication');
         $query->from('User u');
-        $query->orderby('multiplication asc');
+        $this->conn->getTable('User')->create(['name' => 'second'])->save();
+        $query->orderBy('multiplication DESC');
 
         $users = $query->execute();
-        $this->assertEquals(1, $users[0]->multiplication);
+        $this->assertEquals([4, 1], array_column($users->getData(), 'multiplication'));
+        $this->assertSame(['second', 'Test'], array_column($users->getData(), 'name'));
     }
 }

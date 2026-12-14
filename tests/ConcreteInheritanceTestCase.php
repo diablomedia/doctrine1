@@ -30,13 +30,39 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConcreteInheritanceTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['ConcreteParent', 'ConcreteChild'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+    }
+
     public function testChildInheritsParentColumns(): void
     {
         $table = $this->connection->getTable('ConcreteChild');
         $this->assertTrue($table->hasColumn('name'));
         $this->assertTrue($table->hasColumn('child_column'));
+
+        $parent = new ConcreteParent();
+        $parent->name = 'Parent';
+        $parent->save();
+        $child = new ConcreteChild();
+        $child->name = 'Child';
+        $child->child_column = 'Extra';
+        $child->save();
+        $this->conn->clear();
+
+        $this->assertCount(1, $parent->getTable());
+        $this->assertSame('Parent', $parent->getTable()->find($parent->id)->name);
+        $stored = $table->find($child->id);
+        $this->assertSame('Child', $stored->name);
+        $this->assertSame('Extra', $stored->child_column);
     }
 
 }

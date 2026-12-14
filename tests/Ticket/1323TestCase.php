@@ -1,6 +1,7 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -146,7 +147,9 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
         //$f->unlink("Children", array($s->id));
         //$f->save();
 
+        $this->conn->clear();
         $relations = Doctrine_Core::getTable('T1323UserReference')->findAll();
+        $this->assertCount(6, $relations);
         foreach ($relations as $relation) {
             /*  never directly touched any relation; so no user should have
                 himself as parent or child */

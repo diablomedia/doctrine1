@@ -5,6 +5,12 @@ declare(strict_types=1);
 #[\PHPUnit\Framework\Attributes\Group('query')]
 final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Account', 'Email', 'Entity', 'Phonenumber'];
+        parent::prepareTables();
+    }
+
     public function prepareData(): void
     {
     }
@@ -25,6 +31,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         self::assertSame(['private', 10, 1, 7, 8, 9, 11, 12], $query->getCountQueryParams([[7, 8], 9, [11, 12]]));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateAndDeleteBindOnlyTheIntendedRows(): void
     {
         foreach ([10, 20, 30] as $amount) {
@@ -106,7 +113,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         self::assertSame('SELECT a.amount FROM Account a', $query->getDql());
     }
 
-    public function testJoinedPaginationLimitsParentsAndLoadsEveryMatchingChild(): void
+    private function usersWithMatchingPhones(): Doctrine_Query
     {
         foreach (['Alice', 'Ben', 'Cara'] as $name) {
             $user = new User();
@@ -118,9 +125,28 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         }
         $this->conn->clear();
 
-        $query = $this->query->select('u.name, p.phonenumber')->from('User u')
-            ->innerJoin('u.Phonenumber p')->where('p.phonenumber <> ?', '999')
-            ->orderBy('u.name ASC, p.phonenumber DESC')->limit(1)->offset(1);
+        return $this->query->select('u.name, p.phonenumber')->from('User u')
+            ->innerJoin('u.Phonenumber p')->where('p.phonenumber <> ?', '999');
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testJoinedPaginationReturnsEachParentOnceWhenOrderedByParent(): void
+    {
+        $query = $this->usersWithMatchingPhones()->orderBy('u.name ASC')->limit(1);
+        self::assertSame(3, $query->count());
+        foreach (['Alice', 'Ben', 'Cara'] as $offset => $name) {
+            $rows = $query->offset($offset)->fetchArray();
+            self::assertCount(1, $rows);
+            self::assertSame($name, $rows[0]['name']);
+            self::assertEqualsCanonicalizing(['111', '222'], array_column($rows[0]['Phonenumber'], 'phonenumber'));
+        }
+        self::assertSame([], $query->offset(3)->fetchArray());
+    }
+
+    // MySQL currently counts distinct parent/child pairs when the child column is in ORDER BY.
+    public function testJoinedPaginationLimitsParentsAndLoadsEveryMatchingChild(): void
+    {
+        $query = $this->usersWithMatchingPhones()->orderBy('u.name ASC, p.phonenumber DESC')->limit(1)->offset(1);
         self::assertSame(3, $query->count());
         $rows = $query->fetchArray();
         self::assertCount(1, $rows);

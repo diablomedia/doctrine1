@@ -5,7 +5,7 @@ class SoftDeleteBCTest extends Doctrine_Record
     {
         $this->setTableName('soft_delete_bc_test');
 
-        $this->hasColumn('name', 'string', null, array('primary' => true));
+        $this->hasColumn('name', 'string', 100, array('primary' => true));
         $this->hasColumn('something', 'string', '25', array('notnull' => true, 'unique' => true));
     }
 

@@ -7,7 +7,7 @@ class MyUserGroup extends Doctrine_Record
 
         $this->hasColumn('id', 'integer', 4, array(  'primary' => true,  'autoincrement' => true,));
         $this->hasColumn('group_id', 'integer', 4, array());
-        $this->hasColumn('user_id', 'integer', 4, array());
+        $this->hasColumn('user_id', 'integer', 8);
     }
 
     public function setUp()

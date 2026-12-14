@@ -35,7 +35,8 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->conn->export->exportClasses(['CTITest', 'CTITestOneToManyRelated', 'NoIdTestParent', 'NoIdTestChild']);
+        $this->tables = ['CTITest', 'CTITestOneToManyRelated', 'NoIdTestParent', 'NoIdTestChild'];
+        parent::prepareTables();
     }
     public function prepareData()
     {
@@ -74,6 +75,7 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('CTITestParent3', $columns['added']['owner']);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNewlyCreatedRecordsHaveInheritedPropertiesInitialized(): void
     {
         $profiler = new Doctrine_Connection_Profiler();
@@ -117,6 +119,7 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParentalJoinsAreAddedAutomaticallyWithDql(): void
     {
         $this->insertRecord();
@@ -129,25 +132,35 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(1, $record->id);
         $this->assertEquals('Jack Daniels', $record->name);
-        $this->assertEquals(true, $record->verified);
+        $this->assertTrue($record->verified);
         $this->assertTrue(isset($record->added));
         $this->assertEquals(13, $record->age);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testReferenfingParentColumnsUsesProperAliases(): void
     {
         $q = new Doctrine_Query();
+        $this->insertRecord();
+        $jack = new CTITest();
+        $jack->name = 'Jack';
+        $jack->age = 30;
+        $jack->save();
+        $this->conn->clear();
+
         $q->from('CTITest c')->where("c.name = 'Jack'");
 
         $this->assertEquals("SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')", $q->getSqlQuery());
+        $this->assertSame([30], array_column($q->fetchArray(), 'age'));
 
         $q = new Doctrine_Query();
         $q->from('CTITest c')->where("name = 'Jack'");
 
         $this->assertEquals("SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')", $q->getSqlQuery());
+        $this->assertSame([30], array_column($q->fetchArray(), 'age'));
     }
 
-    public function testGroupingAndOrderingUseTheTablesThatOwnInheritedFields(): void
+    private function groupedRecords(): Doctrine_Query
     {
         foreach ([['Ben', 2], ['Cara', 1], ['Ada', 2], ['Ada', 2]] as [$name, $added]) {
             $record = new CTITest();
@@ -157,8 +170,13 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         }
         $this->conn->clear();
 
-        $query = $this->query->select('c.name, c.added, COUNT(c.id) AS total')->from('CTITest c')
+        return $this->query->select('c.name, c.added, COUNT(c.id) AS total')->from('CTITest c')
             ->groupBy('name, added')->orderBy('added ASC, name DESC');
+    }
+
+    public function testGroupingAndOrderingUseTheTablesThatOwnInheritedFields(): void
+    {
+        $query = $this->groupedRecords();
         self::assertStringEndsWith(
             ' GROUP BY c2.name, c3.added ORDER BY c3.added ASC, c2.name DESC',
             $query->getSqlQuery()
@@ -168,6 +186,17 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         self::assertSame([1, 1, 2], array_column($rows, 'total'));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testGroupedInheritedFieldsWithScalarHydration(): void
+    {
+        // Graph hydration adds an ungrouped id, which ONLY_FULL_GROUP_BY rejects.
+        $rows = $this->groupedRecords()->execute([], Doctrine_Core::HYDRATE_SCALAR);
+        $this->assertSame(['Cara', 'Ben', 'Ada'], array_column($rows, 'c_name'));
+        $this->assertSame([1, 2, 2], array_column($rows, 'c_added'));
+        $this->assertSame([1, 1, 2], array_column($rows, 'c_total'));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFetchingCtiRecordsSupportsLimitSubqueryAlgorithm(): void
     {
         $this->insertRecord();
@@ -190,11 +219,12 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(1, $cti->id);
         $this->assertEquals('Jack Daniels', $cti->name);
-        $this->assertEquals(true, $cti->verified);
+        $this->assertTrue($cti->verified);
         $this->assertTrue(isset($cti->added));
         $this->assertEquals(13, $cti->age);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdatingCtiRecordsUpdatesAllParentTables(): void
     {
         $this->insertRecord();
@@ -224,6 +254,7 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->conn->addListener(new Doctrine_EventListener());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateOperationIsPersistent(): void
     {
         $this->insertRecord();
@@ -239,11 +270,12 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(1, $record->id);
         $this->assertEquals('Jack', $record->name);
-        $this->assertEquals(false, $record->verified);
+        $this->assertFalse($record->verified);
         $this->assertEquals(0, $record->added);
         $this->assertEquals(11, $record->age);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testValidationSkipsOwnerOption(): void
     {
         $this->insertRecord();
@@ -254,6 +286,7 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testDeleteIssuesQueriesOnAllJoinedTables(): void
     {
         $this->insertRecord();
@@ -275,20 +308,25 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('DELETE FROM c_t_i_test_parent3 WHERE id = ?', $profiler->pop()->getQuery());
         $profiler->pop();
         $this->assertEquals('DELETE FROM c_t_i_test_parent4 WHERE id = ?', $profiler->pop()->getQuery());
-        $this->conn->addListener(new Doctrine_EventListener());
+        $this->conn->clear();
+        foreach (['CTITestParent2', 'CTITestParent3', 'CTITestParent4'] as $model) {
+            $this->assertCount(0, $this->conn->getTable($model), $model);
+        }
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNoIdCti(): void
     {
         $NoIdTestChild               = new NoIdTestChild();
         $NoIdTestChild->name         = 'test';
-        $NoIdTestChild->child_column = 'test';
+        $NoIdTestChild->child_column = 'child';
         $NoIdTestChild->save();
+        $this->conn->clear();
 
         $NoIdTestChild = Doctrine_Core::getTable('NoIdTestChild')->find(1);
         $this->assertEquals(1, $NoIdTestChild->myid);
         $this->assertEquals('test', $NoIdTestChild->name);
-        $this->assertEquals('test', $NoIdTestChild->child_column);
+        $this->assertSame('child', $NoIdTestChild->child_column);
     }
 }
 abstract class CTIAbstractBase extends Doctrine_Record

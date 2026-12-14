@@ -88,16 +88,18 @@ class Doctrine_Expression_Mysql extends Doctrine_Expression_Driver
                     throw new Doctrine_Expression_Exception('not a supported operator type:' . $operator);
             }
         }
-        $match .= "'";
+        $parts = [];
         foreach ($pattern as $key => $value) {
             if ($key % 2) {
-                $match .= $value;
+                $parts[] = $this->conn->getDbh()->quote((string) $value);
             } else {
-                $value = $this->conn->formatter->escapePattern($value);
-                $match .= str_replace(array('\\', "'"), array('\\\\', "''"), $value);
+                $escaped = $this->conn->formatter->escapePattern((string) $value);
+                $parts[] = $this->conn->getDbh()->quote($escaped);
             }
         }
-        $match .= "'";
+        $match .= count($parts) === 1
+            ? $parts[0]
+            : 'CONCAT(' . implode(', ', $parts) . ')';
         return $match;
     }
 

@@ -1756,11 +1756,51 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
             if (! ($value instanceof Doctrine_Collection)) {
                 throw new Doctrine_Record_Exception("Couldn't call Doctrine_Core::set(), second argument should be an instance of Doctrine_Collection when setting many-to-many references.");
             }
+
+            // The hydrator already binds its collection to this owner and relation.
+            if ($value->getReference() !== $this || $value->getRelation() !== $rel) {
+                $collection = $this->loadAssociationForAssignment($rel);
+                $collection->setData($value->getData());
+                if ($value->getKeyColumn() !== null) {
+                    $collection->setKeyColumn($value->getKeyColumn());
+                }
+                unset($this->_pendingUnlinks[$name]);
+                $value = $collection;
+            }
         }
 
         $this->_references[$name] = $value;
 
         return null;
+    }
+
+    private function loadAssociationForAssignment(Doctrine_Relation_Association $relation): Doctrine_Collection
+    {
+        $table = $relation->getTable();
+        if (! $this->exists()) {
+            $collection = Doctrine_Collection::create($table);
+            $collection->setReference($this, $relation);
+            return $collection;
+        }
+
+        // A filtered join may have loaded only part of the owner's membership.
+        // Explicit replacement needs all links, without discarding pending edits.
+        $original = $table->getAttributes();
+        $settings = array(Doctrine_Core::ATTR_LOAD_REFERENCES => true, Doctrine_Core::ATTR_HYDRATE_OVERWRITE => false);
+        try {
+            foreach ($settings as $attribute => $setting) {
+                $table->setAttribute($attribute, $setting);
+            }
+            return $relation->fetchRelatedFor($this);
+        } finally {
+            foreach ($settings as $attribute => $setting) {
+                if (array_key_exists($attribute, $original)) {
+                    $table->setAttribute($attribute, $original[$attribute]);
+                } else {
+                    $table->unsetAttribute($attribute);
+                }
+            }
+        }
     }
 
     /**

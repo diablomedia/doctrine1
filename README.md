@@ -49,11 +49,20 @@ MYSQL_VERSION=9 composer test-mysql
 
 `composer test-mysql` is an alias for `composer test-db -- mysql`. Enable `pdo_mysql` in PHP CLI and start Docker with Linux containers and Docker Compose v2. Each run starts MySQL (8.4 by default) on a random port on `127.0.0.1` with a fresh password and a RAM-backed `tmpfs` capped at 2 GiB. The runner waits for a successful query and removes the container and its data on exit. The Build workflow runs both MySQL 8.4 and 9 on PHP 8.5 using the same Compose file.
 
-In Codecov, filter by `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. The GitHub Actions summary also shows line and branch counts for each MySQL driver file. To reproduce a MySQL coverage run locally with Xdebug, set `MYSQL_VERSION` to `8.4` or `9` and run the following commands.
+In Codecov, filter by `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. On pull requests and pushes to `master`, the MySQL jobs use PCOV for line coverage. Every Sunday at 08:23 UTC, the Build workflow runs just the two MySQL jobs with Xdebug to collect branch and path coverage. The GitHub Actions summary shows lines covered per MySQL driver file and adds branch counts on weekly runs.
+
+To reproduce the regular MySQL coverage run locally with PCOV, choose `8.4` or `9` for `MYSQL_VERSION`.
 
 ```sh
 export MYSQL_VERSION=8.4
 report="tests/coverage/mysql-${MYSQL_VERSION}.xml"
+composer test-mysql -- --coverage-clover "$report"
+php tools/mysql/coverage-summary.php "$report" --lines-only
+```
+
+For the weekly report, use Xdebug with the same version and report path.
+
+```sh
 XDEBUG_MODE=coverage composer test-mysql -- --path-coverage --coverage-clover "$report"
 php tools/mysql/coverage-summary.php "$report"
 ```

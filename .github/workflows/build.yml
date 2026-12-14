@@ -6,10 +6,13 @@ on:
   pull_request:
     branches:
       - master
+  schedule:
+    - cron: '23 8 * * 0'
 permissions:
   contents: read
 jobs:
   zizmor:
+    if: github.event_name != 'schedule'
     name: GitHub Actions Security
     runs-on: ubuntu-latest
     steps:
@@ -40,18 +43,22 @@ jobs:
         with:
           php-version: "8.5"
           extensions: mbstring, apcu, pdo_mysql
-          coverage: xdebug
+          coverage: ${{ github.event_name == 'schedule' && 'xdebug' || 'pcov' }}
       - name: Install Dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
       - name: Test with MySQL on tmpfs and collect coverage
         env:
           MYSQL_VERSION: ${{ matrix.mysql }}
-          XDEBUG_MODE: coverage
         run: |
           report="tests/coverage/mysql-${MYSQL_VERSION}.xml"
-          composer test-mysql -- --path-coverage --coverage-clover "$report"
           echo "### MySQL ${MYSQL_VERSION} driver coverage" >> "$GITHUB_STEP_SUMMARY"
-          php tools/mysql/coverage-summary.php "$report" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            XDEBUG_MODE=coverage composer test-mysql -- --path-coverage --coverage-clover "$report"
+            php tools/mysql/coverage-summary.php "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            composer test-mysql -- --coverage-clover "$report"
+            php tools/mysql/coverage-summary.php "$report" --lines-only >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload MySQL coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         env:
@@ -61,6 +68,7 @@ jobs:
           disable_search: true
           flags: mysql-${{ matrix.mysql }}
   build:
+    if: github.event_name != 'schedule'
     name: PHP ${{ matrix.php-versions }} ${{ matrix.composer-args }}
     strategy:
       fail-fast: false

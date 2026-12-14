@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-if ($argc !== 2) {
-    fwrite(STDERR, "Usage: php tools/mysql/coverage-summary.php <clover.xml>\n");
+$linesOnly = $argc === 3 && $argv[2] === '--lines-only';
+if ($argc !== 2 && !$linesOnly) {
+    fwrite(STDERR, "Usage: php tools/mysql/coverage-summary.php <clover.xml> [--lines-only]\n");
     exit(1);
 }
 
@@ -12,9 +13,15 @@ if ($coverage === false) {
     throw new RuntimeException('Could not read the MySQL Clover report.');
 }
 
-echo "\n| MySQL driver file | Lines covered | Branches covered |\n";
-echo "| --- | ---: | ---: |\n";
+if ($linesOnly) {
+    echo "\n| MySQL driver file | Lines covered |\n";
+    echo "| --- | ---: |\n";
+} else {
+    echo "\n| MySQL driver file | Lines covered | Branches covered |\n";
+    echo "| --- | ---: | ---: |\n";
+}
 
+$lines    = 0;
 $branches = 0;
 foreach ($coverage->xpath('//file') as $file) {
     $path = strstr(str_replace('\\', '/', (string) $file['name']), 'Doctrine/');
@@ -23,16 +30,18 @@ foreach ($coverage->xpath('//file') as $file) {
     }
 
     $metrics = $file->metrics;
-    $branches += (int) $metrics['conditionals'];
-    printf(
-        "| `%s` | %d/%d | %s |\n",
-        $path,
-        $metrics['coveredstatements'],
-        $metrics['statements'],
-        (int) $metrics['conditionals'] ? $metrics['coveredconditionals'] . '/' . $metrics['conditionals'] : '—'
-    );
+    $lines += (int) $metrics['coveredstatements'];
+    printf('| `%s` | %d/%d |', $path, $metrics['coveredstatements'], $metrics['statements']);
+    if (!$linesOnly) {
+        $branches += (int) $metrics['conditionals'];
+        printf(' %s |', (int) $metrics['conditionals'] ? $metrics['coveredconditionals'] . '/' . $metrics['conditionals'] : '—');
+    }
+    echo "\n";
 }
 
-if ($branches === 0) {
+if ($lines === 0) {
+    throw new RuntimeException('No MySQL driver lines were covered.');
+}
+if (!$linesOnly && $branches === 0) {
     throw new RuntimeException('No MySQL branch data found. Run PHPUnit with Xdebug and --path-coverage.');
 }

@@ -38,6 +38,39 @@ final class Doctrine_Hydrate_GraphTestCase extends Doctrine_UnitTestCase
         self::assertSame([['id' => 1, 'name' => $expectedName, 'loginname' => null]], $driver->hydrateResultSet($stmt));
     }
 
+    public function testPortableRightTrimPreservesBlobBytesAlongsideText(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_RTRIM);
+        $driver = new Doctrine_Hydrator_ArrayDriver(
+            ['s' => ['table' => $this->conn->getTable('SerializeTest')]],
+            ['s' => 's'],
+            Doctrine_Core::HYDRATE_ARRAY
+        );
+        $stmt = $this->statement(
+            ['s__id' => 1, 's__clobtest' => ' first  ', 's__blobtest' => "bytes \t\0"],
+            ['s__id' => 2, 's__clobtest' => 'second ', 's__blobtest' => "more\0 "],
+        );
+
+        self::assertSame([
+            ['id' => 1, 'clobtest' => ' first', 'blobtest' => "bytes \t\0"],
+            ['id' => 2, 'clobtest' => 'second', 'blobtest' => "more\0 "],
+        ], $driver->hydrateResultSet($stmt));
+    }
+
+    public function testPortableRightTrimPreservesGzipChecksum(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_RTRIM);
+        $driver = new Doctrine_Hydrator_RecordDriver(
+            ['g' => ['table' => $this->conn->getTable('GzipTest')]],
+            ['g' => 'g'],
+            Doctrine_Core::HYDRATE_RECORD
+        );
+        // The compressed checksum ends in 0x20, a space byte.
+        $stmt = $this->statement(['g__id' => 1, 'g__gzip' => gzcompress('payload5')]);
+
+        self::assertSame('payload5', $driver->hydrateResultSet($stmt)[0]->gzip);
+    }
+
     public function testEmptyUpdateResultRetainsTheRootIndex(): void
     {
         $driver = new Doctrine_Hydrator_RecordDriver([

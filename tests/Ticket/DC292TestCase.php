@@ -36,12 +36,12 @@ class Doctrine_Ticket_DC292TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
-        $dir = dirname(__FILE__) . '/DC292/migrations';
+        $dir = __DIR__ . '/DC292/migrations';
         if (! is_dir($dir)) {
             mkdir($dir, 0o777, true);
         }
         $migration = new Doctrine_Migration($dir);
-        $diff      = new Doctrine_Migration_Diff(dirname(__FILE__) . '/DC292/from.yml', dirname(__FILE__) . '/DC292/to.yml', $migration);
+        $diff      = new Doctrine_Migration_Diff(__DIR__ . '/DC292/from.yml', __DIR__ . '/DC292/to.yml', $migration);
         $changes   = $diff->generateChanges();
         $this->assertCount(2, $changes['created_columns']['article']);
         $this->assertTrue(isset($changes['created_columns']['article']['created_at']));

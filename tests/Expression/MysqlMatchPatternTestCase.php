@@ -21,8 +21,12 @@ class Doctrine_Expression_MysqlMatchPatternTestCase extends \PHPUnit\Framework\T
             $this->expr->matchPattern(array("O'Reilly", '%'), 'LIKE', 'name')
         );
         $this->assertSame(
-            "name LIKE BINARY '50\\%\\_x%'",
+            "name LIKE BINARY '50\\\\%\\\\_x%'",
             $this->expr->matchPattern(array('50%_x', '%'), 'LIKE', 'name')
+        );
+        $this->assertSame(
+            "name LIKE BINARY '\\\\\\\\'' OR 1=1 -- %'",
+            $this->expr->matchPattern(array("\\' OR 1=1 -- ", '%'), 'LIKE', 'name')
         );
     }
 

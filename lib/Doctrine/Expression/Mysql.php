@@ -93,7 +93,8 @@ class Doctrine_Expression_Mysql extends Doctrine_Expression_Driver
             if ($key % 2) {
                 $match .= $value;
             } else {
-                $match .= str_replace("'", "''", $this->conn->formatter->escapePattern($value));
+                $value = $this->conn->formatter->escapePattern($value);
+                $match .= str_replace(array('\\', "'"), array('\\\\', "''"), $value);
             }
         }
         $match .= "'";

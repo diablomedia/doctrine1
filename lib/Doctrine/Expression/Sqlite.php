@@ -93,7 +93,35 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
             return null;
         }
 
-        return preg_match('/' . str_replace('/', '\/', (string) $pattern) . '/', (string) $value);
+        $pattern = (string) $pattern;
+        $delimiter = null;
+        foreach (array('/', '#', '~', '%', '@', '!', ';', ',', '`', '|') as $candidate) {
+            if (strpos($pattern, $candidate) === false) {
+                $delimiter = $candidate;
+                break;
+            }
+        }
+        if ($delimiter === null) {
+            $delimiter = '/';
+            $escaped = '';
+            $backslashes = 0;
+            for ($i = 0, $length = strlen($pattern); $i < $length; ++$i) {
+                $char = $pattern[$i];
+                if ($char === '\\') {
+                    ++$backslashes;
+                    $escaped .= $char;
+                    continue;
+                }
+                if ($char === $delimiter && $backslashes % 2 === 0) {
+                    $escaped .= '\\';
+                }
+                $escaped .= $char;
+                $backslashes = 0;
+            }
+            $pattern = $escaped;
+        }
+
+        return preg_match($delimiter . $pattern . $delimiter, (string) $value);
     }
 
     /**

@@ -344,7 +344,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
                 $fieldName = $relation->getAlias();
                 // if it's a xToOne relation and the related object is already loaded
                 // we don't need to refresh.
-                if (! ($relation->getType() == Doctrine_Relation::ONE && isset($record->$fieldName))) {
+                if ($relation->getType() != Doctrine_Relation::ONE || ! isset($record->$fieldName)) {
                     $record->refreshRelated($relation->getAlias());
                 }
                 $relatedObjects = $record->get($relation->getAlias());

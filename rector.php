@@ -17,5 +17,5 @@ return RectorConfig::configure()
         ],
     ])
     ->withComposerBased(phpunit: true)
-    ->withPhpLevel(15)
-    ->withCodeQualityLevel(17);
+    ->withPhpLevel(20)
+    ->withCodeQualityLevel(22);

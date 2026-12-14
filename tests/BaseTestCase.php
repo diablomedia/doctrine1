@@ -38,6 +38,23 @@ class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
         $this->assertSame(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib', Doctrine_Core::getPath());
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testModelLoadingUsesManagerDefaultsUnlessExplicitlyOverridden(): void
+    {
+        $path = $this->fixtureDirectory();
+        mkdir($path . '/Billing');
+        file_put_contents($path . '/Billing/Invoice.php', '<?php');
+        $this->manager->setAttribute(Doctrine_Core::ATTR_MODEL_LOADING, Doctrine_Core::MODEL_LOADING_PEAR);
+        $this->manager->setAttribute(Doctrine_Core::ATTR_MODEL_CLASS_PREFIX, 'App_');
+
+        self::assertSame(['App_Billing_Invoice' => 'App_Billing_Invoice'], Doctrine_Core::loadModels($path));
+        self::assertSame(
+            ['Invoice' => 'Invoice'],
+            Doctrine_Core::loadModels($path, Doctrine_Core::MODEL_LOADING_CONSERVATIVE, ''),
+        );
+    }
+
     public function testAggressiveModelLoading(): void
     {
         $path = realpath('ModelLoadingTest/Aggressive');

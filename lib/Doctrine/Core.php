@@ -630,8 +630,8 @@ class Doctrine_Core
     {
         $manager = Doctrine_Manager::getInstance();
 
-        $modelLoading = $modelLoading === null ? $manager->getAttribute(Doctrine_Core::ATTR_MODEL_LOADING) : $modelLoading;
-        $classPrefix  = $classPrefix  === null ? $manager->getAttribute(Doctrine_Core::ATTR_MODEL_CLASS_PREFIX) : $classPrefix;
+        $modelLoading ??= $manager->getAttribute(Doctrine_Core::ATTR_MODEL_LOADING);
+        $classPrefix ??= $manager->getAttribute(Doctrine_Core::ATTR_MODEL_CLASS_PREFIX);
 
         $loadedModels = [];
 

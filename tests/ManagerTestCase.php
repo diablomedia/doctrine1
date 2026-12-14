@@ -43,6 +43,27 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
     /** @var string */
     protected $conn2_database;
 
+    public function testArrayConnectionOptionsPreserveOptionalCredentials(): void
+    {
+        $dsn = 'sqlite::memory:';
+        $anonymous = $this->manager->openConnection([$dsn])->getOptions();
+        self::assertNull($anonymous['username']);
+        self::assertNull($anonymous['password']);
+
+        $named = $this->manager->openConnection([$dsn, 'tester', 'sample'])->getOptions();
+        self::assertSame('tester', $named['username']);
+        self::assertSame('sample', $named['password']);
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testClosingTheCurrentConnectionRestoresTheRemainingNamedConnection(): void
+    {
+        $other = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'other');
+        self::assertSame($other, $this->manager->getCurrentConnection());
+        $this->manager->closeConnection($other);
+        self::assertSame($this->conn, $this->manager->getCurrentConnection());
+    }
+
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUnknownConnectionThrows(): void
     {

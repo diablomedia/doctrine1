@@ -503,6 +503,14 @@ class Doctrine_DataDict_MysqlTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('TINYTEXT', $this->dataDict->getNativeDeclaration($a));
     }
 
+    public function testNativeDeclarationUsesCharOnlyForFixedStrings(): void
+    {
+        $field = ['type' => 'string', 'length' => 12];
+        self::assertSame('VARCHAR(12)', $this->dataDict->getNativeDeclaration($field));
+        self::assertSame('VARCHAR(12)', $this->dataDict->getNativeDeclaration($field + ['fixed' => false]));
+        self::assertSame('CHAR(12)', $this->dataDict->getNativeDeclaration($field + ['fixed' => true]));
+    }
+
     public function testGetNativeDeclarationSupportsStringType(): void
     {
         $a = ['type' => 'string'];

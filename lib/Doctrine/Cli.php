@@ -320,7 +320,7 @@ class Doctrine_Cli
              */
             $matched = (bool) preg_match('/^([A-Z].*?)\.php$/', $baseName, $matches);
 
-            if (! ($matched && (strpos($baseName, '.inc') === false))) {
+            if (! $matched || strpos($baseName, '.inc') !== false) {
                 continue;
             }
 

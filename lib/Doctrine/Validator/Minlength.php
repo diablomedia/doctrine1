@@ -44,6 +44,6 @@ class Doctrine_Validator_Minlength extends Doctrine_Validator_Driver
         if (is_null($value)) {
             return true;
         }
-        return ! (isset($this->args) && strlen($value) < $this->args);
+        return ! isset($this->args) || ! (strlen($value) < $this->args);
     }
 }

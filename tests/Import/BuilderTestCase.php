@@ -46,6 +46,18 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
         return new ReflectionClass($name);
     }
 
+    public function testOnlyExplicitTrueSuppressesTheTableDefinition(): void
+    {
+        $builder = new Doctrine_Import_Builder();
+        $model = ['className' => 'Invoice', 'columns' => ['amount' => ['type' => 'integer', 'length' => 4]]];
+        foreach ([false, 1] as $flag) {
+            $code = $builder->buildDefinition($model + ['no_definition' => $flag]);
+            self::assertStringContainsString('function setTableDefinition()', $code);
+        }
+        $code = $builder->buildDefinition($model + ['no_definition' => true]);
+        self::assertStringNotContainsString('function setTableDefinition()', $code);
+    }
+
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testGeneratedRecordPreservesSchemaAndFieldAliases(): void
     {

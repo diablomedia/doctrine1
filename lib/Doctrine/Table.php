@@ -630,8 +630,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getMethodOwner($method)
     {
-        return (isset($this->_invokedMethods[$method]))
-                      ? $this->_invokedMethods[$method] : false;
+        return $this->_invokedMethods[$method] ?? false;
     }
 
     /**
@@ -2359,7 +2358,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
         } elseif ($value === null) {
             return null;
         } else {
-            $type = is_null($typeHint) ? $this->getTypeOf($fieldName) : $typeHint;
+            $type = $typeHint ?? $this->getTypeOf($fieldName);
 
             switch ($type) {
                 case 'enum':

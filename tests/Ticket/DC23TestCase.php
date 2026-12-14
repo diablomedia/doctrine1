@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -120,7 +121,7 @@ class Ticket_DC23_BlogPost extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('I18n', array('fields' => array('title', 'body')));
+        $this->actAs('I18n', ['fields' => ['title', 'body']]);
     }
 }
 
@@ -136,11 +137,11 @@ class Ticket_DC23_User extends Doctrine_Record
     {
         $this->hasOne(
             'Ticket_DC23_Contact as Contact',
-            array(
+            [
                 'local'    => 'contact_id',
                 'foreign'  => 'id',
                 'onDelete' => 'CASCADE',
-            )
+            ],
         );
     }
 }
@@ -157,19 +158,19 @@ class Ticket_DC23_Contact extends Doctrine_Record
     {
         $this->hasOne(
             'Ticket_DC23_Address as Address',
-            array(
+            [
                 'local'    => 'address_id',
                 'foreign'  => 'id',
                 'onDelete' => 'CASCADE',
-            )
+            ],
         );
 
         $this->hasMany(
             'Ticket_DC23_Phonenumber as Phonenumbers',
-            array(
+            [
                 'local'   => 'id',
                 'foreign' => 'contact_id',
-            )
+            ],
         );
     }
 }
@@ -194,11 +195,11 @@ class Ticket_DC23_Phonenumber extends Doctrine_Record
     {
         $this->hasOne(
             'Ticket_DC23_Contact as Contact',
-            array(
+            [
                 'local'    => 'contact_id',
                 'foreign'  => 'id',
                 'onDelete' => 'CASCADE',
-            )
+            ],
         );
     }
 }

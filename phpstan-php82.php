@@ -1,14 +1,16 @@
-<?php declare(strict_types = 1);
+<?php
+
+declare(strict_types=1);
 
 if (version_compare(PHP_VERSION, '8.2.0', '<')) {
-    return array();
+    return [];
 }
 
-$ignoreErrors   = array();
-$ignoreErrors[] = array(
+$ignoreErrors   = [];
+$ignoreErrors[] = [
     'message' => '#^Access to an undefined property Doctrine_Adapter_Statement_Interface\\|PDOStatement\\:\\:\\$queryString\\.$#',
     'count'   => 1,
     'path'    => __DIR__ . '/lib/Doctrine/Connection/Statement.php',
-);
+];
 
-return array('parameters' => array('ignoreErrors' => $ignoreErrors));
+return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

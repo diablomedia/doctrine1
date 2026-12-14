@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Having.php 7666 2010-06-08 19:23:20Z jwage $
  *
@@ -53,7 +54,7 @@ class Doctrine_Query_Having extends Doctrine_Query_Condition
         }
 
         if ($pos !== false) {
-            $funcs = array();
+            $funcs = [];
 
             $name   = substr($func, 0, $pos);
             $func   = substr($func, ($pos + 1), -1);

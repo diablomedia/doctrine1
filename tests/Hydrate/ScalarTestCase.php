@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -45,7 +46,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Phonenumber');
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
         parent::prepareTables();
     }
 
@@ -53,19 +54,19 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
     {
         // An aggregate named after a boolean field must still retain its numeric value.
         $driver = new Doctrine_Hydrator_ScalarDriver(
-            array('b' => array('table' => $this->conn->getTable('BooleanTest'), 'agg' => array('is_working'))),
-            array('t' => 'b'),
-            Doctrine_Core::HYDRATE_SCALAR
+            ['b' => ['table' => $this->conn->getTable('BooleanTest'), 'agg' => ['is_working']]],
+            ['t' => 'b'],
+            Doctrine_Core::HYDRATE_SCALAR,
         );
         $stmt = $this->conn->execute(
             'SELECT 1 AS T__ID, 1 AS DOCTRINE_ROWNUM, 0 AS T__IS_WORKING_NOTNULL, 3 AS T__0
-             UNION ALL SELECT 2, 2, 1, 0'
+             UNION ALL SELECT 2, 2, 1, 0',
         );
 
-        $this->assertSame(array(
-            array('b_id' => 1, 'b_is_working_notnull' => false, 'b_is_working' => 3),
-            array('b_id' => 2, 'b_is_working_notnull' => true, 'b_is_working' => 0),
-        ), $driver->hydrateResultSet($stmt));
+        $this->assertSame([
+            ['b_id' => 1, 'b_is_working_notnull' => false, 'b_is_working' => 3],
+            ['b_id' => 2, 'b_is_working_notnull' => true, 'b_is_working' => 0],
+        ], $driver->hydrateResultSet($stmt));
     }
 
     public function testHydrateScalarWithJoin(): void
@@ -75,7 +76,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
             ->from('User u')
             ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_SCALAR);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_SCALAR);
 
         $this->assertTrue(is_array($res));
         $this->assertCount(2, $res);
@@ -112,7 +113,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create();
         $q->select('u.*')->from('User u');
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_SCALAR);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_SCALAR);
 
         $this->assertTrue(is_array($res));
         $this->assertCount(1, $res);
@@ -133,7 +134,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create();
         $q->select('u.name')->from('User u');
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR);
         $this->assertEquals('romanb', $res);
         $q->free();
     }
@@ -142,7 +143,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create();
         $q->select('COUNT(u.id) num_ids')->from('User u');
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR);
         $this->assertEquals(1, $res);
         $q->free();
     }
@@ -154,7 +155,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
             ->from('User u')
             ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_SCALAR);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_SCALAR);
 
         $this->assertTrue(is_array($res));
         $this->assertCount(2, $res);
@@ -182,7 +183,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
             ->from('User u')
             ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
 
         $this->assertTrue(is_array($res));
         $this->assertCount(2, $res);
@@ -219,7 +220,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create();
         $q->select('u.*')->from('User u');
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
 
         $this->assertTrue(is_array($res));
         $this->assertCount(1, $res);
@@ -243,7 +244,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
             ->from('User u')
             ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
+        $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
 
         $this->assertTrue(is_array($res));
         $this->assertCount(2, $res);

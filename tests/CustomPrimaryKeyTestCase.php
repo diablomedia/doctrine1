@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,13 +35,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CustomPrimaryKeyTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('CustomPK');
+        $this->tables = ['CustomPK'];
 
         parent::prepareTables();
     }
@@ -51,16 +50,16 @@ class Doctrine_CustomPrimaryKeyTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(Doctrine_Record::class, $c);
 
         $c->name = 'custom pk test';
-        $this->assertEquals(array(), $c->identifier());
+        $this->assertEquals([], $c->identifier());
 
         $c->save();
-        $this->assertEquals(array('uid' => 1), $c->identifier());
+        $this->assertEquals(['uid' => 1], $c->identifier());
         $this->connection->clear();
 
         $c = $this->connection->getTable('CustomPK')->find(1);
         self::assertInstanceOf(CustomPK::class, $c);
 
-        $this->assertEquals(array('uid' => 1), $c->identifier());
+        $this->assertEquals(['uid' => 1], $c->identifier());
         $c->name = 'updated';
         $c->save();
         $this->connection->clear();

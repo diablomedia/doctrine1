@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,8 +38,8 @@ class Doctrine_Ticket_1522TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $user = new Ticket_1522_User();
-        $user->fromArray(array('username' => 'jwage', 'encrypted_password' => 'changeme'));
-        $this->assertEquals(array('id' => null, 'username' => 'jwage', 'password' => md5('changeme'), 'use_encrypted_password' => true), $user->toArray());
+        $user->fromArray(['username' => 'jwage', 'encrypted_password' => 'changeme']);
+        $this->assertEquals(['id' => null, 'username' => 'jwage', 'password' => md5('changeme'), 'use_encrypted_password' => true], $user->toArray());
     }
 }
 

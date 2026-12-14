@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property Doctrine_Collection $User
  */

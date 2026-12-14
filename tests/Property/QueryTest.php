@@ -11,7 +11,7 @@ final class QueryTest extends TestCase
 {
     use TestTrait;
 
-    private const STORED_IDS = array(1, 3, 4, 6, 9);
+    private const STORED_IDS = [1, 3, 4, 6, 9];
 
     private Doctrine_Connection $connection;
     private Doctrine_Table $table;
@@ -19,11 +19,11 @@ final class QueryTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
-        Doctrine_TestDatabase::prepareTables($this->connection, array());
+        Doctrine_TestDatabase::prepareTables($this->connection, []);
         $this->table = $this->connection->getTable(PropertyQueryItem::class);
         $this->table->export();
         foreach (self::STORED_IDS as $id) {
-            $this->connection->insert($this->table, array('id' => $id));
+            $this->connection->insert($this->table, ['id' => $id]);
         }
     }
 
@@ -42,7 +42,7 @@ final class QueryTest extends TestCase
         // An empty list intentionally omits the predicate in Doctrine 1.
         $id = Generators::choose(0, 10);
         $this->forAll($id, Generators::seq($id))->then(function (int $first, array $rest): void {
-            $ids      = array($first, ...$rest);
+            $ids      = [$first, ...$rest];
             $included = $this->orderedItems()->whereIn('item.id', $ids)->fetchArray();
             self::assertIsArray($included);
             $excluded = $this->orderedItems()->whereNotIn('item.id', $ids)->fetchArray();
@@ -59,9 +59,9 @@ final class QueryTest extends TestCase
             Generators::choose(0, 10),
             Generators::choose(0, 6),
             Generators::choose(1, 6),
-            Generators::bool()
+            Generators::bool(),
         )->then(function (int $minimum, int $offset, int $limit, bool $descending): void {
-            $ids = array_filter(self::STORED_IDS, static fn (int $id): bool => $id >= $minimum);
+            $ids = array_filter(self::STORED_IDS, static fn(int $id): bool => $id >= $minimum);
             if ($descending) {
                 $ids = array_reverse($ids);
             }
@@ -84,8 +84,8 @@ final class QueryTest extends TestCase
                 $original = $this->orderedItems()->where('item.id >= ?', $lower);
                 $copy     = $original->copy()->andWhere('item.id <= ?', $upper);
 
-                $ids     = array_filter(self::STORED_IDS, static fn (int $id): bool => $id >= $lower);
-                $bounded = array_filter($ids, static fn (int $id): bool => $id <= $upper);
+                $ids     = array_filter(self::STORED_IDS, static fn(int $id): bool => $id >= $lower);
+                $bounded = array_filter($ids, static fn(int $id): bool => $id <= $upper);
                 self::assertSame(array_values($bounded), Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
                 self::assertSame(array_values($ids), Doctrine_TestDatabase::resultColumn($original->fetchArray(), 'id'));
             });
@@ -97,9 +97,9 @@ final class QueryTest extends TestCase
             ->then(function (int $removed, int $added): void {
                 $this->connection->beginTransaction();
                 try {
-                    $this->connection->delete($this->table, array('id' => $removed));
-                    $this->connection->insert($this->table, array('id' => $added));
-                    $expected = array(...array_diff(self::STORED_IDS, array($removed)), $added);
+                    $this->connection->delete($this->table, ['id' => $removed]);
+                    $this->connection->insert($this->table, ['id' => $added]);
+                    $expected = [...array_diff(self::STORED_IDS, [$removed]), $added];
                     self::assertSame($expected, Doctrine_TestDatabase::resultColumn($this->orderedItems()->fetchArray(), 'id'));
                 } finally {
                     $this->connection->rollback();
@@ -116,12 +116,12 @@ final class QueryTest extends TestCase
 
         $this->forAll(Generators::seq(Generators::elements(self::STORED_IDS)))
             ->then(function (array $parentIds) use ($children): void {
-                $expected = array_fill_keys(self::STORED_IDS, array());
+                $expected = array_fill_keys(self::STORED_IDS, []);
                 $this->connection->beginTransaction();
                 try {
                     foreach ($parentIds as $index => $parentId) {
                         $id = $index + 1;
-                        $this->connection->insert($children, array('id' => $id, 'item_id' => $parentId));
+                        $this->connection->insert($children, ['id' => $id, 'item_id' => $parentId]);
                         $expected[$parentId][] = $id;
                     }
 
@@ -145,12 +145,12 @@ final class PropertyQueryItem extends Doctrine_Record
     public function setTableDefinition(): void
     {
         $this->setTableName('property_query_items');
-        $this->hasColumn('id', 'integer', null, array('primary' => true));
+        $this->hasColumn('id', 'integer', null, ['primary' => true]);
     }
 
     public function setUp(): void
     {
-        $this->hasMany('PropertyQueryChild as Children', array('local' => 'id', 'foreign' => 'item_id'));
+        $this->hasMany('PropertyQueryChild as Children', ['local' => 'id', 'foreign' => 'item_id']);
     }
 }
 
@@ -158,7 +158,7 @@ final class PropertyQueryChild extends Doctrine_Record
 {
     public function setTableDefinition(): void
     {
-        $this->hasColumn('id', 'integer', null, array('primary' => true));
+        $this->hasColumn('id', 'integer', null, ['primary' => true]);
         $this->hasColumn('item_id', 'integer');
     }
 }

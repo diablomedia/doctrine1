@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,7 +36,7 @@ require_once __DIR__ . '/TestDatabase.php';
 abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 {
     // Minimum schema required by the default prepareData() fixture.
-    protected const USER_TABLES = array('Email', 'Entity', 'Phonenumber', 'Groupuser');
+    protected const USER_TABLES = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
 
     protected const MOCK_DRIVER = null;
     protected const MODULE      = null;
@@ -64,7 +65,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
     /** @var Doctrine_Collection */
     protected $users;
     /** @var array */
-    protected $tables = array();
+    protected $tables = [];
     /** @var Doctrine_Connection_UnitOfWork */
     protected $unitOfWork;
 
@@ -130,13 +131,13 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
     private function isDatabaseTest(): bool
     {
         $groups = $this->groups();
-        if ($groups !== array()) {
+        if ($groups !== []) {
             return in_array('database', $groups, true);
         }
 
         // PHPUnit recreates isolated tests without the groups assigned during discovery.
         $class = new ReflectionClass($this);
-        foreach (array($class, $class->getMethod($this->name())) as $target) {
+        foreach ([$class, $class->getMethod($this->name())] as $target) {
             foreach ($target->getAttributes(PHPUnit\Framework\Attributes\Group::class) as $group) {
                 if ($group->newInstance()->name() === 'database') {
                     return true;
@@ -262,7 +263,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         $dec = $this->getDeclaration($type);
 
         if (! is_array($type2)) {
-            $type2 = array($type2);
+            $type2 = [$type2];
         }
 
         $this->assertEquals($type2, $dec['type']);
@@ -270,7 +271,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 
     public function getDeclaration(string $type): array
     {
-        return $this->dataDict->getPortableDeclaration(array('type' => $type, 'name' => 'colname', 'length' => 1, 'fixed' => true));
+        return $this->dataDict->getPortableDeclaration(['type' => $type, 'name' => 'colname', 'length' => 1, 'fixed' => true]);
     }
 
     #[PHPUnit\Framework\Attributes\After]

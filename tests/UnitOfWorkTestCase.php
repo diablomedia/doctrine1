@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,113 +35,113 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 {
-    private const FORUM_ORDER = array('Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry');
+    private const FORUM_ORDER = ['Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry'];
 
     public function testbuildFlushTree(): void
     {
         $task = new Task();
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Task'));
-        $this->assertEquals(array('Task'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Task']);
+        $this->assertEquals(['Task'], $tree);
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Task','Resource'));
-        $this->assertEquals(array('Task', 'Resource', 'Assignment'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Task','Resource']);
+        $this->assertEquals(['Task', 'Resource', 'Assignment'], $tree);
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Task', 'Assignment', 'Resource'));
-        $this->assertEquals(array('Task', 'Resource', 'Assignment'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Task', 'Assignment', 'Resource']);
+        $this->assertEquals(['Task', 'Resource', 'Assignment'], $tree);
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Assignment', 'Task', 'Resource'));
-        $this->assertEquals(array('Resource', 'Task', 'Assignment'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Assignment', 'Task', 'Resource']);
+        $this->assertEquals(['Resource', 'Task', 'Assignment'], $tree);
     }
     public function testbuildFlushTree2(): void
     {
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board'));
-        $this->assertEquals(array('Forum_Board'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board']);
+        $this->assertEquals(['Forum_Board'], $tree);
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Category','Forum_Board'));
-        $this->assertEquals(array('Forum_Category', 'Forum_Board'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Category','Forum_Board']);
+        $this->assertEquals(['Forum_Category', 'Forum_Board'], $tree);
     }
     public function testBuildFlushTree3(): void
     {
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Entry','Forum_Board'));
-        $this->assertEquals(array('Forum_Entry','Forum_Board'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Entry','Forum_Board']);
+        $this->assertEquals(['Forum_Entry','Forum_Board'], $tree);
 
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Entry'));
-        $this->assertEquals(array('Forum_Board','Forum_Entry'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Entry']);
+        $this->assertEquals(['Forum_Board','Forum_Entry'], $tree);
     }
     public function testBuildFlushTree4(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Board'));
-        $this->assertEquals(array('Forum_Board', 'Forum_Thread'), $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Thread'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Board']);
+        $this->assertEquals(['Forum_Board', 'Forum_Thread'], $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Thread']);
+        $this->assertEquals(['Forum_Board','Forum_Thread'], $tree);
     }
     public function testBuildFlushTree5(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Thread','Forum_Entry'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread','Forum_Entry'), $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Entry','Forum_Thread'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread','Forum_Entry'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Thread','Forum_Entry']);
+        $this->assertEquals(['Forum_Board','Forum_Thread','Forum_Entry'], $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Entry','Forum_Thread']);
+        $this->assertEquals(['Forum_Board','Forum_Thread','Forum_Entry'], $tree);
     }
     public function testBuildFlushTree6(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Entry','Forum_Board','Forum_Thread'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread','Forum_Entry'), $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Entry','Forum_Thread','Forum_Board'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread','Forum_Entry'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Entry','Forum_Board','Forum_Thread']);
+        $this->assertEquals(['Forum_Board','Forum_Thread','Forum_Entry'], $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Entry','Forum_Thread','Forum_Board']);
+        $this->assertEquals(['Forum_Board','Forum_Thread','Forum_Entry'], $tree);
     }
     public function testBuildFlushTree7(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Board','Forum_Entry'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread','Forum_Entry'), $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Entry','Forum_Board'));
-        $this->assertEquals(array('Forum_Board','Forum_Thread','Forum_Entry'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Board','Forum_Entry']);
+        $this->assertEquals(['Forum_Board','Forum_Thread','Forum_Entry'], $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Entry','Forum_Board']);
+        $this->assertEquals(['Forum_Board','Forum_Thread','Forum_Entry'], $tree);
     }
     public function testBuildFlushTree8(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Thread','Forum_Category'));
-        $this->assertEquals(array('Forum_Category','Forum_Board','Forum_Thread'), $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Category','Forum_Thread','Forum_Board'));
-        $this->assertEquals(array('Forum_Category','Forum_Board','Forum_Thread'), $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Board','Forum_Category'));
-        $this->assertEquals(array('Forum_Category','Forum_Board','Forum_Thread'), $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Thread','Forum_Category']);
+        $this->assertEquals(['Forum_Category','Forum_Board','Forum_Thread'], $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Category','Forum_Thread','Forum_Board']);
+        $this->assertEquals(['Forum_Category','Forum_Board','Forum_Thread'], $tree);
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Board','Forum_Category']);
+        $this->assertEquals(['Forum_Category','Forum_Board','Forum_Thread'], $tree);
     }
     public function testBuildFlushTree9(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Thread','Forum_Category','Forum_Entry'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Thread','Forum_Category','Forum_Entry']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Thread','Forum_Entry','Forum_Category'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Thread','Forum_Entry','Forum_Category']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Board','Forum_Category','Forum_Thread','Forum_Entry'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Board','Forum_Category','Forum_Thread','Forum_Entry']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
     }
     public function testBuildFlushTree10(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Entry','Forum_Thread','Forum_Board','Forum_Category'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Entry','Forum_Thread','Forum_Board','Forum_Category']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Entry','Forum_Thread','Forum_Category','Forum_Board'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Entry','Forum_Thread','Forum_Category','Forum_Board']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Entry','Forum_Category','Forum_Board','Forum_Thread'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Entry','Forum_Category','Forum_Board','Forum_Thread']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
     }
     public function testBuildFlushTree11(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Category','Forum_Board','Forum_Entry'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Category','Forum_Board','Forum_Entry']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Entry','Forum_Category','Forum_Board'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Entry','Forum_Category','Forum_Board']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Thread','Forum_Board','Forum_Entry','Forum_Category'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Thread','Forum_Board','Forum_Entry','Forum_Category']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
     }
     public function testBuildFlushTree12(): void
     {
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Category','Forum_Entry','Forum_Board','Forum_Thread'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Category','Forum_Entry','Forum_Board','Forum_Thread']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Category','Forum_Thread','Forum_Entry','Forum_Board'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Category','Forum_Thread','Forum_Entry','Forum_Board']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
-        $tree = $this->unitOfWork->buildFlushTree(array('Forum_Category','Forum_Board','Forum_Thread','Forum_Entry'));
+        $tree = $this->unitOfWork->buildFlushTree(['Forum_Category','Forum_Board','Forum_Thread','Forum_Entry']);
         $this->assertEquals(self::FORUM_ORDER, $tree);
     }
 }

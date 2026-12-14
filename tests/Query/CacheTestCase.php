@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -129,30 +130,30 @@ class Doctrine_Query_CacheTestCase extends Doctrine_UnitTestCase
         $q->select('u.name')->from('User u')->leftJoin('u.Phonenumber p')
           ->where('u.id = ?');
 
-        $coll = $q->execute(array(5));
+        $coll = $q->execute([5]);
 
         $this->assertInstanceOf(Doctrine_Collection::class, $coll);
         $this->assertEquals(5, $coll[0]->id);
         $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
         $this->assertInstanceOf(Doctrine_Record::class, $coll[0]->Phonenumber[0]);
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash([5])));
         $this->assertCount(1, $coll);
         $coll->free(true);
 
         $count = $this->conn->count();
-        $coll  = $q->execute(array(5));
+        $coll  = $q->execute([5]);
         $this->assertSame($count, $this->conn->count());
         $this->assertInstanceOf(Doctrine_Collection::class, $coll);
         $this->assertCount(1, $coll);
         $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
         $this->assertEquals(5, $coll[0]->id);
 
-        $other = $q->execute(array(6));
+        $other = $q->execute([6]);
         $this->assertSame($count + 1, $this->conn->count());
         $this->assertCount(1, $other);
         $this->assertEquals(6, $other[0]->id);
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(6))));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash([5])));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash([6])));
     }
 
     public function testUseCacheSupportsBooleanTrueAsParameter(): void
@@ -166,14 +167,14 @@ class Doctrine_Query_CacheTestCase extends Doctrine_UnitTestCase
         $q->select('u.name')->from('User u')->leftJoin('u.Phonenumber p')
           ->where('u.id = ?');
 
-        $coll = $q->execute(array(5));
+        $coll = $q->execute([5]);
 
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash([5])));
         $this->assertCount(1, $coll);
 
-        $coll = $q->execute(array(5));
+        $coll = $q->execute([5]);
 
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash([5])));
         $this->assertCount(1, $coll);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_CACHE, null);

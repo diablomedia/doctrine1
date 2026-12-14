@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Builder.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -345,7 +346,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             return null;
         }
 
-        $ret = array();
+        $ret = [];
 
         $i = 0;
 
@@ -385,7 +386,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         }
 
         if (isset($definition['inheritance']['subclasses']) && ! empty($definition['inheritance']['subclasses'])) {
-            $subClasses = array();
+            $subClasses = [];
             foreach ($definition['inheritance']['subclasses'] as $className => $def) {
                 $className              = $this->_classPrefix . $className;
                 $subClasses[$className] = $def;
@@ -408,7 +409,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      */
     public function buildSetUp(array $definition)
     {
-        $ret = array();
+        $ret = [];
         $i   = 0;
 
         if (isset($definition['relations']) && is_array($definition['relations']) && ! empty($definition['relations'])) {
@@ -426,7 +427,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
                     $ret[$i] = '        ' . '$this->hasMany(\'' . $class . $alias . '\'';
                 }
 
-                $a = array();
+                $a = [];
 
                 if (isset($relation['refClass'])) {
                     $a[] = '\'refClass\' => ' . $this->varExport($relation['refClass']);
@@ -536,7 +537,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             // An alias cannot passed via column name and column alias definition
             if (isset($column['name']) && stripos($column['name'], ' as ') && isset($column['alias'])) {
                 throw new Doctrine_Import_Exception(
-                    sprintf('When using a column alias you cannot pass it via column name and column alias definition (column: %s).', $column['name'])
+                    sprintf('When using a column alias you cannot pass it via column name and column alias definition (column: %s).', $column['name']),
                 );
             }
 
@@ -555,7 +556,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
                 if ($refl->hasMethod($getter) || $refl->hasMethod($setter)) {
                     throw new Doctrine_Import_Exception(
-                        sprintf('When using the attribute ATTR_AUTO_ACCESSOR_OVERRIDE you cannot use the field name "%s" because it is reserved by Doctrine. You must choose another field name.', $fieldName)
+                        sprintf('When using the attribute ATTR_AUTO_ACCESSOR_OVERRIDE you cannot use the field name "%s" because it is reserved by Doctrine. You must choose another field name.', $fieldName),
                     );
                 }
             }
@@ -614,7 +615,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      */
     public function buildAccessors(array $definition)
     {
-        $accessors = array();
+        $accessors = [];
         foreach (array_keys($definition['columns']) as $name) {
             $accessors[] = $name;
         }
@@ -651,7 +652,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      */
     public function buildPhpDocs(array $definition)
     {
-        $ret = array();
+        $ret = [];
 
         $ret[] = $definition['className'];
         $ret[] = '';
@@ -798,7 +799,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      */
     public function buildActAs($actAs)
     {
-        $emittedActAs = array();
+        $emittedActAs = [];
         $build        = $this->innerBuildActAs($actAs, 0, null, $emittedActAs);
         foreach ($emittedActAs as $str) {
             $build .= $str;
@@ -819,14 +820,14 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         string|array $actAs,
         int $level = 0,
         ?string $parent = null,
-        array &$emittedActAs = array()
+        array &$emittedActAs = [],
     ): string {
         // rewrite special case of actAs: [Behavior] which gave [0] => Behavior
         if (is_array($actAs) && isset($actAs[0]) && !is_array($actAs[0])) {
-            $tmp = array();
+            $tmp = [];
             foreach ($actAs as $key => $value) {
                 if (is_numeric($key)) {
-                    $tmp[(string)$value] = null;
+                    $tmp[(string) $value] = null;
                 } else {
                     $tmp[$key] = $value;
                 }
@@ -843,8 +844,8 @@ class Doctrine_Import_Builder extends Doctrine_Builder
                     $build .= $this->innerBuildActAs($options, $level + 1, $parent, $emittedActAs);
                 } elseif (is_array($options)) {
                     // remove actAs from options
-                    $realOptions = array();
-                    $leftActAs   = array();
+                    $realOptions = [];
+                    $leftActAs   = [];
                     foreach ($options as $name => $value) {
                         if ($name != 'actAs') {
                             $realOptions[$name] = $options[$name];
@@ -921,12 +922,12 @@ class Doctrine_Import_Builder extends Doctrine_Builder
     {
         $build = PHP_EOL;
         foreach ($attributes as $key => $value) {
-            $values = array();
+            $values = [];
             if (is_bool($value)) {
-                $values[] = $value ? 'true':'false';
+                $values[] = $value ? 'true' : 'false';
             } else {
                 if (! is_array($value)) {
-                    $value = array($value);
+                    $value = [$value];
                 }
 
                 foreach ($value as $attr) {
@@ -1011,7 +1012,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         if (! isset($definition['className'])) {
             throw new Doctrine_Import_Builder_Exception('Missing class name.');
         }
-        $abstract  = isset($definition['abstract']) && $definition['abstract'] === true ? 'abstract ':null;
+        $abstract  = isset($definition['abstract']) && $definition['abstract'] === true ? 'abstract ' : null;
         $className = $definition['className'];
         $extends   = $definition['inheritance']['extends'] ?? $this->_baseClassName;
 
@@ -1038,7 +1039,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             $className,
             $extends,
             $tableDefinitionCode,
-            $setUpCode
+            $setUpCode,
         );
 
         return $content;
@@ -1059,13 +1060,13 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         $definition['topLevelClassName'] = $definition['className'];
 
         if ($this->generateBaseClasses()) {
-            $definition['is_package'] = (isset($definition['package']) && $definition['package']) ? true:false;
+            $definition['is_package'] = (isset($definition['package']) && $definition['package']) ? true : false;
 
             if ($definition['is_package']) {
                 $e                          = explode('.', trim($definition['package']));
                 $definition['package_name'] = $e[0];
 
-                $definition['package_path'] = ! empty($e) ? implode(DIRECTORY_SEPARATOR, $e):$definition['package_name'];
+                $definition['package_path'] = ! empty($e) ? implode(DIRECTORY_SEPARATOR, $e) : $definition['package_name'];
             }
             // Top level definition that extends from all the others
             $topLevel = $definition;
@@ -1073,7 +1074,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
             // If we have a package then we need to make this extend the package definition and not the base definition
             // The package definition will then extends the base definition
-            $topLevel['inheritance']['extends'] = (isset($topLevel['package']) && $topLevel['package']) ? $this->_packagesPrefix . $topLevel['className']:$this->_baseClassPrefix . $topLevel['className'];
+            $topLevel['inheritance']['extends'] = (isset($topLevel['package']) && $topLevel['package']) ? $this->_packagesPrefix . $topLevel['className'] : $this->_baseClassPrefix . $topLevel['className'];
             $topLevel['no_definition']          = true;
             $topLevel['generate_once']          = true;
             $topLevel['is_main_class']          = true;
@@ -1092,13 +1093,13 @@ class Doctrine_Import_Builder extends Doctrine_Builder
                 unset($packageLevel['connection']);
 
                 $packageLevel['tableClassName']              = sprintf($this->_tableClassFormat, $packageLevel['className']);
-                $packageLevel['inheritance']['tableExtends'] = isset($definition['inheritance']['extends']) ? sprintf($this->_tableClassFormat, $definition['inheritance']['extends']):$this->_baseTableClassName;
+                $packageLevel['inheritance']['tableExtends'] = isset($definition['inheritance']['extends']) ? sprintf($this->_tableClassFormat, $definition['inheritance']['extends']) : $this->_baseTableClassName;
 
                 $topLevel['tableClassName']              = sprintf($this->_tableClassFormat, $topLevel['topLevelClassName']);
                 $topLevel['inheritance']['tableExtends'] = sprintf($this->_tableClassFormat, $packageLevel['className']);
             } else {
                 $topLevel['tableClassName']              = sprintf($this->_tableClassFormat, $topLevel['className']);
-                $topLevel['inheritance']['tableExtends'] = isset($definition['inheritance']['extends']) ? sprintf($this->_tableClassFormat, $definition['inheritance']['extends']):$this->_baseTableClassName;
+                $topLevel['inheritance']['tableExtends'] = isset($definition['inheritance']['extends']) ? sprintf($this->_tableClassFormat, $definition['inheritance']['extends']) : $this->_baseTableClassName;
             }
 
             $baseClass                    = $definition;
@@ -1134,7 +1135,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      * @param array $options
      * @return string
      */
-    public function buildTableClassDefinition($className, $definition, $options = array())
+    public function buildTableClassDefinition($className, $definition, $options = [])
     {
         $extends = $options['extends'] ?? $this->_baseTableClassName;
         if ($extends !== $this->_baseTableClassName) {
@@ -1151,7 +1152,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         return Doctrine_Core::getTable('%s');
     }", $className, $definition['className']);
 
-        $docBlock   = array();
+        $docBlock   = [];
         $docBlock[] = $className;
         $docBlock[] = '';
         $docBlock[] = 'This class has been auto-generated by the Doctrine ORM Framework';
@@ -1166,7 +1167,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             $extends,
             null,
             $code,
-            null
+            null,
         );
 
         if ($this->_eolStyle) {
@@ -1182,7 +1183,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      * @param array $options
      * @return void
      */
-    public function writeTableClassDefinition(array $definition, $path, $options = array())
+    public function writeTableClassDefinition(array $definition, $path, $options = [])
     {
         if ($prefix = $this->_classPrefix) {
             $className = $prefix . $definition['tableClassName'];
@@ -1266,7 +1267,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
         $fileName = $this->_getFileName($originalClassName, $definition);
 
-        $packagesPath = $this->_packagesPath ? $this->_packagesPath:$this->_path;
+        $packagesPath = $this->_packagesPath ? $this->_packagesPath : $this->_path;
 
         // If this is a main class that either extends from Base or Package class
         if (isset($definition['is_main_class']) && $definition['is_main_class']) {
@@ -1279,7 +1280,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             }
 
             if ($this->generateTableClasses()) {
-                $this->writeTableClassDefinition($definition, $writePath, array('extends' => $definition['inheritance']['tableExtends']));
+                $this->writeTableClassDefinition($definition, $writePath, ['extends' => $definition['inheritance']['tableExtends']]);
             }
         }
         // If is the package class then we need to make the path to the complete package
@@ -1291,7 +1292,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             }
 
             if ($this->generateTableClasses()) {
-                $this->writeTableClassDefinition($definition, $writePath, array('extends' => $definition['inheritance']['tableExtends']));
+                $this->writeTableClassDefinition($definition, $writePath, ['extends' => $definition['inheritance']['tableExtends']]);
             }
         }
         // If it is the base class of the doctrine record definition

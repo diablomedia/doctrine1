@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,7 +38,7 @@ class Doctrine_Ticket_1860TestCase extends Doctrine_UnitTestCase
     {
         // Create 10 users and mark them as deleted.
         for ($i = 0; $i < 10; $i++) {
-            $user           = new Ticket_1860_User;
+            $user           = new Ticket_1860_User();
             $user->username = 'user' . $i;
             $user->password = md5('user' . $i);
             $user->save();
@@ -47,7 +48,7 @@ class Doctrine_Ticket_1860TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1860_User');
+        $this->tables = ['Ticket_1860_User'];
         parent::prepareTables();
     }
 
@@ -89,9 +90,9 @@ class Ticket_1860_User extends Doctrine_Record
     {
         $this->setTableName('ticket_1860_users');
 
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'unsigned' => '1', 'primary' => true, 'autoincrement' => true, 'length' => '4'));
-        $this->hasColumn('username', 'string', 45, array('type' => 'string', 'notnull' => true, 'unique' => true, 'length' => '45'));
-        $this->hasColumn('password', 'string', 45, array('type' => 'string', 'notnull' => true, 'length' => '45'));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'unsigned' => '1', 'primary' => true, 'autoincrement' => true, 'length' => '4']);
+        $this->hasColumn('username', 'string', 45, ['type' => 'string', 'notnull' => true, 'unique' => true, 'length' => '45']);
+        $this->hasColumn('password', 'string', 45, ['type' => 'string', 'notnull' => true, 'length' => '45']);
     }
 
     public function setUp()

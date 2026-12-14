@@ -21,7 +21,7 @@ require __DIR__ . '/vendor/autoload.php';
 $scanDir = getenv('PHP_INI_SCAN_DIR');
 Composer\XdebugHandler\Process::setEnv(
     'PHP_INI_SCAN_DIR',
-    ($scanDir === '' ? '' : $scanDir . PATH_SEPARATOR) . __DIR__
+    ($scanDir === '' ? '' : $scanDir . PATH_SEPARATOR) . __DIR__,
 );
 
 require __DIR__ . '/EscapeReport.php';

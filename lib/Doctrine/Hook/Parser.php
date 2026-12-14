@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Parser.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -40,7 +41,7 @@ abstract class Doctrine_Hook_Parser
     /**
      * @var array
      */
-    protected $params = array();
+    protected $params = [];
 
     /**
      * @return string

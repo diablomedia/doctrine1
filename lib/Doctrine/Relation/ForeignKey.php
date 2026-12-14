@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: ForeignKey.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -43,7 +44,7 @@ class Doctrine_Relation_ForeignKey extends Doctrine_Relation
      */
     public function fetchRelatedFor(Doctrine_Record $record)
     {
-        $id         = array();
+        $id         = [];
         $localTable = $record->getTable();
         foreach ((array) $this->definition['local'] as $local) {
             $value = $record->get($localTable->getFieldName($local));
@@ -52,8 +53,8 @@ class Doctrine_Relation_ForeignKey extends Doctrine_Relation
             }
         }
         if ($this->isOneToOne()) {
-            if (! $record->exists() || empty($id) ||
-                 ! $this->definition['table']->getAttribute(Doctrine_Core::ATTR_LOAD_REFERENCES)) {
+            if (! $record->exists() || empty($id)
+                 || ! $this->definition['table']->getAttribute(Doctrine_Core::ATTR_LOAD_REFERENCES)) {
                 $related = $this->getTable()->create();
             } else {
                 $dql = 'FROM ' . $this->getTable()->getComponentName()
@@ -66,11 +67,11 @@ class Doctrine_Relation_ForeignKey extends Doctrine_Relation
             $related->set(
                 $related->getTable()->getFieldName($this->definition['foreign']),
                 $record,
-                false
+                false,
             );
         } else {
-            if (! $record->exists() || empty($id) ||
-                 ! $this->definition['table']->getAttribute(Doctrine_Core::ATTR_LOAD_REFERENCES)) {
+            if (! $record->exists() || empty($id)
+                 || ! $this->definition['table']->getAttribute(Doctrine_Core::ATTR_LOAD_REFERENCES)) {
                 $related = Doctrine_Collection::create($this->getTable());
             } else {
                 $query   = $this->getRelationDql(1);
@@ -93,7 +94,7 @@ class Doctrine_Relation_ForeignKey extends Doctrine_Relation
         if (! $alias) {
             $alias = $this->getTable()->getComponentName();
         }
-        $conditions = array();
+        $conditions = [];
         foreach ((array) $this->definition['foreign'] as $foreign) {
             $conditions[] = $alias . '.' . $foreign . ' = ?';
         }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateMigrationsDb.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_GenerateMigrationsDb extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('migrations_path' => 'Specify the complete path to your migration classes folder.');
+    public $requiredArguments = ['migrations_path' => 'Specify the complete path to your migration classes folder.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     public function execute()
     {
@@ -57,13 +58,13 @@ class Doctrine_Task_GenerateMigrationsDb extends Doctrine_Task
             if (! count($migration->getMigrationClasses())) {
                 $result1 = Doctrine_Core::generateMigrationsFromDb($migrationsPath);
             }
-            $connections = array();
+            $connections = [];
             foreach (Doctrine_Manager::getInstance() as $connection) {
                 $connections[] = $connection->getName();
             }
             $changes    = Doctrine_Core::generateMigrationsFromDiff($migrationsPath, $connections, $yamlSchemaPath);
             $numChanges = count($changes, COUNT_RECURSIVE) - count($changes);
-            $result     = ($result1 || $numChanges) ? true:false;
+            $result     = ($result1 || $numChanges) ? true : false;
         } catch (Exception $e) {
             $result = false;
         }

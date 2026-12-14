@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,15 +37,11 @@ class Doctrine_Export_RecordTestCase extends Doctrine_UnitTestCase
     protected const MOCK_DRIVER = 'Mysql';
     protected const MODULE      = 'export';
 
-    public function prepareTables(): void
-    {
-    }
-    public function prepareData(): void
-    {
-    }
+    public function prepareTables(): void {}
+    public function prepareData(): void {}
     public function testExportSupportsForeignKeys(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('ForeignKeyTest'));
+        $sql = $this->conn->export->exportClassesSql(['ForeignKeyTest']);
 
         $this->assertEquals('CREATE TABLE foreign_key_test (id BIGINT AUTO_INCREMENT, name TEXT, code INT, content TEXT, parent_id BIGINT, INDEX parent_id_idx (parent_id), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
         if (isset($sql[1])) {
@@ -56,21 +53,21 @@ class Doctrine_Export_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testExportSupportsIndexes(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('MysqlIndexTestRecord'));
+        $sql = $this->conn->export->exportClassesSql(['MysqlIndexTestRecord']);
 
         $this->assertEquals('CREATE TABLE mysql_index_test_record (id BIGINT AUTO_INCREMENT, name TEXT, code INT, content TEXT, FULLTEXT INDEX content_idx (content), UNIQUE INDEX namecode_idx (name, code), PRIMARY KEY(id)) ENGINE = MYISAM', $sql[0]);
     }
 
     public function testRecordDefinitionsSupportTableOptions(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('MysqlTestRecord'));
+        $sql = $this->conn->export->exportClassesSql(['MysqlTestRecord']);
 
         $this->assertEquals('CREATE TABLE mysql_test_record (name TEXT, code BIGINT, PRIMARY KEY(name, code)) ENGINE = INNODB', $sql[0]);
     }
 
     public function testExportSupportsForeignKeysWithoutAttributes(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('ForeignKeyTest'));
+        $sql = $this->conn->export->exportClassesSql(['ForeignKeyTest']);
 
         $this->assertEquals('CREATE TABLE foreign_key_test (id BIGINT AUTO_INCREMENT, name TEXT, code INT, content TEXT, parent_id BIGINT, INDEX parent_id_idx (parent_id), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
         if (isset($sql[1])) {
@@ -82,11 +79,11 @@ class Doctrine_Export_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testExportSupportsForeignKeysForManyToManyRelations(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('MysqlUser'));
+        $sql = $this->conn->export->exportClassesSql(['MysqlUser']);
 
         $this->assertEquals('CREATE TABLE mysql_user (id BIGINT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
 
-        $sql = $this->conn->export->exportClassesSql(array('MysqlGroup'));
+        $sql = $this->conn->export->exportClassesSql(['MysqlGroup']);
 
         $this->assertEquals('CREATE TABLE mysql_group (id BIGINT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
     }

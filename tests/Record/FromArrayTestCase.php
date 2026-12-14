@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -56,9 +57,9 @@ class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
     {
         $user                = new User();
         $data                = $user->toArray();
-        $data['Phonenumber'] = array(array('phonenumber' => '555 321'));
-        $data['Email']       = array('address' => 'johndow@mail.com');
-        $data['Group']       = array(array('name' => 'New Group'), array('_identifier' => $this->previous_group));
+        $data['Phonenumber'] = [['phonenumber' => '555 321']];
+        $data['Email']       = ['address' => 'johndow@mail.com'];
+        $data['Group']       = [['name' => 'New Group'], ['_identifier' => $this->previous_group]];
         $user->fromArray($data);
 
         return $user;
@@ -85,7 +86,7 @@ class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('johndow@mail.com', $user->Email->address);
-        $this->assertEqualsCanonicalizing(array('New Group', 'Group One'), array_column($user->Group->getData(), 'name'));
+        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
         $this->assertCount(2, $this->conn->query('FROM Group'));
     }
 }

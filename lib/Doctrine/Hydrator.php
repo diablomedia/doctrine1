@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Hydrate.php 3192 2007-11-19 17:55:23Z romanb $
  *
@@ -57,7 +58,7 @@ class Doctrine_Hydrator
     /**
      * @var array
      */
-    protected $_queryComponents = array();
+    protected $_queryComponents = [];
 
     public function __construct()
     {

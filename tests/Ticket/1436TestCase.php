@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -73,12 +74,12 @@ class Doctrine_Ticket_1436TestCase extends Doctrine_UnitTestCase
     {
         $user = Doctrine_Query::create()->from('User u')->fetchOne();
         self::assertInstanceOf(User::class, $user);
-        $userArray = array(
-            'Group' => array(
+        $userArray = [
+            'Group' => [
                 $this->group_one,
                 $this->group_two,
-            ),
-        );
+            ],
+        ];
 
         $user->synchronizeWithArray($userArray);
 
@@ -104,12 +105,12 @@ class Doctrine_Ticket_1436TestCase extends Doctrine_UnitTestCase
         $this->addLinks();
         $user = Doctrine_Query::create()->from('User u, u.Group g')->fetchOne();
         self::assertInstanceOf(User::class, $user);
-        $userArray = array(
-            'Group' => array(
+        $userArray = [
+            'Group' => [
                 $this->group_two,
                 $this->group_three,
-            ),
-        );
+            ],
+        ];
 
         $user->synchronizeWithArray($userArray);
 
@@ -128,7 +129,7 @@ class Doctrine_Ticket_1436TestCase extends Doctrine_UnitTestCase
     public function testFromArray(): void
     {
         $user      = new User();
-        $userArray = array('Group' => array($this->group_two, $this->group_three));
+        $userArray = ['Group' => [$this->group_two, $this->group_three]];
         $user->fromArray($userArray);
         $this->assertEquals('Group Two', $user->Group[0]->name);
         $this->assertEquals('Group Three', $user->Group[1]->name);

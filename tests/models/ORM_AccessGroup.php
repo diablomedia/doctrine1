@@ -1,4 +1,5 @@
 <?php
+
 class ORM_AccessGroup extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -7,8 +8,8 @@ class ORM_AccessGroup extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasMany('ORM_AccessControl as accessControls', array(
+        $this->hasMany('ORM_AccessControl as accessControls', [
             'local' => 'accessGroupID', 'foreign' => 'accessControlID', 'refClass' => 'ORM_AccessControlsGroups',
-        ));
+        ]);
     }
 }

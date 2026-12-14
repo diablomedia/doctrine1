@@ -29,7 +29,7 @@ final class MysqlSessionTest extends TestCase
 
     public function testRecordLockChangesHandsAcrossSessions(): void
     {
-        Doctrine_TestDatabase::prepareTables($this->first, array('Email', 'Entity'));
+        Doctrine_TestDatabase::prepareTables($this->first, ['Email', 'Entity']);
         $user       = new User();
         $user->name = 'Hans';
         $user->save();
@@ -49,9 +49,9 @@ final class MysqlSessionTest extends TestCase
     #[Group('cache')]
     public function testCacheUpdateIsVisibleToAnotherSessionOnlyAfterCommit(): void
     {
-        Doctrine_TestDatabase::prepareTables($this->first, array());
-        $writer = new Doctrine_Cache_Db(array('connection' => $this->first, 'tableName' => 'd_cache'));
-        $reader = new Doctrine_Cache_Db(array('connection' => $this->second, 'tableName' => 'd_cache'));
+        Doctrine_TestDatabase::prepareTables($this->first, []);
+        $writer = new Doctrine_Cache_Db(['connection' => $this->first, 'tableName' => 'd_cache']);
+        $reader = new Doctrine_Cache_Db(['connection' => $this->second, 'tableName' => 'd_cache']);
         $writer->createTable();
         $writer->save('item', 'before');
 

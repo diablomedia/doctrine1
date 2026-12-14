@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Tree.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -40,7 +41,7 @@ class Doctrine_Tree
     /**
      * @var array $options
      */
-    protected $options = array();
+    protected $options = [];
 
     /**
      * @var string
@@ -89,9 +90,7 @@ class Doctrine_Tree
      *
      * @return void
      */
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 
     /**
      * Factory method to create a Tree.
@@ -105,7 +104,7 @@ class Doctrine_Tree
      * @return Doctrine_Tree
      * @throws Doctrine_Exception               if class $implName does not extend Doctrine_Tree
      */
-    public static function factory(Doctrine_Table $table, $implName, $options = array())
+    public static function factory(Doctrine_Table $table, $implName, $options = [])
     {
         /** @phpstan-var class-string<Doctrine_Tree> $class */
         $class = 'Doctrine_Tree_' . $implName;

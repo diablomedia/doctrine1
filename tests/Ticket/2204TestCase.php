@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@ class Doctrine_Ticket_2204TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_2204_Model');
+        $this->tables = ['Ticket_2204_Model'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testNegativeDecimalPreservesSixFractionalDigits(): void
     {
@@ -63,6 +62,6 @@ class Ticket_2204_Model extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('test_decimal', 'decimal', 9, array('scale' => 6));
+        $this->hasColumn('test_decimal', 'decimal', 9, ['scale' => 6]);
     }
 }

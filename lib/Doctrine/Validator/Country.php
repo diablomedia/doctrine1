@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Country.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -35,7 +36,7 @@ class Doctrine_Validator_Country extends Doctrine_Validator_Driver
     /**
      * @var string[]
      */
-    private static $countries = array(
+    private static $countries = [
         'ad' => 'Andorra',
         'ae' => 'United Arab Emirates',
         'af' => 'Afghanistan',
@@ -278,7 +279,7 @@ class Doctrine_Validator_Country extends Doctrine_Validator_Driver
         'za' => 'South Africa',
         'zm' => 'Zambia',
         'zr' => 'Zaire',
-        'zw' => 'Zimbabwe');
+        'zw' => 'Zimbabwe'];
 
     /**
      * returns all available country codes

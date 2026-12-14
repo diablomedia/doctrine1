@@ -18,7 +18,7 @@ class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array_merge($this->tables, array('BookmarkUser', 'Bookmark', 'Page'));
+        $this->tables = array_merge($this->tables, ['BookmarkUser', 'Bookmark', 'Page']);
         parent::prepareTables();
     }
     public function prepareData(): void
@@ -61,7 +61,7 @@ class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->query(
             'SELECT * FROM BookmarkUser u WHERE u.name=?',
-            array('Anonymous')
+            ['Anonymous'],
         )->getFirst();
         $pages = Doctrine_Query::create()->query('SELECT * FROM Page');
 
@@ -75,7 +75,7 @@ class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
 
         // select all bookmarks
         $bookmarks = Doctrine_Manager::connection()->query(
-            'SELECT * FROM Bookmark b'
+            'SELECT * FROM Bookmark b',
         );
         $this->assertCount(1, $bookmarks);
 
@@ -89,7 +89,7 @@ class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
 
         // verify count when accessed directly from database
         $bookmarks = Doctrine_Query::create()->query(
-            'SELECT * FROM Bookmark'
+            'SELECT * FROM Bookmark',
         );
         $this->assertCount(0, $bookmarks);
 
@@ -103,7 +103,7 @@ class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
 
         // select all bookmarks for the user
         $bookmarks = Doctrine_Manager::connection()->query(
-            'SELECT * FROM Bookmark b'
+            'SELECT * FROM Bookmark b',
         );
         $this->assertCount(1, $bookmarks);
 

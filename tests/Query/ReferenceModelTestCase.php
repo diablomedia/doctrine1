@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Forum_Category');
+        $this->tables = ['Forum_Category'];
         parent::prepareTables();
     }
 
@@ -62,11 +63,11 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('Root', $category->name);
         $this->assertCount(2, $category->Subcategory);
-        $this->assertEqualsCanonicalizing(array('Sub 1', 'Sub 2'), array_column($category->Subcategory->toArray(), 'name'));
+        $this->assertEqualsCanonicalizing(['Sub 1', 'Sub 2'], array_column($category->Subcategory->toArray(), 'name'));
         foreach ($category->Subcategory as $child) {
             $this->assertEqualsCanonicalizing(
-                array($child->name . ' Sub 1', $child->name . ' Sub 2'),
-                array_column($child->Subcategory->toArray(), 'name')
+                [$child->name . ' Sub 1', $child->name . ' Sub 2'],
+                array_column($child->Subcategory->toArray(), 'name'),
             );
         }
     }
@@ -114,12 +115,12 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $this->assertCount(4, $leaves);
-        $expected = array(
+        $expected = [
             'Sub 1 Sub 1' => 'Sub 1',
             'Sub 1 Sub 2' => 'Sub 1',
             'Sub 2 Sub 1' => 'Sub 2',
             'Sub 2 Sub 2' => 'Sub 2',
-        );
+        ];
         foreach ($leaves as $i => $leaf) {
             $this->assertSame(array_keys($expected)[$i], $leaf->name);
             $this->assertSame($expected[$leaf->name], $leaf->Parent->name);
@@ -134,7 +135,7 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
     {
         $before     = $this->conn->count();
         $categories = $this->query->from('Forum_Category.Parent, Forum_Category.Subcategory')
-            ->where('Forum_Category.name = ? OR Forum_Category.name = ?', array('Sub 1', 'Sub 2'))
+            ->where('Forum_Category.name = ? OR Forum_Category.name = ?', ['Sub 1', 'Sub 2'])
             ->orderBy('Forum_Category.name, Forum_Category.Subcategory.name')
             ->execute();
 

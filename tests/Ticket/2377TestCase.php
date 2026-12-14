@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -65,19 +66,19 @@ class Ticket_2377_Author extends Doctrine_Record
             'id',
             'integer',
             2,
-            array('type' => 'integer', 'primary' => true, 'autoincrement' => true, 'length' => '2')
+            ['type' => 'integer', 'primary' => true, 'autoincrement' => true, 'length' => '2'],
         );
         $this->hasColumn(
             'name',
             'string',
             2,
-            array('type' => 'string', 'length' => '100')
+            ['type' => 'string', 'length' => '100'],
         );
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_2377_Article as Article', array('local' => 'id', 'foreign' => 'author_id'));
+        $this->hasMany('Ticket_2377_Article as Article', ['local' => 'id', 'foreign' => 'author_id']);
     }
 }
 
@@ -93,24 +94,24 @@ class Ticket_2377_Article extends Doctrine_Record
             'id',
             'integer',
             2,
-            array('type' => 'integer', 'primary' => true, 'autoincrement' => true, 'length' => '2')
+            ['type' => 'integer', 'primary' => true, 'autoincrement' => true, 'length' => '2'],
         );
         $this->hasColumn(
             'author_id',
             'integer',
             2,
-            array('type' => 'integer', 'length' => '2')
+            ['type' => 'integer', 'length' => '2'],
         );
         $this->hasColumn(
             'content',
             'string',
             100,
-            array('type' => 'string', 'length' => '100')
+            ['type' => 'string', 'length' => '100'],
         );
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_2377_Author as Author', array('local' => 'author_id', 'foreign' => 'id'));
+        $this->hasOne('Ticket_2377_Author as Author', ['local' => 'author_id', 'foreign' => 'id']);
     }
 }

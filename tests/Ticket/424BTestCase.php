@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_424BTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('mmrUser_B', 'mmrGroup_B', 'mmrGroupUser_B');
+        $this->tables = ['mmrUser_B', 'mmrGroup_B', 'mmrGroupUser_B'];
 
         parent::prepareTables();
     }
@@ -76,9 +75,9 @@ class Doctrine_Ticket_424BTestCase extends Doctrine_UnitTestCase
         $groupB = $this->newGroup(2, 'Group B');
         $groupC = $this->newGroup(3, 'Group C');
 
-        $john  = $this->newUser(1, 'John', array($groupA, $groupB));
-        $peter = $this->newUser(2, 'Peter', array($groupA, $groupC));
-        $alan  = $this->newUser(3, 'Alan', array($groupB, $groupC));
+        $john  = $this->newUser(1, 'John', [$groupA, $groupB]);
+        $peter = $this->newUser(2, 'Peter', [$groupA, $groupC]);
+        $alan  = $this->newUser(3, 'Alan', [$groupB, $groupC]);
 
         $q  = Doctrine_Query::create();
         $gu = $q->from('mmrGroupUser_B')->execute();
@@ -92,7 +91,7 @@ class Doctrine_Ticket_424BTestCase extends Doctrine_UnitTestCase
         // Query by join
         $q = Doctrine_Query::create()
             ->from('mmrUser_B u, u.Group g')
-            ->where('g.name = ?', array($groupA->name));
+            ->where('g.name = ?', [$groupA->name]);
 
         $userOfGroupAByName = $q->execute();
 

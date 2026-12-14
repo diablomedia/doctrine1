@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,7 +38,7 @@ class Doctrine_Search_File extends Doctrine_Search
      *
      * @param array $options    an array of plugin options
      */
-    public function __construct(array $options = array())
+    public function __construct(array $options = [])
     {
         parent::__construct($options);
 
@@ -47,11 +48,11 @@ class Doctrine_Search_File extends Doctrine_Search
             $tableClass = $conn->getAttribute(Doctrine_Core::ATTR_TABLE_CLASS);
             $table      = new $tableClass('File', $conn);
 
-            $table->setColumn('url', 'string', 255, array('primary' => true));
+            $table->setColumn('url', 'string', 255, ['primary' => true]);
         }
 
         if (empty($this->_options['fields'])) {
-            $this->_options['fields'] = array('url', 'content');
+            $this->_options['fields'] = ['url', 'content'];
         }
 
         if (isset($table)) {
@@ -59,9 +60,7 @@ class Doctrine_Search_File extends Doctrine_Search
         }
     }
 
-    public function buildRelation()
-    {
-    }
+    public function buildRelation() {}
 
     /**
      * indexes given directory
@@ -73,7 +72,7 @@ class Doctrine_Search_File extends Doctrine_Search
     {
         $it = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($dir),
-            RecursiveIteratorIterator::LEAVES_ONLY
+            RecursiveIteratorIterator::LEAVES_ONLY,
         );
 
         foreach ($it as $file) {
@@ -85,8 +84,8 @@ class Doctrine_Search_File extends Doctrine_Search
                 continue;
             }
 
-            $this->updateIndex(array('url'     => $file->getPathName(),
-                                     'content' => file_get_contents($file)));
+            $this->updateIndex(['url'     => $file->getPathName(),
+                'content' => file_get_contents($file)]);
         }
     }
 }

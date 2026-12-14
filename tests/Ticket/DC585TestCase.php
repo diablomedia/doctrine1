@@ -19,7 +19,7 @@ class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
     public function prepareTables(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
-        $this->tables = array('DC585Site', 'DC585PlaceholderValues', 'DC585Placeholder', 'DC585Page', 'DC585PagesPlaceholders');
+        $this->tables = ['DC585Site', 'DC585PlaceholderValues', 'DC585Placeholder', 'DC585Page', 'DC585PagesPlaceholders'];
         parent::prepareTables();
     }
 
@@ -57,7 +57,7 @@ class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
 
         $quote = $this->conn->identifier_quoting['start'];
         $this->assertStringNotContainsString(str_repeat($quote, 3), $query->getSqlQuery());
-        $this->assertSame(array('sample'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'value'));
+        $this->assertSame(['sample'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'value'));
     }
 }
 
@@ -70,31 +70,31 @@ class DC585Site extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('Sites');
-        $this->hasColumn('id', 'string', 8, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => true,
-             'autoincrement' => false,
-             'length'        => '8',
-             ));
-        $this->hasColumn('name', 'string', 255, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '255',
-             ));
+        $this->hasColumn('id', 'string', 8, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => true,
+            'autoincrement' => false,
+            'length'        => '8',
+        ]);
+        $this->hasColumn('name', 'string', 255, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '255',
+        ]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasMany('DC585PlaceholderValues as Placeholders', array(
-             'local'   => 'id',
-             'foreign' => 'site_id'));
+        $this->hasMany('DC585PlaceholderValues as Placeholders', [
+            'local'   => 'id',
+            'foreign' => 'site_id']);
     }
 }
 
@@ -108,53 +108,53 @@ class DC585PlaceholderValues extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('Placeholders_Values');
-        $this->hasColumn('id', 'integer', 4, array(
-             'type'          => 'integer',
-             'fixed'         => 0,
-             'unsigned'      => true,
-             'primary'       => true,
-             'autoincrement' => true,
-             'length'        => '4',
-             ));
-        $this->hasColumn('site_id', 'string', 8, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '8',
-             ));
-        $this->hasColumn('placeholder_id', 'integer', 4, array(
-             'type'          => 'integer',
-             'fixed'         => 0,
-             'unsigned'      => true,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '4',
-             ));
-        $this->hasColumn('value', 'string', null, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '',
-             ));
+        $this->hasColumn('id', 'integer', 4, [
+            'type'          => 'integer',
+            'fixed'         => 0,
+            'unsigned'      => true,
+            'primary'       => true,
+            'autoincrement' => true,
+            'length'        => '4',
+        ]);
+        $this->hasColumn('site_id', 'string', 8, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '8',
+        ]);
+        $this->hasColumn('placeholder_id', 'integer', 4, [
+            'type'          => 'integer',
+            'fixed'         => 0,
+            'unsigned'      => true,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '4',
+        ]);
+        $this->hasColumn('value', 'string', null, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '',
+        ]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('DC585Site', array(
-             'local'   => 'site_id',
-             'foreign' => 'id'));
+        $this->hasOne('DC585Site', [
+            'local'   => 'site_id',
+            'foreign' => 'id']);
 
-        $this->hasOne('DC585Placeholder', array(
-             'local'   => 'placeholder_id',
-             'foreign' => 'id'));
+        $this->hasOne('DC585Placeholder', [
+            'local'   => 'placeholder_id',
+            'foreign' => 'id']);
     }
 }
 
@@ -163,32 +163,32 @@ class DC585Page extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('Pages');
-        $this->hasColumn('id', 'string', 8, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => true,
-             'autoincrement' => false,
-             'length'        => '8',
-             ));
-        $this->hasColumn('name', 'string', 255, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '255',
-             ));
+        $this->hasColumn('id', 'string', 8, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => true,
+            'autoincrement' => false,
+            'length'        => '8',
+        ]);
+        $this->hasColumn('name', 'string', 255, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '255',
+        ]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasMany('DC585Placeholder as Placeholders', array(
-             'refClass' => 'DC585PagesPlaceholders',
-             'local'    => 'page_id',
-             'foreign'  => 'placeholder_id'));
+        $this->hasMany('DC585Placeholder as Placeholders', [
+            'refClass' => 'DC585PagesPlaceholders',
+            'local'    => 'page_id',
+            'foreign'  => 'placeholder_id']);
     }
 }
 
@@ -201,36 +201,36 @@ class DC585Placeholder extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('PlaceholderKeys');
-        $this->hasColumn('id', 'integer', 4, array(
-             'type'          => 'integer',
-             'fixed'         => 0,
-             'unsigned'      => true,
-             'primary'       => true,
-             'autoincrement' => true,
-             'length'        => '4',
-             ));
-        $this->hasColumn('placeholder', 'string', 255, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '255',
-             ));
+        $this->hasColumn('id', 'integer', 4, [
+            'type'          => 'integer',
+            'fixed'         => 0,
+            'unsigned'      => true,
+            'primary'       => true,
+            'autoincrement' => true,
+            'length'        => '4',
+        ]);
+        $this->hasColumn('placeholder', 'string', 255, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '255',
+        ]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasMany('DC585Page', array(
-             'refClass' => 'DC585PagesPlaceholders',
-             'local'    => 'placeholder_id',
-             'foreign'  => 'page_id'));
+        $this->hasMany('DC585Page', [
+            'refClass' => 'DC585PagesPlaceholders',
+            'local'    => 'placeholder_id',
+            'foreign'  => 'page_id']);
 
-        $this->hasMany('DC585PlaceholderValues', array(
-             'local'   => 'id',
-             'foreign' => 'placeholder_id'));
+        $this->hasMany('DC585PlaceholderValues', [
+            'local'   => 'id',
+            'foreign' => 'placeholder_id']);
     }
 }
 
@@ -239,31 +239,31 @@ class DC585PagesPlaceholders extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('Pages_Placeholders');
-        $this->hasColumn('id', 'integer', 10, array(
-             'type'          => 'integer',
-             'fixed'         => 0,
-             'unsigned'      => true,
-             'primary'       => true,
-             'autoincrement' => true,
-             'length'        => '10',
-             ));
-        $this->hasColumn('page_id', 'string', 8, array(
-             'type'          => 'string',
-             'fixed'         => 0,
-             'unsigned'      => false,
-             'primary'       => true,
-             'autoincrement' => false,
-             'length'        => '8',
-             ));
-        $this->hasColumn('placeholder_id', 'integer', 4, array(
-             'type'          => 'integer',
-             'fixed'         => 0,
-             'unsigned'      => true,
-             'primary'       => false,
-             'notnull'       => true,
-             'autoincrement' => false,
-             'length'        => '4',
-             ));
+        $this->hasColumn('id', 'integer', 10, [
+            'type'          => 'integer',
+            'fixed'         => 0,
+            'unsigned'      => true,
+            'primary'       => true,
+            'autoincrement' => true,
+            'length'        => '10',
+        ]);
+        $this->hasColumn('page_id', 'string', 8, [
+            'type'          => 'string',
+            'fixed'         => 0,
+            'unsigned'      => false,
+            'primary'       => true,
+            'autoincrement' => false,
+            'length'        => '8',
+        ]);
+        $this->hasColumn('placeholder_id', 'integer', 4, [
+            'type'          => 'integer',
+            'fixed'         => 0,
+            'unsigned'      => true,
+            'primary'       => false,
+            'notnull'       => true,
+            'autoincrement' => false,
+            'length'        => '4',
+        ]);
     }
 
     public function setUp()

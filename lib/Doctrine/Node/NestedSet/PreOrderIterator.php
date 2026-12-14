@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: PreOrderIterator.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -98,7 +99,7 @@ class Doctrine_Node_NestedSet_PreOrderIterator implements Iterator
 
         $q = $record->getTable()->createQuery();
 
-        $params = array($record->get('lft'), $record->get('rgt'));
+        $params = [$record->get('lft'), $record->get('rgt')];
         if (isset($opts['include_record']) && $opts['include_record']) {
             $query = $q->where("$componentName.lft >= ? AND $componentName.rgt <= ?", $params)->orderBy("$componentName.lft asc");
         } else {

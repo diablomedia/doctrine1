@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -57,7 +58,7 @@ class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $cacheConn   = Doctrine_Manager::getInstance()->openConnection(Doctrine_TestDatabase::connect(), 'cache', false);
-        $cacheDriver = new Doctrine_Cache_Db(array('tableName' => 'cache', 'connection' => $cacheConn));
+        $cacheDriver = new Doctrine_Cache_Db(['tableName' => 'cache', 'connection' => $cacheConn]);
         $cacheDriver->createTable();
 
         $currentCacheDriver = $this->conn->getAttribute(Doctrine_Core::ATTR_QUERY_CACHE);
@@ -88,7 +89,7 @@ class Ticket_1630_BlogPost extends Doctrine_Record
 
     public function setUp()
     {
-        $i18n = new Doctrine_Template_I18n(array('fields' => array('title')));
+        $i18n = new Doctrine_Template_I18n(['fields' => ['title']]);
         $this->actAs($i18n);
     }
 }

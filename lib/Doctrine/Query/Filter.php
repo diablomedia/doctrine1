@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -41,9 +42,7 @@ class Doctrine_Query_Filter implements Doctrine_Query_Filter_Interface
      *
      * @return void
      */
-    public function preQuery(Doctrine_Query $query)
-    {
-    }
+    public function preQuery(Doctrine_Query $query) {}
 
     /**
      * postQuery
@@ -55,7 +54,5 @@ class Doctrine_Query_Filter implements Doctrine_Query_Filter_Interface
      * @param Doctrine_Query $query
      * @return void
      */
-    public function postQuery(Doctrine_Query $query)
-    {
-    }
+    public function postQuery(Doctrine_Query $query) {}
 }

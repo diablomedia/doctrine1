@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Dql.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,13 +41,13 @@ class Doctrine_Task_Dql extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('models_path'    => 'Specify path to your Doctrine_Record definitions.',
-                                           'dql_query' => 'Specify the complete dql query to execute.');
+    public $requiredArguments = ['models_path'    => 'Specify path to your Doctrine_Record definitions.',
+        'dql_query' => 'Specify the complete dql query to execute.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('params' => 'Comma separated list of the params to replace the ? tokens in the dql');
+    public $optionalArguments = ['params' => 'Comma separated list of the params to replace the ? tokens in the dql'];
 
     public function execute()
     {
@@ -57,7 +58,7 @@ class Doctrine_Task_Dql extends Doctrine_Task
         $query = Doctrine_Query::create();
 
         $params = $this->getArgument('params');
-        $params = $params ? explode(',', $params):array();
+        $params = $params ? explode(',', $params) : [];
 
         $this->notify('executing: "' . $dql . '" (' . implode(', ', $params) . ')');
 

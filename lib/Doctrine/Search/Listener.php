@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -45,9 +46,7 @@ class Doctrine_Search_Listener extends Doctrine_Record_Listener
     /**
      * @return void
      */
-    public function preUpdate(Doctrine_Event $event)
-    {
-    }
+    public function preUpdate(Doctrine_Event $event) {}
 
     /**
      * @return void

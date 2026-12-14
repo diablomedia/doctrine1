@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Ticket_1383TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(...self::USER_TABLES, 'Ticket_1383_Image', 'Ticket_1383_Brand');
+        $this->tables = [...self::USER_TABLES, 'Ticket_1383_Image', 'Ticket_1383_Brand'];
         parent::prepareTables();
     }
 
@@ -44,7 +45,7 @@ class Doctrine_Ticket_1383TestCase extends Doctrine_UnitTestCase
     {
         $orig = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_VALIDATE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
-        $brand                                         = new Ticket_1383_Brand;
+        $brand                                         = new Ticket_1383_Brand();
         $brand->name                                   = 'The Great Brand';
         $brand->Ticket_1383_Brand_Image[0]->name       = 'imagename';
         $brand->Ticket_1383_Brand_Image[0]->owner_id   = 1;
@@ -59,20 +60,18 @@ class Ticket_1383_Image extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('owner_id', 'integer', null, array('notnull' => true));
-        $this->hasColumn('owner_type', 'integer', 5, array('notnull' => true));
-        $this->hasColumn('name', 'string', 128, array('notnull' => true, 'unique' => true));
+        $this->hasColumn('id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('owner_id', 'integer', null, ['notnull' => true]);
+        $this->hasColumn('owner_type', 'integer', 5, ['notnull' => true]);
+        $this->hasColumn('name', 'string', 128, ['notnull' => true, 'unique' => true]);
 
-        $this->setSubclasses(array(
-            'Ticket_1383_Brand_Image' => array('owner_type' => 0),
-        ));
+        $this->setSubclasses([
+            'Ticket_1383_Brand_Image' => ['owner_type' => 0],
+        ]);
     }
 }
 
-class Ticket_1383_Brand_Image extends Ticket_1383_Image
-{
-}
+class Ticket_1383_Brand_Image extends Ticket_1383_Image {}
 
 /**
  * @property Doctrine_Collection $Ticket_1383_Brand_Image
@@ -82,18 +81,18 @@ class Ticket_1383_Brand extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('name', 'string', 255, array('notnull' => true));
+        $this->hasColumn('id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('name', 'string', 255, ['notnull' => true]);
     }
 
     public function setUp()
     {
         $this->hasMany(
             'Ticket_1383_Brand_Image',
-            array(
+            [
                 'local'   => 'id',
                 'foreign' => 'owner_id',
-            )
+            ],
         );
     }
 }

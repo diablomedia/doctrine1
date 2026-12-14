@@ -15,7 +15,7 @@ class Doctrine_CollectionOffsetTestCase extends Doctrine_UnitTestCase
         $collection = new Doctrine_Collection_Offset($this->objTable);
         $this->assertSame(3, $collection->getLimit());
 
-        foreach (array(0, 6, 3) as $offset) {
+        foreach ([0, 6, 3] as $offset) {
             $page = Doctrine_Query::create()->from('User u')->orderBy('u.id')
                 ->limit($collection->getLimit())->offset($offset)->execute();
             foreach ($page as $i => $user) {

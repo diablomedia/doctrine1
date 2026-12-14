@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Condition.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -43,20 +44,20 @@ abstract class Doctrine_Query_Condition extends Doctrine_Query_Part
     {
         $tmp = trim($str);
 
-        $parts = $this->_tokenizer->bracketExplode($str, array(' OR '), '(', ')');
+        $parts = $this->_tokenizer->bracketExplode($str, [' OR '], '(', ')');
 
         if (count($parts) > 1) {
-            $ret = array();
+            $ret = [];
             foreach ($parts as $part) {
                 $part  = $this->_tokenizer->bracketTrim($part, '(', ')');
                 $ret[] = $this->parse($part);
             }
             $r = implode(' OR ', $ret);
         } else {
-            $parts = $this->_tokenizer->bracketExplode($str, array(' AND '), '(', ')');
+            $parts = $this->_tokenizer->bracketExplode($str, [' AND '], '(', ')');
 
             // Ticket #1388: We need to make sure we're not splitting a BETWEEN ...  AND ... clause
-            $tmp = array();
+            $tmp = [];
 
             for ($i = 0, $l = count($parts); $i < $l; $i++) {
                 $test = $this->_tokenizer->sqlExplode($parts[$i]);
@@ -74,7 +75,7 @@ abstract class Doctrine_Query_Condition extends Doctrine_Query_Part
             unset($tmp);
 
             if (count($parts) > 1) {
-                $ret = array();
+                $ret = [];
                 foreach ($parts as $part) {
                     $part  = $this->_tokenizer->bracketTrim($part, '(', ')');
                     $ret[] = $this->parse($part);
@@ -125,7 +126,7 @@ abstract class Doctrine_Query_Condition extends Doctrine_Query_Part
                     $field     = array_pop($a);
                     $reference = implode('.', $a);
                     $value     = $this->query->getConnection()->quoteIdentifier(
-                        $this->query->getSqlTableAlias($reference) . '.' . $field
+                        $this->query->getSqlTableAlias($reference) . '.' . $field,
                     );
                 }
             }

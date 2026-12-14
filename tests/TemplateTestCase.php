@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,12 +35,8 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_TemplateTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables(): void
-    {
-    }
-    public function prepareData(): void
-    {
-    }
+    public function prepareTables(): void {}
+    public function prepareData(): void {}
 
     private function registerImplementations(): void
     {

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Oracle.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -59,7 +60,7 @@ class Doctrine_DataDict_Oracle extends Doctrine_DataDict
         }
         switch ($field['type']) {
             case 'enum':
-                $field['length'] = isset($field['length']) && $field['length'] ? $field['length']:255;
+                $field['length'] = isset($field['length']) && $field['length'] ? $field['length'] : 255;
                 // no break
             case 'string':
             case 'array':
@@ -116,7 +117,7 @@ class Doctrine_DataDict_Oracle extends Doctrine_DataDict
                 return 'NUMBER(*,' . $scale . ')';
             default:
         }
-        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')':null);
+        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')' : null);
     }
 
     /**
@@ -133,10 +134,10 @@ class Doctrine_DataDict_Oracle extends Doctrine_DataDict
         }
 
         $dbType = strtolower($field['data_type']);
-        $type   = array();
+        $type   = [];
         $length = $unsigned = $fixed = null;
         if (! empty($field['data_length'])) {
-            $length = (int)$field['data_length'];
+            $length = (int) $field['data_length'];
         }
 
         if (! isset($field['column_name'])) {
@@ -186,22 +187,22 @@ class Doctrine_DataDict_Oracle extends Doctrine_DataDict
                     $type[] = 'decimal';
                 } else {
                     $type[] = 'integer';
-                    if ((int)$length == '1') {
+                    if ((int) $length == '1') {
                         $type[] = 'boolean';
                         if (preg_match('/^(is|has)/i', $field['column_name'])) {
                             $type = array_reverse($type);
                         } else {
                             $length = 1; //TINYINT
                         }
-                    } elseif (! is_null($length) && (int)$length <= 3) { // TINYINT
+                    } elseif (! is_null($length) && (int) $length <= 3) { // TINYINT
                         $length = 1;
-                    } elseif (! is_null($length) && (int)$length <= 5) { // SMALLINT
+                    } elseif (! is_null($length) && (int) $length <= 5) { // SMALLINT
                         $length = 2;
-                    } elseif (! is_null($length) && (int)$length <= 8) { // MEDIUMINT
+                    } elseif (! is_null($length) && (int) $length <= 8) { // MEDIUMINT
                         $length = 3;
-                    } elseif (! is_null($length) && (int)$length <= 10) { // INT
+                    } elseif (! is_null($length) && (int) $length <= 10) { // INT
                         $length = 4;
-                    } elseif (! is_null($length) && (int)$length <= 20) { //BIGINT
+                    } elseif (! is_null($length) && (int) $length <= 20) { //BIGINT
                         $length = 8;
                     }
                 }
@@ -227,9 +228,9 @@ class Doctrine_DataDict_Oracle extends Doctrine_DataDict
                 $length = $field['length'] ?? null;
         }
 
-        return array('type'     => $type,
-                     'length'   => $length,
-                     'unsigned' => $unsigned,
-                     'fixed'    => $fixed);
+        return ['type'     => $type,
+            'length'   => $length,
+            'unsigned' => $unsigned,
+            'fixed'    => $fixed];
     }
 }

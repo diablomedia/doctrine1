@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('T1277_User');
+        $this->tables = ['T1277_User'];
         parent::prepareTables();
     }
 
@@ -213,26 +214,26 @@ class T1277_User extends Doctrine_Record
     {
         $this->setTableName('t1277_users');
 
-        $this->hasColumns(array(
+        $this->hasColumns([
 
-            'id' => array(
-                    'type'          => 'integer',
-                    'length'        => 4,
-                    'notnull'       => true,
-                    'autoincrement' => true,
-                    'primary'       => true,
-            ),
+            'id' => [
+                'type'          => 'integer',
+                'length'        => 4,
+                'notnull'       => true,
+                'autoincrement' => true,
+                'primary'       => true,
+            ],
 
-            'username' => array(
-                    'type'   => 'string',
-                    'length' => 50,
-            ),
+            'username' => [
+                'type'   => 'string',
+                'length' => 50,
+            ],
 
-            'email' => array(
-                    'type'    => 'string',
-                    'length'  => 50,
-                    'default' => null,
-            ),
-        ));
+            'email' => [
+                'type'    => 'string',
+                'length'  => 50,
+                'default' => null,
+            ],
+        ]);
     }
 }

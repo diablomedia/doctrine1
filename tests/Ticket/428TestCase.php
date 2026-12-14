@@ -20,7 +20,7 @@ class Doctrine_Ticket_428TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Album', 'Song');
+        $this->tables = ['Email', 'Entity', 'Album', 'Song'];
         parent::prepareTables();
     }
 

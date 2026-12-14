@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -70,9 +71,7 @@ class Ticket_1545_Foo extends Doctrine_Record
 
 class Ticket_1545_FooFilter extends Doctrine_Record_Filter
 {
-    public function init()
-    {
-    }
+    public function init() {}
 
     public function filterGet(Doctrine_Record $record, $name)
     {

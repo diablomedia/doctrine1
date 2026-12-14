@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,15 +37,15 @@ class Doctrine_Query_RegistryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
 
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
-        $this->objTable->create(array('name' => 'Ada'))->save();
-        $this->objTable->create(array('name' => 'Ben'))->save();
+        $this->objTable->create(['name' => 'Ada'])->save();
+        $this->objTable->create(['name' => 'Ben'])->save();
     }
 
     public function testAddingQueries(): void
@@ -56,7 +57,7 @@ class Doctrine_Query_RegistryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT u.* FROM User u', $registry->get('all-users')->getDql());
         $rows = $registry->get('all-users')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertEqualsCanonicalizing(array('Ada', 'Ben'), array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['Ada', 'Ben'], array_column($rows, 'name'));
     }
 
     public function testAddingQueriesWithNamespaces(): void
@@ -71,7 +72,7 @@ class Doctrine_Query_RegistryTestCase extends Doctrine_UnitTestCase
         $this->manager->setQueryRegistry($registry);
         try {
             $rows = $this->objTable->execute('all')->toArray();
-            $this->assertEqualsCanonicalizing(array('Ada', 'Ben'), array_column($rows, 'name'));
+            $this->assertEqualsCanonicalizing(['Ada', 'Ben'], array_column($rows, 'name'));
         } finally {
             $this->manager->setQueryRegistry($previous);
         }
@@ -85,9 +86,9 @@ class Doctrine_Query_RegistryTestCase extends Doctrine_UnitTestCase
         $query->andWhere('u.id = ?', 1);
 
         $first = $registry->get('active', 'User')->andWhere('u.id = ?', 2);
-        $this->assertSame(array('Ben'), Doctrine_TestDatabase::resultColumn($first->fetchArray(), 'name'));
-        $this->assertSame(array('Ada'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
-        $this->assertSame(array('Ada', 'Ben'), Doctrine_TestDatabase::resultColumn($registry->get('active', 'User')->fetchArray(), 'name'));
+        $this->assertSame(['Ben'], Doctrine_TestDatabase::resultColumn($first->fetchArray(), 'name'));
+        $this->assertSame(['Ada'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
+        $this->assertSame(['Ada', 'Ben'], Doctrine_TestDatabase::resultColumn($registry->get('active', 'User')->fetchArray(), 'name'));
     }
 
     public function testRegisteredQueryRebindsParametersForCountsAndResults(): void
@@ -96,9 +97,9 @@ class Doctrine_Query_RegistryTestCase extends Doctrine_UnitTestCase
         $registry->add('User/range', 'FROM User u WHERE u.id >= ? AND u.id < ? ORDER BY u.id');
         $query = $registry->get('range', 'User');
 
-        $this->assertSame(2, $query->count(array(1, 3)));
-        $this->assertSame(array('Ada', 'Ben'), Doctrine_TestDatabase::resultColumn($query->fetchArray(array(1, 3)), 'name'));
-        $this->assertSame(1, $query->count(array(2, 3)));
-        $this->assertSame(array('Ben'), Doctrine_TestDatabase::resultColumn($query->fetchArray(array(2, 3)), 'name'));
+        $this->assertSame(2, $query->count([1, 3]));
+        $this->assertSame(['Ada', 'Ben'], Doctrine_TestDatabase::resultColumn($query->fetchArray([1, 3]), 'name'));
+        $this->assertSame(1, $query->count([2, 3]));
+        $this->assertSame(['Ben'], Doctrine_TestDatabase::resultColumn($query->fetchArray([2, 3]), 'name'));
     }
 }

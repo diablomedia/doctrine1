@@ -29,14 +29,14 @@ final class MysqlExpressionTest extends TestCase
 
     public function testDatePartsPreserveLeapDayAndNull(): void
     {
-        $parts = array(
+        $parts = [
             $this->expr->year('event_date'),
             $this->expr->month('event_date'),
             $this->expr->day('event_date'),
-        );
+        ];
         $sql = 'SELECT ' . implode(', ', $parts) . ' FROM (SELECT CAST(? AS DATETIME) AS event_date) AS events';
-        self::assertSame(array(2024, 2, 29), $this->conn->fetchArray($sql, array('2024-02-29 23:59:59')));
-        self::assertSame(array(null, null, null), $this->conn->fetchArray($sql, array(null)));
+        self::assertSame([2024, 2, 29], $this->conn->fetchArray($sql, ['2024-02-29 23:59:59']));
+        self::assertSame([null, null, null], $this->conn->fetchArray($sql, [null]));
     }
 
     public function testGuidGeneratesDistinctIdentifiers(): void
@@ -51,30 +51,30 @@ final class MysqlExpressionTest extends TestCase
     {
         $sql     = 'SELECT ? ' . $this->expr->regexp() . ' ?';
         $pattern = '^INV-[0-9]{4}$';
-        self::assertSame(1, $this->conn->fetchOne($sql, array('INV-1234', $pattern)));
-        self::assertSame(0, $this->conn->fetchOne($sql, array('INV-12AB', $pattern)));
+        self::assertSame(1, $this->conn->fetchOne($sql, ['INV-1234', $pattern]));
+        self::assertSame(0, $this->conn->fetchOne($sql, ['INV-12AB', $pattern]));
     }
 
     public function testSoundexMatchesSimilarNames(): void
     {
         $sql  = 'SELECT ' . $this->expr->soundex('?');
-        $code = $this->conn->fetchOne($sql, array('Robert'));
+        $code = $this->conn->fetchOne($sql, ['Robert']);
         self::assertSame('R163', $code);
-        self::assertSame($code, $this->conn->fetchOne($sql, array('Rupert')));
-        self::assertNotSame($code, $this->conn->fetchOne($sql, array('Alice')));
+        self::assertSame($code, $this->conn->fetchOne($sql, ['Rupert']));
+        self::assertNotSame($code, $this->conn->fetchOne($sql, ['Alice']));
     }
 
     public function testLocateReturnsTheFirstPositionOrZeroWhenAbsent(): void
     {
         $sql = 'SELECT ' . $this->expr->locate('?', '?');
-        self::assertSame(2, $this->conn->fetchOne($sql, array('an', 'banana')));
-        self::assertSame(0, $this->conn->fetchOne($sql, array('xy', 'banana')));
+        self::assertSame(2, $this->conn->fetchOne($sql, ['an', 'banana']));
+        self::assertSame(0, $this->conn->fetchOne($sql, ['xy', 'banana']));
     }
 
     public function testMatchPatternRejectsUnknownOperators(): void
     {
         $this->expectException(Doctrine_Expression_Exception::class);
         $this->expectExceptionMessage('UNSUPPORTED');
-        $this->expr->matchPattern(array('Ada'), 'unsupported', 'name');
+        $this->expr->matchPattern(['Ada'], 'unsupported', 'name');
     }
 }

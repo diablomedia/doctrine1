@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Record.php 7673 2010-06-08 20:49:54Z jwage $
  *
@@ -96,7 +97,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     /**
      * @var array $_id                    the primary keys of this object
      */
-    protected $_id = array();
+    protected $_id = [];
 
     /**
      * each element is one of 3 following types:
@@ -106,12 +107,12 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @var array $_data                    the record data
      */
-    protected $_data = array();
+    protected $_data = [];
 
     /**
      * @var array $_values                  the values array, aggregate values and such are mapped into this array
      */
-    protected $_values = array();
+    protected $_values = [];
 
     /**
      * @var integer $_state                 the state of this record
@@ -122,18 +123,18 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     /**
      * @var array $_lastModified             an array containing field names that were modified in the previous transaction
      */
-    protected $_lastModified = array();
+    protected $_lastModified = [];
 
     /**
      * @var array $_modified                an array containing field names that have been modified
      * @todo Better name? $_modifiedFields?
      */
-    protected $_modified = array();
+    protected $_modified = [];
 
     /**
      * @var array $_oldValues               an array of the old values from set properties
      */
-    protected $_oldValues = array();
+    protected $_oldValues = [];
 
     /**
      * @var Doctrine_Validator_ErrorStack   error stack object
@@ -143,35 +144,35 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     /**
      * @var array $_references              an array containing all the references
      */
-    protected $_references = array();
+    protected $_references = [];
 
     /**
      * Doctrine_Collection of objects needing to be deleted on save
      *
      * @var array
      */
-    protected $_pendingDeletes = array();
+    protected $_pendingDeletes = [];
 
     /**
      * Array of pending un links in format alias => keys to be executed after save
      *
      * @var array $_pendingUnlinks
      */
-    protected $_pendingUnlinks = array();
+    protected $_pendingUnlinks = [];
 
     /**
      * Array of custom accessors for cache
      *
      * @var array
      */
-    protected static $_customAccessors = array();
+    protected static $_customAccessors = [];
 
     /**
      * Array of custom mutators for cache
      *
      * @var array
      */
-    protected static $_customMutators = array();
+    protected static $_customMutators = [];
 
     /**
      * Whether or not to serialize references when a Doctrine_Record is serialized
@@ -185,7 +186,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @var array
      */
-    protected $_invokedSaveHooks = array();
+    protected $_invokedSaveHooks = [];
 
     /**
      * @var integer $_index                  this index is used for creating object identifiers
@@ -301,9 +302,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @return void
      */
-    public function setUp()
-    {
-    }
+    public function setUp() {}
     /**
      * construct
      * Empty template method to provide concrete Record classes with the possibility
@@ -311,9 +310,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @return void
      */
-    public function construct()
-    {
-    }
+    public function construct() {}
 
     /**
      * @see $_oid;
@@ -374,7 +371,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function clearInvokedSaveHooks()
     {
-        $this->_invokedSaveHooks = array();
+        $this->_invokedSaveHooks = [];
     }
 
     /**
@@ -452,9 +449,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @return void
      */
-    protected function validate()
-    {
-    }
+    protected function validate() {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -463,9 +458,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @return void
      */
-    protected function validateOnUpdate()
-    {
-    }
+    protected function validateOnUpdate() {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -474,9 +467,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      *
      * @return void
      */
-    protected function validateOnInsert()
-    {
-    }
+    protected function validateOnInsert() {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -484,9 +475,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preSerialize($event)
-    {
-    }
+    public function preSerialize($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -494,9 +483,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postSerialize($event)
-    {
-    }
+    public function postSerialize($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -504,9 +491,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preUnserialize($event)
-    {
-    }
+    public function preUnserialize($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -514,9 +499,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postUnserialize($event)
-    {
-    }
+    public function postUnserialize($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -524,9 +507,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preSave($event)
-    {
-    }
+    public function preSave($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -534,9 +515,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postSave($event)
-    {
-    }
+    public function postSave($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -544,9 +523,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preDelete($event)
-    {
-    }
+    public function preDelete($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -554,9 +531,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postDelete($event)
-    {
-    }
+    public function postDelete($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -565,9 +540,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preUpdate($event)
-    {
-    }
+    public function preUpdate($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -576,9 +549,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postUpdate($event)
-    {
-    }
+    public function postUpdate($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -587,9 +558,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preInsert($event)
-    {
-    }
+    public function preInsert($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -598,9 +567,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postInsert($event)
-    {
-    }
+    public function postInsert($event) {}
 
     /**
      * Empty template method to provide concrete Record classes with the possibility
@@ -609,18 +576,14 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preValidate($event)
-    {
-    }
+    public function preValidate($event) {}
     /**
      * Empty template method to provide concrete Record classes with the possibility
      * to hook into the validation procedure.
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postValidate($event)
-    {
-    }
+    public function postValidate($event) {}
 
     /**
      * Empty template method to provide Record classes with the ability to alter DQL select
@@ -628,9 +591,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preDqlSelect($event)
-    {
-    }
+    public function preDqlSelect($event) {}
 
     /**
      * Empty template method to provide Record classes with the ability to alter DQL update
@@ -638,9 +599,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preDqlUpdate($event)
-    {
-    }
+    public function preDqlUpdate($event) {}
 
     /**
      * Empty template method to provide Record classes with the ability to alter DQL delete
@@ -648,9 +607,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preDqlDelete($event)
-    {
-    }
+    public function preDqlDelete($event) {}
 
     /**
      * Empty template method to provide Record classes with the ability to alter hydration
@@ -658,9 +615,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function preHydrate($event)
-    {
-    }
+    public function preHydrate($event) {}
 
     /**
      * Empty template method to provide Record classes with the ability to alter hydration
@@ -668,9 +623,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param Doctrine_Event $event
      * @return void
      */
-    public function postHydrate($event)
-    {
-    }
+    public function postHydrate($event) {}
 
     /**
      * Get the record error stack as a human readable string.
@@ -685,9 +638,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         if (count($errorStack)) {
             $message = sprintf("Validation failed in class %s\n\n", get_class($this));
 
-            $message .= '  ' . count($errorStack) . ' field' . (count($errorStack) > 1 ?  's' : null) . ' had validation error' . (count($errorStack) > 1 ?  's' : null) . ":\n\n";
+            $message .= '  ' . count($errorStack) . ' field' . (count($errorStack) > 1 ? 's' : null) . ' had validation error' . (count($errorStack) > 1 ? 's' : null) . ":\n\n";
             foreach ($errorStack as $field => $errors) {
-                $message .= '    * ' . count($errors) . ' validator' . (count($errors) > 1 ?  's' : null) . " failed on $field (" . implode(', ', $errors) . ")\n";
+                $message .= '    * ' . count($errors) . ' validator' . (count($errors) > 1 ? 's' : null) . " failed on $field (" . implode(', ', $errors) . ")\n";
             }
             return $message;
         } else {
@@ -786,7 +739,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     public function cleanData(&$data)
     {
         $tmp  = $data;
-        $data = array();
+        $data = [];
 
         foreach ($this->getTable()->getFieldNames() as $fieldName) {
             if (isset($tmp[$fieldName])) {
@@ -815,8 +768,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         if ($overwriteLocalChanges) {
             $this->_values    = array_merge($this->_values, $this->cleanData($data));
             $this->_data      = array_merge($this->_data, $data);
-            $this->_modified  = array();
-            $this->_oldValues = array();
+            $this->_modified  = [];
+            $this->_oldValues = [];
         } else {
             $this->_values = array_merge($this->cleanData($data), $this->_values);
             $this->_data   = array_merge($data, $this->_data);
@@ -897,7 +850,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                         $value = json_encode($vars['_data'][$k]);
                         if ($value === false) {
                             throw new Doctrine_Record_Exception(
-                                'Error encountered encoding value: ' . json_last_error_msg()
+                                'Error encountered encoding value: ' . json_last_error_msg(),
                             );
                         }
                         $vars['_data'][$k] = $value;
@@ -958,7 +911,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                     $value = json_decode($this->_data[$k]);
                     if ($value === null && json_last_error() !== JSON_ERROR_NONE) {
                         throw new Doctrine_Record_Exception(
-                            'Error encountered decoding Json: ' . json_last_error_msg()
+                            'Error encountered decoding Json: ' . json_last_error_msg(),
                         );
                     }
                     $this->_data[$k] = $value;
@@ -1036,8 +989,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
             }
         }
 
-        if ($this->_state     === Doctrine_Record::STATE_TCLEAN ||
-                $this->_state === Doctrine_Record::STATE_CLEAN) {
+        if ($this->_state     === Doctrine_Record::STATE_TCLEAN
+                || $this->_state === Doctrine_Record::STATE_CLEAN) {
             $this->_resetModified();
         }
 
@@ -1062,7 +1015,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     {
         $id = $this->identifier();
         if (! is_array($id)) {
-            $id = array($id);
+            $id = [$id];
         }
         if (empty($id)) {
             return false;
@@ -1077,7 +1030,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
             foreach (array_keys($this->_references) as $name) {
                 $query->leftJoin(get_class($this) . '.' . $name);
             }
-            $query->where(implode(' = ? AND ', (array)$this->getTable()->getIdentifier()) . ' = ?');
+            $query->where(implode(' = ? AND ', (array) $this->getTable()->getIdentifier()) . ' = ?');
             $this->clearRelated();
             $record = $query->fetchOne($id);
         } else {
@@ -1155,7 +1108,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     public function clearRelated($name = null)
     {
         if (is_null($name)) {
-            $this->_references = array();
+            $this->_references = [];
         } else {
             unset($this->_references[$name]);
         }
@@ -1180,8 +1133,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
             $exists = $reference->exists();
         } elseif ($reference instanceof Doctrine_Collection) {
             throw new Doctrine_Record_Exception(
-                'You can only call relatedExists() on a relationship that ' .
-                'returns an instance of Doctrine_Record'
+                'You can only call relatedExists() on a relationship that '
+                . 'returns an instance of Doctrine_Record',
             );
         } else {
             $exists = false;
@@ -1241,14 +1194,14 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param array $data  overwriting data to load in the record. Instance is hydrated from the table if not specified.
      * @return boolean
      */
-    public function load(array $data = array())
+    public function load(array $data = [])
     {
         // only load the data from database if the Doctrine_Record is in proxy state
         if ($this->exists() && $this->isInProxyState()) {
             $id = $this->identifier();
 
             if (! is_array($id)) {
-                $id = array($id);
+                $id = [$id];
             }
 
             if (empty($id)) {
@@ -1353,7 +1306,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     public function getAccessors()
     {
         $componentName = $this->_table->getComponentName();
-        return self::$_customAccessors[$componentName] ?? array();
+        return self::$_customAccessors[$componentName] ?? [];
     }
 
     /**
@@ -1557,8 +1510,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         if ($this->_table->getAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE) || $this->hasMutator($offset)) {
             $componentName = $this->_table->getComponentName();
             $mutator       = $this->hasMutator($offset)
-                ? $this->getMutator($offset):
-                'set' . Doctrine_Inflector::classify($offset);
+                ? $this->getMutator($offset)
+                : 'set' . Doctrine_Inflector::classify($offset);
 
             if ($this->hasMutator($offset) || method_exists($this, $mutator)) {
                 $this->hasMutator($offset, $mutator);
@@ -1586,13 +1539,13 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 $value = json_encode($value);
                 if ($value === false) {
                     throw new Doctrine_Record_Exception(
-                        'Error encountered when encoding $value: ' . json_last_error_msg()
+                        'Error encountered when encoding $value: ' . json_last_error_msg(),
                     );
                 }
                 $value = json_decode($value);
                 if ($value === null && json_last_error() !== JSON_ERROR_NONE) {
                     throw new Doctrine_Record_Exception(
-                        'Error encountered decoding Json: ' . json_last_error_msg()
+                        'Error encountered decoding Json: ' . json_last_error_msg(),
                     );
                 }
             }
@@ -1675,9 +1628,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
 
         if ($type == 'boolean' && (is_bool($old) || is_numeric($old)) && (is_bool($new) || is_numeric($new)) && $old == $new) {
             return false;
-        } elseif (in_array($type, array('decimal', 'float')) && is_numeric($old) && is_numeric($new)) {
+        } elseif (in_array($type, ['decimal', 'float']) && is_numeric($old) && is_numeric($new)) {
             return $old * 100 != $new * 100;
-        } elseif (in_array($type, array('integer', 'int')) && is_numeric($old) && is_numeric($new)) {
+        } elseif (in_array($type, ['integer', 'int']) && is_numeric($old) && is_numeric($new)) {
             return $old != $new;
         } elseif ($type == 'timestamp' || $type == 'date') {
             $oldStrToTime = strtotime((string) $old);
@@ -1810,8 +1763,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         if (isset($this->_values[$offset])) {
             return true;
         }
-        if (isset($this->_references[$offset]) &&
-            $this->_references[$offset] !== self::$_null) {
+        if (isset($this->_references[$offset])
+            && $this->_references[$offset] !== self::$_null) {
             return true;
         }
         return false;
@@ -1825,14 +1778,14 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     public function __unset($name)
     {
         if (array_key_exists($name, $this->_data)) {
-            $this->_data[$name] = array();
+            $this->_data[$name] = [];
         } elseif (isset($this->_references[$name])) {
             if ($this->_references[$name] instanceof Doctrine_Record) {
                 $this->_pendingDeletes[]  = $this->$name;
                 $this->_references[$name] = self::$_null;
             } elseif ($this->_references[$name] instanceof Doctrine_Collection) {
                 $this->_pendingDeletes[] = $this->$name;
-                $this->_references[$name]->setData(array());
+                $this->_references[$name]->setData([]);
             }
         }
     }
@@ -1864,7 +1817,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function resetPendingUnlinks()
     {
-        $this->_pendingUnlinks = array();
+        $this->_pendingUnlinks = [];
     }
 
     /**
@@ -1939,9 +1892,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function getModified($old = false, $last = false)
     {
-        $a = array();
+        $a = [];
 
-        $modified = $last ? $this->_lastModified:$this->_modified;
+        $modified = $last ? $this->_lastModified : $this->_modified;
         foreach ($modified as $fieldName) {
             if ($old) {
                 $a[$fieldName] = $this->_oldValues[$fieldName]
@@ -1975,16 +1928,16 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @return array
      * @todo What about a little bit more expressive name? getPreparedData?
      */
-    public function getPrepared(array $array = array())
+    public function getPrepared(array $array = [])
     {
-        $a = array();
+        $a = [];
 
         /**
          * This was previously unset (unless the if condition below is true),
          * setting to empty array, which won't change behavior.
          * @todo It seems like this is meant to be set to what's in $array, but not sure
          */
-        $modifiedFields = array();
+        $modifiedFields = [];
 
         if (empty($array)) {
             $modifiedFields = $this->_modified;
@@ -2007,7 +1960,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                     $value = json_encode($this->_data[$field]);
                     if ($value === false) {
                         throw new Doctrine_Record_Exception(
-                            'Error encountered when encoding $value: ' . json_last_error_msg()
+                            'Error encountered when encoding $value: ' . json_last_error_msg(),
                         );
                     }
                     $a[$field] = $value;
@@ -2087,7 +2040,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $stateBeforeLock = $this->_state;
         $this->_state    = $this->exists() ? self::STATE_LOCKED : self::STATE_TLOCKED;
 
-        $a = array();
+        $a = [];
 
         foreach ($this as $column => $value) {
             if ($value === self::$_null || is_object($value)) {
@@ -2144,7 +2097,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         } elseif (is_array($data)) {
             $array = $data;
         } else {
-            $array = array();
+            $array = [];
         }
 
         $this->fromArray($array, $deep);
@@ -2175,7 +2128,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
 
                 if (is_array($value)) {
                     if (isset($value[0]) && ! is_array($value[0])) {
-                        $this->unlink($key, array(), false);
+                        $this->unlink($key, [], false);
                         $this->link($key, $value, false);
                     } else {
                         $this->$key->fromArray($value, $deep);
@@ -2187,7 +2140,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 $method = 'set' . Doctrine_Inflector::classify($key);
 
                 try {
-                    if (is_callable(array($this, $method))) {
+                    if (is_callable([$this, $method])) {
                         $this->$method($value);
                     }
                 } catch (Doctrine_Record_Exception $e) {
@@ -2231,7 +2184,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
 
                 if (is_array($value)) {
                     if (isset($value[0]) && ! is_array($value[0])) {
-                        $this->unlink($key, array(), false);
+                        $this->unlink($key, [], false);
                         $this->link($key, $value, false);
                     } else {
                         $this->$key->synchronizeWithArray($value);
@@ -2297,10 +2250,10 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function exists()
     {
-        return ($this->_state !== Doctrine_Record::STATE_TCLEAN  &&
-                $this->_state !== Doctrine_Record::STATE_TDIRTY  &&
-                $this->_state !== Doctrine_Record::STATE_TLOCKED &&
-                $this->_state !== null);
+        return ($this->_state !== Doctrine_Record::STATE_TCLEAN
+                && $this->_state !== Doctrine_Record::STATE_TDIRTY
+                && $this->_state !== Doctrine_Record::STATE_TLOCKED
+                && $this->_state !== null);
     }
 
     /**
@@ -2311,8 +2264,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function isModified($deep = false)
     {
-        $modified = ($this->_state === Doctrine_Record::STATE_DIRTY ||
-                $this->_state      === Doctrine_Record::STATE_TDIRTY);
+        $modified = ($this->_state === Doctrine_Record::STATE_DIRTY
+                || $this->_state      === Doctrine_Record::STATE_TDIRTY);
         if (! $modified && $deep) {
             if ($this->_state == self::STATE_LOCKED || $this->_state == self::STATE_TLOCKED) {
                 return false;
@@ -2426,7 +2379,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     public function assignIdentifier($id = false)
     {
         if ($id === false) {
-            $this->_id    = array();
+            $this->_id    = [];
             $this->_data  = $this->cleanData($this->_data);
             $this->_state = Doctrine_Record::STATE_TCLEAN;
             $this->_resetModified();
@@ -2604,7 +2557,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
             $this->_node = Doctrine_Node::factory(
                 $this,
                 $this->getTable()->getOption('treeImpl'),
-                $this->getTable()->getOption('treeOptions')
+                $this->getTable()->getOption('treeOptions'),
             );
         }
 
@@ -2629,7 +2582,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param boolean $now      whether or not to execute now or set as pending unlinks
      * @return $this  this object (fluent interface)
      */
-    public function unlink($alias, $ids = array(), $now = false)
+    public function unlink($alias, $ids = [], $now = false)
     {
         $ids = (array) $ids;
 
@@ -2638,7 +2591,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
             $this->loadReference($alias);
         }
 
-        $allIds = array();
+        $allIds = [];
         if (isset($this->_references[$alias])) {
             if ($this->_references[$alias] instanceof Doctrine_Record) {
                 $id = $this->_references[$alias]->getIncremented();
@@ -2677,7 +2630,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param array $ids        the identifiers of the related records
      * @return $this  this object (fluent interface)
      */
-    public function unlinkInDb($alias, $ids = array())
+    public function unlinkInDb($alias, $ids = [])
     {
         $rel = $this->getTable()->getRelation($alias);
 
@@ -2695,7 +2648,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         } elseif ($rel instanceof Doctrine_Relation_ForeignKey) {
             $q = $rel->getTable()->createQuery()
                 ->update()
-                ->set($rel->getForeign(), '?', array(null))
+                ->set($rel->getForeign(), '?', [null])
                 ->addWhere($rel->getForeign() . ' = ?', array_values($this->identifier()));
 
             if (count($ids) > 0) {
@@ -2787,7 +2740,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
 
             foreach ($ids as $id) {
                 /** @var Doctrine_Record $record */
-                $record                    = new $modelClassName;
+                $record                    = new $modelClassName();
                 $record[$localFieldName]   = $identifier;
                 $record[$foreignFieldName] = $id;
                 $record->save();
@@ -2830,7 +2783,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     {
         if (! empty($this->_modified)) {
             $this->_lastModified = $this->_modified;
-            $this->_modified     = array();
+            $this->_modified     = [];
         }
     }
 
@@ -2851,15 +2804,15 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
     {
         if (($template = $this->_table->getMethodOwner($method)) !== false) {
             $template->setInvoker($this);
-            return call_user_func_array(array($template, $method), $args);
+            return call_user_func_array([$template, $method], $args);
         }
 
         foreach ($this->_table->getTemplates() as $template) {
-            if (is_callable(array($template, $method))) {
+            if (is_callable([$template, $method])) {
                 $template->setInvoker($this);
                 $this->_table->setMethodOwner($method, $template);
 
-                return call_user_func_array(array($template, $method), $args);
+                return call_user_func_array([$template, $method], $args);
             }
         }
 
@@ -2896,8 +2849,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
 
             $this->_table->getRepository()->evict($this->_oid);
             $this->_table->removeRecord($this);
-            $this->_data = array();
-            $this->_id   = array();
+            $this->_data = [];
+            $this->_id   = [];
 
             if ($deep) {
                 foreach ($this->_references as $name => $reference) {
@@ -2907,7 +2860,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 }
             }
 
-            $this->_references = array();
+            $this->_references = [];
         }
     }
 

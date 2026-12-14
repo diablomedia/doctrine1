@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(...self::USER_TABLES, 'Address', 'EntityAddress');
+        $this->tables = [...self::USER_TABLES, 'Address', 'EntityAddress'];
         parent::prepareTables();
     }
 
@@ -67,16 +68,16 @@ class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('street 1', $user->Address[0]->address);
         $this->assertEquals('street 2', $user->Address[1]->address);
 
-        $a = array();
+        $a = [];
         foreach ($user->Address as $address) {
             $a[] = $address->address;
         }
-        $this->assertEquals(array('street 1', 'street 2'), $a);
+        $this->assertEquals(['street 1', 'street 2'], $a);
 
         $user->save();
 
         $this->connection->clear();
-        $user = $this->connection->queryOne('FROM User u LEFT JOIN u.Address a WHERE u.id = ? ORDER BY a.id', array($user->id));
+        $user = $this->connection->queryOne('FROM User u LEFT JOIN u.Address a WHERE u.id = ? ORDER BY a.id', [$user->id]);
         self::assertInstanceOf(User::class, $user);
         $this->assertEquals('tester', $user->name);
         $this->assertEquals('street 1', $user->Address[0]->address);
@@ -84,11 +85,11 @@ class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
 
         $user = $user->getTable()->find($user->id);
         self::assertInstanceOf(User::class, $user);
-        $a = array();
+        $a = [];
         foreach ($user->Address as $address) {
             $a[] = $address->address;
         }
-        $this->assertEquals(array('street 1', 'street 2'), $a);
+        $this->assertEquals(['street 1', 'street 2'], $a);
 
 
         $this->assertCount(9, $graph->query('FROM User'));

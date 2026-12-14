@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property Doctrine_Collection $Related
  * @property string|null $name
@@ -13,8 +14,8 @@ class CascadeDeleteTest extends Doctrine_Record
     {
         $this->hasMany(
             'CascadeDeleteRelatedTest as Related',
-            array('local'               => 'id',
-                              'foreign' => 'cscd_id')
+            ['local'               => 'id',
+                'foreign' => 'cscd_id'],
         );
     }
 }

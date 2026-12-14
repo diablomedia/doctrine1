@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,7 +35,7 @@ class Doctrine_Ticket_DC399TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Phonenumber');
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
         parent::prepareTables();
     }
     public function prepareData(): void

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Sqlite.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -113,7 +114,7 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
                     break;
                 default:
                     throw new Doctrine_Export_Exception(
-                        'Unknown type ' . $definition['type'] . ' for index ' . $name . ' in table ' . $table
+                        'Unknown type ' . $definition['type'] . ' for index ' . $name . ' in table ' . $table,
                     );
             }
         }
@@ -133,7 +134,7 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
      */
     public function getIndexFieldDeclarationList(array $fields)
     {
-        $declFields = array();
+        $declFields = [];
 
         foreach ($fields as $fieldName => $field) {
             $fieldString = $this->conn->quoteIdentifier($fieldName);
@@ -186,7 +187,7 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
      *
      * @return array
      */
-    public function createTableSql($name, array $fields, array $options = array())
+    public function createTableSql($name, array $fields, array $options = [])
     {
         if (! $name) {
             throw new Doctrine_Export_Exception('no valid table name specified');
@@ -199,8 +200,8 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
 
         $autoinc = false;
         foreach ($fields as $field) {
-            if (isset($field['autoincrement']) && $field['autoincrement'] ||
-              (isset($field['autoinc']) && $field['autoinc'])) {
+            if (isset($field['autoincrement']) && $field['autoincrement']
+              || (isset($field['autoinc']) && $field['autoinc'])) {
                 $autoinc = true;
                 break;
             }
@@ -208,7 +209,7 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
 
         if (! $autoinc && isset($options['primary']) && ! empty($options['primary'])) {
             $keyColumns = array_values($options['primary']);
-            $keyColumns = array_map(array($this->conn, 'quoteIdentifier'), $keyColumns);
+            $keyColumns = array_map([$this->conn, 'quoteIdentifier'], $keyColumns);
             $queryFields .= ', PRIMARY KEY(' . implode(', ', $keyColumns) . ')';
         }
 
@@ -283,7 +284,7 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
      *                          );
      * @return boolean
      */
-    public function createSequence($seqName, $start = 1, array $options = array())
+    public function createSequence($seqName, $start = 1, array $options = [])
     {
         $sequenceName = $this->conn->quoteIdentifier($this->conn->formatter->getSequenceName($seqName), true);
         $seqcolName   = $this->conn->quoteIdentifier($this->conn->getAttribute(Doctrine_Core::ATTR_SEQCOL_NAME), true);
@@ -364,7 +365,7 @@ class Doctrine_Export_Sqlite extends Doctrine_Export
             }
         }
 
-        $rename = array();
+        $rename = [];
         if (! empty($changes['rename']) && is_array($changes['rename'])) {
             foreach ($changes['rename'] as $fieldName => $field) {
                 $rename[$field['name']] = $fieldName;

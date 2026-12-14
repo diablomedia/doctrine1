@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: BuildAll.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_BuildAll extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array();
+    public $requiredArguments = [];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     /**
      * @var Doctrine_Task_GenerateModelsYaml

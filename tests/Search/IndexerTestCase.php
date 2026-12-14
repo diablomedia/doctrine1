@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,7 +41,7 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
     public function prepareTables(): void
     {
         $this->index  = new Doctrine_Search_File();
-        $this->tables = array('FileIndex');
+        $this->tables = ['FileIndex'];
         parent::prepareTables();
     }
 
@@ -65,7 +66,7 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
         file_put_contents($path, 'nestedkeyword');
         $this->index->indexDirectory($directory);
 
-        $this->assertSame(array($path), $this->matchingUrls('nestedkeyword'));
+        $this->assertSame([$path], $this->matchingUrls('nestedkeyword'));
     }
 
     public function testIndexerAddsFiles(): void
@@ -76,8 +77,8 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
     public function testSearchingFiles(): void
     {
         $this->assertEqualsCanonicalizing(
-            array(__DIR__ . '/_files/content.html', __DIR__ . '/_files/content.txt'),
-            $this->matchingUrls('database')
+            [__DIR__ . '/_files/content.html', __DIR__ . '/_files/content.txt'],
+            $this->matchingUrls('database'),
         );
     }
 
@@ -87,11 +88,11 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
         $path      = $directory . '/guide.txt';
         file_put_contents($path, 'oldkeyword');
         $this->index->indexDirectory($directory);
-        $this->assertSame(array($path), $this->matchingUrls('oldkeyword'));
+        $this->assertSame([$path], $this->matchingUrls('oldkeyword'));
 
         file_put_contents($path, 'newkeyword');
         $this->index->indexDirectory($directory);
-        $this->assertSame(array(), $this->index->search('oldkeyword'));
-        $this->assertSame(array($path), $this->matchingUrls('newkeyword'));
+        $this->assertSame([], $this->index->search('oldkeyword'));
+        $this->assertSame([$path], $this->matchingUrls('newkeyword'));
     }
 }

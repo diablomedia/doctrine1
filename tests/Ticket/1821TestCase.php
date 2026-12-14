@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,18 +37,16 @@ class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             'Doctrine_Ticket_1821_Record',
             'Doctrine_Ticket_1821_Record_ID_Aliased',
             'Doctrine_Ticket_1821_Record_Column_Aliased',
             'Doctrine_Ticket_1821_Record_Full_Aliased',
-        );
+        ];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     /** @param class-string<Doctrine_Ticket_1821_Record|Doctrine_Ticket_1821_Record_ID_Aliased|Doctrine_Ticket_1821_Record_Column_Aliased|Doctrine_Ticket_1821_Record_Full_Aliased> $klass */
     public function execTest(string $klass): void
@@ -98,15 +97,15 @@ class Doctrine_Ticket_1821_Record_Full_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id as id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true,
-                ));
-        $this->hasColumn('user_name as name', 'string', 255, array(
-                'notnull' => true,
-                'unique'  => true,
-                ));
+        $this->hasColumn('user_id as id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('user_name as name', 'string', 255, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
@@ -118,15 +117,15 @@ class Doctrine_Ticket_1821_Record_ID_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id as id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true,
-                ));
-        $this->hasColumn('name', 'string', 255, array(
-                'notnull' => true,
-                'unique'  => true,
-                ));
+        $this->hasColumn('user_id as id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('name', 'string', 255, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
@@ -138,15 +137,15 @@ class Doctrine_Ticket_1821_Record_Column_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true,
-                ));
-        $this->hasColumn('user_name as name', 'string', 255, array(
-                'notnull' => true,
-                'unique'  => true,
-                ));
+        $this->hasColumn('id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('user_name as name', 'string', 255, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
@@ -158,14 +157,14 @@ class Doctrine_Ticket_1821_Record extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true,
-                ));
-        $this->hasColumn('name', 'string', 255, array(
-                'notnull' => true,
-                'unique'  => true,
-                ));
+        $this->hasColumn('id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('name', 'string', 255, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }

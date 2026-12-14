@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@ class Doctrine_CtiColumnAggregationInheritanceTestCase extends Doctrine_UnitTest
     public function testParentTableListsBothSubclasses(): void
     {
         $table = $this->conn->getTable('CTICATestParent2');
-        $this->assertSame(array('CTICATest', 'CTICATest2'), $table->getOption('subclasses'));
+        $this->assertSame(['CTICATest', 'CTICATest2'], $table->getOption('subclasses'));
     }
 
 }
-abstract class CTICAAbstractBase extends Doctrine_Record
-{
-}
+abstract class CTICAAbstractBase extends Doctrine_Record {}
 class CTICATestParent1 extends CTICAAbstractBase
 {
     public function setTableDefinition()
@@ -59,10 +58,10 @@ class CTICATestParent2 extends CTICATestParent1
         $this->hasColumn('verified', 'boolean', 1);
         $this->hasColumn('type', 'integer', 2);
 
-        $this->setSubclasses(array(
-            'CTICATest'  => array('type' => 1),
-            'CTICATest2' => array('type' => 2),
-            ));
+        $this->setSubclasses([
+            'CTICATest'  => ['type' => 1],
+            'CTICATest2' => ['type' => 2],
+        ]);
     }
 }
 class CTICATestParent3 extends CTICATestParent2
@@ -79,9 +78,7 @@ class CTICATestParent4 extends CTICATestParent3
         $this->hasColumn('age', 'integer', 4);
     }
 }
-class CTICATest extends CTICATestParent4
-{
-}
+class CTICATest extends CTICATestParent4 {}
 class CTICATest2 extends CTICATestParent2
 {
     public function setTableDefinition()
@@ -100,6 +97,6 @@ class CTICATestOneToManyRelated extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('CTICATestParent1', array('local' => 'cti_id', 'foreign' => 'id'));
+        $this->hasMany('CTICATestParent1', ['local' => 'cti_id', 'foreign' => 'id']);
     }
 }

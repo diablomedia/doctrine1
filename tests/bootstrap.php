@@ -14,5 +14,5 @@ foreach (glob(__DIR__ . '/models/*.php') as $model) {
 // Load the model and manager hierarchies through Composer before registering
 // the legacy fallback for generated classes and extensions.
 class_exists(Doctrine_Manager::class);
-spl_autoload_register(array(Doctrine::class, 'autoload'));
-spl_autoload_register(array(Doctrine::class, 'modelsAutoload'));
+spl_autoload_register([Doctrine::class, 'autoload']);
+spl_autoload_register([Doctrine::class, 'modelsAutoload']);

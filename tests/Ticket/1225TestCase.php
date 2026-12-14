@@ -1,17 +1,16 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1225TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1225_Tree');
+        $this->tables = ['Ticket_1225_Tree'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testMoveAsSameNodeThrowsException(): void
     {

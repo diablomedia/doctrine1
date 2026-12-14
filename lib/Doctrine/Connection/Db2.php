@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Db2.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -48,7 +49,7 @@ class Doctrine_Connection_Db2 extends Doctrine_Connection_Common
         }
 
         if ($offset == 0) {
-            return $query . ' FETCH FIRST ' . (int)$limit . ' ROWS ONLY';
+            return $query . ' FETCH FIRST ' . (int) $limit . ' ROWS ONLY';
         } else {
             $sqlPieces = explode('from', $query);
             $select    = $sqlPieces[0];
@@ -56,10 +57,10 @@ class Doctrine_Connection_Db2 extends Doctrine_Connection_Common
 
             $col = explode('select', $select);
 
-            $sql = 'WITH OFFSET AS(' . $select . ', ROW_NUMBER() ' .
-               'OVER(ORDER BY ' . $col[1] . ') AS doctrine_rownum FROM ' . $table . ')' .
-               $select . 'FROM OFFSET WHERE doctrine_rownum BETWEEN ' . (int)$offset .
-                   'AND ' . ((int)$offset + (int)$limit - 1);
+            $sql = 'WITH OFFSET AS(' . $select . ', ROW_NUMBER() '
+               . 'OVER(ORDER BY ' . $col[1] . ') AS doctrine_rownum FROM ' . $table . ')'
+               . $select . 'FROM OFFSET WHERE doctrine_rownum BETWEEN ' . (int) $offset
+                   . 'AND ' . ((int) $offset + (int) $limit - 1);
             return $sql;
         }
     }

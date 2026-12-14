@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -104,8 +105,8 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT COUNT(DISTINCT u.name) FROM User u');
 
         $this->assertEquals('SELECT COUNT(DISTINCT e.name) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->conn->getTable('User')->create(array('name' => 'zYne'))->save();
-        $this->assertEquals(8, $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->conn->getTable('User')->create(['name' => 'zYne'])->save();
+        $this->assertEquals(8, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     public function testAggregateFunction(): void
@@ -115,7 +116,7 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT COUNT(u.id) FROM User u');
 
         $this->assertEquals('SELECT COUNT(e.id) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEquals(8, $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertEquals(8, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     public function testSelectPartSupportsMultipleAggregateFunctions(): void
@@ -125,7 +126,7 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT MAX(u.id), MIN(u.name) FROM User u');
 
         $this->assertEquals('SELECT MAX(e.id) AS e__0, MIN(e.name) AS e__1 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEquals(array(array(11, 'Arnold Schwarzenegger')), $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
+        $this->assertEquals([[11, 'Arnold Schwarzenegger']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
     public function testMultipleAggregateFunctionsWithMultipleComponents(): void
@@ -135,7 +136,7 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT MAX(u.id), MIN(u.name), COUNT(p.id) FROM User u, u.Phonenumber p');
 
         $this->assertEquals('SELECT MAX(e.id) AS e__0, MIN(e.name) AS e__1, COUNT(p.id) AS p__2 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEquals(array(array(11, 'Arnold Schwarzenegger', 14)), $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
+        $this->assertEquals([[11, 'Arnold Schwarzenegger', 14]], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
     public function testChangeUpdateToSelect(): void
@@ -171,7 +172,7 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
 
         $q->parseDqlQuery('SELECT u.id, u.name, COUNT(p.id) FROM User u LEFT JOIN u.Phonenumber p GROUP BY u.id ORDER BY u.id');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertEquals(1, $users[0]['COUNT']);
 
@@ -191,7 +192,7 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $rows = $q->fetchArray();
         self::assertIsArray($rows);
         $this->assertCount(8, $rows);
-        $this->assertSame(array(0), array_values(array_unique(array_column($rows, 'type'))));
+        $this->assertSame([0], array_values(array_unique(array_column($rows, 'type'))));
     }
 
     public function testSingleComponentWithMultipleColumns(): void
@@ -204,7 +205,7 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $rows = $q->fetchArray();
         self::assertIsArray($rows);
         $this->assertCount(8, $rows);
-        $this->assertSame(array(0), array_values(array_unique(array_column($rows, 'type'))));
+        $this->assertSame([0], array_values(array_unique(array_column($rows, 'type'))));
     }
 
     public function testMultipleComponentsWithAsterisk(): void
@@ -301,18 +302,18 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
             ->leftJoin('u.Phonenumber p')
             ->where('u.id IN ?');
 
-        $params = array(array(4, 5, 6));
+        $params = [[4, 5, 6]];
 
         $this->assertEquals(
             'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.id IN (?, ?, ?) AND (e.type = 0))',
-            $q->getSqlQuery($params)
+            $q->getSqlQuery($params),
         );
 
         $users = $q->execute($params, Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($users);
 
         $this->assertCount(3, $users);
-        $this->assertEqualsCanonicalizing(array(4, 5, 6), array_column($users, 'id'));
-        $this->assertSame(array(7), Doctrine_TestDatabase::resultColumn($q->fetchArray(array(array(7))), 'id'));
+        $this->assertEqualsCanonicalizing([4, 5, 6], array_column($users, 'id'));
+        $this->assertSame([7], Doctrine_TestDatabase::resultColumn($q->fetchArray([[7]]), 'id'));
     }
 }

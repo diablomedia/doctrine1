@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('ZeroValueTest');
+        $this->tables = ['ZeroValueTest'];
 
         parent::prepareTables();
     }
@@ -62,7 +63,7 @@ class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
         $q->from('ZeroValueTest');
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertSame(false, $users[0]['is_super_admin']);
         // check for aggregate bug

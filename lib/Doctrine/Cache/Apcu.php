@@ -1,4 +1,5 @@
 <?php
+
 /*
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
  * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
@@ -37,7 +38,7 @@ class Doctrine_Cache_Apcu extends Doctrine_Cache_Driver
      *
      * @throws Doctrine_Cache_Exception
      */
-    public function __construct($options = array())
+    public function __construct($options = [])
     {
         if (!function_exists('apcu_fetch')) {
             throw new Doctrine_Cache_Exception('The apcu extension must be loaded for using this backend !');
@@ -81,7 +82,7 @@ class Doctrine_Cache_Apcu extends Doctrine_Cache_Driver
     protected function _getCacheKeys()
     {
         $ci   = apcu_cache_info();
-        $keys = array();
+        $keys = [];
 
         foreach ($ci['cache_list'] as $entry) {
             $keys[] = $entry['info'];

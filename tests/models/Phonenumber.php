@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property int|string|null $id
  * @property Entity $Entity
@@ -15,16 +16,16 @@ class Phonenumber extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasOne('Entity', array('local'    => 'entity_id',
-                                      'foreign'  => 'id',
-                                      'onDelete' => 'CASCADE'));
+        $this->hasOne('Entity', ['local'    => 'entity_id',
+            'foreign'  => 'id',
+            'onDelete' => 'CASCADE']);
 
-        $this->hasOne('Group', array('local'     => 'entity_id',
-                                      'foreign'  => 'id',
-                                      'onDelete' => 'CASCADE'));
+        $this->hasOne('Group', ['local'     => 'entity_id',
+            'foreign'  => 'id',
+            'onDelete' => 'CASCADE']);
 
-        $this->hasOne('User', array('local'    => 'entity_id',
-                                    'foreign'  => 'id',
-                                    'onDelete' => 'CASCADE'));
+        $this->hasOne('User', ['local'    => 'entity_id',
+            'foreign'  => 'id',
+            'onDelete' => 'CASCADE']);
     }
 }

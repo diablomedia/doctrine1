@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('T1395_MyModel');
+        $this->tables = ['T1395_MyModel'];
         parent::prepareTables();
     }
 
@@ -67,7 +68,7 @@ class T1395_MyModel extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'notnull' => true]);
         $this->hasColumn('dt_created', 'date');
     }
 

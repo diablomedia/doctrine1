@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,33 +34,31 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_OneTableOneClassInheritanceTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array();
+        $this->tables = [];
         parent::prepareTables();
     }
 
     public function testTableExporting(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('ConcreteInheritanceTestParent',
-                                                           'ConcreteInheritanceTestChild'));
-        $expected = $this->conn instanceof Doctrine_Connection_Mysql ? array(
+        $sql = $this->conn->export->exportClassesSql(['ConcreteInheritanceTestParent',
+            'ConcreteInheritanceTestChild']);
+        $expected = $this->conn instanceof Doctrine_Connection_Mysql ? [
             'CREATE TABLE concrete_inheritance_test_parent (id BIGINT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB',
             'CREATE TABLE concrete_inheritance_test_child (id BIGINT AUTO_INCREMENT, age BIGINT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB',
-        ) : array(
+        ] : [
             'CREATE TABLE concrete_inheritance_test_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)',
             'CREATE TABLE concrete_inheritance_test_child (id INTEGER PRIMARY KEY AUTOINCREMENT, age INTEGER, name TEXT)',
-        );
+        ];
         $this->assertSame($expected, array_slice($sql, 0, count($expected)));
     }
 
     public function testExportedTablesStoreParentAndChildRecordsIndependently(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('ConcreteInheritanceTestParent', 'ConcreteInheritanceTestChild'));
+        $sql = $this->conn->export->exportClassesSql(['ConcreteInheritanceTestParent', 'ConcreteInheritanceTestChild']);
         foreach ($sql as $statement) {
             $this->conn->exec($statement);
         }
@@ -74,8 +73,8 @@ class Doctrine_OneTableOneClassInheritanceTestCase extends Doctrine_UnitTestCase
         $child->save();
         $this->conn->clear();
 
-        $this->assertSame(array('Parent'), $this->conn->fetchColumn('SELECT name FROM concrete_inheritance_test_parent'));
-        $this->assertSame(array('Child'), $this->conn->fetchColumn('SELECT name FROM concrete_inheritance_test_child'));
+        $this->assertSame(['Parent'], $this->conn->fetchColumn('SELECT name FROM concrete_inheritance_test_parent'));
+        $this->assertSame(['Child'], $this->conn->fetchColumn('SELECT name FROM concrete_inheritance_test_child'));
         $reloaded = $child->getTable()->find($child->id);
         self::assertInstanceOf(ConcreteInheritanceTestChild::class, $reloaded);
         $this->assertSame(12, $reloaded->age);

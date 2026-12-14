@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,12 +38,12 @@ class Doctrine_Record_Listener_Chain extends Doctrine_Access implements Doctrine
     /**
      * @var array $_listeners        an array containing all listeners
      */
-    protected $_listeners = array();
+    protected $_listeners = [];
 
     /**
      * @var array $_options        an array containing chain options
      */
-    protected $_options = array('disabled' => false);
+    protected $_options = ['disabled' => false];
 
     /**
      * setOption
@@ -98,8 +99,8 @@ class Doctrine_Record_Listener_Chain extends Doctrine_Access implements Doctrine
      */
     public function add($value, $name = null)
     {
-        if (! ($value instanceof Doctrine_Record_Listener_Interface) &&
-             ! ($value instanceof Doctrine_Overloadable)) {
+        if (! ($value instanceof Doctrine_Record_Listener_Interface)
+             && ! ($value instanceof Doctrine_Overloadable)) {
             throw new Doctrine_EventListener_Exception("Couldn't add eventlistener. Record listeners should implement either Doctrine_Record_Listener_Interface or Doctrine_Overloadable");
         }
         if ($name === null) {

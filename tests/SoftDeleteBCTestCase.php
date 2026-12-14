@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_SoftDeleteBCTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('SoftDeleteBCTest');
+        $this->tables = ['SoftDeleteBCTest'];
         parent::prepareTables();
     }
 
@@ -63,7 +64,7 @@ class Doctrine_SoftDeleteBCTestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
                     ->from('SoftDeleteBCTest s')
-                    ->where('s.name = ?', array('test'));
+                    ->where('s.name = ?', ['test']);
 
         $this->assertEquals('SELECT s.name AS s__name, s.something AS s__something, s.deleted AS s__deleted FROM soft_delete_bc_test s WHERE (s.name = ? AND (s.deleted = 0))', $q->getSqlQuery());
         $params = $q->getFlattenedParams();
@@ -86,9 +87,9 @@ class Doctrine_SoftDeleteBCTestCase extends Doctrine_UnitTestCase
                 ->addWhere('s.name = ?')
                 ->addWhere('s.something = ?');
 
-        $results = $q->execute(array('test1', 'test2'));
+        $results = $q->execute(['test1', 'test2']);
         $this->assertEquals('SELECT s.name AS s__name, s.something AS s__something, s.deleted AS s__deleted FROM soft_delete_bc_test s WHERE (s.name = ? AND s.something = ? AND (s.deleted = 0))', $q->getSqlQuery());
-        $this->assertEquals(array('test1', 'test2'), $q->getFlattenedParams(array('test1', 'test2')));
+        $this->assertEquals(['test1', 'test2'], $q->getFlattenedParams(['test1', 'test2']));
         $this->assertCount(1, $results);
     }
 
@@ -96,14 +97,14 @@ class Doctrine_SoftDeleteBCTestCase extends Doctrine_UnitTestCase
     public function testTicket1170(): void
     {
         $table = $this->conn->getTable('SoftDeleteBCTest');
-        $table->create(array('name' => 'test1', 'something' => 'test2'))->save();
+        $table->create(['name' => 'test1', 'something' => 'test2'])->save();
         $this->conn->clear();
 
         Doctrine_Query::create()
             ->delete()
             ->from('SoftDeleteBCTest s')
             ->execute();
-        $this->assertSame(array('test1'), $this->conn->fetchColumn('SELECT name FROM soft_delete_bc_test WHERE deleted = 1'));
+        $this->assertSame(['test1'], $this->conn->fetchColumn('SELECT name FROM soft_delete_bc_test WHERE deleted = 1'));
 
         $q = Doctrine_Query::create()
                 ->from('SoftDeleteBCTest s')

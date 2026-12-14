@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -50,21 +51,21 @@ class Doctrine_Ticket_1843TestCase extends Doctrine_UnitTestCase
         $this->assertTrue($user->isValid());
         $user->save();
 
-        $check = array(
-          'preSave'    => 1,
-          'preInsert'  => 1,
-          'postInsert' => 1,
-          'postSave'   => 1,
-        );
+        $check = [
+            'preSave'    => 1,
+            'preInsert'  => 1,
+            'postInsert' => 1,
+            'postSave'   => 1,
+        ];
         $this->assertEquals($check, $user->hooks);
-        $user->hooks = array();
+        $user->hooks = [];
 
-        $check = array(
-          'preSave'    => 1,
-          'preUpdate'  => 1,
-          'postUpdate' => 1,
-          'postSave'   => 1,
-        );
+        $check = [
+            'preSave'    => 1,
+            'preUpdate'  => 1,
+            'postUpdate' => 1,
+            'postSave'   => 1,
+        ];
         $user->username = 'test';
         $user->save();
         $this->assertEquals($check, $user->hooks);
@@ -80,7 +81,7 @@ class Doctrine_Ticket_1843TestCase extends Doctrine_UnitTestCase
 class Ticket_1843_User extends Doctrine_Record
 {
     /** @var array */
-    public $hooks = array();
+    public $hooks = [];
 
     public function setTableDefinition()
     {

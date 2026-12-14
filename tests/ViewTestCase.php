@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -75,9 +76,9 @@ class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
         $view  = new Doctrine_View($query, 'filtered_users');
         $view->create();
         try {
-            $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
-            $this->conn->execute('UPDATE entity SET name = ? WHERE id = ?', array('Ada', 4));
-            $this->assertSame(array('Ada'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
+            $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
+            $this->conn->execute('UPDATE entity SET name = ? WHERE id = ?', ['Ada', 4]);
+            $this->assertSame(['Ada'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
         } finally {
             $view->drop();
         }

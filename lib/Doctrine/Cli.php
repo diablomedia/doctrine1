@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Cli.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -61,7 +62,7 @@ class Doctrine_Cli
      *
      * @var array
      */
-    private $_registeredTask = array();
+    private $_registeredTask = [];
 
     /**
      * @var Doctrine_Task
@@ -74,7 +75,7 @@ class Doctrine_Cli
      * @param array $config
      * @param Doctrine_Cli_Formatter|null $formatter Doctrine_Cli_Formatter
      */
-    public function __construct(array $config = array(), ?Doctrine_Cli_Formatter $formatter = null)
+    public function __construct(array $config = [], ?Doctrine_Cli_Formatter $formatter = null)
     {
         $this->setConfig($config);
         $this->setFormatter($formatter ? $formatter : new Doctrine_Cli_AnsiColorFormatter());
@@ -303,11 +304,11 @@ class Doctrine_Cli
             throw new InvalidArgumentException("The directory \"{$directory}\" does not exist");
         }
 
-        $taskClassesIncluded = array();
+        $taskClassesIncluded = [];
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($directory),
-            RecursiveIteratorIterator::LEAVES_ONLY
+            RecursiveIteratorIterator::LEAVES_ONLY,
         );
 
         foreach ($iterator as $file) {
@@ -424,8 +425,8 @@ class Doctrine_Cli
         $formatter = $this->getFormatter();
 
         echo(
-            $formatter->format($this->getTaskInstance()->getTaskName(), 'INFO') . ' - ' .
-            $formatter->format($notification, $style) . "\n"
+            $formatter->format($this->getTaskInstance()->getTaskName(), 'INFO') . ' - '
+            . $formatter->format($notification, $style) . "\n"
         );
     }
 
@@ -559,7 +560,7 @@ class Doctrine_Cli
         $args = array_values($args);
 
         // First lets load populate an array with all the possible arguments. required and optional
-        $prepared = array();
+        $prepared = [];
 
         $requiredArguments = $taskInstance->getRequiredArguments();
         foreach ($requiredArguments as $key => $arg) {
@@ -667,7 +668,7 @@ class Doctrine_Cli
      */
     private function createOldStyleTaskList(array $registeredTask): array
     {
-        $taskNames = array();
+        $taskNames = [];
 
         foreach ($registeredTask as $className => $task) {
             $taskName             = $task->getTaskName();

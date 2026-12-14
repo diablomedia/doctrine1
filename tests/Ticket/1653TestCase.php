@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,15 +37,13 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'Ticket_1653_User';
         $this->tables[] = 'Ticket_1653_Email';
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testValidate(): void
     {
@@ -67,8 +66,8 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 
     public static function collectionOrders(): iterable
     {
-        yield 'invalid collection first' => array('emails', 'otherEmails');
-        yield 'invalid collection last' => array('otherEmails', 'emails');
+        yield 'invalid collection first' => ['emails', 'otherEmails'];
+        yield 'invalid collection last' => ['otherEmails', 'emails'];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('collectionOrders')]
@@ -76,12 +75,12 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $table = $this->conn->getTable('Ticket_1653_User');
-        $table->hasMany('Ticket_1653_Email as otherEmails', array('local' => 'id', 'foreign' => 'user_id'));
-        $user              = $table->create(array('id' => 1, 'name' => 'Ada'));
+        $table->hasMany('Ticket_1653_Email as otherEmails', ['local' => 'id', 'foreign' => 'user_id']);
+        $user              = $table->create(['id' => 1, 'name' => 'Ada']);
         $invalid           = new Ticket_1653_Email();
         $valid             = new Ticket_1653_Email();
         $valid->address    = 'ada@example.org';
-        $emails            = array('emails' => $invalid, 'otherEmails' => $valid);
+        $emails            = ['emails' => $invalid, 'otherEmails' => $valid];
         $user->{$first}[]  = $emails[$first];
         $user->{$second}[] = $emails[$second];
 
@@ -89,7 +88,7 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
         self::assertTrue($user->isValid());
         self::assertFalse($user->isValid(true));
         self::assertSame($state, $user->state());
-        self::assertSame(array('notnull'), $invalid->getErrorStack()->toArray()['address']);
+        self::assertSame(['notnull'], $invalid->getErrorStack()->toArray()['address']);
 
         $invalid->address = 'other@example.org';
         self::assertTrue($user->isValid(true));
@@ -126,9 +125,9 @@ class Ticket_1653_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1653_Email as emails', array('local' => 'id',
-                                                  'foreign'         => 'user_id',
-                                                  'cascade'         => array('delete')));
+        $this->hasMany('Ticket_1653_Email as emails', ['local' => 'id',
+            'foreign'         => 'user_id',
+            'cascade'         => ['delete']]);
     }
 
     protected function validate()
@@ -147,13 +146,13 @@ class Ticket_1653_Email extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->hasColumn('user_id', 'integer');
-        $this->hasColumn('address', 'string', 255, array('notnull' => true));
+        $this->hasColumn('address', 'string', 255, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1653_User as user', array('local' => 'user_id',
-                                                  'foreign'     => 'id',
-                                                  'cascade'     => array('delete')));
+        $this->hasOne('Ticket_1653_User as user', ['local' => 'user_id',
+            'foreign'     => 'id',
+            'cascade'     => ['delete']]);
     }
 }

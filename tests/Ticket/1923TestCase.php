@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,34 +36,32 @@ class Doctrine_Ticket_1923TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1923_User', 'Ticket_1923_User2');
+        $this->tables = ['Ticket_1923_User', 'Ticket_1923_User2'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIndexesUseTheColumnBehindTheFieldAlias(): void
     {
-        foreach (array('Ticket_1923_User' => 'username', 'Ticket_1923_User2' => 'username2') as $model => $index) {
+        foreach (['Ticket_1923_User' => 'username', 'Ticket_1923_User2' => 'username2'] as $model => $index) {
             $table = $this->conn->getTable($model);
-            $table->create(array('username' => 'ada'))->save();
+            $table->create(['username' => 'ada'])->save();
             $name = $table->getTableName();
             $this->assertSame('ada', $this->conn->fetchOne('SELECT login FROM ' . $name));
             $this->assertCount(1, $this->conn->import->listTableIndexes($name));
             $this->conn->export->dropIndex($name, $index);
-            $this->assertSame(array(), $this->conn->import->listTableIndexes($name));
+            $this->assertSame([], $this->conn->import->listTableIndexes($name));
         }
     }
 
     public function testSqliteIndexDeclarationsUsePhysicalColumnNames(): void
     {
-        $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1923_User'));
+        $sql = Doctrine_Core::generateSqlFromArray(['Ticket_1923_User']);
         $this->assertEquals('CREATE INDEX username_idx ON ticket_1923__user (login)', $sql[1]);
 
-        $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1923_User2'));
+        $sql = Doctrine_Core::generateSqlFromArray(['Ticket_1923_User2']);
         $this->assertEquals('CREATE INDEX username2_idx ON ticket_1923__user2 (login DESC)', $sql[1]);
     }
 }
@@ -74,7 +73,7 @@ class Ticket_1923_User extends Doctrine_Record
         $this->hasColumn('login as username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
 
-        $this->index('username', array('fields' => array('username')));
+        $this->index('username', ['fields' => ['username']]);
     }
 }
 
@@ -85,6 +84,6 @@ class Ticket_1923_User2 extends Doctrine_Record
         $this->hasColumn('login as username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
 
-        $this->index('username2', array('fields' => array('username' => array('sorting' => 'DESC'))));
+        $this->index('username2', ['fields' => ['username' => ['sorting' => 'DESC']]]);
     }
 }

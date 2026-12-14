@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Hook.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -45,33 +46,33 @@ class Doctrine_Hook
     /**
      * @var array $hooks                    hooks array
      */
-    protected $hooks = array(
-                             'where',
-                             'orderby',
-                             'limit',
-                             'offset',
-                              );
+    protected $hooks = [
+        'where',
+        'orderby',
+        'limit',
+        'offset',
+    ];
 
     /**
      * @var array $fieldParsers             custom field parsers array
      *                                      keys as field names in the format componentAlias.FieldName
      *                                      values as parser names / objects
      */
-    protected $fieldParsers = array();
+    protected $fieldParsers = [];
 
     /**
      * @var array $typeParsers              type parsers array
      *                                      keys as type names and values as parser names / objects
      */
-    protected $typeParsers = array(
-                              'char'    => 'Doctrine_Hook_WordLike',
-                              'string'  => 'Doctrine_Hook_WordLike',
-                              'varchar' => 'Doctrine_Hook_WordLike',
-                              'integer' => 'Doctrine_Hook_Integer',
-                              'enum'    => 'Doctrine_Hook_Integer',
-                              'time'    => 'Doctrine_Hook_Time',
-                              'date'    => 'Doctrine_Hook_Date',
-                              );
+    protected $typeParsers = [
+        'char'    => 'Doctrine_Hook_WordLike',
+        'string'  => 'Doctrine_Hook_WordLike',
+        'varchar' => 'Doctrine_Hook_WordLike',
+        'integer' => 'Doctrine_Hook_Integer',
+        'enum'    => 'Doctrine_Hook_Integer',
+        'time'    => 'Doctrine_Hook_Time',
+        'date'    => 'Doctrine_Hook_Date',
+    ];
 
     /**
      * @param Doctrine_Query|string $query         the base query
@@ -160,7 +161,7 @@ class Doctrine_Hook
                     if (isset($this->typeParsers[$def[0]])) {
                         /** @phpstan-var class-string<Doctrine_Hook_Parser> $name */
                         $name   = $this->typeParsers[$def[0]];
-                        $parser = new $name;
+                        $parser = new $name();
 
                         $parser->parse($alias, $column, $value);
 

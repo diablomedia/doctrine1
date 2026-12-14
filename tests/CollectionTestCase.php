@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(...self::USER_TABLES, 'Resource', 'ResourceType', 'ResourceReference');
+        $this->tables = [...self::USER_TABLES, 'Resource', 'ResourceType', 'ResourceReference'];
         parent::prepareTables();
     }
 
@@ -134,8 +135,8 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame('resource 2', $resources[1]->name);
 
         // Aliased associations can still lazy-load on first access after loadRelated().
-        $this->assertEqualsCanonicalizing(array('type 1', 'type 2'), array_column($resources[0]->Type->getData(), 'type'));
-        $this->assertEqualsCanonicalizing(array('type 3', 'type 4'), array_column($resources[1]->Type->getData(), 'type'));
+        $this->assertEqualsCanonicalizing(['type 1', 'type 2'], array_column($resources[0]->Type->getData(), 'type'));
+        $this->assertEqualsCanonicalizing(['type 3', 'type 4'], array_column($resources[1]->Type->getData(), 'type'));
     }
 
     public function testJoinedAssociationAliasLoadsBothCollectionsInOneQuery(): void
@@ -145,8 +146,8 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $resources = $this->connection->query('FROM Resource r LEFT JOIN r.Type t ORDER BY r.id, t.id');
 
         $this->assertCount(2, $resources);
-        $this->assertSame(array('type 1', 'type 2'), array_column($resources[0]->Type->getData(), 'type'));
-        $this->assertSame(array('type 3', 'type 4'), array_column($resources[1]->Type->getData(), 'type'));
+        $this->assertSame(['type 1', 'type 2'], array_column($resources[0]->Type->getData(), 'type'));
+        $this->assertSame(['type 3', 'type 4'], array_column($resources[1]->Type->getData(), 'type'));
         $this->assertSame($count + 1, $this->connection->count());
     }
 
@@ -158,12 +159,12 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $coll->add(new User());
         $this->assertCount(2, $coll);
 
-        $this->assertEquals(array(0,1), $coll->getKeys());
+        $this->assertEquals([0,1], $coll->getKeys());
 
         $coll[2] = new User();
 
         $this->assertCount(3, $coll);
-        $this->assertEquals(array(0,1,2), $coll->getKeys());
+        $this->assertEquals([0,1,2], $coll->getKeys());
     }
 
     public function testLoadRelated(): void
@@ -231,13 +232,13 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(($count + 1), $this->connection->count());
 
         $this->assertEqualsCanonicalizing(
-            array('111 555 333', '123 213', '444 555'),
-            array_column($coll[4]->Phonenumber->getData(), 'phonenumber')
+            ['111 555 333', '123 213', '444 555'],
+            array_column($coll[4]->Phonenumber->getData(), 'phonenumber'),
         );
         $this->assertEquals('111 222 333', $coll[5]->Phonenumber[0]->phonenumber);
         $this->assertEqualsCanonicalizing(
-            array('111 222 333', '222 123', '123 456'),
-            array_column($coll[6]['Phonenumber']->getData(), 'phonenumber')
+            ['111 222 333', '222 123', '123 456'],
+            array_column($coll[6]['Phonenumber']->getData(), 'phonenumber'),
         );
 
         $this->assertEquals(($count + 1), $this->connection->count());
@@ -349,14 +350,8 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
     }
 }
 
-class MyCollection extends Doctrine_Collection
-{
-}
+class MyCollection extends Doctrine_Collection {}
 
-class MyConnectionCollection extends MyCollection
-{
-}
+class MyConnectionCollection extends MyCollection {}
 
-class MyPhonenumberCollection extends MyConnectionCollection
-{
-}
+class MyPhonenumberCollection extends MyConnectionCollection {}

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,26 +39,24 @@ class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('I18nTestExport');
+        $this->tables = ['I18nTestExport'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testI18nExport(): void
     {
         $i                           = new I18nTestExport();
         $i->Translation['en']->title = 'english test';
         $i->Translation['fr']->title = 'french test';
-        $i->test_object              = (object) array('code' => '007');
+        $i->test_object              = (object) ['code' => '007'];
         $i->save();
 
         $this->conn->clear();
         $data = new Doctrine_Data();
         $file = $this->fixtureDirectory() . '/test.yml';
-        $data->exportData($file, 'yml', array('I18nTestExport', 'I18nTestExportTranslation'));
+        $data->exportData($file, 'yml', ['I18nTestExport', 'I18nTestExportTranslation']);
 
         $array = Doctrine_Parser::load($file, 'yml');
 
@@ -104,6 +103,6 @@ class I18nTestExport extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('I18n', array('fields' => array('name', 'title')));
+        $this->actAs('I18n', ['fields' => ['name', 'title']]);
     }
 }

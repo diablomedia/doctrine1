@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Oracle.php 7664 2010-06-08 19:10:14Z jwage $
  *
@@ -42,26 +43,26 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
      */
     public function __construct(Doctrine_Manager $manager, $adapter)
     {
-        $this->supported = array(
-                          'sequences'            => true,
-                          'indexes'              => true,
-                          'summary_functions'    => true,
-                          'order_by_text'        => true,
-                          'current_id'           => true,
-                          'affected_rows'        => true,
-                          'transactions'         => true,
-                          'savepoints'           => true,
-                          'limit_queries'        => true,
-                          'LOBs'                 => true,
-                          'replace'              => 'emulated',
-                          'sub_selects'          => true,
-                          'auto_increment'       => false, // implementation is broken
-                          'primary_key'          => true,
-                          'result_introspection' => true,
-                          'prepared_statements'  => true,
-                          'identifier_quoting'   => true,
-                          'pattern_escaping'     => true,
-                          );
+        $this->supported = [
+            'sequences'            => true,
+            'indexes'              => true,
+            'summary_functions'    => true,
+            'order_by_text'        => true,
+            'current_id'           => true,
+            'affected_rows'        => true,
+            'transactions'         => true,
+            'savepoints'           => true,
+            'limit_queries'        => true,
+            'LOBs'                 => true,
+            'replace'              => 'emulated',
+            'sub_selects'          => true,
+            'auto_increment'       => false, // implementation is broken
+            'primary_key'          => true,
+            'result_introspection' => true,
+            'prepared_statements'  => true,
+            'identifier_quoting'   => true,
+            'pattern_escaping'     => true,
+        ];
 
         $this->properties['sql_file_delimiter']    = "\n/\n";
         $this->properties['number_max_precision']  = 38;
@@ -120,11 +121,11 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
                 $column = $column === null ? '*' : $this->quoteIdentifier($column);
                 if ($offset > 0) {
                     $min   = $offset + 1;
-                    $query = 'SELECT ' . $this->quoteIdentifier('b') . '.' . $column . ' FROM ( ' .
-                                 'SELECT ' . $this->quoteIdentifier('a') . '.*, ROWNUM AS doctrine_rownum FROM ( '
-                                   . $query . ' ) ' . $this->quoteIdentifier('a') . ' ' .
-                              ' ) ' . $this->quoteIdentifier('b') . ' ' .
-                              'WHERE doctrine_rownum BETWEEN ' . $min . ' AND ' . $max;
+                    $query = 'SELECT ' . $this->quoteIdentifier('b') . '.' . $column . ' FROM ( '
+                                 . 'SELECT ' . $this->quoteIdentifier('a') . '.*, ROWNUM AS doctrine_rownum FROM ( '
+                                   . $query . ' ) ' . $this->quoteIdentifier('a') . ' '
+                              . ' ) ' . $this->quoteIdentifier('b') . ' '
+                              . 'WHERE doctrine_rownum BETWEEN ' . $min . ' AND ' . $max;
                 } else {
                     $query = 'SELECT a.' . $column . ' FROM ( ' . $query . ' ) a WHERE ROWNUM <= ' . $max;
                 }
@@ -147,7 +148,7 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
         $query,
         $limit = false,
         $offset = false,
-        $isManip = false
+        $isManip = false,
     ) {
         // NOTE: no composite key support
         $columnNames = $rootTable->getIdentifierColumnNames();

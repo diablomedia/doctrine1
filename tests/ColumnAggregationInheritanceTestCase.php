@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -58,18 +59,18 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
     public function testQueriedClassReturnedIfNoSubclassMatch(): void
     {
         $q           = new Doctrine_Query();
-        $entityOther = $q->from('Entity')->where('id = ?')->execute(array($this->otherEntity->id))->getFirst();
+        $entityOther = $q->from('Entity')->where('id = ?')->execute([$this->otherEntity->id])->getFirst();
         $this->assertSame(Entity::class, $entityOther::class);
     }
 
     public function testSubclassReturnedIfInheritanceMatches(): void
     {
         $q     = new Doctrine_Query();
-        $group = $q->from('Entity')->where('id=?')->execute(array(1))->getFirst();
+        $group = $q->from('Entity')->where('id=?')->execute([1])->getFirst();
         $this->assertInstanceOf(Group::class, $group);
 
         $q    = new Doctrine_Query();
-        $user = $q->from('Entity')->where('id=?')->execute(array(5))->getFirst();
+        $user = $q->from('Entity')->where('id=?')->execute([5])->getFirst();
         $this->assertInstanceOf(User::class, $user);
     }
 
@@ -79,8 +80,8 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
         $q->select('g.name')->from('Group g');
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 1)', $q->getSqlQuery());
         $this->assertEqualsCanonicalizing(
-            array('Drama Actors', 'Quality Actors', 'Action Actors'),
-            Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name')
+            ['Drama Actors', 'Quality Actors', 'Action Actors'],
+            Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'),
         );
     }
 

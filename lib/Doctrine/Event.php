@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -119,7 +120,7 @@ class Doctrine_Event
     /**
      * @var array $_options             an array of options
      */
-    protected $_options = array();
+    protected $_options = [];
 
     /**
      * constructor
@@ -129,7 +130,7 @@ class Doctrine_Event
      * @param string|Doctrine_Query_Abstract $query                                                  the sql query associated with this event (if any)
      * @param array $params
      */
-    public function __construct($invoker, $code, $query = null, $params = array())
+    public function __construct($invoker, $code, $query = null, $params = [])
     {
         $this->_sequence = self::$_nextSequence++;
         $this->_invoker  = $invoker;

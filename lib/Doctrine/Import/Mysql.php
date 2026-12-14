@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mysql.php 7644 2010-06-08 15:12:02Z jwage $
  *
@@ -40,14 +41,14 @@ class Doctrine_Import_Mysql extends Doctrine_Import
     /**
      * @var array
      */
-    protected $sql = array(
-                            'listDatabases'   => 'SHOW DATABASES',
-                            'listTableFields' => 'DESCRIBE %s',
-                            'listSequences'   => 'SHOW TABLES',
-                            'listTables'      => 'SHOW TABLES',
-                            'listUsers'       => 'SELECT DISTINCT USER FROM USER',
-                            'listViews'       => "SHOW FULL TABLES %s WHERE Table_type = 'VIEW'",
-                            );
+    protected $sql = [
+        'listDatabases'   => 'SHOW DATABASES',
+        'listTableFields' => 'DESCRIBE %s',
+        'listSequences'   => 'SHOW TABLES',
+        'listTables'      => 'SHOW TABLES',
+        'listUsers'       => 'SELECT DISTINCT USER FROM USER',
+        'listViews'       => "SHOW FULL TABLES %s WHERE Table_type = 'VIEW'",
+    ];
 
     /**
      * lists all database sequences
@@ -63,7 +64,7 @@ class Doctrine_Import_Mysql extends Doctrine_Import
         }
         $tableNames = $this->conn->fetchColumn($query);
 
-        return array_map(array($this->conn->formatter, 'fixSequenceName'), $tableNames);
+        return array_map([$this->conn->formatter, 'fixSequenceName'], $tableNames);
     }
 
     /**
@@ -90,7 +91,7 @@ class Doctrine_Import_Mysql extends Doctrine_Import
         $query   = 'SHOW INDEX FROM ' . $table;
         $indexes = $this->conn->fetchAssoc($query);
 
-        $result = array();
+        $result = [];
         foreach ($indexes as $indexData) {
             if (! $indexData[$nonUnique]) {
                 if ($indexData[$keyName] !== 'PRIMARY') {
@@ -127,14 +128,14 @@ class Doctrine_Import_Mysql extends Doctrine_Import
      */
     public function listTableRelations($table)
     {
-        $relations = array();
+        $relations = [];
         $sql       = "SELECT column_name, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME FROM information_schema.key_column_usage WHERE table_name = '" . $table . "' AND table_schema = '" . $this->conn->getDatabaseName() . "' and REFERENCED_COLUMN_NAME is not NULL";
         $results   = $this->conn->fetchAssoc($sql);
         foreach ($results as $result) {
             $result      = array_change_key_case($result, CASE_LOWER);
-            $relations[] = array('table'   => $result['referenced_table_name'],
-                                 'local'   => $result['column_name'],
-                                 'foreign' => $result['referenced_column_name']);
+            $relations[] = ['table'   => $result['referenced_table_name'],
+                'local'   => $result['column_name'],
+                'foreign' => $result['referenced_column_name']];
         }
         return $relations;
     }
@@ -150,30 +151,30 @@ class Doctrine_Import_Mysql extends Doctrine_Import
         $sql    = 'DESCRIBE ' . $this->conn->quoteIdentifier($table, true);
         $result = $this->conn->fetchAssoc($sql);
 
-        $description = array();
-        $columns     = array();
+        $description = [];
+        $columns     = [];
         foreach ($result as $key => $val) {
             $val = array_change_key_case($val, CASE_LOWER);
 
             $decl = $this->conn->dataDict->getPortableDeclaration($val);
 
-            $values         = $decl['values'] ?? array();
+            $values         = $decl['values'] ?? [];
             $val['default'] = $val['default'] == 'CURRENT_TIMESTAMP' ? null : $val['default'];
 
-            $description = array(
-                          'name'          => $val['field'],
-                          'type'          => $decl['type'][0],
-                          'alltypes'      => $decl['type'],
-                          'ntype'         => $val['type'],
-                          'length'        => $decl['length'],
-                          'fixed'         => (bool) $decl['fixed'],
-                          'unsigned'      => (bool) $decl['unsigned'],
-                          'values'        => $values,
-                          'primary'       => (strtolower($val['key']) == 'pri'),
-                          'default'       => $val['default'],
-                          'notnull'       => ($val['null'] != 'YES'),
-                          'autoincrement' => (strpos($val['extra'], 'auto_increment') !== false),
-                          );
+            $description = [
+                'name'          => $val['field'],
+                'type'          => $decl['type'][0],
+                'alltypes'      => $decl['type'],
+                'ntype'         => $val['type'],
+                'length'        => $decl['length'],
+                'fixed'         => (bool) $decl['fixed'],
+                'unsigned'      => (bool) $decl['unsigned'],
+                'values'        => $values,
+                'primary'       => (strtolower($val['key']) == 'pri'),
+                'default'       => $val['default'],
+                'notnull'       => ($val['null'] != 'YES'),
+                'autoincrement' => (strpos($val['extra'], 'auto_increment') !== false),
+            ];
             if (isset($decl['scale'])) {
                 $description['scale'] = $decl['scale'];
             }
@@ -208,7 +209,7 @@ class Doctrine_Import_Mysql extends Doctrine_Import
         $indexes = $this->conn->fetchAssoc($query);
 
 
-        $result = array();
+        $result = [];
         foreach ($indexes as $indexData) {
             if ($indexData[$nonUnique] && ($index = $this->conn->formatter->fixIndexName($indexData[$keyName]))) {
                 $result[] = $index;

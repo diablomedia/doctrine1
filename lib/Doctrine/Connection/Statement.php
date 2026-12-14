@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Statement.php 1532 2007-05-31 17:45:07Z zYne $
  *
@@ -158,7 +159,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
      * @param mixed $driverOptions
      * @return boolean              Returns TRUE on success or FALSE on failure.
      */
-    public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = array())
+    public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = [])
     {
         if ($type === null) {
             return $this->_stmt->bindParam($column, $variable);
@@ -256,7 +257,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
                     $pos = 0;
                     foreach ($params as $key => $value) {
                         $pos++;
-                        $param = is_numeric($key) ?  $pos : $key;
+                        $param = is_numeric($key) ? $pos : $key;
                         if (is_resource($value)) {
                             $this->_stmt->bindParam($param, $params[$key], Doctrine_Core::PARAM_LOB);
                         } elseif (is_int($value) && $this->_conn instanceof Doctrine_Connection_Sqlite) {
@@ -314,7 +315,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
     public function fetch(
         $fetchStyle = Doctrine_Core::FETCH_BOTH,
         $cursorOrientation = Doctrine_Core::FETCH_ORI_NEXT,
-        $cursorOffset = null
+        $cursorOffset = null,
     ) {
         $event = new Doctrine_Event($this, Doctrine_Event::STMT_FETCH, $this->getQuery());
 
@@ -348,12 +349,12 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
      */
     public function fetchAll(
         $fetchStyle = Doctrine_Core::FETCH_BOTH,
-        $colnum = null
+        $colnum = null,
     ) {
         $event              = new Doctrine_Event($this, Doctrine_Event::STMT_FETCHALL, $this->getQuery());
         $event->fetchMode   = $fetchStyle;
         $event->columnIndex = $colnum;
-        $data               = array();
+        $data               = [];
 
         $this->_conn->getListener()->preFetchAll($event);
 
@@ -368,7 +369,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
         }
 
         if (!$data) {
-            $data = array();
+            $data = [];
         }
 
         $this->_conn->getListener()->postFetchAll($event);
@@ -405,7 +406,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
      * @return mixed                        an instance of the required class with property names that correspond
      *                                      to the column names or FALSE in case of an error.
      */
-    public function fetchObject($className = 'stdClass', $args = array())
+    public function fetchObject($className = 'stdClass', $args = [])
     {
         return $this->_stmt->fetchObject($className, $args);
     }

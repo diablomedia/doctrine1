@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateYamlModels.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_GenerateYamlModels extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('yaml_schema_path' => 'Specify the complete directory path to your yaml schema files.');
+    public $requiredArguments = ['yaml_schema_path' => 'Specify the complete directory path to your yaml schema files.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('models_path' => 'Specify complete path to your Doctrine_Record definitions.');
+    public $optionalArguments = ['models_path' => 'Specify complete path to your Doctrine_Record definitions.'];
 
     /**
      * @return void

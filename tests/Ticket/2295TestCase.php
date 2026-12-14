@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,14 +38,14 @@ class Doctrine_Ticket_2295TestCase extends Doctrine_UnitTestCase
     public function testMappedValueFromArray(): void
     {
         $test = new Doctrine_Ticket_2295_Record();
-        $test->fromArray(array('test' => 'mapped value'));
+        $test->fromArray(['test' => 'mapped value']);
         $this->assertEquals('mapped value', $test->test);
     }
 
     public function testMappedValueSynchronizeWithArray(): void
     {
         $test = new Doctrine_Ticket_2295_Record();
-        $test->synchronizeWithArray(array('test' => 'mapped value'));
+        $test->synchronizeWithArray(['test' => 'mapped value']);
         $this->assertEquals('mapped value', $test->test);
     }
 }

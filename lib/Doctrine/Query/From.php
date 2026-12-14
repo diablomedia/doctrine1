@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: From.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -45,7 +46,7 @@ class Doctrine_Query_From extends Doctrine_Query_Part
         $str   = trim($str);
         $parts = $this->_tokenizer->bracketExplode($str, 'JOIN ');
 
-        $from = $return ? array() : null;
+        $from = $return ? [] : null;
 
         $operator = false;
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -42,10 +43,10 @@ class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array(
-                'NewTicket_Organization',
-                'NewTicket_Role',
-                );
+        $this->tables = [
+            'NewTicket_Organization',
+            'NewTicket_Role',
+        ];
         parent::prepareTables();
     }
 
@@ -111,15 +112,15 @@ class NewTicket_Organization extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true,
-                ));
-        $this->hasColumn('name', 'string', 255, array(
-                'notnull' => true,
-                'unique'  => true,
-                ));
+        $this->hasColumn('id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('name', 'string', 255, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
@@ -131,21 +132,19 @@ class NewTicket_Role extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true,
-                ));
-        $this->hasColumn('name', 'string', 30, array(
-                'notnull' => true,
-                'unique'  => true,
-                ));
+        $this->hasColumn('id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('name', 'string', 30, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
 class NewTicket_User
 {
-    public function addOrganization(string $name): void
-    {
-    }
+    public function addOrganization(string $name): void {}
 }

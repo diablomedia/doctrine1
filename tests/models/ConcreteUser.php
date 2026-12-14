@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property Email $Email
  * @property Doctrine_Collection $Group

@@ -10,7 +10,7 @@ function xcache_count(int $type): int
 
 function xcache_clear_cache(int $type, int $segment): void
 {
-    $GLOBALS['xcacheEntries'] = array();
+    $GLOBALS['xcacheEntries'] = [];
 }
 
 function xcache_set(string $key, mixed $value, int $ttl = 0): bool
@@ -38,5 +38,5 @@ function xcache_unset(string $key): bool
 function xcache_list(int $type, int $segment): array
 {
     $keys = array_keys($GLOBALS['xcacheEntries']);
-    return array('cache_list' => array_map(fn ($key) => array('name' => $key), $keys));
+    return ['cache_list' => array_map(fn($key) => ['name' => $key], $keys)];
 }

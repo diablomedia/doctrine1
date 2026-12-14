@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -119,12 +120,12 @@ class Ticket_1992_Person extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('nummer', 'string', 16, array('type' => 'string', 'length' => 16, 'primary' => true));
+        $this->hasColumn('nummer', 'string', 16, ['type' => 'string', 'length' => 16, 'primary' => true]);
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1992_Profile as Profile', array('local' => 'person_nummer', 'foreign' => 'profile_id', 'refClass' => 'Ticket_1992_PersonProfile'));
+        $this->hasMany('Ticket_1992_Profile as Profile', ['local' => 'person_nummer', 'foreign' => 'profile_id', 'refClass' => 'Ticket_1992_PersonProfile']);
         $this->actAs('SoftDelete');
     }
 }
@@ -136,13 +137,13 @@ class Ticket_1992_Profile extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'length' => 4, 'unsigned' => 1, 'primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'length' => 4, 'unsigned' => 1, 'primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string');
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1992_Person as Person', array('local' => 'profile_id', 'foreign' => 'person_nummer', 'refClass' => 'Ticket_1992_PersonProfile'));
+        $this->hasMany('Ticket_1992_Person as Person', ['local' => 'profile_id', 'foreign' => 'person_nummer', 'refClass' => 'Ticket_1992_PersonProfile']);
         $this->actAs('SoftDelete');
     }
 }
@@ -151,8 +152,8 @@ class Ticket_1992_PersonProfile extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('person_nummer', 'string', 16, array('type' => 'string', 'length' => 16, 'notnull' => true));
-        $this->hasColumn('profile_id', 'integer', 4, array('type' => 'integer', 'length' => 4, 'unsigned' => 1, 'notnull' => true));
+        $this->hasColumn('person_nummer', 'string', 16, ['type' => 'string', 'length' => 16, 'notnull' => true]);
+        $this->hasColumn('profile_id', 'integer', 4, ['type' => 'integer', 'length' => 4, 'unsigned' => 1, 'notnull' => true]);
     }
 
     public function setUp()

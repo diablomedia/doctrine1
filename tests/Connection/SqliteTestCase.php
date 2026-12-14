@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,77 +38,77 @@ class Doctrine_Connection_SqliteTestCase extends Doctrine_UnitTestCase
 
     public function testNoSuchTableErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'no such table: test1'));
+        $this->exc->processErrorInfo([0,0, 'no such table: test1']);
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
     public function testNoSuchIndexErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'no such index: test1'));
+        $this->exc->processErrorInfo([0,0, 'no such index: test1']);
 
         $this->assertEquals(Doctrine_Core::ERR_NOT_FOUND, $this->exc->getPortableCode());
     }
 
     public function testUniquePrimaryKeyErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'PRIMARY KEY must be unique'));
+        $this->exc->processErrorInfo([0,0, 'PRIMARY KEY must be unique']);
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testIsNotUniqueErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'is not unique'));
+        $this->exc->processErrorInfo([0,0, 'is not unique']);
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testColumnsNotUniqueErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'columns name, id are not unique'));
+        $this->exc->processErrorInfo([0,0, 'columns name, id are not unique']);
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testUniquenessConstraintErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'uniqueness constraint failed'));
+        $this->exc->processErrorInfo([0,0, 'uniqueness constraint failed']);
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testNotNullConstraintErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'may not be NULL'));
+        $this->exc->processErrorInfo([0,0, 'may not be NULL']);
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT_NOT_NULL, $this->exc->getPortableCode());
     }
 
     public function testNoSuchFieldErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'no such column: column1'));
+        $this->exc->processErrorInfo([0,0, 'no such column: column1']);
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
     public function testColumnNotPresentInTablesErrorIsSupported2(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'column not present in both tables'));
+        $this->exc->processErrorInfo([0,0, 'column not present in both tables']);
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
     public function testNearSyntaxErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, 'near "SELECT FROM": syntax error'));
+        $this->exc->processErrorInfo([0,0, 'near "SELECT FROM": syntax error']);
 
         $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
     public function testValueCountOnRowErrorIsSupported(): void
     {
-        $this->exc->processErrorInfo(array(0,0, '3 values for 2 columns'));
+        $this->exc->processErrorInfo([0,0, '3 values for 2 columns']);
 
         $this->assertEquals(Doctrine_Core::ERR_VALUE_COUNT_ON_ROW, $this->exc->getPortableCode());
     }

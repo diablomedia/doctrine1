@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,14 +37,12 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('SerializeTest', 'TestRecord');
+        $this->tables = ['SerializeTest', 'TestRecord'];
 
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSerializeUnserialize(): void
     {
@@ -53,7 +52,7 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $object->integertest   = 13;
         $object->floattest     = 0.13;
         $object->stringtest    = 'string';
-        $object->arraytest     = array(1, 2, 3);
+        $object->arraytest     = [1, 2, 3];
         $object->objecttest    = new TestObject(13);
         $object->enumtest      = 'java';
         $object->blobtest      = 'blobtest';
@@ -88,7 +87,7 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
     {
         $record             = new SerializeTest();
         $record->blobtest   = "\x00\xff\x80abc\x00";
-        $record->arraytest  = array('codes' => array('007', 7), 'enabled' => false, 'missing' => null);
+        $record->arraytest  = ['codes' => ['007', 7], 'enabled' => false, 'missing' => null];
         $record->objecttest = new TestObject(13);
         $record->enumtest   = 'java';
         $record->save();

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -47,7 +48,7 @@ class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTes
 
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Phonenumber');
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
         parent::prepareTables();
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -78,10 +79,10 @@ class Ticket_DC236_File extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string', 255, array(
-             'type'   => 'string',
-             'length' => '255',
-             ));
+        $this->hasColumn('name', 'string', 255, [
+            'type'   => 'string',
+            'length' => '255',
+        ]);
     }
 
     public function setUp()

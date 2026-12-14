@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,12 +35,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables = array('EnumTest', 'EnumTest2', 'EnumTest3');
+        $this->tables = ['EnumTest', 'EnumTest2', 'EnumTest3'];
         parent::prepareTables();
     }
 
@@ -98,7 +97,7 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 
     private function insertAllStatuses(): void
     {
-        foreach (array('open', 'verified', 'closed') as $status) {
+        foreach (['open', 'verified', 'closed'] as $status) {
             $record         = new EnumTest();
             $record->status = $status;
             $record->save();
@@ -116,7 +115,7 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->parseDqlQuery('FROM EnumTest WHERE EnumTest.status = ?')
-          ->count(array('open'));
+          ->count(['open']);
         $this->assertEquals(1, $ret);
     }
 
@@ -220,7 +219,7 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
         $q->select('e.*')
           ->from('EnumTest e')
           ->limit(1);
-        $ret = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $ret = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertSame('open', $ret[0]['status']);
     }

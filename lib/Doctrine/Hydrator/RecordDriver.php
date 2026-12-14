@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,12 +38,12 @@ class Doctrine_Hydrator_RecordDriver extends Doctrine_Hydrator_Graph
     /**
      * @var array|null
      */
-    protected $_collections = array();
+    protected $_collections = [];
 
     /**
      * @var array|null
      */
-    private $_initializedRelations = array();
+    private $_initializedRelations = [];
 
     /**
      * @param  string $component

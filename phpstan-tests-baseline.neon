@@ -1543,7 +1543,7 @@ parameters:
 			path: tests/Ticket/DC399TestCase.php
 
 		-
-			message: '#^Return type \(int\) of method Doctrine_Adapter_Statement_Mock@anonymous/tests/Ticket/DC521TestCase\.php\:97\:\:fetchColumn\(\) should be compatible with return type \(string\) of method Doctrine_Adapter_Statement_Interface\:\:fetchColumn\(\)$#'
+			message: '#^Return type \(int\) of method Doctrine_Adapter_Statement_Mock@anonymous/tests/Ticket/DC521TestCase\.php\:96\:\:fetchColumn\(\) should be compatible with return type \(string\) of method Doctrine_Adapter_Statement_Interface\:\:fetchColumn\(\)$#'
 			identifier: method.childReturnType
 			count: 1
 			path: tests/Ticket/DC521TestCase.php

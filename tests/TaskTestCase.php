@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,9 @@
 #[\PHPUnit\Framework\Attributes\Group('cli')]
 class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
 {
-    public function setUp(): void
-    {
-    }
+    public function setUp(): void {}
 
-    public function tearDown(): void
-    {
-    }
+    public function tearDown(): void {}
 
     public function testDerivetasknameReturnsTheNameOfATaskFromItsClassName(): void
     {
@@ -110,10 +107,10 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
         $this->loadPhpFixture('TestTask004.php');
         $this->loadPhpFixture('TestTask005.php');
 
-        $aClassWithInvalidTaskName = array(
+        $aClassWithInvalidTaskName = [
             'Doctrine_Task_TestCase_TestTask004' => '-invalid-task-name',
             'Doctrine_Task_TestCase_TestTask005' => 'another invalid task name',
-        );
+        ];
 
         $numPasses = 0;
 
@@ -133,9 +130,7 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
 
 class Doctrine_Task_TestCase_TestTask001 extends Doctrine_Task
 {
-    public function execute()
-    {
-    }
+    public function execute() {}
 }
 
 class Doctrine_Task_TestCase_TestTask002 extends Doctrine_Task
@@ -145,16 +140,12 @@ class Doctrine_Task_TestCase_TestTask002 extends Doctrine_Task
         $this->setTaskName('better-task-name');
     }
 
-    public function execute()
-    {
-    }
+    public function execute() {}
 }
 
 class Doctrine_Task_TestCase_TestTask003 extends Doctrine_Task
 {
     public $taskName = 'better-task-name';
 
-    public function execute()
-    {
-    }
+    public function execute() {}
 }

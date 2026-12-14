@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Relation.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -52,26 +53,26 @@ abstract class Doctrine_Relation implements ArrayAccess
     /**
      * @var array $definition   @see __construct()
      */
-    protected $definition = array('alias'                 => true,
-                                  'foreign'               => true,
-                                  'local'                 => true,
-                                  'class'                 => true,
-                                  'type'                  => true,
-                                  'table'                 => true,
-                                  'localTable'            => true,
-                                  'name'                  => null,
-                                  'refTable'              => null,
-                                  'onDelete'              => null,
-                                  'onUpdate'              => null,
-                                  'deferred'              => null,
-                                  'deferrable'            => null,
-                                  'constraint'            => null,
-                                  'equal'                 => false,
-                                  'cascade'               => array(), // application-level cascades
-                                  'owningSide'            => false, // whether this is the owning side
-                                  'refClassRelationAlias' => null,
-                                  'foreignKeyName'        => null,
-                                  'orderBy'               => null);
+    protected $definition = ['alias'                 => true,
+        'foreign'               => true,
+        'local'                 => true,
+        'class'                 => true,
+        'type'                  => true,
+        'table'                 => true,
+        'localTable'            => true,
+        'name'                  => null,
+        'refTable'              => null,
+        'onDelete'              => null,
+        'onUpdate'              => null,
+        'deferred'              => null,
+        'deferrable'            => null,
+        'constraint'            => null,
+        'equal'                 => false,
+        'cascade'               => [], // application-level cascades
+        'owningSide'            => false, // whether this is the owning side
+        'refClassRelationAlias' => null,
+        'foreignKeyName'        => null,
+        'orderBy'               => null];
     /**
      * @var bool|null
      */
@@ -128,7 +129,7 @@ abstract class Doctrine_Relation implements ArrayAccess
      */
     public function __construct(array $definition)
     {
-        $def = array();
+        $def = [];
         foreach ($this->definition as $key => $val) {
             if (! isset($definition[$key]) && $val) {
                 throw new Doctrine_Exception($key . ' is required!');
@@ -150,9 +151,9 @@ abstract class Doctrine_Relation implements ArrayAccess
      */
     public function hasConstraint()
     {
-        return ($this->definition['constraint'] ||
-                ($this->definition['onUpdate']) ||
-                ($this->definition['onDelete']));
+        return ($this->definition['constraint']
+                || ($this->definition['onUpdate'])
+                || ($this->definition['onDelete']));
     }
 
     /**

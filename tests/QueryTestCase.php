@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -71,15 +72,15 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
             ->from('User u')
-            ->where('u.id IN ?', array(array(4, 8, 9)))
-            ->whereNotIn('u.name', array('', 'Kurt Russell'))
-            ->addWhere('u.id NOT IN ?', array(array(4, 5, 6, 7)));
+            ->where('u.id IN ?', [[4, 8, 9]])
+            ->whereNotIn('u.name', ['', 'Kurt Russell'])
+            ->addWhere('u.id NOT IN ?', [[4, 5, 6, 7]]);
 
         $this->assertEquals(
             'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?, ?) AND e.name NOT IN (?, ?) AND e.id NOT IN (?, ?, ?, ?) AND (e.type = 0))',
-            $q->getSqlQuery()
+            $q->getSqlQuery(),
         );
-        $this->assertSame(array('Sylvester Stallone'), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
+        $this->assertSame(['Sylvester Stallone'], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
     }
 
 
@@ -87,13 +88,13 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
             ->from('User u')
-            ->where('u.id IN ?', array(5));
+            ->where('u.id IN ?', [5]);
 
         $this->assertEquals(
             'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?) AND (e.type = 0))',
-            $q->getSqlQuery()
+            $q->getSqlQuery(),
         );
-        $this->assertSame(array('Arnold Schwarzenegger'), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
+        $this->assertSame(['Arnold Schwarzenegger'], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
     }
 
 
@@ -107,7 +108,7 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
 
         // test consequent calls
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id = 4 AND (e.type = 0))', $q->getSqlQuery());
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
     }
 
 
@@ -175,7 +176,7 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $q->where('u.name = ?', 'zYne');
 
         $this->assertSame(1, $q->count());
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
     }
 
     public function testCountWithGroupBy(): void
@@ -227,7 +228,7 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
                     ->groupBy('u.id, p.id')
                     ->where('u.id = ?', $id);
 
-        $users = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $query->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertArrayHasKey('summ', $users[0]);
         $this->assertNull($users[0]['summ']);
@@ -248,34 +249,34 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     {
         // 'Drama Actors' is a Group in the same table as User.
         $rows = $this->query->select('u.id, u.name')->from('User u')
-            ->where('(u.name = ? OR u.id = ?)', array('Drama Actors', 4))
+            ->where('(u.name = ? OR u.id = ?)', ['Drama Actors', 4])
             ->fetchArray();
         self::assertIsArray($rows);
 
-        $this->assertSame(array('zYne'), array_column($rows, 'name'));
+        $this->assertSame(['zYne'], array_column($rows, 'name'));
     }
 
     public function testGroupedOrOnlyUpdatesMatchingUsers(): void
     {
         $updated = $this->query->update('User u')->set('u.name', '?', 'Changed')
-            ->where('(u.name = ? OR u.id = ?)', array('Drama Actors', 4))
+            ->where('(u.name = ? OR u.id = ?)', ['Drama Actors', 4])
             ->execute();
 
         $this->assertSame(1, $updated);
         $this->assertSame(
-            array('Drama Actors', 'Changed'),
-            $this->conn->fetchColumn('SELECT name FROM entity WHERE id IN (1, 4) ORDER BY id')
+            ['Drama Actors', 'Changed'],
+            $this->conn->fetchColumn('SELECT name FROM entity WHERE id IN (1, 4) ORDER BY id'),
         );
     }
 
     public function testGroupedOrOnlyDeletesMatchingUsers(): void
     {
         $deleted = $this->query->delete('User u')
-            ->where('(u.name = ? OR u.id = ?)', array('Drama Actors', 4))
+            ->where('(u.name = ? OR u.id = ?)', ['Drama Actors', 4])
             ->execute();
 
         $this->assertSame(1, $deleted);
-        $this->assertSame(array('Drama Actors'), $this->conn->fetchColumn('SELECT name FROM entity WHERE id IN (1, 4)'));
+        $this->assertSame(['Drama Actors'], $this->conn->fetchColumn('SELECT name FROM entity WHERE id IN (1, 4)'));
     }
 
     public function testOrQuerySupport(): void
@@ -294,18 +295,18 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
             ->where('u.name = ? OR u.loginname = ?');
 
         $this->assertEquals(
-            'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id ' .
-            'WHERE (e.name = ? OR e.loginname = ? AND (e.type = 0))',
-            $q1->getSqlQuery()
+            'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id '
+            . 'WHERE (e.name = ? OR e.loginname = ? AND (e.type = 0))',
+            $q1->getSqlQuery(),
         );
 
-        $items1 = $q1->execute(array('zYne', 'jwage'), Doctrine_Core::HYDRATE_ARRAY);
+        $items1 = $q1->execute(['zYne', 'jwage'], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($items1);
-        $items2 = $q2->execute(array('zYne', 'jwage'), Doctrine_Core::HYDRATE_ARRAY);
+        $items2 = $q2->execute(['zYne', 'jwage'], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($items2);
 
-        $this->assertEqualsCanonicalizing(array(4), array_column($items1, 'id'));
-        $this->assertEqualsCanonicalizing(array(4), array_column($items2, 'id'));
+        $this->assertEqualsCanonicalizing([4], array_column($items1, 'id'));
+        $this->assertEqualsCanonicalizing([4], array_column($items2, 'id'));
 
         $q1->free();
         $q2->free();
@@ -329,18 +330,18 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
             ->where('(u.name = ? AND u.loginname = ?) OR (u.id = ?)');
 
         $this->assertEquals(
-            'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id ' .
-            'WHERE (e.name = ? AND e.loginname = ? OR e.id = ? AND (e.type = 0))',
-            $q1->getSqlQuery()
+            'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id '
+            . 'WHERE (e.name = ? AND e.loginname = ? OR e.id = ? AND (e.type = 0))',
+            $q1->getSqlQuery(),
         );
 
-        $items1 = $q1->execute(array('jon', 'jwage', 4), Doctrine_Core::HYDRATE_ARRAY);
+        $items1 = $q1->execute(['jon', 'jwage', 4], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($items1);
-        $items2 = $q2->execute(array('jon', 'jwage', 4), Doctrine_Core::HYDRATE_ARRAY);
+        $items2 = $q2->execute(['jon', 'jwage', 4], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($items2);
 
-        $this->assertEqualsCanonicalizing(array(4), array_column($items1, 'id'));
-        $this->assertEqualsCanonicalizing(array(4), array_column($items2, 'id'));
+        $this->assertEqualsCanonicalizing([4], array_column($items1, 'id'));
+        $this->assertEqualsCanonicalizing([4], array_column($items2, 'id'));
 
         $q1->free();
         $q2->free();
@@ -366,18 +367,18 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
             ->where("((u.name = 'jon' AND u.loginname = 'jwage') OR (u.id = 4 OR (u.id = 5 AND u.name LIKE 'Arnold%')))");
 
         $this->assertEquals(
-            'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id ' .
-            "WHERE (e.name = 'jon' AND e.loginname = 'jwage' OR e.id = 4 OR e.id = 5 AND e.name LIKE 'Arnold%' AND (e.type = 0))",
-            $q1->getSqlQuery()
+            'SELECT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id '
+            . "WHERE (e.name = 'jon' AND e.loginname = 'jwage' OR e.id = 4 OR e.id = 5 AND e.name LIKE 'Arnold%' AND (e.type = 0))",
+            $q1->getSqlQuery(),
         );
 
-        $items1 = $q1->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $items1 = $q1->execute([], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($items1);
-        $items2 = $q2->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $items2 = $q2->execute([], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($items2);
 
-        $this->assertEqualsCanonicalizing(array(4, 5), array_column($items1, 'id'));
-        $this->assertEqualsCanonicalizing(array(4, 5), array_column($items2, 'id'));
+        $this->assertEqualsCanonicalizing([4, 5], array_column($items1, 'id'));
+        $this->assertEqualsCanonicalizing([4, 5], array_column($items2, 'id'));
 
         $q1->free();
         $q2->free();
@@ -424,7 +425,7 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
 
         $q = Doctrine_Query::create();
         $this->assertInstanceOf(MyQuery::class, $q);
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->from('User u')->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q->from('User u')->fetchArray(), 'name'));
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
@@ -436,7 +437,7 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
 
         $q = $userTable->createQuery('u');
         $this->assertInstanceOf(MyQuery::class, $q);
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
 
         $userTable->getConnection()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
@@ -448,7 +449,7 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
 
         $q = $userTable->createQuery('u');
         $this->assertInstanceOf(MyQuery::class, $q);
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'));
 
         $userTable->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }

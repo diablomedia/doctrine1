@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: AbstractTestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -38,7 +39,7 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
@@ -60,7 +61,7 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
         for ($i = 0; $i < 10; $i++) {
             $u = Doctrine_Query::create()
                 ->from('User u')
-                ->addWhere('u.name = ?', array('Hans'))
+                ->addWhere('u.name = ?', ['Hans'])
                 ->useResultCache($cache, 3600, 'hans_query')
                 ->execute();
 

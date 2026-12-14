@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,22 +39,22 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $p = array('type'  => Doctrine_Relation::ONE,
-                   'local' => 'email_id');
+        $p = ['type'  => Doctrine_Relation::ONE,
+            'local' => 'email_id'];
 
         $r->bind('Email', $p);
 
-        $this->assertEquals(array('type'                                  => Doctrine_Relation::ONE,
-                                                                  'local' => 'email_id',
-                                                                  'class' => 'Email',
-                                                                  'alias' => 'Email',
-                                                                  ), $r->getPendingRelation('Email'));
+        $this->assertEquals(['type'                                  => Doctrine_Relation::ONE,
+            'local' => 'email_id',
+            'class' => 'Email',
+            'alias' => 'Email',
+        ], $r->getPendingRelation('Email'));
     }
     public function testBindThrowsExceptionIfTypeNotSet(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $p = array('local' => 'email_id');
+        $p = ['local' => 'email_id'];
         $this->expectException(Doctrine_Relation_Exception::class);
         $r->bind('Email', $p);
     }
@@ -61,9 +62,9 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeDefinition(array('class'   => 'Phonenumber',
-                                          'type'    => Doctrine_Relation::MANY,
-                                          'foreign' => 'entity_id'));
+        $d = $r->completeDefinition(['class'   => 'Phonenumber',
+            'type'    => Doctrine_Relation::MANY,
+            'foreign' => 'entity_id']);
 
         $this->assertEquals('id', $d['local']);
     }
@@ -71,9 +72,9 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeDefinition(array('class'   => 'Email',
-                                          'type'    => Doctrine_Relation::ONE,
-                                          'foreign' => 'id'));
+        $d = $r->completeDefinition(['class'   => 'Email',
+            'type'    => Doctrine_Relation::ONE,
+            'foreign' => 'id']);
 
         $this->assertEquals('email_id', $d['local']);
     }
@@ -81,9 +82,9 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeDefinition(array('class' => 'Phonenumber',
-                                          'type'  => Doctrine_Relation::MANY,
-                                          'local' => 'id'));
+        $d = $r->completeDefinition(['class' => 'Phonenumber',
+            'type'  => Doctrine_Relation::MANY,
+            'local' => 'id']);
 
         $this->assertEquals('entity_id', $d['foreign']);
     }
@@ -91,9 +92,9 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeDefinition(array('class' => 'Email',
-                                          'type'  => Doctrine_Relation::ONE,
-                                          'local' => 'email_id'));
+        $d = $r->completeDefinition(['class' => 'Email',
+            'type'  => Doctrine_Relation::ONE,
+            'local' => 'email_id']);
 
         $this->assertEquals('id', $d['foreign']);
     }
@@ -101,8 +102,8 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeDefinition(array('class' => 'Email',
-                                          'type'  => Doctrine_Relation::ONE));
+        $d = $r->completeDefinition(['class' => 'Email',
+            'type'  => Doctrine_Relation::ONE]);
 
         $this->assertEquals('id', $d['foreign']);
         $this->assertEquals('email_id', $d['local']);
@@ -112,8 +113,8 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeDefinition(array('class' => 'Phonenumber',
-                                          'type'  => Doctrine_Relation::MANY));
+        $d = $r->completeDefinition(['class' => 'Phonenumber',
+            'type'  => Doctrine_Relation::MANY]);
 
         $this->assertEquals('entity_id', $d['foreign']);
         $this->assertEquals('id', $d['local']);
@@ -122,10 +123,10 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeAssocDefinition(array('class'    => 'Group',
-                                               'type'     => Doctrine_Relation::MANY,
-                                               'local'    => 'user_id',
-                                               'refClass' => 'GroupUser'));
+        $d = $r->completeAssocDefinition(['class'    => 'Group',
+            'type'     => Doctrine_Relation::MANY,
+            'local'    => 'user_id',
+            'refClass' => 'GroupUser']);
 
         $this->assertEquals('group_id', $d['foreign']);
     }
@@ -133,18 +134,18 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
 
-        $d = $r->completeAssocDefinition(array('class'    => 'Group',
-                                               'type'     => Doctrine_Relation::MANY,
-                                               'foreign'  => 'group_id',
-                                               'refClass' => 'GroupUser'));
+        $d = $r->completeAssocDefinition(['class'    => 'Group',
+            'type'     => Doctrine_Relation::MANY,
+            'foreign'  => 'group_id',
+            'refClass' => 'GroupUser']);
 
         $this->assertEquals('user_id', $d['local']);
     }
     public function testGetRelationReturnsForeignKeyObjectForOneToOneRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
-        $p = array('type'  => Doctrine_Relation::ONE,
-                   'local' => 'email_id');
+        $p = ['type'  => Doctrine_Relation::ONE,
+            'local' => 'email_id'];
 
         $r->bind('Email', $p);
 
@@ -155,7 +156,7 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     public function testGetRelationReturnsForeignKeyObjectForOneToManyRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
-        $p = array('type' => Doctrine_Relation::MANY);
+        $p = ['type' => Doctrine_Relation::MANY];
 
         $r->bind('Phonenumber', $p);
 
@@ -166,8 +167,8 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     public function testGetRelationReturnsForeignKeyObjectForManytToManyRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('User'));
-        $p = array('type'     => Doctrine_Relation::MANY,
-                   'refClass' => 'GroupUser');
+        $p = ['type'     => Doctrine_Relation::MANY,
+            'refClass' => 'GroupUser'];
 
         $r->bind('Group', $p);
 
@@ -180,10 +181,10 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
     public function testGetRelationReturnsForeignKeyObjectForNestRelation(): void
     {
         $r = new Doctrine_Relation_Parser($this->conn->getTable('Entity'));
-        $p = array('type'     => Doctrine_Relation::MANY,
-                   'refClass' => 'EntityReference',
-                   'local'    => 'entity1',
-                   'foreign'  => 'entity2');
+        $p = ['type'     => Doctrine_Relation::MANY,
+            'refClass' => 'EntityReference',
+            'local'    => 'entity1',
+            'foreign'  => 'entity2'];
 
         $r->bind('Entity', $p);
 

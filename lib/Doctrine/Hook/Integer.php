@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Integer.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -47,7 +48,7 @@ class Doctrine_Hook_Integer extends Doctrine_Hook_Parser_Complex
     public function parseSingle($alias, $field, $value)
     {
         $e = explode(' ', $value);
-        $a = array();
+        $a = [];
 
         foreach ($e as $v) {
             $v = trim($v);
@@ -67,7 +68,7 @@ class Doctrine_Hook_Integer extends Doctrine_Hook_Parser_Complex
 
                 $a[] = '(' . $name . ' > ? AND ' . $name . ' < ?)';
 
-                $this->params += array($e2[0], $e2[1]);
+                $this->params += [$e2[0], $e2[1]];
             }
         }
         return implode(' OR ', $a);

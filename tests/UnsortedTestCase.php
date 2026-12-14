@@ -9,7 +9,7 @@
 class Doctrine_UnsortedTestCase extends Doctrine_UnitTestCase
 {
     /** @var array */
-    protected $tables = array('Package', 'PackageVersion', 'PackageVersionNotes');
+    protected $tables = ['Package', 'PackageVersion', 'PackageVersionNotes'];
 
     public function testCascadingInsert(): void
     {

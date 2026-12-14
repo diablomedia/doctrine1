@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,13 +35,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('NestTest', 'NestReference', 'Email', 'Entity', 'EntityReference');
+        $this->tables = ['NestTest', 'NestReference', 'Email', 'Entity', 'EntityReference'];
 
         parent::prepareTables();
     }
@@ -228,8 +227,8 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(5, $nest->Relatives->count());
         $this->assertEqualsCanonicalizing(
-            array('p 1', 'p 2', 'p 3', 'c 1', 'c 2'),
-            array_column($nest->Relatives->toArray(false), 'name')
+            ['p 1', 'p 2', 'p 3', 'c 1', 'c 2'],
+            array_column($nest->Relatives->toArray(false), 'name'),
         );
     }
 
@@ -245,7 +244,7 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $n = $q->execute();
 
         $this->assertEquals(3, $n[0]->Parents->count());
-        $this->assertEqualsCanonicalizing(array('p 1', 'p 2', 'p 3'), array_column($n[0]->Parents->toArray(false), 'name'));
+        $this->assertEqualsCanonicalizing(['p 1', 'p 2', 'p 3'], array_column($n[0]->Parents->toArray(false), 'name'));
     }
 
     public function testNestRelationsQuerying2(): void
@@ -260,7 +259,7 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $n = $q->execute();
 
         $this->assertEquals(2, $n[0]->Children->count());
-        $this->assertEqualsCanonicalizing(array('c 1', 'c 2'), array_column($n[0]->Children->toArray(false), 'name'));
+        $this->assertEqualsCanonicalizing(['c 1', 'c 2'], array_column($n[0]->Children->toArray(false), 'name'));
     }
 
     public function testEqualNestRelationsQuerying(): void
@@ -277,6 +276,6 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT n.id AS n__id, n.name AS n__name, n2.id AS n2__id, n2.name AS n2__name FROM nest_test n INNER JOIN nest_reference n3 ON (n.id = n3.child_id OR n.id = n3.parent_id) INNER JOIN nest_test n2 ON (n2.id = n3.parent_id OR n2.id = n3.child_id) AND n2.id != n.id WHERE (n.id = 1)', $q->getSqlQuery());
 
         $this->assertEquals(5, $n[0]->Relatives->count());
-        $this->assertEqualsCanonicalizing(array('p 1', 'p 2', 'p 3', 'c 1', 'c 2'), array_column($n[0]->Relatives->toArray(false), 'name'));
+        $this->assertEqualsCanonicalizing(['p 1', 'p 2', 'p 3', 'c 1', 'c 2'], array_column($n[0]->Relatives->toArray(false), 'name'));
     }
 }

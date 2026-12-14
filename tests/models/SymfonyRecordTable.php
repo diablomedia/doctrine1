@@ -1,6 +1,5 @@
 <?php
+
 require_once('PluginSymfonyRecordTable.php');
 
-class SymfonyRecordTable extends PluginSymfonyRecordTable
-{
-}
+class SymfonyRecordTable extends PluginSymfonyRecordTable {}

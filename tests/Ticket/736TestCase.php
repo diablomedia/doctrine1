@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_736TestCase
  *
@@ -27,7 +28,7 @@ class Doctrine_Ticket_736TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T736_Module';
         $this->tables[] = 'T736_ModuleDelegate';
         parent::prepareTables();
@@ -54,7 +55,7 @@ class T736_Module extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->hasColumn('lastchange', 'timestamp');
-        $this->hasColumn('moduledelegateid', 'integer', 4, array('notnull' => true));
+        $this->hasColumn('moduledelegateid', 'integer', 4, ['notnull' => true]);
     }
 
     public function setUp()
@@ -72,13 +73,13 @@ class T736_ModuleDelegate extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('moduleid', 'integer', null, array());
+        $this->hasColumn('moduleid', 'integer', null, []);
         $this->hasColumn('content', 'string', 2000);
     }
 
     public function setUp()
     {
-        $this->hasOne('T736_Module as parent', array('local' => 'moduleid', 'foreign' => 'id'));
+        $this->hasOne('T736_Module as parent', ['local' => 'moduleid', 'foreign' => 'id']);
     }
 
 
@@ -95,7 +96,7 @@ class T736_ModuleLoaderListener extends Doctrine_Record_Listener
     public function postHydrate(Doctrine_Event $event)
     {
         $contents = $event->data;
-        $delegate = Doctrine_Core::getTable('T736_ModuleDelegate')->find($contents['moduledelegateid'], ($contents instanceof Doctrine_Record) ? Doctrine_Core::HYDRATE_RECORD :Doctrine_Core::HYDRATE_ARRAY);
+        $delegate = Doctrine_Core::getTable('T736_ModuleDelegate')->find($contents['moduledelegateid'], ($contents instanceof Doctrine_Record) ? Doctrine_Core::HYDRATE_RECORD : Doctrine_Core::HYDRATE_ARRAY);
         if ($contents instanceof Doctrine_Record) {
             \PHPUnit\Framework\Assert::assertInstanceOf(T736_ModuleDelegate::class, $delegate);
             \PHPUnit\Framework\Assert::assertInstanceOf(T736_Module::class, $contents);

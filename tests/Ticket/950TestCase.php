@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -47,7 +48,7 @@ class Doctrine_Ticket_950TestCase extends Doctrine_UnitTestCase
 
     public function testTest(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('Ticket_950_AdresseRecord','Ticket_950_CountryRecord'));
+        $sql = $this->conn->export->exportClassesSql(['Ticket_950_AdresseRecord','Ticket_950_CountryRecord']);
         $this->assertCount(3, $sql);
         $this->assertEquals('CREATE TABLE country_record (id BIGINT NOT NULL AUTO_INCREMENT, iso VARCHAR(2) NOT NULL, name VARCHAR(80), printable_name VARCHAR(80), iso3 VARCHAR(3), numcode BIGINT, INDEX iso_idx (iso), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
         $this->assertEquals('CREATE TABLE adresse_record (id BIGINT NOT NULL AUTO_INCREMENT, adresse VARCHAR(255), cp VARCHAR(60), ville VARCHAR(255), pays VARCHAR(2), INDEX pays_idx (pays), PRIMARY KEY(id)) ENGINE = INNODB', $sql[1]);
@@ -60,9 +61,9 @@ class Ticket_950_AdresseRecord extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('adresse_record');
-        $this->hasColumn('id', 'integer', 20, array('notnull' => true,
-                                              'primary'       => true,
-                                              'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 20, ['notnull' => true,
+            'primary'       => true,
+            'autoincrement' => true]);
 
         $this->hasColumn('adresse', 'string', 255);
         $this->hasColumn('cp', 'string', 60);
@@ -72,7 +73,7 @@ class Ticket_950_AdresseRecord extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_950_CountryRecord as Country', array('local' => 'pays', 'foreign' => 'iso'));
+        $this->hasOne('Ticket_950_CountryRecord as Country', ['local' => 'pays', 'foreign' => 'iso']);
     }
 }
 
@@ -81,11 +82,11 @@ class Ticket_950_CountryRecord extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('country_record');
-        $this->hasColumn('id', 'integer', 11, array('notnull' => true,
-                                              'primary'       => true,
-                                              'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 11, ['notnull' => true,
+            'primary'       => true,
+            'autoincrement' => true]);
 
-        $this->hasColumn('iso', 'string', 2, array('notnull' => true));
+        $this->hasColumn('iso', 'string', 2, ['notnull' => true]);
 
         $this->hasColumn('name', 'string', 80);
         $this->hasColumn('printable_name', 'string', 80);

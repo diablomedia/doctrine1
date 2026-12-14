@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,13 +38,11 @@ class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCas
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Album', 'Book');
+        $this->tables = ['Email', 'Entity', 'Album', 'Book'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     protected function setUp(): void
     {
         parent::setUp();
@@ -91,7 +90,7 @@ class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCas
         $query->groupBy('u.id');
         $query->limit(1);
 
-        $users = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $query->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertSame('jon', $users[0]['name']);
         $this->assertEquals(3, $users[0]['num_albums']);

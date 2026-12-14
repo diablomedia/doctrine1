@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Db.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -39,15 +40,15 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
      *
      * @param array $options      an array of options
      */
-    public function __construct($options = array())
+    public function __construct($options = [])
     {
-        if (! isset($options['connection']) ||
-             ! ($options['connection'] instanceof Doctrine_Connection)) {
+        if (! isset($options['connection'])
+             || ! ($options['connection'] instanceof Doctrine_Connection)) {
             throw new Doctrine_Cache_Exception('Connection option not set.');
         }
 
-        if (! isset($options['tableName']) ||
-             ! is_string($options['tableName'])) {
+        if (! isset($options['tableName'])
+             || ! is_string($options['tableName'])) {
             throw new Doctrine_Cache_Exception('Table name option not set.');
         }
 
@@ -80,7 +81,7 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
             $sql .= " AND (expire is null OR expire > '" . date('Y-m-d H:i:s') . "')";
         }
 
-        $result = $this->getConnection()->execute($sql, array($id))->fetchAll(Doctrine_Core::FETCH_NUM);
+        $result = $this->getConnection()->execute($sql, [$id])->fetchAll(Doctrine_Core::FETCH_NUM);
 
         // In PHP <= 7.4, PDOStatement::fetchAll may return `false`
         if (!$result || ! isset($result[0])) {
@@ -101,7 +102,7 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
         $sql = 'SELECT id, expire FROM ' . $this->_options['tableName']
              . ' WHERE id = ?';
 
-        $result = $this->getConnection()->fetchOne($sql, array($id));
+        $result = $this->getConnection()->fetchOne($sql, [$id]);
 
         if (isset($result[0])) {
             return time();
@@ -133,7 +134,7 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
                 $expire = null;
             }
 
-            $params = array(bin2hex(serialize($data)), $expire, $id);
+            $params = [bin2hex(serialize($data)), $expire, $id];
         } else {
             //record is not in database, do insert
             $sql = 'INSERT INTO ' . $this->_options['tableName']
@@ -145,7 +146,7 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
                 $expire = null;
             }
 
-            $params = array($id, bin2hex(serialize($data)), $expire);
+            $params = [$id, bin2hex(serialize($data)), $expire];
         }
 
         return $this->getConnection()->exec($sql, $params);
@@ -161,7 +162,7 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
     protected function _doDelete($id)
     {
         $sql = 'DELETE FROM ' . $this->_options['tableName'] . ' WHERE id = ?';
-        return $this->getConnection()->exec($sql, array($id));
+        return $this->getConnection()->exec($sql, [$id]);
     }
 
     /**
@@ -173,22 +174,22 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
     {
         $name = $this->_options['tableName'];
 
-        $fields = array(
-            'id' => array(
+        $fields = [
+            'id' => [
                 'type'   => 'string',
                 'length' => 255,
-            ),
-            'data' => array(
+            ],
+            'data' => [
                 'type' => 'blob',
-            ),
-            'expire' => array(
+            ],
+            'expire' => [
                 'type' => 'timestamp',
-            ),
-        );
+            ],
+        ];
 
-        $options = array(
-            'primary' => array('id'),
-        );
+        $options = [
+            'primary' => ['id'],
+        ];
 
         $this->getConnection()->export->createTable($name, $fields, $options);
     }
@@ -221,7 +222,7 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
     protected function _getCacheKeys()
     {
         $sql     = 'SELECT id FROM ' . $this->_options['tableName'];
-        $keys    = array();
+        $keys    = [];
         $results = $this->getConnection()->execute($sql)->fetchAll(Doctrine_Core::FETCH_NUM);
         // In PHP <= 7.4, PDOStatement::fetchAll may return `false`
         if ($results) {

@@ -18,8 +18,8 @@ use function Safe\tmpfile;
 /** Keep only counts in memory and publish the report when Infection finishes. */
 final class EscapeReport implements MutantProcessWasFinishedSubscriber, MutationTestingWasFinishedSubscriber
 {
-    private array $files    = array();
-    private array $mutators = array();
+    private array $files    = [];
+    private array $mutators = [];
     /** @var resource */
     private $details;
     private readonly string $prefix;
@@ -42,13 +42,13 @@ final class EscapeReport implements MutantProcessWasFinishedSubscriber, Mutation
         $this->files[$file]       = ($this->files[$file] ?? 0)       + 1;
         $this->mutators[$mutator] = ($this->mutators[$mutator] ?? 0) + 1;
 
-        $row = json_encode(array(
+        $row = json_encode([
             'file'    => $file,
             'line'    => $result->getOriginalStartingLine(),
             'mutator' => $mutator,
             'id'      => $result->getMutantHash(),
             'diff'    => $result->getMutantDiff(),
-        ), JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+        ], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         if (fwrite($this->details, $row . "\n") !== strlen($row) + 1) {
             throw new RuntimeException('Incomplete write to the Infection escape report.');
         }
@@ -59,7 +59,7 @@ final class EscapeReport implements MutantProcessWasFinishedSubscriber, Mutation
         $total  = array_sum($this->files);
         $report = "# Escaped mutations\n\nEscaped mutants — $total  \nAffected files — " . count($this->files) . "\n";
         $report .= "\n[Individual mutations and diffs]($this->prefix.jsonl)\n";
-        foreach (array('Source file' => $this->files, 'Mutator' => $this->mutators) as $label => $counts) {
+        foreach (['Source file' => $this->files, 'Mutator' => $this->mutators] as $label => $counts) {
             arsort($counts);
             $report .= "\n| $label | Escaped |\n| --- | ---: |\n";
             foreach ($counts as $name => $count) {

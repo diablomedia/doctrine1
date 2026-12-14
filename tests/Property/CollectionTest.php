@@ -14,15 +14,15 @@ final class CollectionTest extends TestCase
     use TestTrait;
 
     private Doctrine_Table $table;
-    private array $records = array();
+    private array $records = [];
 
     protected function setUp(): void
     {
         $connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
-        Doctrine_TestDatabase::prepareTables($connection, array(Account::class));
+        Doctrine_TestDatabase::prepareTables($connection, [Account::class]);
         $this->table = $connection->getTable(Account::class);
         for ($i = 0; $i < 8; ++$i) {
-            $connection->insert($this->table, array('amount' => $i));
+            $connection->insert($this->table, ['amount' => $i]);
         }
         $this->records = $this->table->createQuery('a')->orderBy('a.amount')->execute()->getData();
     }
@@ -43,7 +43,7 @@ final class CollectionTest extends TestCase
 
     private function recordsAt(array $indices): array
     {
-        return array_map(fn (int $index): Doctrine_Record => $this->records[$index], $indices);
+        return array_map(fn(int $index): Doctrine_Record => $this->records[$index], $indices);
     }
 
     public function testDiffsTrackMembershipAcrossReorderingAndDuplicates(): void
@@ -74,7 +74,7 @@ final class CollectionTest extends TestCase
             $target = $this->collection($left);
             self::assertInstanceOf(Doctrine_Collection::class, $target);
             $source   = $this->collection($right);
-            $order    = array_values(array_unique(array(...$left, ...$right)));
+            $order    = array_values(array_unique([...$left, ...$right]));
             $expected = $this->recordsAt($order);
 
             $target->merge($source);

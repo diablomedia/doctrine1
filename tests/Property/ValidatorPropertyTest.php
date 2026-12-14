@@ -29,8 +29,8 @@ final class ValidatorPropertyTest extends TestCase
     {
         $this->forAll(Generators::string(), Generators::seq(Generators::int()))
             ->then(static function (string $label, array $numbers): void {
-                $value     = array('label' => $label, 'numbers' => $numbers);
-                $encodings = array('array' => serialize($value), 'json' => json_encode($value, JSON_THROW_ON_ERROR));
+                $value     = ['label' => $label, 'numbers' => $numbers];
+                $encodings = ['array' => serialize($value), 'json' => json_encode($value, JSON_THROW_ON_ERROR)];
 
                 foreach ($encodings as $type => $encoded) {
                     $bytes = strlen($encoded);

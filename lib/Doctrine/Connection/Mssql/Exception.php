@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -37,21 +38,21 @@ class Doctrine_Connection_Mssql_Exception extends Doctrine_Connection_Exception
      * @var array $errorCodeMap         an array that is used for determining portable
      *                                  error code from a native database error code
      */
-    protected static $errorCodeMap = array(
-                                      110  => Doctrine_Core::ERR_VALUE_COUNT_ON_ROW,
-                                      155  => Doctrine_Core::ERR_NOSUCHFIELD,
-                                      170  => Doctrine_Core::ERR_SYNTAX,
-                                      207  => Doctrine_Core::ERR_NOSUCHFIELD,
-                                      208  => Doctrine_Core::ERR_NOSUCHTABLE,
-                                      245  => Doctrine_Core::ERR_INVALID_NUMBER,
-                                      515  => Doctrine_Core::ERR_CONSTRAINT_NOT_NULL,
-                                      547  => Doctrine_Core::ERR_CONSTRAINT,
-                                      1913 => Doctrine_Core::ERR_ALREADY_EXISTS,
-                                      2627 => Doctrine_Core::ERR_CONSTRAINT,
-                                      2714 => Doctrine_Core::ERR_ALREADY_EXISTS,
-                                      3701 => Doctrine_Core::ERR_NOSUCHTABLE,
-                                      8134 => Doctrine_Core::ERR_DIVZERO,
-                                      );
+    protected static $errorCodeMap = [
+        110  => Doctrine_Core::ERR_VALUE_COUNT_ON_ROW,
+        155  => Doctrine_Core::ERR_NOSUCHFIELD,
+        170  => Doctrine_Core::ERR_SYNTAX,
+        207  => Doctrine_Core::ERR_NOSUCHFIELD,
+        208  => Doctrine_Core::ERR_NOSUCHTABLE,
+        245  => Doctrine_Core::ERR_INVALID_NUMBER,
+        515  => Doctrine_Core::ERR_CONSTRAINT_NOT_NULL,
+        547  => Doctrine_Core::ERR_CONSTRAINT,
+        1913 => Doctrine_Core::ERR_ALREADY_EXISTS,
+        2627 => Doctrine_Core::ERR_CONSTRAINT,
+        2714 => Doctrine_Core::ERR_ALREADY_EXISTS,
+        3701 => Doctrine_Core::ERR_NOSUCHTABLE,
+        8134 => Doctrine_Core::ERR_DIVZERO,
+    ];
 
     /**
      * This method checks if native error code/message can be

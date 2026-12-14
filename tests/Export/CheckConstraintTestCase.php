@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,13 +35,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('CheckConstraintTest');
+        $this->tables = ['CheckConstraintTest'];
         parent::prepareTables();
     }
 
@@ -58,7 +57,7 @@ class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
         }
 
         $this->conn->exec('INSERT INTO check_constraint_test (price, discounted_price) VALUES (100, 90), (5000, 4999)');
-        foreach (array(array(99, 90), array(5001, 4999), array(150, 150)) as $prices) {
+        foreach ([[99, 90], [5001, 4999], [150, 150]] as $prices) {
             try {
                 $this->conn->exec('INSERT INTO check_constraint_test (price, discounted_price) VALUES (?, ?)', $prices);
                 $this->fail('Expected a CHECK constraint violation for ' . implode(', ', $prices));

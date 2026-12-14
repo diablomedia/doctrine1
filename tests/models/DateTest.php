@@ -1,4 +1,5 @@
 <?php
+
 class DateTest extends Doctrine_Record
 {
     public function setTableDefinition()

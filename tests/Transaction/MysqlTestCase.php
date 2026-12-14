@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,7 +41,7 @@ class Doctrine_Transaction_MysqlTestCase extends Doctrine_UnitTestCase
     {
         $this->transaction->beginTransaction('mypoint');
 
-        $this->assertSame(array('BEGIN TRANSACTION', 'SAVEPOINT mypoint'), $this->adapter->getAll());
+        $this->assertSame(['BEGIN TRANSACTION', 'SAVEPOINT mypoint'], $this->adapter->getAll());
     }
     public function testReleaseSavePointExecutesSql(): void
     {

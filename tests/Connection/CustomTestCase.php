@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -53,9 +54,7 @@ class Doctrine_Connection_CustomTestCase extends Doctrine_UnitTestCase
     }
 }
 
-class Doctrine_Connection_Test extends Doctrine_Connection_Common
-{
-}
+class Doctrine_Connection_Test extends Doctrine_Connection_Common {}
 
 class Doctrine_Adapter_Test implements Doctrine_Adapter_Interface
 {
@@ -119,7 +118,5 @@ class Doctrine_Adapter_Test implements Doctrine_Adapter_Interface
         return true;
     }
 
-    public function sqliteCreateFunction(): void
-    {
-    }
+    public function sqliteCreateFunction(): void {}
 }

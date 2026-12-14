@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Orderby.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -42,7 +43,7 @@ class Doctrine_Query_Orderby extends Doctrine_Query_Part
      */
     public function parse($clause, $append = false)
     {
-        $terms = $this->_tokenizer->clauseExplode($clause, array(' ', ',', '+', '-', '*', '/', '<', '>', '=', '>=', '<='));
+        $terms = $this->_tokenizer->clauseExplode($clause, [' ', ',', '+', '-', '*', '/', '<', '>', '=', '>=', '<=']);
         $str   = '';
 
         foreach ($terms as $term) {
@@ -52,7 +53,7 @@ class Doctrine_Query_Orderby extends Doctrine_Query_Part
             if ($pos !== false) {
                 $name = substr($term[0], 0, $pos);
 
-                $term[0] = $this->query->parseFunctionExpression($term[0], array($this, 'parse'));
+                $term[0] = $this->query->parseFunctionExpression($term[0], [$this, 'parse']);
             } else {
                 if (substr($term[0], 0, 1) !== "'" && substr($term[0], -1) !== "'") {
                     if (strpos($term[0], '.') !== false) {
@@ -112,9 +113,9 @@ class Doctrine_Query_Orderby extends Doctrine_Query_Part
                             }
                         }
                     } else {
-                        if (! empty($term[0]) &&
-                             ! is_numeric($term[0]) &&
-                            $term[0] !== '?' && substr($term[0], 0, 1) !== ':') {
+                        if (! empty($term[0])
+                             && ! is_numeric($term[0])
+                            && $term[0] !== '?' && substr($term[0], 0, 1) !== ':') {
                             $componentAlias = $this->query->getRootAlias();
 
                             $found = false;
@@ -125,8 +126,8 @@ class Doctrine_Query_Orderby extends Doctrine_Query_Part
                                 $hasComma = true;
                             }
 
-                            if ($componentAlias !== false &&
-                                $componentAlias !== null) {
+                            if ($componentAlias !== false
+                                && $componentAlias !== null) {
                                 $queryComponent = $this->query->getQueryComponent($componentAlias);
 
                                 $table = $queryComponent['table'];

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,11 +39,11 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             ...self::USER_TABLES, 'ValidatorTest', 'ValidatorTest_Person', 'ValidatorTest_ClientModel',
             'ValidatorTest_ClientToAddressModel', 'ValidatorTest_AddressModel', 'BooleanTest',
             'Log_Entry', 'Log_Status',
-        );
+        ];
         parent::prepareTables();
     }
 
@@ -97,7 +98,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->assertFalse(Doctrine_Validator::isValidType($var, 'array'));
         $this->assertFalse(Doctrine_Validator::isValidType($var, 'object'));
 
-        $var = array();
+        $var = [];
         $this->assertFalse(Doctrine_Validator::isValidType($var, 'string'));
         $this->assertFalse(Doctrine_Validator::isValidType($var, 'integer'));
         $this->assertFalse(Doctrine_Validator::isValidType($var, 'float'));
@@ -149,10 +150,10 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $user = $this->connection->getTable('User')->find(4);
         self::assertInstanceOf(User::class, $user);
 
-        $set = array('password'  => 'this is an example of too long password',
-                     'loginname' => 'this is an example of too long loginname',
-                     'name'      => 'valid name',
-                     'created'   => 'invalid');
+        $set = ['password'  => 'this is an example of too long password',
+            'loginname' => 'this is an example of too long loginname',
+            'name'      => 'valid name',
+            'created'   => 'invalid'];
         $user->setArray($set);
         $email          = $user->Email;
         $email->address = 'zYne@invalid';

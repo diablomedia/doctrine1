@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -39,7 +40,7 @@ class Doctrine_PessimisticLockingTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry', 'Phototag');
+        $this->tables = ['Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry', 'Phototag'];
         parent::prepareTables();
     }
 
@@ -136,7 +137,7 @@ class Doctrine_PessimisticLockingTestCase extends Doctrine_UnitTestCase
         $this->assertTrue($this->lockingManager->getLock($tag, 'romanb'));
 
         $this->conn->clear();
-        $reloaded = $this->conn->getTable('Phototag')->find(array(17, 42));
+        $reloaded = $this->conn->getTable('Phototag')->find([17, 42]);
         $this->assertSame('romanb', $this->lockingManager->getLockOwner($reloaded));
         $this->assertFalse($this->lockingManager->getLock($reloaded, 'konstav'));
         $this->assertTrue($this->lockingManager->releaseLock($reloaded, 'romanb'));

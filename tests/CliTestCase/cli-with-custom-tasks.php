@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Script to test the output from Doctrine_Cli
  *
@@ -6,7 +7,7 @@
  */
 
 require_once(dirname(__FILE__, 3) . '/lib/Doctrine.php');
-spl_autoload_register(array('Doctrine', 'autoload'));
+spl_autoload_register(['Doctrine', 'autoload']);
 
 $cli = new Doctrine_Cli();
 
@@ -17,4 +18,4 @@ $cli->registerTaskClass('Doctrine_Cli_TestCase_TestTask02');
 //...Or:
 $cli->registerIncludedTaskClasses();
 
-$cli->run($_SERVER['argv'] ?? array());
+$cli->run($_SERVER['argv'] ?? []);

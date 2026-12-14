@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,21 +41,21 @@ class Doctrine_Template_Timestampable extends Doctrine_Template
      *
      * @var array
      */
-    protected $_options = array('created' => array('name'        => 'created_at',
-                                                    'alias'      => null,
-                                                    'type'       => 'timestamp',
-                                                    'format'     => 'Y-m-d H:i:s',
-                                                    'disabled'   => false,
-                                                    'expression' => false,
-                                                    'options'    => array('notnull' => true)),
-                                'updated' => array('name'        => 'updated_at',
-                                                    'alias'      => null,
-                                                    'type'       => 'timestamp',
-                                                    'format'     => 'Y-m-d H:i:s',
-                                                    'disabled'   => false,
-                                                    'expression' => false,
-                                                    'onInsert'   => true,
-                                                    'options'    => array('notnull' => true)));
+    protected $_options = ['created' => ['name'        => 'created_at',
+        'alias'      => null,
+        'type'       => 'timestamp',
+        'format'     => 'Y-m-d H:i:s',
+        'disabled'   => false,
+        'expression' => false,
+        'options'    => ['notnull' => true]],
+        'updated' => ['name'        => 'updated_at',
+            'alias'      => null,
+            'type'       => 'timestamp',
+            'format'     => 'Y-m-d H:i:s',
+            'disabled'   => false,
+            'expression' => false,
+            'onInsert'   => true,
+            'options'    => ['notnull' => true]]];
 
     /**
      * Set table definition for Timestampable behavior

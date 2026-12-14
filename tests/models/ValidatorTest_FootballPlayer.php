@@ -1,4 +1,5 @@
 <?php
+
 class ValidatorTest_FootballPlayer extends Doctrine_Record
 {
     public function setTableDefinition()

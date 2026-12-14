@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -53,9 +54,9 @@ class Doctrine_Formatter extends Doctrine_Connection_Module
 
         $text = str_replace(
             $tmp['escape_pattern'],
-            $tmp['escape_pattern'] .
-            $tmp['escape_pattern'],
-            $text
+            $tmp['escape_pattern']
+            . $tmp['escape_pattern'],
+            $text,
         );
 
         foreach ($this->conn->wildcards as $wildcard) {
@@ -133,9 +134,9 @@ class Doctrine_Formatter extends Doctrine_Connection_Module
         $tmp = $this->conn->identifier_quoting;
         $str = str_replace(
             $tmp['end'],
-            $tmp['escape'] .
-            $tmp['end'],
-            $str
+            $tmp['escape']
+            . $tmp['end'],
+            $str,
         );
 
         return $tmp['start'] . $str . $tmp['end'];
@@ -253,7 +254,7 @@ class Doctrine_Formatter extends Doctrine_Connection_Module
     {
         return sprintf(
             $this->conn->getAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT),
-            preg_replace('/[^a-z0-9_\$.]/i', '_', $sqn)
+            preg_replace('/[^a-z0-9_\$.]/i', '_', $sqn),
         );
     }
 
@@ -267,7 +268,7 @@ class Doctrine_Formatter extends Doctrine_Connection_Module
     {
         return sprintf(
             $this->conn->getAttribute(Doctrine_Core::ATTR_IDXNAME_FORMAT),
-            preg_replace('/[^a-z0-9_\$]/i', '_', $idx)
+            preg_replace('/[^a-z0-9_\$]/i', '_', $idx),
         );
     }
 
@@ -281,7 +282,7 @@ class Doctrine_Formatter extends Doctrine_Connection_Module
     {
         return sprintf(
             $this->conn->getAttribute(Doctrine_Core::ATTR_FKNAME_FORMAT),
-            preg_replace('/[^a-z0-9_\$]/i', '_', $fkey)
+            preg_replace('/[^a-z0-9_\$]/i', '_', $fkey),
         );
     }
 

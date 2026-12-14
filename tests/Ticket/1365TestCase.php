@@ -39,14 +39,12 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
         $this->assertSame($this->dbh, $this->conn->getDbh());
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, true);
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T1365_Person';
         $this->tables[] = 'T1365_Skill';
         $this->tables[] = 'T1365_PersonHasSkill';
@@ -59,10 +57,10 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
         $skill       = new T1365_Skill();
         $skill->name = 'sql';
         $skill->save();
-        foreach (array(array('2', '1'), array('1', '2')) as [$first, $second]) {
-            $this->conn->getTable('T1365_PersonHasSkill')->create(array(
+        foreach ([['2', '1'], ['1', '2']] as [$first, $second]) {
+            $this->conn->getTable('T1365_PersonHasSkill')->create([
                 'fk_skill_id' => $skill->id, 'value0' => $first, 'value1' => $second,
-            ))->save();
+            ])->save();
         }
 
         $q = Doctrine_Query::create()
@@ -72,13 +70,13 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
             ->where('phs.value0 > phs.value1');
 
         $this->assertEquals(
-            'SELECT l.id AS l__id, l.name AS l__name, ' .
-            'l2.id AS l2__id, l2.fk_person_id AS l2__fk_person_id, l2.fk_skill_id AS l2__fk_skill_id, l2.value0 AS l2__value0, l2.value1 AS l2__value1 ' .
-            'FROM la__skill l LEFT JOIN la__person_has_skill l2 ON l.id = l2.fk_skill_id ' .
-            'WHERE (l2.value0 > l2.value1)',
-            $q->getSqlQuery()
+            'SELECT l.id AS l__id, l.name AS l__name, '
+            . 'l2.id AS l2__id, l2.fk_person_id AS l2__fk_person_id, l2.fk_skill_id AS l2__fk_skill_id, l2.value0 AS l2__value0, l2.value1 AS l2__value1 '
+            . 'FROM la__skill l LEFT JOIN la__person_has_skill l2 ON l.id = l2.fk_skill_id '
+            . 'WHERE (l2.value0 > l2.value1)',
+            $q->getSqlQuery(),
         );
-        $this->assertCount(1, $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
+        $this->assertCount(1, $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 }
 
@@ -94,7 +92,7 @@ class T1365_Person extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('T1365_PersonHasSkill', array('local' => 'id', 'foreign' => 'fk_person_id'));
+        $this->hasMany('T1365_PersonHasSkill', ['local' => 'id', 'foreign' => 'fk_person_id']);
     }
 }
 
@@ -114,7 +112,7 @@ class T1365_Skill extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('T1365_PersonHasSkill', array('local' => 'id', 'foreign' => 'fk_skill_id'));
+        $this->hasMany('T1365_PersonHasSkill', ['local' => 'id', 'foreign' => 'fk_skill_id']);
     }
 }
 
@@ -125,30 +123,30 @@ class T1365_PersonHasSkill extends Doctrine_Record
     {
         $this->setTableName('la__person_has_skill');
 
-        $this->hasColumn('fk_person_id', 'integer', 8, array(
+        $this->hasColumn('fk_person_id', 'integer', 8, [
             'type' => 'integer', 'length' => '8',
-        ));
+        ]);
 
-        $this->hasColumn('fk_skill_id', 'integer', 8, array(
+        $this->hasColumn('fk_skill_id', 'integer', 8, [
             'type' => 'integer', 'length' => '8',
-        ));
+        ]);
 
-        $this->hasColumn('value0', 'enum', 3, array(
-            'type' => 'enum', 'values' => array(
+        $this->hasColumn('value0', 'enum', 3, [
+            'type' => 'enum', 'values' => [
                 0 => '0', 1 => '1', 2 => '2', 3 => '3',
-            ), 'default' => 0, 'notnull' => true, 'length' => '3',
-        ));
+            ], 'default' => 0, 'notnull' => true, 'length' => '3',
+        ]);
 
-        $this->hasColumn('value1', 'enum', 3, array(
-            'type' => 'enum', 'values' => array(
+        $this->hasColumn('value1', 'enum', 3, [
+            'type' => 'enum', 'values' => [
                 0 => '0', 1 => '1', 2 => '2', 3 => '3',
-            ), 'default' => 0, 'notnull' => true, 'length' => '3',
-        ));
+            ], 'default' => 0, 'notnull' => true, 'length' => '3',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasOne('T1365_Person', array('local' => 'fk_person_id', 'foreign' => 'id'));
-        $this->hasOne('T1365_Skill', array('local' => 'fk_skill_id', 'foreign' => 'id'));
+        $this->hasOne('T1365_Person', ['local' => 'fk_person_id', 'foreign' => 'id']);
+        $this->hasOne('T1365_Skill', ['local' => 'fk_skill_id', 'foreign' => 'id']);
     }
 }

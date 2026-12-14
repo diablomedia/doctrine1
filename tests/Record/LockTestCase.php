@@ -1,4 +1,5 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('record')]
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_LockTestCase extends Doctrine_UnitTestCase
@@ -10,9 +11,7 @@ class Doctrine_Record_LockTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testDeleteRecords(): void
     {

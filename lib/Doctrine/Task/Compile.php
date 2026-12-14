@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Task.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,17 +41,17 @@ class Doctrine_Task_Compile extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array();
+    public $requiredArguments = [];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('drivers'            => 'Specify list of drivers you wish to compile. Ex: mysql|mssql|sqlite',
-                                           'compiled_path' => 'The path where you want to write the compiled doctrine libs.');
+    public $optionalArguments = ['drivers'            => 'Specify list of drivers you wish to compile. Ex: mysql|mssql|sqlite',
+        'compiled_path' => 'The path where you want to write the compiled doctrine libs.'];
 
     public function execute()
     {
-        $compiledPath = Doctrine_Core::compile($this->getArgument('compiled_path'), $this->getArgument('drivers', array()));
+        $compiledPath = Doctrine_Core::compile($this->getArgument('compiled_path'), $this->getArgument('drivers', []));
 
         $this->notify('Compiled Doctrine successfully to: ' . $compiledPath);
     }

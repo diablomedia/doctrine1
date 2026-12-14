@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Complex.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -75,7 +76,7 @@ abstract class Doctrine_Hook_Parser_Complex extends Doctrine_Hook_Parser
         $parts = $this->_tokenizer->quoteExplode($value, ' AND ');
 
         if (count($parts) > 1) {
-            $ret = array();
+            $ret = [];
             foreach ($parts as $part) {
                 $ret[] = $this->parseSingle($alias, $field, $part);
             }
@@ -84,7 +85,7 @@ abstract class Doctrine_Hook_Parser_Complex extends Doctrine_Hook_Parser
         } else {
             $parts = $this->_tokenizer->quoteExplode($value, ' OR ');
             if (count($parts) > 1) {
-                $ret = array();
+                $ret = [];
                 foreach ($parts as $part) {
                     $ret[] = $this->parseClause($alias, $field, $part);
                 }

@@ -10,7 +10,7 @@ final class Doctrine_InflectorTestCase extends TestCase
     {
         // These spellings are part of existing slugs, including the legacy
         // case mappings for the Latin extended N characters.
-        $groups = array(
+        $groups = [
             'A'  => 'ÀÁÂÃĀĂĄ', 'a' => 'àáâãæāăą',
             'C'  => 'ÇĆĈĊČ', 'c' => 'çćĉċč',
             'D'  => 'ĎĐ', 'd' => 'ďđ',
@@ -35,7 +35,7 @@ final class Doctrine_InflectorTestCase extends TestCase
             'IJ' => 'Ĳ', 'ij' => 'ĳ',
             'OE' => 'Œ', 'oe' => 'öœ', 'Oe' => 'Ö',
             'Ue' => 'Ü', 'ue' => 'ü', 'ss' => 'ß',
-        );
+        ];
 
         foreach ($groups as $expected => $letters) {
             foreach (preg_split('//u', $letters, -1, PREG_SPLIT_NO_EMPTY) as $letter) {

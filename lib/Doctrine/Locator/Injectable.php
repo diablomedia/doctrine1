@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  $Id$
  *
@@ -43,7 +44,7 @@ class Doctrine_Locator_Injectable
     /**
      * @var array               an array of bound resources
      */
-    protected $_resources = array();
+    protected $_resources = [];
 
     /**
      * @var Doctrine_Null $_null     Doctrine_Null object, used for extremely fast null value checking

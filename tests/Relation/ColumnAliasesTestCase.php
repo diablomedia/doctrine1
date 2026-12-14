@@ -1,21 +1,20 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('relation')]
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             'ColumnAliasTest2',
             'ColumnAliasTest3',
-        );
+        ];
 
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testCompoundSave(): void
     {
@@ -57,15 +56,15 @@ class ColumnAliasTest2 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('column_alias_test2_id as id', 'integer', null, array('autoincrement' => true, 'primary' => true));
+        $this->hasColumn('column_alias_test2_id as id', 'integer', null, ['autoincrement' => true, 'primary' => true]);
         $this->hasColumn('column1 as alias1', 'string', 200);
         $this->hasColumn('column2 as alias2', 'integer', 4);
-        $this->hasColumn('relation_id as column_alias_test3_id', 'integer', null, array('notnull' => true));
+        $this->hasColumn('relation_id as column_alias_test3_id', 'integer', null, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasOne('ColumnAliasTest3', array('local' => 'column_alias_test3_id', 'foreign' => 'id'));
+        $this->hasOne('ColumnAliasTest3', ['local' => 'column_alias_test3_id', 'foreign' => 'id']);
     }
 }
 
@@ -78,13 +77,13 @@ class ColumnAliasTest3 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('column_alias_test3_id as id', 'integer', null, array('autoincrement' => true, 'primary' => true));
+        $this->hasColumn('column_alias_test3_id as id', 'integer', null, ['autoincrement' => true, 'primary' => true]);
         $this->hasColumn('column1 as alias1', 'string', 200);
         $this->hasColumn('column2 as alias2', 'integer', 4);
     }
 
     public function setUp()
     {
-        $this->hasOne('ColumnAliasTest2', array('local' => 'id', 'foreign' => 'column_alias_test3_id'));
+        $this->hasOne('ColumnAliasTest2', ['local' => 'id', 'foreign' => 'column_alias_test3_id']);
     }
 }

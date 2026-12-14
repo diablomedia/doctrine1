@@ -37,13 +37,11 @@ class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1116_User');
+        $this->tables = ['Ticket_1116_User'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testTicket(): void
     {
@@ -51,7 +49,7 @@ class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->select('s.*')
           ->from('Ticket_1116_User s')
-          ->where('s.username = ?', array('test'));
+          ->where('s.username = ?', ['test']);
 
         $test = $q->fetchOne();
         $this->assertFalse($test);
@@ -61,11 +59,11 @@ class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
         $this->assertCount(1, $params);
 
         $this->assertEquals('SELECT u.id AS u__id, u.username AS u__username, u.deleted_at AS u__deleted_at FROM user u WHERE (u.username = ? AND (u.deleted_at IS NULL))', $sql);
-        $this->assertEquals(array('test'), $params);
+        $this->assertEquals(['test'], $params);
 
         $test = $q->fetchOne();
         $this->assertFalse($test);
-        $this->conn->getTable('Ticket_1116_User')->create(array('username' => 'test'))->save();
+        $this->conn->getTable('Ticket_1116_User')->create(['username' => 'test'])->save();
         $this->assertSame('test', $q->fetchOne()->username);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
@@ -77,7 +75,7 @@ class Ticket_1116_User extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('user');
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('username', 'string', 255);
     }
 

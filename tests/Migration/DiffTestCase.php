@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -55,17 +56,17 @@ class Doctrine_Migration_DiffTestCase extends Doctrine_UnitTestCase
         $changes = $diff->generateChanges();
         $this->assertEquals('homepage', $changes['dropped_tables']['homepage']['tableName']);
         $this->assertEquals('blog_post', $changes['created_tables']['blog_post']['tableName']);
-        $this->assertEquals(array('type' => 'integer', 'length' => 8), $changes['created_columns']['profile']['user_id']);
-        $this->assertEquals(array('type' => 'integer', 'length' => 8), $changes['dropped_columns']['user']['homepage_id']);
-        $this->assertEquals(array('type' => 'integer', 'length' => 8), $changes['dropped_columns']['user']['profile_id']);
-        $this->assertEquals(array('type' => 'string', 'length' => 255, 'unique' => true, 'notnull' => true), $changes['changed_columns']['user']['username']);
+        $this->assertEquals(['type' => 'integer', 'length' => 8], $changes['created_columns']['profile']['user_id']);
+        $this->assertEquals(['type' => 'integer', 'length' => 8], $changes['dropped_columns']['user']['homepage_id']);
+        $this->assertEquals(['type' => 'integer', 'length' => 8], $changes['dropped_columns']['user']['profile_id']);
+        $this->assertEquals(['type' => 'string', 'length' => 255, 'unique' => true, 'notnull' => true], $changes['changed_columns']['user']['username']);
         $this->assertEquals('user_id', $changes['created_foreign_keys']['profile']['profile_user_id_user_id']['local']);
         $this->assertEquals('user_id', $changes['created_foreign_keys']['blog_post']['blog_post_user_id_user_id']['local']);
         $this->assertEquals('profile_id', $changes['dropped_foreign_keys']['user']['user_profile_id_profile_id']['local']);
         $this->assertEquals('homepage_id', $changes['dropped_foreign_keys']['user']['user_homepage_id_homepage_id']['local']);
-        $this->assertEquals(array('fields' => array('user_id')), $changes['created_indexes']['blog_post']['blog_post_user_id']);
-        $this->assertEquals(array('fields' => array('user_id')), $changes['created_indexes']['profile']['profile_user_id']);
-        $this->assertEquals(array('fields' => array('is_active')), $changes['dropped_indexes']['user']['is_active']);
+        $this->assertEquals(['fields' => ['user_id']], $changes['created_indexes']['blog_post']['blog_post_user_id']);
+        $this->assertEquals(['fields' => ['user_id']], $changes['created_indexes']['profile']['profile_user_id']);
+        $this->assertEquals(['fields' => ['is_active']], $changes['dropped_indexes']['user']['is_active']);
         $diff->generateMigrationClasses();
 
         $files = glob($migrationsPath . '/*.php');

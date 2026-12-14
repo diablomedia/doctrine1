@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Xml.php 1080 2007-02-10 18:17:08Z jwage $
  *
@@ -121,8 +122,8 @@ class Doctrine_Parser_Xml extends Doctrine_Parser
      */
     public function prepareData($simpleXml)
     {
-        $children = array();
-        $return   = array();
+        $children = [];
+        $return   = [];
 
         if ($simpleXml instanceof SimpleXMLElement) {
             $children = $simpleXml->children();
@@ -138,7 +139,7 @@ class Doctrine_Parser_Xml extends Doctrine_Parser
                     $return[$element] = (string) $value;
                 } else {
                     if (! is_array($return[$element])) {
-                        $return[$element] = array($return[$element], (string) $value);
+                        $return[$element] = [$return[$element], (string) $value];
                     } else {
                         $return[$element][] = (string) $value;
                     }

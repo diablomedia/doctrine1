@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateModelsDb.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,17 +41,17 @@ class Doctrine_Task_GenerateModelsDb extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('models_path' => 'Specify path to your Doctrine_Record definitions.');
+    public $requiredArguments = ['models_path' => 'Specify path to your Doctrine_Record definitions.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('connection' => 'Optionally specify a single connection to generate the models for.');
+    public $optionalArguments = ['connection' => 'Optionally specify a single connection to generate the models for.'];
 
     public function execute()
     {
         $configs = $this->dispatcher->getConfig();
-        $options = $configs['generate_models_options'] ?? array();
+        $options = $configs['generate_models_options'] ?? [];
         Doctrine_Core::generateModelsFromDb($this->getArgument('models_path'), (array) $this->getArgument('connection'), $options);
 
         $this->notify('Generated models successfully from databases');

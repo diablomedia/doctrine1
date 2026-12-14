@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,6 +31,4 @@
  * @link        www.doctrine-project.org
  * @since       1.0
  */
-class Doctrine_Search_Indexer_Exception extends Doctrine_Search_Exception
-{
-}
+class Doctrine_Search_Indexer_Exception extends Doctrine_Search_Exception {}

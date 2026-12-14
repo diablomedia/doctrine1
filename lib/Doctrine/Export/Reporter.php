@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Reporter.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -35,7 +36,7 @@ class Doctrine_Export_Reporter implements IteratorAggregate
     /**
      * @var array
      */
-    protected $messages = array();
+    protected $messages = [];
 
     /**
      * @param int $code
@@ -44,7 +45,7 @@ class Doctrine_Export_Reporter implements IteratorAggregate
      */
     public function add($code, $message)
     {
-        $this->messages[] = array($code, $message);
+        $this->messages[] = [$code, $message];
     }
 
     /**

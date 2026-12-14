@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@ class Doctrine_Ticket_1875TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1875_Account');
+        $this->tables = ['Ticket_1875_Account'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testDecimalValidationAllowsAllDigitsWithinPrecision(): void
     {
@@ -67,6 +66,6 @@ class Ticket_1875_Account extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->hasColumn('name', 'string', 255);
-        $this->hasColumn('amount', 'decimal', 4, array('scale' => 2));
+        $this->hasColumn('amount', 'decimal', 4, ['scale' => 2]);
     }
 }

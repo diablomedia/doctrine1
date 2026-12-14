@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property Doctrine_Collection $ResourceAlias
  * @property Doctrine_Collection $Subtask
@@ -8,10 +9,10 @@ class Task extends Doctrine_Record
 {
     public function setUp()
     {
-        $this->hasMany('Resource as ResourceAlias', array('local'  => 'task_id',
-                                                        'foreign'  => 'resource_id',
-                                                        'refClass' => 'Assignment'));
-        $this->hasMany('Task as Subtask', array('local' => 'id', 'foreign' => 'parent_id'));
+        $this->hasMany('Resource as ResourceAlias', ['local'  => 'task_id',
+            'foreign'  => 'resource_id',
+            'refClass' => 'Assignment']);
+        $this->hasMany('Task as Subtask', ['local' => 'id', 'foreign' => 'parent_id']);
     }
     public function setTableDefinition()
     {

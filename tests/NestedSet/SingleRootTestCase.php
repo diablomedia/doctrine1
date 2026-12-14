@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -91,7 +92,7 @@ class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
     {
         $node = $this->conn->query(
             'SELECT n.* FROM NestedSetTest_SingleRootNode n WHERE n.name = ?',
-            array('node2')
+            ['node2'],
         )->getFirst();
         self::assertInstanceOf(NestedSetTest_SingleRootNode::class, $node);
         $anc = $node->getNode()->getAncestors();

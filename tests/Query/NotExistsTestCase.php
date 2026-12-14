@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,14 +37,12 @@ class Doctrine_Query_NotExistsTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
 
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testInitData(): void
     {
@@ -59,9 +58,9 @@ class Doctrine_Query_NotExistsTestCase extends Doctrine_UnitTestCase
           ->where('NOT EXISTS (SELECT g.id FROM Group g)');
 
         $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (NOT EXISTS (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.type = 1)) AND (e.type = 0))', $q->getSqlQuery());
-        $this->conn->getTable('User')->create(array('name' => 'first'))->save();
+        $this->conn->getTable('User')->create(['name' => 'first'])->save();
         $this->assertCount(1, $q->execute());
-        $this->conn->getTable('Group')->create(array('name' => 'only group'))->save();
+        $this->conn->getTable('Group')->create(['name' => 'only group'])->save();
         $this->assertCount(0, $q->execute());
     }
 }

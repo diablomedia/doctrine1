@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -51,7 +52,7 @@ abstract class Doctrine_Pager_Range
      * @param Doctrine_Pager $pager     Optional Doctrine_Pager object to be associated
      * @return void
      */
-    final public function __construct($options = array(), $pager = null)
+    final public function __construct($options = [], $pager = null)
     {
         $this->_setOptions($options);
 
@@ -117,7 +118,7 @@ abstract class Doctrine_Pager_Range
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot access unexistent option \'' . $option . '\' in Doctrine_Pager_Range class'
+            'Cannot access unexistent option \'' . $option . '\' in Doctrine_Pager_Range class',
         );
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,9 +41,7 @@ class Doctrine_NestedSet_TimestampableMultiRootTestCase extends Doctrine_UnitTes
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
 
     public function testSavingNewRecordWithRootIdWorks(): void

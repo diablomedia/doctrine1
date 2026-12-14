@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -53,12 +54,12 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('my-topic', $page->topic);
 
-        $tree = $tree->fetchTree(array('root_id' => 'my-topic'));
+        $tree = $tree->fetchTree(['root_id' => 'my-topic']);
         $this->assertInstanceOf(Doctrine_Collection::class, $tree);
     }
 
-    #[\PHPUnit\Framework\Attributes\TestWith(array('my-topic'))]
-    #[\PHPUnit\Framework\Attributes\TestWith(array('007'))]
+    #[\PHPUnit\Framework\Attributes\TestWith(['my-topic'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['007'])]
     public function testInsertingAndMovingChildrenPreservesStringRoot(string $topic): void
     {
         $tree = $this->conn->getTable('Ticket_DC317_Page')->getTree();
@@ -85,11 +86,11 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
         $secondNode->insertAsLastChildOf($root);
         $secondNode->moveAsPrevSiblingOf($first);
 
-        $pages = $tree->fetchTree(array('root_id' => $topic), Doctrine_Core::HYDRATE_ARRAY);
+        $pages = $tree->fetchTree(['root_id' => $topic], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($pages);
-        $this->assertSame(array('Root', 'Second', 'First'), array_column($pages, 'title'));
-        $this->assertSame(array(1, 2, 4), array_column($pages, 'lft'));
-        $this->assertSame(array(6, 3, 5), array_column($pages, 'rgt'));
+        $this->assertSame(['Root', 'Second', 'First'], array_column($pages, 'title'));
+        $this->assertSame([1, 2, 4], array_column($pages, 'lft'));
+        $this->assertSame([6, 3, 5], array_column($pages, 'rgt'));
     }
 }
 
@@ -101,16 +102,16 @@ class Ticket_DC317_Page extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('topic', 'string', 32, array(
-             'type'    => 'string',
-             'notnull' => true,
-             'length'  => '32',
-             ));
-        $this->hasColumn('title', 'string', 255, array(
-             'type'    => 'string',
-             'notnull' => true,
-             'length'  => '255',
-             ));
+        $this->hasColumn('topic', 'string', 32, [
+            'type'    => 'string',
+            'notnull' => true,
+            'length'  => '32',
+        ]);
+        $this->hasColumn('title', 'string', 255, [
+            'type'    => 'string',
+            'notnull' => true,
+            'length'  => '255',
+        ]);
 
         $this->option('type', 'InnoDB');
         $this->option('collate', 'utf8_unicode_ci');
@@ -119,10 +120,10 @@ class Ticket_DC317_Page extends Doctrine_Record
 
     public function setUp()
     {
-        $nestedset0 = new Doctrine_Template_NestedSet(array(
-             'hasManyRoots'   => true,
-             'rootColumnName' => 'topic',
-             ));
+        $nestedset0 = new Doctrine_Template_NestedSet([
+            'hasManyRoots'   => true,
+            'rootColumnName' => 'topic',
+        ]);
         $this->actAs($nestedset0);
     }
 }

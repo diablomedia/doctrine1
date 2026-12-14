@@ -4,12 +4,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables = array('JC1', 'JC2', 'JC3', 'RTC1', 'RTC2', 'M2MTest', 'M2MTest2');
+        $this->tables = ['JC1', 'JC2', 'JC3', 'RTC1', 'RTC2', 'M2MTest', 'M2MTest2'];
         parent::prepareTables();
     }
 

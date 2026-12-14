@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -39,15 +40,13 @@ class Doctrine_AuditLogTestCase extends Doctrine_UnitTestCase
     /** @var Doctrine_Connection_Profiler */
     protected $profiler;
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
         $this->profiler = new Doctrine_Connection_Profiler();
         $this->conn->addListener($this->profiler);
-        $this->tables = array('VersioningTest', 'VersioningTestVersion', 'VersioningTest2');
+        $this->tables = ['VersioningTest', 'VersioningTestVersion', 'VersioningTest2'];
 
         parent::prepareTables();
     }
@@ -84,18 +83,18 @@ class Doctrine_AuditLogTestCase extends Doctrine_UnitTestCase
         $this->assertSame('zYne', $restored->name);
         $this->assertSame(3, $restored->version);
         $versions = $this->conn->query('FROM VersioningTestVersion v ORDER BY v.version');
-        $this->assertSame(array('zYne', 'zYne 2', 'zYne'), array_column($versions->getData(), 'name'));
+        $this->assertSame(['zYne', 'zYne 2', 'zYne'], array_column($versions->getData(), 'name'));
     }
 
     public function testDeletingOneRecordKeepsTheOtherRecordsHistory(): void
     {
         $table = $this->conn->getTable('VersioningTest');
-        $first = $table->create(array('name' => 'original'));
+        $first = $table->create(['name' => 'original']);
         self::assertInstanceOf(VersioningTest::class, $first);
         $first->save();
         $first->name = 'updated';
         $first->save();
-        $second = $table->create(array('name' => 'unrelated'));
+        $second = $table->create(['name' => 'unrelated']);
         self::assertInstanceOf(VersioningTest::class, $second);
         $second->save();
         $this->assertCount(3, $this->conn->query('FROM VersioningTestVersion'));

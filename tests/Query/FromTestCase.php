@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,9 +41,7 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testCount(): void
     {
@@ -74,7 +73,7 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $caller->Phonenumber[0]->phonenumber = '103';
         $caller->save();
 
-        $this->objTable->create(array('name' => 'Dan'))->save();
+        $this->objTable->create(['name' => 'Dan'])->save();
         $this->conn->clear();
     }
 
@@ -88,9 +87,9 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada', 'Ben', 'Clara', 'Dan'), array_column($rows, 'name'));
-        $this->assertEqualsCanonicalizing(array('Books', 'Music'), array_column($rows[0]['Group'], 'name'));
-        $this->assertSame(array(), $rows[2]['Group']);
+        $this->assertSame(['Ada', 'Ben', 'Clara', 'Dan'], array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['Books', 'Music'], array_column($rows[0]['Group'], 'name'));
+        $this->assertSame([], $rows[2]['Group']);
     }
 
     public function testDefaultJoinIsLeftJoin(): void
@@ -103,9 +102,9 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada', 'Ben', 'Clara', 'Dan'), array_column($rows, 'name'));
-        $this->assertEqualsCanonicalizing(array('Books', 'Music'), array_column($rows[0]['Group'], 'name'));
-        $this->assertSame(array(), $rows[2]['Group']);
+        $this->assertSame(['Ada', 'Ben', 'Clara', 'Dan'], array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['Books', 'Music'], array_column($rows[0]['Group'], 'name'));
+        $this->assertSame([], $rows[2]['Group']);
     }
 
     public function testInnerJoin(): void
@@ -118,8 +117,8 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada', 'Ben'), array_column($rows, 'name'));
-        $this->assertEqualsCanonicalizing(array('Books', 'Music'), array_column($rows[0]['Group'], 'name'));
+        $this->assertSame(['Ada', 'Ben'], array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['Books', 'Music'], array_column($rows[0]['Group'], 'name'));
     }
 
     public function testMultipleLeftJoin(): void
@@ -132,11 +131,11 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada', 'Ben', 'Clara', 'Dan'), array_column($rows, 'name'));
-        $this->assertEqualsCanonicalizing(array('Books', 'Music'), array_column($rows[0]['Group'], 'name'));
-        $this->assertSame(array(), $rows[2]['Group']);
-        $this->assertEqualsCanonicalizing(array('101', '102'), array_column($rows[0]['Phonenumber'], 'phonenumber'));
-        $this->assertSame(array(), $rows[1]['Phonenumber']);
+        $this->assertSame(['Ada', 'Ben', 'Clara', 'Dan'], array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['Books', 'Music'], array_column($rows[0]['Group'], 'name'));
+        $this->assertSame([], $rows[2]['Group']);
+        $this->assertEqualsCanonicalizing(['101', '102'], array_column($rows[0]['Phonenumber'], 'phonenumber'));
+        $this->assertSame([], $rows[1]['Phonenumber']);
     }
 
     public function testMultipleLeftJoinWithRecordHydration(): void
@@ -148,11 +147,11 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, e2.id AS e2__id, e2.name AS e2__name, e2.loginname AS e2__loginname, e2.password AS e2__password, e2.type AS e2__type, e2.created AS e2__created, e2.updated AS e2__updated, e2.email_id AS e2__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->execute()->toArray();
-        $this->assertSame(array('Ada', 'Ben', 'Clara', 'Dan'), array_column($rows, 'name'));
-        $this->assertEqualsCanonicalizing(array('Books', 'Music'), array_column($rows[0]['Group'], 'name'));
-        $this->assertSame(array(), $rows[2]['Group']);
-        $this->assertEqualsCanonicalizing(array('101', '102'), array_column($rows[0]['Phonenumber'], 'phonenumber'));
-        $this->assertSame(array(), $rows[1]['Phonenumber']);
+        $this->assertSame(['Ada', 'Ben', 'Clara', 'Dan'], array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['Books', 'Music'], array_column($rows[0]['Group'], 'name'));
+        $this->assertSame([], $rows[2]['Group']);
+        $this->assertEqualsCanonicalizing(['101', '102'], array_column($rows[0]['Phonenumber'], 'phonenumber'));
+        $this->assertSame([], $rows[1]['Phonenumber']);
     }
 
     public function testMultipleInnerJoin(): void
@@ -165,7 +164,7 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 INNER JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada'), array_column($rows, 'name'));
+        $this->assertSame(['Ada'], array_column($rows, 'name'));
     }
 
     public function testCommaAfterInnerJoinRequiresBothRelations(): void
@@ -178,7 +177,7 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 INNER JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada'), array_column($rows, 'name'));
+        $this->assertSame(['Ada'], array_column($rows, 'name'));
     }
 
     public function testMixingOfJoins(): void
@@ -191,9 +190,9 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id, e2.name AS e2__name, p.id AS p__id, p.phonenumber AS p__phonenumber FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada', 'Ben'), array_column($rows, 'name'));
-        $this->assertEqualsCanonicalizing(array('101', '102'), array_column($rows[0]['Phonenumber'], 'phonenumber'));
-        $this->assertSame(array(), $rows[1]['Phonenumber']);
+        $this->assertSame(['Ada', 'Ben'], array_column($rows, 'name'));
+        $this->assertEqualsCanonicalizing(['101', '102'], array_column($rows[0]['Phonenumber'], 'phonenumber'));
+        $this->assertSame([], $rows[1]['Phonenumber']);
     }
 
     public function testMixingOfJoins2(): void
@@ -206,10 +205,10 @@ class Doctrine_Query_FromTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id, e2.name AS e2__name, p.id AS p__id, p.phonenumber AS p__phonenumber FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 LEFT JOIN phonenumber p ON e2.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
         $rows = $q->orderBy('u.name')->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Ada', 'Ben'), array_column($rows, 'name'));
+        $this->assertSame(['Ada', 'Ben'], array_column($rows, 'name'));
         $groups = array_column($rows[0]['Group'], null, 'name');
-        $this->assertSame(array('900'), array_column($groups['Books']['Phonenumber'], 'phonenumber'));
-        $this->assertSame(array(), $groups['Music']['Phonenumber']);
-        $this->assertSame(array(), $rows[1]['Group'][0]['Phonenumber']);
+        $this->assertSame(['900'], array_column($groups['Books']['Phonenumber'], 'phonenumber'));
+        $this->assertSame([], $groups['Music']['Phonenumber']);
+        $this->assertSame([], $rows[1]['Group'][0]['Phonenumber']);
     }
 }

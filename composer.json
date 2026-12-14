@@ -51,7 +51,8 @@
         "vimeo/psalm": "^6.16.1 || ~7.0.5",
         "giorgiosironi/eris": "^1.3",
         "phpunit/phpunit": "^11.5",
-        "brianium/paratest": "^7.8.6"
+        "brianium/paratest": "^7.8.6",
+        "rector/rector": "^2.9.5"
     },
     "scripts": {
         "test": "@php -d apc.enable_cli=1 vendor/bin/phpunit",
@@ -82,6 +83,8 @@
             "@phpstan",
             "@psalm"
         ],
-        "style-check": "php-cs-fixer fix --dry-run -vv"
+        "style-check": "php-cs-fixer fix --dry-run -vv",
+        "rector-check": "rector process --dry-run --no-progress-bar --memory-limit=1G",
+        "rector-fix": "rector process --no-progress-bar --memory-limit=1G"
     }
 }

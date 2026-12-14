@@ -64,7 +64,7 @@ class Doctrine_Ticket_480TestCase extends Doctrine_UnitTestCase
 
         // (2nd|1st except transaction init.) executed query must be CREATE TABLE or CREATE SEQUENCE, not CREATE TRIGGER
         // Trigger can be created after both CREATE TABLE and CREATE SEQUENCE
-        $this->assertSame(0, preg_match('~^CREATE TRIGGER.*~', $queries[1]));
-        $this->assertSame(0, preg_match('~^CREATE TRIGGER.*~', $queries[2]));
+        $this->assertDoesNotMatchRegularExpression('~^CREATE TRIGGER.*~', $queries[1]);
+        $this->assertDoesNotMatchRegularExpression('~^CREATE TRIGGER.*~', $queries[2]);
     }
 }

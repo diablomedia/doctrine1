@@ -120,7 +120,7 @@ class Doctrine_Validator extends Doctrine_Locator_Injectable
                 $length = strlen($e[0]);
 
                 if (isset($e[1])) {
-                    $length = $length + strlen($e[1]);
+                    $length += strlen($e[1]);
                 }
             }
         } elseif ($type == 'blob') {

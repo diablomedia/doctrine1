@@ -1764,7 +1764,7 @@
     </ClassMustBeFinal>
     <InvalidOperand>
       <code><![CDATA[$chunkEnd   - $pages]]></code>
-      <code><![CDATA[$chunkStart - $adjust]]></code>
+      <code><![CDATA[$chunkStart -= $adjust]]></code>
       <code><![CDATA[$page + (ceil($chunk / 2) - 1)]]></code>
       <code><![CDATA[$page - (floor($chunk / 2))]]></code>
       <code><![CDATA[1 - $chunkStart]]></code>

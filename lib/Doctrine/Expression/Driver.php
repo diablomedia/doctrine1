@@ -317,7 +317,7 @@ class Doctrine_Expression_Driver extends Doctrine_Connection_Module
      */
     public function concat(...$args)
     {
-        return 'CONCAT(' . join(', ', $args) . ')';
+        return 'CONCAT(' . implode(', ', $args) . ')';
     }
 
     /**
@@ -637,7 +637,7 @@ class Doctrine_Expression_Driver extends Doctrine_Connection_Module
     {
         $args = func_get_args();
 
-        return 'COALESCE(' . join(', ', $args) . ')';
+        return 'COALESCE(' . implode(', ', $args) . ')';
     }
 
     /**

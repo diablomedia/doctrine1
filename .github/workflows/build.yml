@@ -99,6 +99,8 @@ jobs:
           REVOLT_DRIVER='Revolt\EventLoop\Driver\StreamSelectDriver' composer psalm -- --shepherd
       - name: Code Style Check
         run: composer style-check
+      - name: Rector Check
+        run: composer rector-check
       - name: Test
         run: composer test-parallel-with-coverage
       - name: Upload Coverage

@@ -427,18 +427,18 @@ class Doctrine_Adapter_Statement_Oracle implements Doctrine_Adapter_Statement_In
         $firstParam         = true;
         foreach ($args as $index => $value) {
             if (! $firstParam) {
-                $instantiation_code = $instantiation_code . ',';
+                $instantiation_code .= ',';
             } else {
                 $firstParam = false;
             }
             if (is_string($index)) {
-                $instantiation_code = $instantiation_code . " \$args['$index']";
+                $instantiation_code .= " \$args['$index']";
             } else {
-                $instantiation_code = $instantiation_code . "\$args[$index]";
+                $instantiation_code .= "\$args[$index]";
             }
         }
 
-        $instantiation_code = $instantiation_code . ');';
+        $instantiation_code .= ');';
 
         eval($instantiation_code);
 

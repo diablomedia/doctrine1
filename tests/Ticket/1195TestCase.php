@@ -76,11 +76,11 @@ class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
 
 
         $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEquals(2, sizeof($res));
+        $this->assertEquals(2, count($res));
 
         $q->distinct();
         $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEquals(1, sizeof($res));
+        $this->assertEquals(1, count($res));
     }
 
     public function testRawSQLCount(): void

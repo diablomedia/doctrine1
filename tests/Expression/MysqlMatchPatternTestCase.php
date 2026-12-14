@@ -45,6 +45,14 @@ class Doctrine_Expression_MysqlMatchPatternTestCase extends \PHPUnit\Framework\T
         );
     }
 
+    public function testEmptyPatternBecomesQuotedEmptyString(): void
+    {
+        $this->assertSame(
+            "name LIKE BINARY ''",
+            $this->expr->matchPattern(array(), 'LIKE', 'name')
+        );
+    }
+
     public function testIlikeSupportsWildcardOnlyPattern(): void
     {
         $this->assertSame(

@@ -97,9 +97,13 @@ class Doctrine_Expression_Mysql extends Doctrine_Expression_Driver
                 $parts[] = $this->conn->getDbh()->quote($escaped);
             }
         }
-        $match .= count($parts) === 1
-            ? $parts[0]
-            : 'CONCAT(' . implode(', ', $parts) . ')';
+        if ($parts === array()) {
+            $match .= $this->conn->getDbh()->quote('');
+        } elseif (count($parts) === 1) {
+            $match .= $parts[0];
+        } else {
+            $match .= 'CONCAT(' . implode(', ', $parts) . ')';
+        }
         return $match;
     }
 

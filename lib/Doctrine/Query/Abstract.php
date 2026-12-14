@@ -479,7 +479,7 @@ abstract class Doctrine_Query_Abstract
             throw new Doctrine_Query_Exception('Unknown query part ' . $name);
         }
 
-        if ($name == 'limit' || $name == 'offset' || $name == 'forUpdate') {
+        if (in_array($name, ['limit', 'offset', 'forUpdate'])) {
             $this->_sqlParts[$name] = false;
         } else {
             $this->_sqlParts[$name] = [];
@@ -1956,7 +1956,7 @@ abstract class Doctrine_Query_Abstract
      */
     public function useQueryCache($driver = true, $timeToLive = null)
     {
-        if ($driver !== null && $driver !== true && $driver !== false && ! ($driver instanceof Doctrine_Cache_Interface)) {
+        if (! in_array($driver, [null, true, false], true) && ! ($driver instanceof Doctrine_Cache_Interface)) {
             $msg = 'First argument should be instance of Doctrine_Cache_Interface or null.';
             throw new Doctrine_Query_Exception($msg);
         }

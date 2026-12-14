@@ -98,6 +98,14 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         );
     }
 
+    public function testRemovingForUpdateResetsTheSqlFlagToFalse(): void
+    {
+        $query = $this->query->forUpdate();
+        self::assertTrue($query->getSqlQueryPart('forUpdate'));
+        $query->removeSqlQueryPart('forUpdate');
+        self::assertFalse($query->getSqlQueryPart('forUpdate'));
+    }
+
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRemovingPaginationDoesNotRemoveOrdering(): void
     {

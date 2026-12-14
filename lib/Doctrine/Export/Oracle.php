@@ -44,7 +44,7 @@ class Doctrine_Export_Oracle extends Doctrine_Export
     {
         if ($this->conn->getAttribute(Doctrine_Core::ATTR_EMULATE_DATABASE)) {
             $username = $database;
-            $password = $this->conn->dsn['password'] ? $this->conn->dsn['password'] : $database;
+            $password = $this->conn->dsn['password'] ?: $database;
 
             $tablespace = $this->conn->getOption('default_tablespace')
                         ? ' DEFAULT TABLESPACE ' . $this->conn->getOption('default_tablespace') : '';

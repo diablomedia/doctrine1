@@ -589,7 +589,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
             // Remove null and empty array values
             foreach ($options as $key => $value) {
-                if (is_null($value) || (is_array($value) && empty($value))) {
+                if (is_null($value) || ($value === [])) {
                     unset($options[$key]);
                 }
             }
@@ -1267,7 +1267,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
         $fileName = $this->_getFileName($originalClassName, $definition);
 
-        $packagesPath = $this->_packagesPath ? $this->_packagesPath : $this->_path;
+        $packagesPath = $this->_packagesPath ?: $this->_path;
 
         // If this is a main class that either extends from Base or Package class
         if (isset($definition['is_main_class']) && $definition['is_main_class']) {

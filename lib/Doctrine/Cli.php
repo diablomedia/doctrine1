@@ -78,7 +78,7 @@ class Doctrine_Cli
     public function __construct(array $config = [], ?Doctrine_Cli_Formatter $formatter = null)
     {
         $this->setConfig($config);
-        $this->setFormatter($formatter ? $formatter : new Doctrine_Cli_AnsiColorFormatter());
+        $this->setFormatter($formatter ?: new Doctrine_Cli_AnsiColorFormatter());
         $this->includeAndRegisterTaskClasses();
     }
 

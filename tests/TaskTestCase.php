@@ -118,7 +118,7 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
             try {
                 new $classWithInvalidTaskName();
             } catch (InvalidArgumentException $e) {
-                if ($e->getMessage() == "The task name \"{$invalidTaskName}\", in {$classWithInvalidTaskName}, is invalid") {
+                if ($e->getMessage() === "The task name \"{$invalidTaskName}\", in {$classWithInvalidTaskName}, is invalid") {
                     $numPasses++;
                 }
             }

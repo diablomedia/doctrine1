@@ -77,7 +77,7 @@ class Doctrine_Validator_Creditcard extends Doctrine_Validator_Driver
                 $checksum += 1;
             }
         }
-        if ($checksum % 10 == 0) {
+        if ($checksum % 10 === 0) {
             return true;
         } else {
             return false;

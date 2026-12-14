@@ -2263,7 +2263,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $modified = ($this->_state === Doctrine_Record::STATE_DIRTY
                 || $this->_state      === Doctrine_Record::STATE_TDIRTY);
         if (! $modified && $deep) {
-            if ($this->_state == self::STATE_LOCKED || $this->_state == self::STATE_TLOCKED) {
+            if (in_array($this->_state, [self::STATE_LOCKED, self::STATE_TLOCKED])) {
                 return false;
             }
 

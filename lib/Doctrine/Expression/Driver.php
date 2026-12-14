@@ -349,7 +349,7 @@ class Doctrine_Expression_Driver extends Doctrine_Connection_Module
         if (count($elements) < 1) {
             return '';
         }
-        if (count($elements) == 1) {
+        if (count($elements) === 1) {
             return $elements[0];
         } else {
             return '(' . implode(' ' . $type . ' ', $elements) . ')';
@@ -523,7 +523,7 @@ class Doctrine_Expression_Driver extends Doctrine_Connection_Module
         $values = $this->getIdentifiers($values);
         $column = $this->getIdentifier($column);
 
-        if (count($values) == 0) {
+        if (count($values) === 0) {
             throw new Doctrine_Expression_Exception('Values array for IN operator should not be empty.');
         }
         return $column . ' IN (' . implode(', ', $values) . ')';

@@ -52,6 +52,18 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testBetweenAndNotBetweenKeepTheirOwnAndSeparators(): void
+    {
+        $query = $this->query->select('u.id')->from('User u')
+            ->where('u.id BETWEEN 1 AND 3 AND u.id NOT BETWEEN 2 AND 4');
+        $sql = $query->getSqlQuery();
+        self::assertIsString($sql);
+        self::assertStringContainsString('(e.id BETWEEN 1 AND 3 AND e.id NOT BETWEEN 2 AND 4)', $sql);
+        $rows = $query->fetchArray();
+        self::assertIsArray($rows);
+        self::assertSame([1], array_column($rows, 'id'));
+    }
+
     public function testDirectParameterSetting(): void
     {
 

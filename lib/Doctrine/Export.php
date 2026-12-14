@@ -301,7 +301,7 @@ class Doctrine_Export extends Doctrine_Connection_Module
         $count = 0;
         foreach ($fields as $fieldName => $field) {
             if (isset($field['primary']) && $field['primary']) {
-                if ($count == 0) {
+                if ($count === 0) {
                     $options['primary'] = [];
                 }
                 $count++;
@@ -843,7 +843,7 @@ class Doctrine_Export extends Doctrine_Connection_Module
         $type = '';
 
         if (isset($definition['type'])) {
-            if (strtolower($definition['type']) == 'unique') {
+            if (strtolower($definition['type']) === 'unique') {
                 $type = strtoupper($definition['type']) . ' ';
             } else {
                 throw new Doctrine_Export_Exception(
@@ -1132,7 +1132,7 @@ class Doctrine_Export extends Doctrine_Connection_Module
             // We need these to happen first
             foreach ($sql as $key => $query) {
                 // If create table statement
-                if (substr($query, 0, strlen('CREATE TABLE')) == 'CREATE TABLE') {
+                if (substr($query, 0, strlen('CREATE TABLE')) === 'CREATE TABLE') {
                     $connections[$connectionName]['create_tables'][] = $query;
 
                     unset($sql[$key]);
@@ -1140,7 +1140,7 @@ class Doctrine_Export extends Doctrine_Connection_Module
                 }
 
                 // If create sequence statement
-                if (substr($query, 0, strlen('CREATE SEQUENCE')) == 'CREATE SEQUENCE') {
+                if (substr($query, 0, strlen('CREATE SEQUENCE')) === 'CREATE SEQUENCE') {
                     $connections[$connectionName]['create_sequences'][] = $query;
 
                     unset($sql[$key]);
@@ -1156,8 +1156,8 @@ class Doctrine_Export extends Doctrine_Connection_Module
                 }
 
                 // If alter table statement or oracle anonymous block enclosing alter
-                if (substr($query, 0, strlen('ALTER TABLE'))   == 'ALTER TABLE'
-                       || substr($query, 0, strlen('DECLARE')) == 'DECLARE') {
+                if (substr($query, 0, strlen('ALTER TABLE')) === 'ALTER TABLE'
+                       || substr($query, 0, strlen('DECLARE')) === 'DECLARE') {
                     $connections[$connectionName]['alters'][] = $query;
 
                     unset($sql[$key]);
@@ -1165,7 +1165,7 @@ class Doctrine_Export extends Doctrine_Connection_Module
                 }
 
                 // If create trgger statement
-                if (substr($query, 0, strlen('CREATE TRIGGER')) == 'CREATE TRIGGER') {
+                if (substr($query, 0, strlen('CREATE TRIGGER')) === 'CREATE TRIGGER') {
                     $connections[$connectionName]['create_triggers'][] = $query;
 
                     unset($sql[$key]);
@@ -1173,7 +1173,7 @@ class Doctrine_Export extends Doctrine_Connection_Module
                 }
 
                 // If comment statement
-                if (substr($query, 0, strlen('COMMENT ON')) == 'COMMENT ON') {
+                if (substr($query, 0, strlen('COMMENT ON')) === 'COMMENT ON') {
                     $connections[$connectionName]['comments'][] = $query;
 
                     unset($sql[$key]);

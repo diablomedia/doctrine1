@@ -443,7 +443,7 @@ class Doctrine_Relation_Parser
             } else {
                 $def['foreign'] = $def['table']->getColumnName($def['foreign']);
 
-                if ($localIdentifierCount == 1) {
+                if ($localIdentifierCount === 1) {
                     if ($def['local'] == $localIdColumnName && isset($def['owningSide'])
                             && $def['owningSide'] === true) {
                         $def['localKey'] = true;

@@ -33,6 +33,22 @@
  */
 class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
 {
+    public function testCopyDirectoryIncludesNestedAndHiddenFiles(): void
+    {
+        $source = $this->fixtureDirectory() . '/source';
+        $target = $this->fixtureDirectory() . '/target';
+        mkdir($source . '/nested', 0o700, true);
+        file_put_contents($source . '/nested/model.php', 'model');
+        file_put_contents($source . '/.config', 'config');
+
+        self::assertTrue(Doctrine_Lib::copyDirectory($source, $target));
+        self::assertSame('model', $this->readFixture($target . '/nested/model.php'));
+        self::assertSame('config', $this->readFixture($target . '/.config'));
+        self::assertTrue(Doctrine_Lib::removeDirectories($target));
+        self::assertDirectoryDoesNotExist($target);
+        self::assertFileExists($source . '/nested/model.php');
+    }
+
     public function testGetPathDefaultsToTheCanonicalLibraryDirectory(): void
     {
         $this->assertSame(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib', Doctrine_Core::getPath());

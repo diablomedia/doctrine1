@@ -856,7 +856,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
                     $optionPHP = $this->varExport($realOptions);
                     $build .= $this->emitAssign($level, $template, $optionPHP);
-                    if ($level == 0) {
+                    if ($level === 0) {
                         $emittedActAs[] = $this->emitActAs($level, $template);
                     } else {
                         $build .= $this->emitAddChild($level, $currentParent, $template);
@@ -866,7 +866,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
                     $build .= $this->innerBuildActAs($leftActAs, $level, $template, $emittedActAs);
                 } else {
                     $build .= $this->emitAssign($level, $template, null);
-                    if ($level == 0) {
+                    if ($level === 0) {
                         $emittedActAs[] = $this->emitActAs($level, $template);
                     } else {
                         $build .= $this->emitAddChild($level, $currentParent, $template);
@@ -876,7 +876,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             }
         } else {
             $build .= $this->emitAssign($level, $actAs, null);
-            if ($level == 0) {
+            if ($level === 0) {
                 $emittedActAs[] = $this->emitActAs($level, $actAs);
             } else {
                 $build .= $this->emitAddChild($level, $currentParent, $actAs);

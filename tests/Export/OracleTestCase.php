@@ -37,6 +37,29 @@ class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
     protected const MOCK_DRIVER = 'Oracle';
     protected const MODULE      = 'export';
 
+    public function testForeignKeysOmitNoActionButKeepCascade(): void
+    {
+        $defaults = $this->export->getAdvancedForeignKeyOptions([]);
+        self::assertSame($defaults, $this->export->getAdvancedForeignKeyOptions(['onDelete' => ' no Action ']));
+        self::assertSame(' ON DELETE CASCADE' . $defaults, $this->export->getAdvancedForeignKeyOptions(['onDelete' => 'CASCADE']));
+    }
+
+    public function testSortedExportOrdersTableDependenciesWhenCommentsArePresent(): void
+    {
+        $table = $this->conn->getTable('Account');
+        $table->setColumn('code', 'string', 10, ['comment' => 'Item code']);
+        $table->setOption('comment', 'Account data');
+        $statements = $this->export->exportClassesSql(['Account']);
+        self::assertContains("COMMENT ON TABLE account IS 'Account data'", $statements);
+        self::assertContains("COMMENT ON COLUMN account.code IS 'Item code'", $statements);
+
+        $sorted = $this->export->exportSortedClassesSql(['Account'], false);
+        self::assertStringStartsWith('CREATE TABLE account ', $sorted[0]);
+        self::assertStringStartsWith('CREATE SEQUENCE ', $sorted[1]);
+        self::assertStringStartsWith('DECLARE', $sorted[2]);
+        self::assertStringStartsWith('CREATE TRIGGER ', $sorted[3]);
+    }
+
     public function testCreateSequenceExecutesSql(): void
     {
         $sequenceName = 'sequence';
@@ -185,6 +208,7 @@ class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
         $sql = $this->export->createTableSql('sometable', $fields, $options);
         $this->assertEquals('CREATE TABLE sometable (id INTEGER, name VARCHAR2(4), category NUMBER(5), PRIMARY KEY(id), CONSTRAINT unique_index UNIQUE (id, name))', $sql[0]);
         $this->assertEquals('CREATE INDEX category_index ON sometable (category)', $sql[4]);
+        self::assertCount(5, $sql, 'The inline unique constraint must not produce a second index.');
     }
 
     public function testIdentifierQuoting(): void

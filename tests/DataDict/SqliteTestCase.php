@@ -41,16 +41,53 @@ class Doctrine_DataDict_SqliteTestCase extends Doctrine_UnitTestCase
         $this->assertDeclarationType('boolean', 'boolean');
     }
 
-    public function testIntegersMapToIntegerType(): void
+    public function testIntegerWidthsAndBooleanNameHints(): void
     {
-        $this->assertDeclarationType('tinyint', array('integer', 'boolean'));
-        $this->assertDeclarationType('smallint', 'integer');
-        $this->assertDeclarationType('mediumint', 'integer');
-        $this->assertDeclarationType('int', 'integer');
-        $this->assertDeclarationType('integer', 'integer');
-        $this->assertDeclarationType('serial', 'integer');
-        $this->assertDeclarationType('bigint', 'integer');
-        $this->assertDeclarationType('bigserial', 'integer');
+        foreach ([
+            'TINYINT' => 1, 'SMALLINT' => 2, 'MEDIUMINT' => 3, 'INT' => 4,
+            'INTEGER' => 4, 'SERIAL' => 4, 'BIGINT' => 8, 'BIGSERIAL' => 8,
+        ] as $native => $bytes) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => $native, 'name' => 'visibility']);
+            self::assertSame($native === 'TINYINT' ? ['integer', 'boolean'] : ['integer'], $column['type'], $native);
+            self::assertSame($bytes, $column['length'], $native);
+        }
+
+        $flag = $this->dataDict->getPortableDeclaration(['type' => 'TINYINT', 'name' => 'is_active']);
+        self::assertSame(['boolean', 'integer'], $flag['type']);
+    }
+
+    public function testTextAffinitiesPreserveLengthAndDistinguishFixedColumns(): void
+    {
+        foreach (['CLOB', 'VARCHAR', 'VARCHAR2', 'NVARCHAR', 'NCHAR', 'IMAGE'] as $native) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => "$native(32)"]);
+            self::assertSame(['text'], $column['type'], $native);
+            self::assertSame('32', $column['length'], $native);
+            self::assertFalse($column['fixed'], $native);
+        }
+        foreach (['TINYTEXT', 'MEDIUMTEXT', 'LONGTEXT', 'TEXT', 'NTEXT'] as $native) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => $native]);
+            self::assertSame(['text', 'clob'], $column['type'], $native);
+            self::assertFalse($column['fixed'], $native);
+        }
+
+        $flag = $this->dataDict->getPortableDeclaration(['type' => 'CHAR(1)', 'name' => 'has_access']);
+        self::assertSame(['boolean', 'text'], $flag['type']);
+        self::assertTrue($flag['fixed']);
+
+        $code = $this->dataDict->getPortableDeclaration(['type' => 'CHAR(1)', 'name' => 'visibility']);
+        self::assertSame(['text', 'boolean'], $code['type']);
+    }
+
+    public function testTypesWithoutPortableLengthsDiscardNativeSizes(): void
+    {
+        foreach ([
+            'DATETIME' => 'timestamp', 'TIMESTAMP' => 'timestamp',
+            'FLOAT' => 'float', 'DECIMAL' => 'decimal', 'BLOB' => 'blob',
+        ] as $native => $type) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => $native, 'length' => 8]);
+            self::assertSame([$type], $column['type'], $native);
+            self::assertNull($column['length'], $native);
+        }
     }
 
     public function testBlobsMapToBlobType(): void

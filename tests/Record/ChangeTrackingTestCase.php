@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+#[\PHPUnit\Framework\Attributes\Group('record')]
+final class Doctrine_Record_ChangeTrackingTestCase extends Doctrine_UnitTestCase
+{
+    public function prepareTables(): void
+    {
+        $this->tables = ['Account', 'BooleanTest', 'DateTest', 'ColumnAliasTest'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+    }
+
+    public static function values(): iterable
+    {
+        yield 'boolean' => ['BooleanTest', 'is_working', true, 1, false];
+        yield 'integer' => ['Account', 'amount', 25, '25', 0];
+        yield 'calendar date' => ['DateTest', 'date', '2025-04-10', '2025-04-10 00:00:00', '2025-04-11'];
+        yield 'numeric string' => ['ColumnAliasTest', 'alias1', '025', '025', '25'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('values')]
+    public function testOnlyMeaningfulChangesMakeARecordDirty(
+        string $model, string $field, mixed $initial, mixed $equivalent, mixed $changed
+    ): void {
+        $record = new $model();
+        $record->$field = $initial;
+        self::assertSame(Doctrine_Record::STATE_TDIRTY, $record->state());
+        $record->save();
+
+        $record->$field = $equivalent;
+        self::assertSame(Doctrine_Record::STATE_CLEAN, $record->state());
+        self::assertSame([], $record->getModified());
+
+        $record->$field = $changed;
+        self::assertSame(Doctrine_Record::STATE_DIRTY, $record->state());
+        self::assertSame([$field => $initial], $record->getModified(true));
+        self::assertSame([$field => $changed], $record->getModified());
+        $record->save();
+        self::assertSame(Doctrine_Record::STATE_CLEAN, $record->state());
+        self::assertSame([], $record->getModified());
+        self::assertSame([$field => $changed], $record->getLastModified());
+    }
+
+    public function testRestoringARecordReplacesTheOriginalInTheIdentityMap(): void
+    {
+        $table = $this->conn->getTable('Account');
+        $original = $table->create(['amount' => 20]);
+        $original->save();
+        $original->amount = 25;
+
+        $listener = $this->createMock(Doctrine_Record_Listener::class);
+        foreach (['preSerialize', 'postSerialize', 'preUnserialize', 'postUnserialize'] as $event) {
+            $listener->expects(self::once())->method($event);
+        }
+        $table->addRecordListener($listener);
+        $restored = unserialize(serialize($original));
+
+        self::assertNotSame($original->getOid(), $restored->getOid());
+        self::assertFalse($table->getRepository()->contains($original->getOid()));
+        self::assertSame($restored, $table->getRepository()->get($restored->getOid()));
+        self::assertSame(['amount' => 25], $restored->getModified());
+        self::assertSame($restored, $table->find($original->id));
+    }
+
+    public function testRefreshDiscardsPendingChangesAndRestoresHydrationSetting(): void
+    {
+        $record = new ColumnAliasTest();
+        self::assertFalse($record->refresh());
+        $record->alias1 = 'original';
+        $record->save();
+        $table = $record->getTable();
+        $table->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, false);
+        $this->conn->execute('UPDATE column_alias_test SET column1 = ? WHERE id = ?', ['persisted', $record->id]);
+        $record->alias1 = 'local';
+
+        self::assertSame($record, $record->refresh());
+        self::assertSame('persisted', $record->alias1);
+        self::assertFalse($record->isModified());
+        self::assertSame(Doctrine_Record::STATE_CLEAN, $record->state());
+        self::assertFalse($table->getAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE));
+
+        $this->conn->execute('DELETE FROM column_alias_test WHERE id = ?', [$record->id]);
+        $this->expectException(Doctrine_Record_Exception::class);
+        $this->expectExceptionMessage('Failed to refresh. Record does not exist.');
+        $record->refresh();
+    }
+}

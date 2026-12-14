@@ -64,6 +64,36 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    public static function collectionOrders(): iterable
+    {
+        yield 'invalid collection first' => ['emails', 'otherEmails'];
+        yield 'invalid collection last' => ['otherEmails', 'emails'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('collectionOrders')]
+    public function testDeepValidationRetainsChildErrorsAcrossCollections(string $first, string $second): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $table = $this->conn->getTable('Ticket_1653_User');
+        $table->hasMany('Ticket_1653_Email as otherEmails', ['local' => 'id', 'foreign' => 'user_id']);
+        $user = $table->create(['id' => 1, 'name' => 'Ada']);
+        $invalid = new Ticket_1653_Email();
+        $valid = new Ticket_1653_Email();
+        $valid->address = 'ada@example.org';
+        $emails = ['emails' => $invalid, 'otherEmails' => $valid];
+        $user->{$first}[] = $emails[$first];
+        $user->{$second}[] = $emails[$second];
+
+        $state = $user->state();
+        self::assertTrue($user->isValid());
+        self::assertFalse($user->isValid(true));
+        self::assertSame($state, $user->state());
+        self::assertSame(['notnull'], $invalid->getErrorStack()->toArray()['address']);
+
+        $invalid->address = 'other@example.org';
+        self::assertTrue($user->isValid(true));
+    }
+
     public function testModified(): void
     {
         $user           = new Ticket_1653_User();

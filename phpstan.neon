@@ -12,9 +12,6 @@ parameters:
             identifier: missingType.generics
         -
             identifier: missingType.iterableValue
-        -
-            identifier: function.resultUnused
-            path: lib/Doctrine/Hydrator/Graph.php
         #########
         # Level 0
         #########

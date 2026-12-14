@@ -132,12 +132,6 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
         do {
             $table = $this->_queryComponents[$rootAlias]['table'];
 
-            if ($table->getConnection()->getAttribute(Doctrine_Core::ATTR_PORTABILITY) & Doctrine_Core::PORTABILITY_RTRIM) {
-                array_map(function ($item) {
-                    return rtrim($item ?? '');
-                }, $data);
-            }
-
             $id                 = $idTemplate; // initialize the id-memory
             $nonemptyComponents = array();
             $rowData            = $this->_gatherRowData($data, $cache, $id, $nonemptyComponents);
@@ -330,6 +324,9 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                     $cache[$key]['isIdentifier'] = false;
                 }
                 $type = $table->getTypeOfColumn($last);
+                // Binary and compressed columns also arrive as PHP strings.
+                $cache[$key]['rtrim'] = in_array($type, array('string', 'char', 'varchar', 'text', 'clob'), true)
+                    && ($table->getConnection()->getAttribute(Doctrine_Core::ATTR_PORTABILITY) & Doctrine_Core::PORTABILITY_RTRIM);
                 if ($type == 'integer' || $type == 'string') {
                     $cache[$key]['isSimpleType'] = true;
                 } else {
@@ -346,6 +343,10 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
             if (isset($this->_queryComponents[$dqlAlias]['agg'][$fieldName])) {
                 $fieldName = $this->_queryComponents[$dqlAlias]['agg'][$fieldName];
                 $agg       = true;
+            }
+
+            if ($cache[$key]['rtrim'] === true && is_string($value)) {
+                $value = rtrim($value);
             }
 
             if ($cache[$key]['isIdentifier']) {

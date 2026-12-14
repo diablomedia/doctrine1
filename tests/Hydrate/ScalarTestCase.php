@@ -48,6 +48,25 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testScalarHydrationConvertsBooleanColumnsButPreservesAggregates(): void
+    {
+        // An aggregate named after a boolean field must still retain its numeric value.
+        $driver = new Doctrine_Hydrator_ScalarDriver(
+            ['b' => ['table' => $this->conn->getTable('BooleanTest'), 'agg' => ['is_working']]],
+            ['t' => 'b'],
+            Doctrine_Core::HYDRATE_SCALAR
+        );
+        $stmt = $this->conn->execute(
+            'SELECT 1 AS T__ID, 1 AS DOCTRINE_ROWNUM, 0 AS T__IS_WORKING_NOTNULL, 3 AS T__0
+             UNION ALL SELECT 2, 2, 1, 0'
+        );
+
+        $this->assertSame([
+            ['b_id' => 1, 'b_is_working_notnull' => false, 'b_is_working' => 3],
+            ['b_id' => 2, 'b_is_working_notnull' => true, 'b_is_working' => 0],
+        ], $driver->hydrateResultSet($stmt));
+    }
+
     public function testHydrateScalarWithJoin(): void
     {
         $q = Doctrine_Query::create();

@@ -57,6 +57,49 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
         $test3->save();
     }
 
+    public static function groupedCounts(): iterable
+    {
+        yield 'no groups' => [3, 0];
+        yield 'one group with two rows' => [2, 1];
+        yield 'two groups' => [1, 2];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('groupedCounts')]
+    public function testGroupedCountReturnsTheNumberOfGroups(int $minimumUserId, int $expected): void
+    {
+        $query = $this->query->from('Ticket_1192_CPK t')
+            ->where('t.user_id >= ?', $minimumUserId)
+            ->groupBy('t.user_id');
+
+        self::assertSame($expected, $query->count());
+        self::assertCount($expected, $query->fetchArray());
+    }
+
+    public function testGroupedCountWithHavingUsesTheOuterCount(): void
+    {
+        $query = $this->query->from('Ticket_1192_CPK t')
+            ->groupBy('t.user_id')
+            ->having('COUNT(t.id) > 0');
+
+        self::assertSame(2, $query->count());
+    }
+
+    public function testSqliteHavingCountWithBoundIntegerMatchesLiteral(): void
+    {
+        $groups = $this->query->from('Ticket_1192_CPK t')
+            ->groupBy('t.user_id')
+            ->orderBy('t.user_id');
+        $literal = (clone $groups)->having('COUNT(t.id) > 0');
+        $bound = (clone $groups)->having('COUNT(t.id) > ?', 0);
+
+        $expectedIds = array_column($literal->fetchArray(), 'user_id');
+        self::assertSame([1, 2], $expectedIds);
+        self::assertSame(
+            ['count' => $literal->count(), 'user_ids' => $expectedIds],
+            ['count' => $bound->count(), 'user_ids' => array_column($bound->fetchArray(), 'user_id')]
+        );
+    }
+
     public function testTest(): void
     {
         $q = Doctrine_Query::create()

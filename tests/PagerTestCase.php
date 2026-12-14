@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+#[\PHPUnit\Framework\Attributes\Group('core')]
+final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
+{
+    public function prepareTables(): void
+    {
+        $this->tables = ['Account'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        $this->conn->exec('INSERT INTO account (amount) VALUES (10), (20), (30), (40), (50)');
+    }
+
+    private function pager(): Doctrine_Pager
+    {
+        $query = $this->query->from('Account a')->where('a.amount >= ?')->orderBy('a.amount');
+
+        return new Doctrine_Pager($query, 1, 2);
+    }
+
+    public function testChangedFilterRecountsAndClampsTheCurrentPage(): void
+    {
+        $pager = $this->pager();
+        $pager->execute([10]);
+        self::assertSame(5, $pager->getNumResults());
+        self::assertSame(3, $pager->getLastPage());
+
+        $pager->setPage(2);
+        $rows = $pager->execute([40], Doctrine_Core::HYDRATE_ARRAY);
+        self::assertSame(2, $pager->getNumResults());
+        self::assertSame(1, $pager->getLastPage());
+        self::assertSame(1, $pager->getPage());
+        self::assertSame([40, 50], array_column($rows, 'amount'));
+
+        self::assertSame([], $pager->execute([60], Doctrine_Core::HYDRATE_ARRAY));
+        self::assertSame(0, $pager->getNumResults());
+        self::assertSame(1, $pager->getLastPage());
+    }
+
+    public function testCountOnlyExecutionRecountsWhenParametersChange(): void
+    {
+        $pager = $this->pager();
+        $pager->executeCount([40]);
+        self::assertSame(2, $pager->getNumResults());
+        $pager->executeCount([10]);
+        self::assertSame(5, $pager->getNumResults());
+    }
+
+    public function testChangingPagesReusesTheCountForTheSameFilter(): void
+    {
+        $pager = $this->pager();
+        $pager->execute([10]);
+        $queries = $this->conn->count();
+        $pager->setPage(3);
+        self::assertFalse($pager->getExecuted());
+        self::assertTrue($pager->getCountExecuted());
+        $rows = $pager->execute([10], Doctrine_Core::HYDRATE_ARRAY);
+
+        self::assertSame([50], array_column($rows, 'amount'));
+        self::assertSame($queries + 1, $this->conn->count());
+    }
+
+    public function testResizingPagesKeepsTheCountAndRoundsUpTheLastPage(): void
+    {
+        $pager = new Doctrine_Pager($this->query->from('Account a')->orderBy('a.amount'), 0);
+        self::assertSame(1, $pager->getPage());
+        self::assertSame(25, $pager->getMaxPerPage());
+        self::assertFalse($pager->getCountExecuted());
+        $pager->execute();
+
+        $pager->setMaxPerPage(4);
+        self::assertFalse($pager->getExecuted());
+        self::assertTrue($pager->getCountExecuted());
+        $pager->execute();
+        self::assertSame(2, $pager->getLastPage());
+    }
+
+    public function testExplicitCountParametersTakePrecedenceOverExecutionParameters(): void
+    {
+        $pager = $this->pager();
+        $pager->setCountQueryParams(20);
+        self::assertSame([20], $pager->getCountQueryParams());
+        $pager->executeCount([10]);
+        self::assertSame(4, $pager->getNumResults());
+        $queries = $this->conn->count();
+        $pager->executeCount([40]);
+        self::assertSame($queries, $this->conn->count());
+
+        $pager->setCountQueryParams([50]);
+        self::assertFalse($pager->getCountExecuted());
+        $pager->executeCount([40]);
+        self::assertSame(1, $pager->getNumResults());
+    }
+}

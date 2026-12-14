@@ -35,6 +35,17 @@ class Doctrine_Connection_MssqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mssql';
 
+    public function testOrderByCastsOnlyUnboundedStrings(): void
+    {
+        $query = $this->query->select('f.id')->from('ForeignKeyTest f')
+            ->orderBy('f.name DESC, f.content ASC');
+
+        self::assertStringEndsWith(
+            ' ORDER BY CAST([f].[name] AS varchar(8000)) DESC, [f].[content] ASC',
+            $query->getSqlQuery()
+        );
+    }
+
     public function testAlreadyExistsErrorIsSupported(): void
     {
         $this->assertTrue($this->exc->processErrorInfo(array(0, 2714, '')));

@@ -52,10 +52,10 @@ class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
 
         $this->conn = Doctrine_Manager::connection($this->dbh, 'tmp123');
 
-        $this->conn->import->importSchema('Import/_files', array('tmp123'));
+        $path = $this->fixtureDirectory() . '/models';
+        $this->conn->import->importSchema($path, array('tmp123'));
 
-        $this->assertTrue(file_exists('Import/_files/ImportTestUser.php'));
-        $this->assertTrue(file_exists('Import/_files/generated/BaseImportTestUser.php'));
-        Doctrine_Lib::removeDirectories('Import/_files');
+        $this->assertFileExists($path . '/ImportTestUser.php');
+        $this->assertFileExists($path . '/generated/BaseImportTestUser.php');
     }
 }

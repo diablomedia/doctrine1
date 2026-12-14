@@ -41,7 +41,7 @@ class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
 
     public function testYmlImport(): void
     {
-        $path = dirname(__FILE__) . '/import_builder_test';
+        $path = $this->fixtureDirectory() . '/models';
 
         $import = new Doctrine_Import_Schema();
         $import->importSchema('schema.yml', 'yml', $path);
@@ -55,8 +55,6 @@ class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
         }
 
         $this->assertEquals('test_col_alias', Doctrine_Core::getTable('AliasTest')->getFieldName('test_col'));
-
-        Doctrine_Lib::removeDirectories($path);
     }
 
     public function testBuildSchema(): void

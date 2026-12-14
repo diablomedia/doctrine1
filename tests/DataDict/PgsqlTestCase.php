@@ -36,6 +36,58 @@ class Doctrine_DataDict_PgsqlTestCase extends Doctrine_UnitTestCase
     protected const MOCK_DRIVER = 'Pgsql';
     protected const MODULE = 'dataDict';
 
+    public function testVariableLengthUsesTypeModifierOnlyForUnspecifiedWidth(): void
+    {
+        // For variable-width fields, atttypmod includes four bytes of overhead.
+        foreach ([
+            [-1, 36, 32],
+            ['-1', 4, null],
+            [-1, 5, 1],
+            [16, 36, 16],
+            [0, 36, null],
+        ] as [$length, $modifier, $expected]) {
+            $column = $this->dataDict->getPortableDeclaration([
+                'type' => 'VARCHAR', 'length' => $length, 'atttypmod' => $modifier,
+            ]);
+            self::assertSame($expected, $column['length'], "length $length, modifier $modifier");
+        }
+    }
+
+    public function testBooleanHintsMustStartTheColumnName(): void
+    {
+        foreach (['INT2' => 'integer', 'CHARACTER' => 'string'] as $native => $type) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => $native, 'name' => 'visibility', 'length' => 1]);
+            self::assertSame([$type, 'boolean'], $column['type'], $native);
+        }
+    }
+
+    public static function nativeTypeAliases(): iterable
+    {
+        $aliases = [
+            'bit' => ['BIT', 'VARBIT'],
+            'string' => ['_VARCHAR', 'TSVECTOR', 'CHARACTER'],
+            'timestamp' => ['TIMESTAMP', 'TIMETZ', 'TIMESTAMPTZ'],
+            'float' => ['FLOAT', 'FLOAT4', 'FLOAT8', 'DOUBLE PRECISION'],
+            'decimal' => ['DECIMAL'],
+            'blob' => [
+                'BLOB', 'GEOMETRY', 'GEOMETRYCOLLECTION', 'POINT', 'MULTIPOINT',
+                'LINESTRING', 'MULTILINESTRING', 'POLYGON', 'MULTIPOLYGON',
+            ],
+        ];
+        foreach ($aliases as $type => $names) {
+            foreach ($names as $name) {
+                yield $name => [$name, $type];
+            }
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('nativeTypeAliases')]
+    public function testNativeTypeAliases(string $native, string $expected): void
+    {
+        $column = $this->dataDict->getPortableDeclaration(['type' => $native]);
+        self::assertSame([$expected], $column['type']);
+    }
+
     public function getDeclaration($type)
     {
         return $this->dataDict->getPortableDeclaration(array('type' => $type, 'name' => 'colname', 'length' => 2, 'fixed' => true));

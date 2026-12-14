@@ -136,6 +136,8 @@ class Doctrine_NestedSet_MultiRootTestCase extends Doctrine_UnitTestCase
         // query some
         $root1Id = $root1->id;
         $root2Id = $root2->id;
+        self::assertNotNull($root1Id);
+        self::assertNotNull($root2Id);
         $this->conn->getTable('NestedSet_MultiRootNode')->clear();
         // check the root1 child
         $treeMngr = $this->conn->getTable('NestedSet_MultiRootNode')->getTree();

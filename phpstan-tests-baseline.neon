@@ -529,12 +529,6 @@ parameters:
 			path: tests/NestedSet/MultiRootTestCase.php
 
 		-
-			message: '#^Parameter \#1 \$root_id of method Doctrine_Tree_NestedSet\:\:fetchRoot\(\) expects int, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/NestedSet/MultiRootTestCase.php
-
-		-
 			message: '#^Cannot access offset ''lft'' on Doctrine_Record\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1

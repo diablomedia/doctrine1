@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Doctrine_Collection $Note
+ * @property string|null $description
+ */
 class PackageVersion extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -10,7 +14,7 @@ class PackageVersion extends Doctrine_Record
     {
         $this->hasOne('Package', array('local' => 'package_id', 'foreign' => 'id'));
         $this->hasMany('PackageVersionNotes as Note', array(
-            'local' => 'id', 'foreign' => 'package_version_id'
+            'local' => 'id', 'foreign' => 'package_version_id',
         ));
     }
 }

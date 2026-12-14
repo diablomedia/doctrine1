@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('EnumTest', 'EnumTest2', 'EnumTest3');
         parent::prepareTables();
@@ -62,12 +62,15 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('open', $test->status);
         $test->save();
 
-        $test_update         = Doctrine_Core::getTable('EnumTest2')->find(1);
+        $test_update = Doctrine_Core::getTable('EnumTest2')->find(1);
+        self::assertInstanceOf(EnumTest2::class, $test_update);
         $test_update->status = 'verified';
         $this->assertEquals('verified', $test_update->status);
         $test_update->save();
         $this->connection->clear();
-        $this->assertSame('verified', $test->getTable()->find($test->id)->status);
+        $reloaded = $test->getTable()->find($test->id);
+        self::assertInstanceOf(EnumTest2::class, $reloaded);
+        $this->assertSame('verified', $reloaded->status);
     }
 
     private function insertOpenRecord(EnumTest|EnumTest2 $record): void
@@ -95,8 +98,8 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 
     private function insertAllStatuses(): void
     {
-        foreach (['open', 'verified', 'closed'] as $status) {
-            $record = new EnumTest();
+        foreach (array('open', 'verified', 'closed') as $status) {
+            $record         = new EnumTest();
             $record->status = $status;
             $record->save();
         }
@@ -122,11 +125,13 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
         $this->insertAllStatuses();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query("FROM EnumTest WHERE EnumTest.status IN ('open')");
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertSame('open', $ret[0]->status);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query("FROM EnumTest WHERE EnumTest.status NOT IN ('verified', 'closed')");
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertSame('open', $ret[0]->status);
     }
@@ -200,6 +205,7 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
     {
         $this->insertOpenRecord(new EnumTest());
         $enum = $this->connection->getTable('EnumTest')->find(1);
+        self::assertInstanceOf(EnumTest::class, $enum);
 
         $this->conn->exec('DELETE FROM enum_test WHERE id = 1');
 
@@ -221,17 +227,17 @@ class Doctrine_DataType_EnumTestCase extends Doctrine_UnitTestCase
 
     public function testLiteralEnumValueConversionSupportsJoins(): void
     {
-        $related = new EnumTest3();
+        $related       = new EnumTest3();
         $related->text = 'match';
         $related->save();
 
-        $record = new EnumTest();
+        $record         = new EnumTest();
         $record->status = 'verified';
-        $record->text = $related->text;
+        $record->text   = $related->text;
         $record->save();
         $this->insertOpenRecord(new EnumTest());
 
-        $q = new Doctrine_Query($this->connection);
+        $q    = new Doctrine_Query($this->connection);
         $rows = $q->addSelect('e.*')
           ->addSelect('e3.*')
           ->from('EnumTest e')

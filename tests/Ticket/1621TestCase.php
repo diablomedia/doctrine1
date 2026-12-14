@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1621TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1621_User';
@@ -46,7 +46,7 @@ class Doctrine_Ticket_1621TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -104,6 +104,13 @@ class Doctrine_Ticket_1621TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $children
+ * @property Doctrine_Collection $emailAddresses
+ * @property Doctrine_Collection $groups
+ * @property string|null $name
+ * @property Doctrine_Collection $parents
+ */
 class Ticket_1621_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -119,7 +126,7 @@ class Ticket_1621_User extends Doctrine_Record
             array('local'                                               => 'parentId',
                                                 'refClass'              => 'Ticket_1621_UserReference',
                                                 'foreign'               => 'childId',
-                                                'refClassRelationAlias' => 'childrenLinks'
+                                                'refClassRelationAlias' => 'childrenLinks',
                                                 )
         );
 
@@ -128,7 +135,7 @@ class Ticket_1621_User extends Doctrine_Record
             array('local'                                                => 'childId',
                                                  'foreign'               => 'parentId',
                                                  'refClass'              => 'Ticket_1621_UserReference',
-                                                 'refClassRelationAlias' => 'parentLinks'
+                                                 'refClassRelationAlias' => 'parentLinks',
                                                  )
         );
 
@@ -138,7 +145,7 @@ class Ticket_1621_User extends Doctrine_Record
                                                  'foreign'               => 'rightId',
                                                  'equal'                 => 'true',
                                                  'refClass'              => 'Ticket_1621_UserReferenceFriends',
-                                                 'refClassRelationAlias' => 'friendLinks'
+                                                 'refClassRelationAlias' => 'friendLinks',
                                                  )
         );
 
@@ -186,6 +193,9 @@ class Ticket_1621_EmailAdresses extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_1621_Group extends Doctrine_Record
 {
     public function setTableDefinition()

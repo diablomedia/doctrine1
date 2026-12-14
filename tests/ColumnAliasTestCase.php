@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $book1       = new Book();
         $book1->name = 'Das Boot';
@@ -56,7 +56,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
         $record2->anotherField = 'foo';
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Email', 'Entity', 'Book', 'ColumnAliasTest');
 
@@ -91,7 +91,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 
     public function testAliasesAreSupportedForRecordPropertyAccessors(): void
     {
-        $record = new ColumnAliasTest;
+        $record         = new ColumnAliasTest;
         $record->alias1 = 'someone';
         $record->alias2 = 187;
 

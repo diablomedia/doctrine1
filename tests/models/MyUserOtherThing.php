@@ -11,11 +11,11 @@ class MyUserOtherThing extends Doctrine_Record
     public function setUp()
     {
         $this->hasOne('MyUser', array(
-            'local' => 'user_id', 'foreign' => 'id'
+            'local' => 'user_id', 'foreign' => 'id',
         ));
 
         $this->hasOne('MyOtherThing', array(
-            'local' => 'other_thing_id', 'foreign' => 'id'
+            'local' => 'other_thing_id', 'foreign' => 'id',
         ));
     }
 }

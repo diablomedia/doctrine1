@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Record_Country', 'Record_City', 'Record_District', 'Entity',
                               'Email', 'Groupuser', 'Account', 'EntityReference');
 
         parent::prepareTables();
     }
-    public function prepareData()
+    public function prepareData(): void
     {
         $c = new Record_Country();
 
@@ -62,6 +62,7 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
     public function testInitData(): void
     {
         $c = $this->conn->queryOne('FROM Record_Country c LEFT JOIN c.City city ORDER BY city.id');
+        self::assertInstanceOf(Record_Country::class, $c);
         $this->assertInstanceOf(Record_District::class, $c->City[0]->District);
         $this->assertSame('District 1', $c->City[0]->District->name);
     }
@@ -75,7 +76,7 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
           ->where('c.id = ?', array(1));
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON (r2.id = 2) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertSame(['City 2'], array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertSame(array('City 2'), array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
 
@@ -89,7 +90,7 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
           ->where('c.id = ?', array(1));
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (LOWER(r2.name) LIKE LOWER(?)) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertSame(['City 1'], array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertSame(array('City 1'), array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
     public function testSubQueryInJoins(): void
@@ -100,8 +101,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
           ->innerJoin('c.City c2 WITH (c2.name = ? OR c2.id IN (SELECT c3.id FROM Record_City c3 WHERE c3.id = ? OR c3.id = ?))');
         $sql = $q->getSqlQuery();
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND ((r2.name = ? OR r2.id IN (SELECT r3.id AS r3__id FROM record__city r3 WHERE (r3.id = ? OR r3.id = ?))))', $sql);
-        $rows = $q->fetchArray(['City 2', 1, 99]);
-        $this->assertEqualsCanonicalizing(['City 1', 'City 2'], array_column($rows[0]['City'], 'name'));
+        $rows = $q->fetchArray(array('City 2', 1, 99));
+        $this->assertEqualsCanonicalizing(array('City 1', 'City 2'), array_column($rows[0]['City'], 'name'));
     }
 
     public function testQueryMultipleAggFunctionInJoins(): void
@@ -153,7 +154,7 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
           ->where('c.id = ?', array(1));
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (r2.id IN (?, ?)) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(['City 1', 'City 2'], array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertEqualsCanonicalizing(array('City 1', 'City 2'), array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
 
@@ -166,7 +167,7 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
           ->where('c.id = ?', array(1));
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (r2.id = 2) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertSame(['City 2'], array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertSame(array('City 2'), array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
     public function testRecordHydrationWorksWithDeeplyNestedStructuresAndArrayFetching(): void
@@ -263,7 +264,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
     {
         $q       = new Doctrine_Query();
         $country = $q->from('Record_Country c LEFT JOIN c.City c2 INDEXBY c2.name')->fetchOne();
-        $coll    = $country->City;
+        self::assertInstanceOf(Record_Country::class, $country);
+        $coll = $country->City;
 
         $this->assertTrue(isset($coll['City 1']));
         $this->assertTrue(isset($coll['City 2']));

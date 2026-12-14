@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1795TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1795_BlogPost';
         parent::prepareTables();
@@ -44,11 +44,14 @@ class Doctrine_Ticket_1795TestCase extends Doctrine_UnitTestCase
     {
         $test                           = new Ticket_1795_BlogPost();
         $test->Translation['en']->title = 'test';
-        $value = $test->Translation['en']->customMethod();
+        $value                          = $test->Translation['en']->customMethod();
         $this->assertEquals('custom method', $value);
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ */
 class Ticket_1795_BlogPost extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -67,7 +70,7 @@ class Ticket_1795_BlogPost extends Doctrine_Record
 
 class CustomTemplate extends Doctrine_Template
 {
-    public function customMethod()
+    public function customMethod(): string
     {
         return 'custom method';
     }

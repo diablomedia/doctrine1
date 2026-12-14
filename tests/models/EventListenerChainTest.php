@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $name
+ */
 class EventListenerChainTest extends Doctrine_Record
 {
     public function setTableDefinition()

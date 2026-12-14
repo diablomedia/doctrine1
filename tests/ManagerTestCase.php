@@ -33,9 +33,13 @@
 #[\PHPUnit\Framework\Attributes\Group('core')]
 class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Connection */
     protected $conn1;
+    /** @var Doctrine_Connection */
     protected $conn2;
+    /** @var string */
     protected $conn1_database;
+    /** @var string */
     protected $conn2_database;
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -200,7 +204,7 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
 
     protected function tearDown(): void
     {
-        foreach ([$this->conn1_database, $this->conn2_database] as $file) {
+        foreach (array($this->conn1_database, $this->conn2_database) as $file) {
             if ($file && is_file($file)) {
                 unlink($file);
             }
@@ -235,10 +239,10 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('p@ssword', $options['password']);
         $this->assertEquals('mysql:host=localhost;dbname=db/name', $options['dsn']);
     }
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
 }

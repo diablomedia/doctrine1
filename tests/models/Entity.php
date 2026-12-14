@@ -1,4 +1,18 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Account $Account
+ * @property Email $Email
+ * @property Doctrine_Collection $Entity
+ * @property Doctrine_Collection $Phonenumber
+ * @property int|string|null $created
+ * @property int|string|null $email_id
+ * @property string|null $loginname
+ * @property string|null $name
+ * @property string|null $password
+ * @property int|string|null $type
+ * @property int|string|null $updated
+ */
 class Entity extends Doctrine_Record
 {
     public function setUp()

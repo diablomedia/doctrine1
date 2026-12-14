@@ -37,7 +37,7 @@ class Doctrine_Ticket_DC292TestCase extends Doctrine_UnitTestCase
     {
         $dir = dirname(__FILE__) . '/DC292/migrations';
         if (! is_dir($dir)) {
-            mkdir($dir, 0777, true);
+            mkdir($dir, 0o777, true);
         }
         $migration = new Doctrine_Migration($dir);
         $diff      = new Doctrine_Migration_Diff(dirname(__FILE__) . '/DC292/from.yml', dirname(__FILE__) . '/DC292/to.yml', $migration);

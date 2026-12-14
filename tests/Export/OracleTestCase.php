@@ -34,7 +34,7 @@
 class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Oracle';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
     public function testCreateSequenceExecutesSql(): void
     {
@@ -74,7 +74,7 @@ class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10, 'default' => 'def'),
-                         'type' => array('type' => 'integer', 'length' => 3, 'default' => 12)
+                         'type' => array('type' => 'integer', 'length' => 3, 'default' => 12),
                          );
 
         $options = array('primary' => array('name', 'type'));
@@ -166,7 +166,7 @@ class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
                          );
 
         $options = array('primary' => array('id'),
-                         'indexes' => array('myindex' => array('fields' => array('id', 'name')))
+                         'indexes' => array('myindex' => array('fields' => array('id', 'name'))),
                          );
 
         $sql = $this->export->createTableSql('sometable', $fields, $options);
@@ -194,7 +194,7 @@ class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
                         'name' => array('type' => 'string', 'length' => 4),
                         );
         $options = array('primary' => array('id'),
-                         'indexes' => array('myindex' => array('fields' => array('id', 'name')))
+                         'indexes' => array('myindex' => array('fields' => array('id', 'name'))),
                          );
 
         $sql = $this->export->createTableSql('sometable', $fields, $options);

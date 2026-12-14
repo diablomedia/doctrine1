@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2105TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_2105_Article';
         parent::prepareTables();
@@ -46,7 +46,7 @@ class Doctrine_Ticket_2105TestCase extends Doctrine_UnitTestCase
             ->select('a.id, t.lang')
             ->from('Ticket_2105_Article a')
             ->innerJoin('a.Translation t WITH t.name != ?', 'test')
-            ;
+        ;
         $q->execute();
         //echo $q->getSqlQuery().PHP_EOL;
 

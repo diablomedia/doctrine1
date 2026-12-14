@@ -34,9 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1636TestCase extends Doctrine_UnitTestCase
 {
+    /** @var int */
     private $resultCacheLifeSpan = 5;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1636_File';
@@ -44,7 +45,7 @@ class Doctrine_Ticket_1636TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         for ($i = 1; $i <= 2; $i++) {
             $fileType       = new Ticket_1636_FileType();
@@ -106,6 +107,10 @@ class Doctrine_Ticket_1636TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string $name
+ */
 class Ticket_1636_FileType extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -117,13 +122,13 @@ class Ticket_1636_FileType extends Doctrine_Record
                 'unsigned' => true,
                 'notnull'  => true,
                 'primary'  => true,
-                'autoinc'  => true
+                'autoinc'  => true,
             ),
             'name' => array(
                 'type'    => 'string',
                 'length'  => 32,
-                'notnull' => true
-            )
+                'notnull' => true,
+            ),
         );
 
         $this->setTableName('files_types');
@@ -134,11 +139,16 @@ class Ticket_1636_FileType extends Doctrine_Record
     {
         $this->hasMany('Ticket_1636_File as files', array(
             'local'   => 'id',
-            'foreign' => 'type_id'
+            'foreign' => 'type_id',
         ));
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string $filename
+ * @property int $type_id
+ */
 class Ticket_1636_File extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -150,19 +160,19 @@ class Ticket_1636_File extends Doctrine_Record
                 'unsigned' => true,
                 'notnull'  => true,
                 'primary'  => true,
-                'autoinc'  => true
+                'autoinc'  => true,
             ),
             'type_id' => array(
                 'unsigned' => true,
-                'type'    => 'integer',
-                'length'  => 4,
-                'notnull' => true
+                'type'     => 'integer',
+                'length'   => 4,
+                'notnull'  => true,
             ),
             'filename' => array(
                 'type'    => 'string',
                 'length'  => 255,
-                'notnull' => true
-            )
+                'notnull' => true,
+            ),
         );
 
         $this->setTableName('files');
@@ -173,7 +183,7 @@ class Ticket_1636_File extends Doctrine_Record
     {
         $this->hasOne('Ticket_1636_FileType as type', array(
             'local'   => 'type_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }

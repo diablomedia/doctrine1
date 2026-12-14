@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_973TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T973_Day';
@@ -42,7 +42,7 @@ class Doctrine_Ticket_973TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 

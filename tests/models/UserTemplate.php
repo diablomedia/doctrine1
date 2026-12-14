@@ -16,7 +16,7 @@ class UserTemplate extends Doctrine_Template
                                                        'foreign' => 'user_id'));
     }
 
-    public function foo()
+    public function foo(): string
     {
         return 'foo';
     }

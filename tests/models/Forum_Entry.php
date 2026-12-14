@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $author
+ * @property string|null $topic
+ */
 class Forum_Entry extends Doctrine_Record
 {
     public function setTableDefinition()

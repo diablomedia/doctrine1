@@ -44,6 +44,7 @@ class Doctrine_Ticket_1674TestCase extends Doctrine_UnitTestCase
             ->orderBy('u.id')
             ->limit(1)
             ->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
 
         $xml = $users->exportTo('xml');
 

@@ -16,12 +16,12 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_587TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array_merge($this->tables, array('BookmarkUser', 'Bookmark', 'Page'));
         parent::prepareTables();
     }
-    public function prepareData()
+    public function prepareData(): void
     {
         parent::prepareData();
     }

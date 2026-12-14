@@ -2,8 +2,8 @@
 
 $finder = PhpCsFixer\Finder::create()
     ->exclude('vendor')
-    ->exclude('tests')
-    ->exclude('tests/tmp/generated')
+    ->exclude('tests/coverage')
+    ->exclude('tests/DoctrineTest/doctrine_tests')
     ->files()
     ->in(__DIR__)
 ;

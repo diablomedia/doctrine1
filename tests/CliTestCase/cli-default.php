@@ -11,4 +11,4 @@ spl_autoload_register(array('Doctrine', 'autoload'));
 require_once(dirname(__FILE__) . '/TestTask02.php');
 
 $cli = new Doctrine_Cli();
-$cli->run($_SERVER['argv']);
+$cli->run($_SERVER['argv'] ?? array());

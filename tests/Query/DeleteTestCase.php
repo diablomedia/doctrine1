@@ -37,9 +37,9 @@ use PHPUnit\Framework\Attributes\Group;
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'DeleteTestModel'];
+        $this->tables = array('Email', 'Entity', 'DeleteTestModel');
         parent::prepareTables();
     }
 
@@ -62,7 +62,7 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('DELETE FROM entity WHERE (type = 0)', $q->getSqlQuery());
         $this->assertSame(2, $q->execute());
-        $this->assertSame(['group'], $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->assertSame(array('group'), $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
     public function testDeleteAll(): void
@@ -96,14 +96,14 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('DELETE FROM entity WHERE (id = 3)', $q->getSqlQuery());
         $this->assertSame(1, $q->execute());
-        $this->assertSame(['first', 'group'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(array('first', 'group'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testDeleteWithBoundIdsRespectsInheritance(): void
     {
-        $query = Doctrine_Query::create()->delete('User u')->whereIn('u.id', [2, 3]);
+        $query = Doctrine_Query::create()->delete('User u')->whereIn('u.id', array(2, 3));
         $this->assertSame(1, $query->execute());
-        $this->assertSame(['first', 'group'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(array('first', 'group'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testDeleteWithLimit(): void
@@ -146,7 +146,7 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Core::getTable('DeleteTestModel')->createQuery()->delete('DeleteTestModel');
         $this->assertEquals('DELETE FROM DeleteTestModel', $q->getDql());
         $this->assertEquals('DELETE FROM delete_test_model', $q->getSqlQuery());
-        $this->conn->getTable('DeleteTestModel')->create(['name' => 'example'])->save();
+        $this->conn->getTable('DeleteTestModel')->create(array('name' => 'example'))->save();
         $this->assertSame(1, $q->execute());
         $this->assertSame(0, $q->execute());
     }

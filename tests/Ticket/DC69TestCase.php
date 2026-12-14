@@ -36,7 +36,7 @@ class Doctrine_Ticket_DC69TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
@@ -46,22 +46,24 @@ class Doctrine_Ticket_DC69TestCase extends Doctrine_UnitTestCase
 
     public function testLinkReplacesTheEmailOnSave(): void
     {
-        $user = new User();
-        $user->name = 'Ada';
+        $user                 = new User();
+        $user->name           = 'Ada';
         $user->Email->address = 'old@example.com';
         $user->save();
-        $replacement = new Email();
+        $replacement          = new Email();
         $replacement->address = 'new@example.com';
         $replacement->save();
         $this->conn->clear();
 
         $user = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $user);
         $user->link('Email', $replacement->id);
         $user->save();
         $this->assertEquals($replacement->id, $user->Email->id);
         $this->conn->clear();
 
         $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
         $this->assertSame((int) $replacement->id, $reloaded->email_id);
         $this->assertSame('new@example.com', $reloaded->Email->address);
     }

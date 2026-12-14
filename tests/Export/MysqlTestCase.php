@@ -34,13 +34,13 @@
 class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mysql';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -194,7 +194,7 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
                 'default' => 'a',
                 'notnull' => true,
                 'length'  => '1',
-            )
+            ),
         );
 
         $options = array('type' => 'MYISAM');
@@ -226,7 +226,7 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
                 'values'  => array('a', 'b', 'c'),
                 'default' => 'a',
                 'notnull' => true,
-            )
+            ),
         );
 
         $options = array('type' => 'MYISAM');
@@ -253,12 +253,12 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'         => array('type' => 'boolean', 'primary' => true),
-                        'foreignKey' => array('type' => 'integer')
+                        'foreignKey' => array('type' => 'integer'),
                         );
         $options = array('type'        => 'INNODB',
                          'foreignKeys' => array(array('local'        => 'foreignKey',
                                                       'foreign'      => 'id',
-                                                      'foreignTable' => 'sometable'))
+                                                      'foreignTable' => 'sometable')),
                          );
 
 
@@ -275,12 +275,12 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'         => array('type' => 'boolean', 'primary' => true),
-                        'foreignKey' => array('type' => 'integer')
+                        'foreignKey' => array('type' => 'integer'),
                         );
         $options = array('type'        => 'INNODB',
                          'foreignKeys' => array(array('local'        => 'foreignKey',
                                                       'foreign'      => 'id',
-                                                      'foreignTable' => 'sometable'))
+                                                      'foreignTable' => 'sometable')),
                          );
 
 
@@ -301,7 +301,7 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
                          );
 
         $options = array('primary' => array('id'),
-                         'indexes' => array('myindex' => array('fields' => array('id', 'name')))
+                         'indexes' => array('myindex' => array('fields' => array('id', 'name'))),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
@@ -320,7 +320,7 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'         => array('type' => 'boolean', 'primary' => true),
-                        'foreignKey' => array('type' => 'integer')
+                        'foreignKey' => array('type' => 'integer'),
                         );
         $options = array('type'        => 'INNODB',
                          'foreignKeys' => array(array('local'        => 'foreignKey',
@@ -383,7 +383,7 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
 
         $options = array('primary' => array('id'),
                          'indexes' => array('myindex' => array(
-                                                    'fields' => 'name'))
+                                                    'fields' => 'name')),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
@@ -400,9 +400,9 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
                          'indexes' => array('myindex' => array(
                                                     'fields' => array(
                                                             'id'   => array('sorting' => 'ASC'),
-                                                            'name' => array('sorting' => 'DESC')
-                                                                )
-                                                            ))
+                                                            'name' => array('sorting' => 'DESC'),
+                                                                ),
+                                                            )),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
@@ -418,7 +418,7 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
         $options = array('primary' => array('id'),
                          'indexes' => array('myindex' => array(
                                                     'fields' => array(
-                                                            'content' => array('sorting' => 'DESC')
+                                                            'content' => array('sorting' => 'DESC'),
                                                                 ),
                                                     'type' => 'fulltext',
                                                             )),
@@ -435,12 +435,12 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'   => array('type' => 'boolean', 'primary' => true),
-                        'lang' => array('type' => 'integer', 'primary' => true)
+                        'lang' => array('type' => 'integer', 'primary' => true),
                         );
         $options = array('type'        => 'INNODB',
                          'foreignKeys' => array(array('local'        => array('id', 'lang' ),
                                                       'foreign'      => array('id', 'lang'),
-                                                      'foreignTable' => 'sometable'))
+                                                      'foreignTable' => 'sometable')),
                          );
 
         $sql = $this->export->createTableSql($name, $fields, $options);

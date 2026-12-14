@@ -34,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Table_RemoveColumnTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'RemoveColumnTest';
         parent::prepareTables();
     }
 
-    protected function _verifyNrColumnsAndFields($table, $nrExpected)
+    protected function _verifyNrColumnsAndFields(Doctrine_Table $table, int $nrExpected): void
     {
         $nrColumns = $table->getColumnCount();
 

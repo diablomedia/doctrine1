@@ -14,9 +14,9 @@ final class ValidatorPropertyTest extends TestCase
     {
         $this->forAll(Generators::seq(Generators::elements('a', '0', 'é', '東', '🎵', "\0")))
             ->then(static function (array $characters): void {
-                $text = 'é' . implode('', $characters);
+                $text           = 'é' . implode('', $characters);
                 $characterCount = 1 + count($characters);
-                $byteCount = strlen($text);
+                $byteCount      = strlen($text);
 
                 self::assertTrue(Doctrine_Validator::validateLength($text, 'string', $characterCount));
                 self::assertFalse(Doctrine_Validator::validateLength($text, 'string', $characterCount - 1));
@@ -29,8 +29,8 @@ final class ValidatorPropertyTest extends TestCase
     {
         $this->forAll(Generators::string(), Generators::seq(Generators::int()))
             ->then(static function (string $label, array $numbers): void {
-                $value = ['label' => $label, 'numbers' => $numbers];
-                $encodings = ['array' => serialize($value), 'json' => json_encode($value, JSON_THROW_ON_ERROR)];
+                $value     = array('label' => $label, 'numbers' => $numbers);
+                $encodings = array('array' => serialize($value), 'json' => json_encode($value, JSON_THROW_ON_ERROR));
 
                 foreach ($encodings as $type => $encoded) {
                     $bytes = strlen($encoded);

@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_2251TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_2251_TestStringLength';
         parent::prepareTables();
@@ -46,7 +46,7 @@ class Doctrine_Ticket_2251TestCase extends Doctrine_UnitTestCase
             'sqlite',
             'pgsql',
             'oracle',
-            'mssql'
+            'mssql',
         );
 
         $expected = array(
@@ -54,7 +54,7 @@ class Doctrine_Ticket_2251TestCase extends Doctrine_UnitTestCase
             'sqlite' => 'CREATE TABLE test_string_length (id INTEGER PRIMARY KEY AUTOINCREMENT, test_string TEXT)',
             'pgsql'  => 'CREATE TABLE test_string_length (id BIGSERIAL, test_string TEXT, PRIMARY KEY(id))',
             'oracle' => 'CREATE TABLE test_string_length (id NUMBER(20), test_string CLOB, PRIMARY KEY(id))',
-            'mssql'  => 'CREATE TABLE test_string_length (id INT NOT NULL identity, test_string TEXT NULL, PRIMARY KEY([id]))'
+            'mssql'  => 'CREATE TABLE test_string_length (id INT NOT NULL identity, test_string TEXT NULL, PRIMARY KEY([id]))',
         );
 
         foreach ($drivers as $driver) {
@@ -62,7 +62,7 @@ class Doctrine_Ticket_2251TestCase extends Doctrine_UnitTestCase
 
             $conn = Doctrine_Manager::getInstance()->connection($dbh, $driver);
 
-            list($sql) = $conn->export->exportSortedClassesSql(array('Ticket_2251_TestStringLength'), false);
+            [$sql] = $conn->export->exportSortedClassesSql(array('Ticket_2251_TestStringLength'), false);
 
             $this->assertEquals($expected[$driver], $sql);
 

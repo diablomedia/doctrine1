@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $address
+ */
 class Rec2 extends Doctrine_Record
 {
     public function setTableDefinition()

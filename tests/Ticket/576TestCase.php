@@ -18,11 +18,11 @@ class Doctrine_Ticket_576TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -44,6 +44,7 @@ class Doctrine_Ticket_576TestCase extends Doctrine_UnitTestCase
     {
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->from('Entity')->fetchOne();
+        self::assertInstanceOf(Entity::class, $user);
         $this->assertEquals('myname', $user->name);
         $this->assertEquals('test', $user->loginname);
 

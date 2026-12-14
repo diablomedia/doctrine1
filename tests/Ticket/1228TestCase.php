@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1228TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'RelA';
         $this->tables[] = 'RelB';
@@ -44,7 +44,7 @@ class Doctrine_Ticket_1228TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         // first branch of the 'object hierarchy'
         $e1       = new RelE();
@@ -168,6 +168,10 @@ class Doctrine_Ticket_1228TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $rel_b_id
+ */
 class RelA extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -183,6 +187,11 @@ class RelA extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ * @property int|string|null $rel_c_id
+ */
 class RelB extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -198,6 +207,11 @@ class RelB extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ * @property int|string|null $rel_d_id
+ */
 class RelC extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -213,6 +227,11 @@ class RelC extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ * @property int|string|null $rel_e_id
+ */
 class RelD extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -228,6 +247,10 @@ class RelD extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class RelE extends Doctrine_Record
 {
     public function setTableDefinition()

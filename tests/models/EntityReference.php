@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property int|string|null $entity1
+ * @property int|string|null $entity2
+ */
 class EntityReference extends Doctrine_Record
 {
     public function setTableDefinition()

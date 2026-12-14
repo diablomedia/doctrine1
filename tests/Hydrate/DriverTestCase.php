@@ -71,21 +71,21 @@ class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
     public function testSimpleColumnsAndScalarAggregatesBypassTableConversion(): void
     {
         $table = $this->getMockBuilder(Doctrine_Table::class)
-            ->setConstructorArgs(['ColumnAliasTest', $this->conn, true])
-            ->onlyMethods(['prepareValue'])
+            ->setConstructorArgs(array('ColumnAliasTest', $this->conn, true))
+            ->onlyMethods(array('prepareValue'))
             ->getMock();
         $table->expects($this->never())->method('prepareValue');
-        $components = ['c' => ['table' => $table, 'agg' => ['total']]];
-        $aliases = ['c' => 'c'];
-        $scalar = new Doctrine_Hydrator_ScalarDriver($components, $aliases, Doctrine_Core::HYDRATE_SCALAR);
-        $array = new Doctrine_Hydrator_ArrayDriver($components, $aliases, Doctrine_Core::HYDRATE_ARRAY);
-        $sql = "SELECT '001' AS c__column1, 42 AS c__column2";
+        $components = array('c' => array('table' => $table, 'agg' => array('total')));
+        $aliases    = array('c' => 'c');
+        $scalar     = new Doctrine_Hydrator_ScalarDriver($components, $aliases, Doctrine_Core::HYDRATE_SCALAR);
+        $array      = new Doctrine_Hydrator_ArrayDriver($components, $aliases, Doctrine_Core::HYDRATE_ARRAY);
+        $sql        = "SELECT '001' AS c__column1, 42 AS c__column2";
 
         $this->assertSame(
-            [['c_alias1' => '001', 'c_alias2' => 42, 'c_total' => 7]],
+            array(array('c_alias1' => '001', 'c_alias2' => 42, 'c_total' => 7)),
             $scalar->hydrateResultSet($this->conn->execute($sql . ', 7 AS c__0'))
         );
-        $this->assertSame([['alias1' => '001', 'alias2' => 42]], $array->hydrateResultSet($this->conn->execute($sql)));
+        $this->assertSame(array(array('alias1' => '001', 'alias2' => 42)), $array->hydrateResultSet($this->conn->execute($sql)));
     }
 
     public function testCustomHydratorConstructor(): void
@@ -109,7 +109,7 @@ class Doctrine_Hydrate_DriverTestCase extends Doctrine_UnitTestCase
 
         $this->expectException(Doctrine_Hydrator_Exception::class);
         $this->expectExceptionMessage('Invalid hydration class specified: stdClass');
-        Doctrine_Core::getTable('User')->createQuery('u')->execute([], 'MyHydrator');
+        Doctrine_Core::getTable('User')->createQuery('u')->execute(array(), 'MyHydrator');
     }
 }
 

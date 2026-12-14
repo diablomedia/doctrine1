@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $ValidatorTest_AddressModel
+ * @property string|null $short_name
+ */
 class ValidatorTest_ClientModel extends Doctrine_Record
 {
     public function setTableDefinition()

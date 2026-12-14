@@ -33,18 +33,18 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $org       = new NewTicket_Organization();
         $org->name = 'Inc.';
         $org->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array(
                 'NewTicket_Organization',
-                'NewTicket_Role'
+                'NewTicket_Role',
                 );
         parent::prepareTables();
     }
@@ -53,6 +53,7 @@ class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
     {
         $this->assertSame($level, $this->conn->getTransactionLevel());
         $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
         $this->assertSame($level > 0, $this->dbh->inTransaction());
     }
 
@@ -62,7 +63,7 @@ class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
         $this->conn->beginTransaction();
         $this->assertTransactionLevel(1);
 
-        $org = new NewTicket_Organization();
+        $org       = new NewTicket_Organization();
         $org->name = 'Inc.';
         try {
             $org->save();
@@ -88,7 +89,7 @@ class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
         $this->assertTransactionLevel(0);
         $this->conn->beginTransaction();
         $this->assertTransactionLevel(1);
-        $role = new NewTicket_Role();
+        $role       = new NewTicket_Role();
         $role->name = 'foo';
         $role->save();
         $this->assertTransactionLevel(1);
@@ -97,10 +98,15 @@ class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
         $this->conn->commit();
         $this->assertTransactionLevel(0);
         $this->conn->clear();
-        $this->assertSame('foo', $role->getTable()->find($role->id)->name);
+        $reloaded = $role->getTable()->find($role->id);
+        self::assertInstanceOf(NewTicket_Role::class, $reloaded);
+        $this->assertSame('foo', $reloaded->name);
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class NewTicket_Organization extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -108,15 +114,19 @@ class NewTicket_Organization extends Doctrine_Record
         $this->hasColumn('id', 'integer', 4, array(
                 'autoincrement' => true,
                 'notnull'       => true,
-                'primary'       => true
+                'primary'       => true,
                 ));
         $this->hasColumn('name', 'string', 255, array(
                 'notnull' => true,
-                'unique'  => true
+                'unique'  => true,
                 ));
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class NewTicket_Role extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -124,18 +134,18 @@ class NewTicket_Role extends Doctrine_Record
         $this->hasColumn('id', 'integer', 4, array(
                 'autoincrement' => true,
                 'notnull'       => true,
-                'primary'       => true
+                'primary'       => true,
                 ));
         $this->hasColumn('name', 'string', 30, array(
                 'notnull' => true,
-                'unique'  => true
+                'unique'  => true,
                 ));
     }
 }
 
 class NewTicket_User
 {
-    public function addOrganization($name)
+    public function addOrganization(string $name): void
     {
     }
 }

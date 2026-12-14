@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_384TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $oResume                                     = new ticket384_Resume;
         $oResume->title                              = 'titre';
@@ -44,7 +44,7 @@ class Doctrine_Ticket_384TestCase extends Doctrine_UnitTestCase
         $oResume->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'ticket384_Resume';
@@ -52,7 +52,7 @@ class Doctrine_Ticket_384TestCase extends Doctrine_UnitTestCase
         $this->tables[] = 'ticket384_LanguageLevel';
         $this->tables[] = 'ticket384_Language';
 
-        parent :: prepareTables();
+        parent::prepareTables();
     }
 
     public function testTicket(): void
@@ -96,6 +96,10 @@ class Doctrine_Ticket_384TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $KnownLanguages
+ * @property string|null $title
+ */
 class ticket384_Resume extends Doctrine_Record
 {
     public function setTableDefinition()

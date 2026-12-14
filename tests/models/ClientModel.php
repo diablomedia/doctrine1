@@ -46,7 +46,7 @@ class AddressModel extends Doctrine_Record
         $this->setTableName('addresses');
 
         $this->hasColumn('id', 'integer', 11, array('autoincrement' => true,
-                                                    'primary'       => true
+                                                    'primary'       => true,
                                                     ));
         $this->hasColumn('address1', 'string', 255, array('notnull' => true, 'notblank'));
         $this->hasColumn('address2', 'string', 255, array('notnull' => true));

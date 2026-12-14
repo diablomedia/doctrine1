@@ -8,7 +8,7 @@ class Doctrine_Cache_QuerySqliteTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = [];
+        $this->tables = array();
         parent::prepareTables();
     }
 
@@ -19,7 +19,7 @@ class Doctrine_Cache_QuerySqliteTestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->cache = new Doctrine_Cache_Db(['connection' => $this->conn, 'tableName' => 'queries']);
+        $this->cache = new Doctrine_Cache_Db(array('connection' => $this->conn, 'tableName' => 'queries'));
         $this->cache->createTable();
     }
 
@@ -42,7 +42,7 @@ class Doctrine_Cache_QuerySqliteTestCase extends Doctrine_UnitTestCase
 
         $this->cache->delete($md5);
         $this->assertFalse($this->cache->fetch($md5));
-        $this->assertSame([['name' => 'Jack Daniels']], $this->cache->fetch(md5('SELECT * FROM user')));
+        $this->assertSame(array(array('name' => 'Jack Daniels')), $this->cache->fetch(md5('SELECT * FROM user')));
         $this->assertEquals(1, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
 
         $this->cache->deleteAll();

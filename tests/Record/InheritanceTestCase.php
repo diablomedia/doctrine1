@@ -23,7 +23,7 @@ class Doctrine_Record_InheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['SymfonyRecord'];
+        $this->tables = array('SymfonyRecord');
         parent::prepareTables();
     }
 

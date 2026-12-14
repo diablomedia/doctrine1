@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property string|null $color
+ * @property string|null $icon
+ * @property string|null $title
+ */
 class QueryTest_Rank extends Doctrine_Record
 {
     /**
@@ -30,7 +35,7 @@ class QueryTest_Rank extends Doctrine_Record
     public function setUp()
     {
         $this->hasMany('QueryTest_User as users', array(
-            'local' => 'rankId', 'foreign' => 'userId', 'refClass' => 'QueryTest_UserRank'
+            'local' => 'rankId', 'foreign' => 'userId', 'refClass' => 'QueryTest_UserRank',
         ));
     }
 }

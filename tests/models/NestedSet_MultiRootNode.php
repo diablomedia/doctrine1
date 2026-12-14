@@ -1,4 +1,12 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property int $level
+ * @property int $lft
+ * @property string|null $name
+ * @property int $rgt
+ * @property int|string|null $root_id
+ */
 class NestedSet_MultiRootNode extends Doctrine_Record
 {
     public function setTableDefinition()

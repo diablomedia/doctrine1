@@ -36,33 +36,34 @@ class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [];
+        $this->tables = array();
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
-        $this->conn->export->createTable('import_test_user', [
-            'id' => ['type' => 'integer', 'primary' => true, 'autoincrement' => true],
-            'name' => ['type' => 'string', 'length' => 64, 'notnull' => true],
-            'score' => ['type' => 'integer', 'default' => 0],
-            'last_seen' => ['type' => 'timestamp'],
-        ]);
+        $this->conn->export->createTable('import_test_user', array(
+            'id'        => array('type' => 'integer', 'primary' => true, 'autoincrement' => true),
+            'name'      => array('type' => 'string', 'length' => 64, 'notnull' => true),
+            'score'     => array('type' => 'integer', 'default' => 0),
+            'last_seen' => array('type' => 'timestamp'),
+        ));
     }
 
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testImport(): void
     {
-        $path = $this->fixtureDirectory() . '/models';
-        $classes = $this->conn->import->importSchema($path, [$this->conn->getName()]);
+        $path    = $this->fixtureDirectory() . '/models';
+        $classes = $this->conn->import->importSchema($path, array($this->conn->getName()));
 
-        $this->assertSame(['ImportTestUser'], $classes);
+        $this->assertSame(array('ImportTestUser'), $classes);
         $this->assertFileExists($path . '/ImportTestUser.php');
         $this->assertFileExists($path . '/generated/BaseImportTestUser.php');
 
         require $path . '/generated/BaseImportTestUser.php';
         require $path . '/ImportTestUser.php';
-        $user = new ImportTestUser();
+        self::assertTrue(class_exists('ImportTestUser', false));
+        $user       = new ImportTestUser();
         $user->name = "O'Neil";
         $user->save();
         $this->conn->clear();
@@ -76,7 +77,7 @@ class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
     public function testImportIgnoresConnectionsOutsideTheSelection(): void
     {
         $path = $this->fixtureDirectory() . '/models';
-        $this->assertSame([], $this->conn->import->importSchema($path, ['other_connection']));
+        $this->assertSame(array(), $this->conn->import->importSchema($path, array('other_connection')));
         $this->assertDirectoryDoesNotExist($path);
     }
 
@@ -84,7 +85,7 @@ class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
     {
         $columns = $this->conn->import->listTableColumns('import_test_user');
 
-        $this->assertSame(['id', 'name', 'score', 'last_seen'], array_keys($columns));
+        $this->assertSame(array('id', 'name', 'score', 'last_seen'), array_keys($columns));
         $this->assertTrue($columns['id']['primary']);
         $this->assertTrue($columns['id']['autoincrement']);
         $this->assertSame('integer', $columns['id']['type']);
@@ -99,20 +100,20 @@ class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
 
     public static function columnTypes(): iterable
     {
-        yield 'tiny integer' => ['TINYINT', 'integer'];
-        yield 'small integer' => ['SMALLINT', 'integer'];
-        yield 'medium integer' => ['MEDIUMINT', 'integer'];
-        yield 'large integer' => ['BIGINT', 'integer'];
-        yield 'exact decimal' => ['DECIMAL(10, 2)', 'decimal'];
-        yield 'floating point' => ['DOUBLE', 'float'];
-        yield 'date' => ['DATE', 'date'];
-        yield 'time' => ['TIME', 'time'];
-        yield 'date and time' => ['DATETIME', 'timestamp'];
-        yield 'calendar year' => ['YEAR', 'integer'];
-        yield 'tiny binary data' => ['TINYBLOB', 'blob'];
-        yield 'binary data' => ['BLOB', 'blob'];
-        yield 'medium binary data' => ['MEDIUMBLOB', 'blob'];
-        yield 'large binary data' => ['LONGBLOB', 'blob'];
+        yield 'tiny integer' => array('TINYINT', 'integer');
+        yield 'small integer' => array('SMALLINT', 'integer');
+        yield 'medium integer' => array('MEDIUMINT', 'integer');
+        yield 'large integer' => array('BIGINT', 'integer');
+        yield 'exact decimal' => array('DECIMAL(10, 2)', 'decimal');
+        yield 'floating point' => array('DOUBLE', 'float');
+        yield 'date' => array('DATE', 'date');
+        yield 'time' => array('TIME', 'time');
+        yield 'date and time' => array('DATETIME', 'timestamp');
+        yield 'calendar year' => array('YEAR', 'integer');
+        yield 'tiny binary data' => array('TINYBLOB', 'blob');
+        yield 'binary data' => array('BLOB', 'blob');
+        yield 'medium binary data' => array('MEDIUMBLOB', 'blob');
+        yield 'large binary data' => array('LONGBLOB', 'blob');
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('columnTypes')]

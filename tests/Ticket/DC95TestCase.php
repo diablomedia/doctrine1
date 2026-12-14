@@ -51,7 +51,7 @@ class Doctrine_Ticket_DC95TestCase extends Doctrine_UnitTestCase
             'baseClassesDirectory' => null,
             'baseClassPrefix'      => 'Base_',
             'classPrefix'          => 'DC95_',
-            'classPrefixFiles'     => true
+            'classPrefixFiles'     => true,
         ));
         $modelsPath = dirname(__FILE__) . '/DC95/models';
         $import->importSchema(dirname(__FILE__) . '/DC95/schema.yml', 'yml', $modelsPath);

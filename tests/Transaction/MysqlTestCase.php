@@ -34,13 +34,13 @@
 class Doctrine_Transaction_MysqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mysql';
-    protected const MODULE = 'transaction';
+    protected const MODULE      = 'transaction';
 
     public function testCreateSavePointExecutesSql(): void
     {
         $this->transaction->beginTransaction('mypoint');
 
-        $this->assertSame(['BEGIN TRANSACTION', 'SAVEPOINT mypoint'], $this->adapter->getAll());
+        $this->assertSame(array('BEGIN TRANSACTION', 'SAVEPOINT mypoint'), $this->adapter->getAll());
     }
     public function testReleaseSavePointExecutesSql(): void
     {

@@ -34,9 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ExtensionTestCase extends Doctrine_UnitTestCase
 {
+    /** @var array */
     protected $tables = array('ExtensionBehaviorTest');
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         Doctrine_Core::setExtensionsPath(dirname(__FILE__) . '/Extension');
         spl_autoload_register(array('Doctrine', 'extensionsAutoload'));

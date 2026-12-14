@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1763TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1763_User';
         parent::prepareTables();
@@ -60,7 +60,7 @@ class Doctrine_Ticket_1763TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
-    protected function _validateErrorString($string)
+    protected function _validateErrorString(string $string): void
     {
         $this->assertStringContainsString('Validation failed in class Ticket_1763_User', $string);
         $this->assertStringContainsString('3 fields had validation errors:', $string);

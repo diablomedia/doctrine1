@@ -34,11 +34,11 @@
 class Doctrine_Ticket_930TestCase extends Doctrine_UnitTestCase
 {
 
-  /**
-   * prepareData
-   */
+    /**
+     * prepareData
+     */
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $oPerson       = new T930_Person;
         $oPerson->name = 'David';
@@ -61,14 +61,14 @@ class Doctrine_Ticket_930TestCase extends Doctrine_UnitTestCase
      * prepareTables
      */
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T930_Person';
         $this->tables[] = 'T930_JobPosition';
         $this->tables[] = 'T930_JobCategory';
 
-        parent :: prepareTables();
+        parent::prepareTables();
     }
 
 
@@ -79,8 +79,8 @@ class Doctrine_Ticket_930TestCase extends Doctrine_UnitTestCase
     public function testTicket(): void
     {
         $queryCountBefore = $this->conn->count();
-        $q = new Doctrine_Query();
-        $r = $q
+        $q                = new Doctrine_Query();
+        $r                = $q
   ->select('P.id, J.name, C.code, T.name')
   ->from('T930_Person P')
   ->leftJoin('P.JobPositions J')
@@ -94,6 +94,10 @@ class Doctrine_Ticket_930TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $JobPositions
+ * @property string|null $name
+ */
 class T930_Person extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -104,12 +108,12 @@ class T930_Person extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
 
         $this->hasMany('T930_JobPosition as JobPositions', array(
       'local'    => 'id',
       'foreign'  => 'person_id',
-      'onDelete' => 'CASCADE'
+      'onDelete' => 'CASCADE',
       ));
     }
 }
@@ -127,21 +131,25 @@ class T930_JobPosition extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
         $this->hasOne('T930_Person as Person', array(
       'local'    => 'person_id',
       'foreign'  => 'id',
-      'onDelete' => 'CASCADE'
+      'onDelete' => 'CASCADE',
       ));
 
         $this->hasOne('T930_JobCategory as Category', array(
       'local'    => 'job_category_id',
       'foreign'  => 'id',
-      'onDelete' => 'CASCADE'
+      'onDelete' => 'CASCADE',
       ));
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ * @property int|string|null $code
+ */
 class T930_JobCategory extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -153,11 +161,11 @@ class T930_JobCategory extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
         $this->hasMany('T930_JobPosition as Positions', array(
       'local'    => 'id',
       'foreign'  => 'job_category_id',
-      'onDelete' => 'CASCADE'
+      'onDelete' => 'CASCADE',
       ));
 
         $this->actAs('I18n', array('fields' => array('name')));

@@ -3,7 +3,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1205TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $user             = new Ticket1205TestUser();
         $user->id         = 1;
@@ -18,7 +18,7 @@ class Doctrine_Ticket_1205TestCase extends Doctrine_UnitTestCase
         $address->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket1205TestUser';
         $this->tables[] = 'Ticket1205TestAddress';
@@ -44,6 +44,11 @@ class Ticket1205HydrationListener extends Doctrine_Record_Listener
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $first_name
+ * @property string|null $last_name
+ */
 class Ticket1205TestUser extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -61,6 +66,11 @@ class Ticket1205TestUser extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $city
+ * @property int|string|null $user_id
+ */
 class Ticket1205TestAddress extends Doctrine_Record
 {
     public function setTableDefinition()

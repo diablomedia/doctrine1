@@ -37,7 +37,7 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'Phonenumber', 'QueryTest_Item'];
+        $this->tables = array('Email', 'Entity', 'Phonenumber', 'QueryTest_Item');
         parent::prepareTables();
     }
 
@@ -223,15 +223,16 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
 
         $this->assertSame(1, $query->count());
         $rows = $query->fetchArray();
-        $this->assertSame([1], array_column($rows, 'id'));
+        self::assertIsArray($rows);
+        $this->assertSame(array(1), array_column($rows, 'id'));
         $this->assertEquals(3, $rows[0]['total']);
     }
 
     private function insertItems(): void
     {
         $items = $this->conn->getTable('QueryTest_Item');
-        $items->create(['price' => '2.50', 'quantity' => 3])->save();
-        $items->create(['price' => '1.25', 'quantity' => 2])->save();
+        $items->create(array('price' => '2.50', 'quantity' => 3))->save();
+        $items->create(array('price' => '1.25', 'quantity' => 2))->save();
     }
 
     #[Group('database')]
@@ -242,7 +243,7 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT SUM(q.price) AS q__0 FROM query_test__item q', $q->getSqlQuery());
         $this->insertItems();
-        $this->assertEquals(3.75, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertEquals(3.75, $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     #[Group('database')]
@@ -253,7 +254,7 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT SUM(q.price * q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
         $this->insertItems();
-        $this->assertEquals(10, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertEquals(10, $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     #[Group('database')]
@@ -263,8 +264,8 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
         $q->select('MOD(i.price, i.quantity)')->from('QueryTest_Item i');
 
         $this->assertEquals('SELECT MOD(q.price, q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
-        $this->conn->getTable('QueryTest_Item')->create(['price' => '17.00', 'quantity' => 5])->save();
-        $this->assertEquals(2, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->conn->getTable('QueryTest_Item')->create(array('price' => '17.00', 'quantity' => 5))->save();
+        $this->assertEquals(2, $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     #[Group('database')]
@@ -274,8 +275,8 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
         $q->select('CONCAT(i.price, i.quantity)')->from('QueryTest_Item i');
 
         $this->assertEquals('SELECT CONCAT(q.price, q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
-        $this->conn->getTable('QueryTest_Item')->create(['price' => '1.25', 'quantity' => 2])->save();
-        $this->assertSame('1.252', $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->conn->getTable('QueryTest_Item')->create(array('price' => '1.25', 'quantity' => 2))->save();
+        $this->assertSame('1.252', $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     #[Group('database')]
@@ -288,6 +289,6 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT SUM(q.price * q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
         $this->insertItems();
         $q->where('i.quantity > ?', 2);
-        $this->assertEquals(7.5, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertEquals(7.5, $q->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 }

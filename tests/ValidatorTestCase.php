@@ -36,13 +36,13 @@
 #[\PHPUnit\Framework\Attributes\Group('validators')]
 class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = [
+        $this->tables = array(
             ...self::USER_TABLES, 'ValidatorTest', 'ValidatorTest_Person', 'ValidatorTest_ClientModel',
             'ValidatorTest_ClientToAddressModel', 'ValidatorTest_AddressModel', 'BooleanTest',
             'Log_Entry', 'Log_Status',
-        ];
+        );
         parent::prepareTables();
     }
 
@@ -147,6 +147,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
 
         $set = array('password'  => 'this is an example of too long password',
                      'loginname' => 'this is an example of too long loginname',
@@ -207,6 +208,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         try {
             $user->name = 'this is an example of too long name not very good example but an example nevertheless';
             $user->save();
@@ -220,7 +222,8 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         }
 
         try {
-            $user                 = $this->connection->create('User');
+            $user = $this->connection->create('User');
+            self::assertInstanceOf(User::class, $user);
             $user->Email->address = 'jackdaniels@drinkmore.info...';
             $user->name           = 'this is an example of too long user name not very good example but an example nevertheless';
             $user->save();
@@ -235,7 +238,9 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         }
 
         $this->conn->clear();
-        $this->assertSame('zYne', $this->objTable->find(4)->name);
+        $reloaded = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('zYne', $reloaded->name);
         $this->assertCount(8, $this->objTable);
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
@@ -270,6 +275,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
 
         // Tests validateOnUpdate()
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         try {
             $user->name      = 'The Saint';  // Set correct name
             $user->password  = 'Top Secret'; // Set correct password
@@ -348,7 +354,8 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $r->identifier = '1234';
         $r->save();
 
-        $r             = $this->connection->getTable('ValidatorTest_Person')->findAll()->getFirst();
+        $r = $this->connection->getTable('ValidatorTest_Person')->findAll()->getFirst();
+        self::assertInstanceOf(ValidatorTest_Person::class, $r);
         $r->identifier = 1234;
         $r->save();
 
@@ -384,18 +391,19 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
     public function testValidManyToManyRelationPersists(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
-        $client = new ValidatorTest_ClientModel();
+        $client             = new ValidatorTest_ClientModel();
         $client->short_name = 'test';
-        $address = $client->ValidatorTest_AddressModel[0];
-        $address->address1 = '123 Main St';
-        $address->address2 = 'Suite 1';
-        $address->city = 'Phoenix';
-        $address->state = 'AZ';
-        $address->zip = '85001';
+        $address            = $client->ValidatorTest_AddressModel[0];
+        $address->address1  = '123 Main St';
+        $address->address2  = 'Suite 1';
+        $address->city      = 'Phoenix';
+        $address->state     = 'AZ';
+        $address->zip       = '85001';
         $client->save();
 
         $this->conn->clear();
         $stored = $client->getTable()->find($client->id);
+        self::assertInstanceOf(ValidatorTest_ClientModel::class, $stored);
         $this->assertCount(1, $stored->ValidatorTest_AddressModel);
         $this->assertEquals($address->id, $stored->ValidatorTest_AddressModel[0]->id);
         $this->assertSame('85001', $stored->ValidatorTest_AddressModel[0]->zip);
@@ -438,10 +446,10 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $this->conn->beginTransaction();
-        $client = new ValidatorTest_ClientModel();
+        $client             = new ValidatorTest_ClientModel();
         $client->short_name = 'first';
         $client->save();
-        $invalid = new ValidatorTest_ClientModel();
+        $invalid             = new ValidatorTest_ClientModel();
         $invalid->short_name = '';
         try {
             $invalid->save();
@@ -451,12 +459,14 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $this->assertContains('notblank', $invalid->getErrorStack()['short_name']);
             $this->assertSame(1, $this->conn->getTransactionLevel());
             $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+            self::assertInstanceOf(PDO::class, $this->dbh);
             $this->assertTrue($this->dbh->inTransaction());
             $this->assertCount(1, $client->getTable());
         }
 
         $this->conn->rollback();
         $this->assertCount(0, $client->getTable());
+        self::assertInstanceOf(PDO::class, $this->dbh);
         $this->assertFalse($this->dbh->inTransaction());
     }
 
@@ -475,6 +485,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $this->assertSame(1, $this->conn->getTransactionLevel());
             $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
             $this->conn->rollback();
+            self::assertInstanceOf(PDO::class, $this->dbh);
             $this->assertFalse($this->dbh->inTransaction());
             $this->assertCount(0, $client->getTable());
             $this->assertCount(1, $dve->getInvalidRecords());

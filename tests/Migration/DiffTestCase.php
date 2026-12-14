@@ -37,8 +37,8 @@ class Doctrine_Migration_DiffTestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testIdenticalSchemasKeepForeignKeys(): void
     {
-        $schema = __DIR__ . '/Diff/schema/to.yml';
-        $diff = new Doctrine_Migration_Diff($schema, $schema, new Doctrine_Migration());
+        $schema  = __DIR__ . '/Diff/schema/to.yml';
+        $diff    = new Doctrine_Migration_Diff($schema, $schema, new Doctrine_Migration());
         $changes = $diff->generateChanges();
         $this->assertEmpty($changes['dropped_foreign_keys']);
         $this->assertEmpty($changes['created_foreign_keys']);
@@ -69,18 +69,19 @@ class Doctrine_Migration_DiffTestCase extends Doctrine_UnitTestCase
         $diff->generateMigrationClasses();
 
         $files = glob($migrationsPath . '/*.php');
+        self::assertIsArray($files);
         $this->assertCount(2, $files);
         $this->assertStringContainsString('_version1.php', $files[0]);
         $this->assertStringContainsString('_version2.php', $files[1]);
 
-        $code1 = file_get_contents($files[0]);
+        $code1 = $this->readFixture($files[0]);
         $this->assertStringContainsString('this->dropTable', $code1);
         $this->assertStringContainsString('this->createTable', $code1);
         $this->assertStringContainsString('this->removeColumn', $code1);
         $this->assertStringContainsString('this->addColumn', $code1);
         $this->assertStringContainsString('this->changeColumn', $code1);
 
-        $code2 = file_get_contents($files[1]);
+        $code2 = $this->readFixture($files[1]);
         $this->assertStringContainsString('this->dropForeignKey', $code2);
         $this->assertStringContainsString('this->removeIndex', $code2);
         $this->assertStringContainsString('this->addIndex', $code2);

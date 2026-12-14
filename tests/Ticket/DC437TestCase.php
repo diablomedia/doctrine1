@@ -36,15 +36,15 @@ class Doctrine_Ticket_DC437TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Doctrine_Ticket_DC437_Record'];
-        foreach (['conn1', 'conn2'] as $name) {
+        $this->tables = array('Doctrine_Ticket_DC437_Record');
+        foreach (array('conn1', 'conn2') as $name) {
             $conn = $this->manager->openConnection(Doctrine_TestDatabase::connect(), $name, false);
             $this->manager->bindComponent('Doctrine_Ticket_DC437_Record', $name);
             Doctrine_TestDatabase::createSessionTable($conn, 'Doctrine_Ticket_DC437_Record');
         }
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $conn1 = $this->manager->getConnection('conn1');
         $conn2 = $this->manager->getConnection('conn2');
@@ -93,7 +93,7 @@ class Doctrine_Ticket_DC437_Record extends Doctrine_Record
             'unsigned'      => true,
             'notnull'       => true,
             'primary'       => true,
-            'autoincrement' => true
+            'autoincrement' => true,
         ));
 
         $this->hasColumn('test', 'string');

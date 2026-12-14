@@ -36,7 +36,7 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Forum_Category'];
+        $this->tables = array('Forum_Category');
         parent::prepareTables();
     }
 
@@ -58,13 +58,14 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
     public function testInitializeData(): void
     {
         $category = $this->conn->getTable('Forum_Category')->find(1);
+        self::assertInstanceOf(Forum_Category::class, $category);
 
         $this->assertEquals('Root', $category->name);
         $this->assertCount(2, $category->Subcategory);
-        $this->assertEqualsCanonicalizing(['Sub 1', 'Sub 2'], array_column($category->Subcategory->toArray(), 'name'));
+        $this->assertEqualsCanonicalizing(array('Sub 1', 'Sub 2'), array_column($category->Subcategory->toArray(), 'name'));
         foreach ($category->Subcategory as $child) {
             $this->assertEqualsCanonicalizing(
-                [$child->name . ' Sub 1', $child->name . ' Sub 2'],
+                array($child->name . ' Sub 1', $child->name . ' Sub 2'),
                 array_column($child->Subcategory->toArray(), 'name')
             );
         }
@@ -94,7 +95,7 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 
     public function testSelfReferencingWithDoubleNesting(): void
     {
-        $before = $this->conn->count();
+        $before     = $this->conn->count();
         $categories = $this->query->from('Forum_Category.Subcategory.Subcategory')
             ->orderBy('Forum_Category.name, Forum_Category.Subcategory.name, Forum_Category.Subcategory.Subcategory.name')
             ->execute();
@@ -113,12 +114,12 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $this->assertCount(4, $leaves);
-        $expected = [
+        $expected = array(
             'Sub 1 Sub 1' => 'Sub 1',
             'Sub 1 Sub 2' => 'Sub 1',
             'Sub 2 Sub 1' => 'Sub 2',
             'Sub 2 Sub 2' => 'Sub 2',
-        ];
+        );
         foreach ($leaves as $i => $leaf) {
             $this->assertSame(array_keys($expected)[$i], $leaf->name);
             $this->assertSame($expected[$leaf->name], $leaf->Parent->name);
@@ -131,9 +132,9 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 
     public function testSelfReferencingWithNestingAndMultipleConditions(): void
     {
-        $before = $this->conn->count();
+        $before     = $this->conn->count();
         $categories = $this->query->from('Forum_Category.Parent, Forum_Category.Subcategory')
-            ->where('Forum_Category.name = ? OR Forum_Category.name = ?', ['Sub 1', 'Sub 2'])
+            ->where('Forum_Category.name = ? OR Forum_Category.name = ?', array('Sub 1', 'Sub 2'))
             ->orderBy('Forum_Category.name, Forum_Category.Subcategory.name')
             ->execute();
 
@@ -148,7 +149,7 @@ class Doctrine_Query_ReferenceModelTestCase extends Doctrine_UnitTestCase
 
     public function testSelfReferencingWithIsNull(): void
     {
-        $before = $this->conn->count();
+        $before     = $this->conn->count();
         $categories = $this->query->from('Forum_Category.Subcategory.Subcategory')
             ->where('Forum_Category.parent_category_id IS NULL')
             ->orderBy('Forum_Category.Subcategory.name, Forum_Category.Subcategory.Subcategory.name')

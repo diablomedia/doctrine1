@@ -34,9 +34,9 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_SoftDeleteBCTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['SoftDeleteBCTest'];
+        $this->tables = array('SoftDeleteBCTest');
         parent::prepareTables();
     }
 
@@ -96,14 +96,14 @@ class Doctrine_SoftDeleteBCTestCase extends Doctrine_UnitTestCase
     public function testTicket1170(): void
     {
         $table = $this->conn->getTable('SoftDeleteBCTest');
-        $table->create(['name' => 'test1', 'something' => 'test2'])->save();
+        $table->create(array('name' => 'test1', 'something' => 'test2'))->save();
         $this->conn->clear();
 
         Doctrine_Query::create()
             ->delete()
             ->from('SoftDeleteBCTest s')
             ->execute();
-        $this->assertSame(['test1'], $this->conn->fetchColumn('SELECT name FROM soft_delete_bc_test WHERE deleted = 1'));
+        $this->assertSame(array('test1'), $this->conn->fetchColumn('SELECT name FROM soft_delete_bc_test WHERE deleted = 1'));
 
         $q = Doctrine_Query::create()
                 ->from('SoftDeleteBCTest s')

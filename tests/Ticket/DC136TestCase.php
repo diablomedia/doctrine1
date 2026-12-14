@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC136TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC136_User';
         parent::prepareTables();
@@ -50,14 +50,21 @@ class Doctrine_Ticket_DC136TestCase extends Doctrine_UnitTestCase
 
         $table = Doctrine::getTable('Ticket_DC136_User');
 
-        $user1           = $table->find($id);
+        $user1 = $table->find($id);
+        self::assertInstanceOf(Ticket_DC136_User::class, $user1);
         $user1->username = 'jonwage';
 
         $user2 = $table->find($id);
+        self::assertInstanceOf(Ticket_DC136_User::class, $user2);
         $this->assertEquals(array(), $user2->getModified());
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_DC136_User extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -36,7 +36,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [...self::USER_TABLES, 'Resource', 'ResourceType', 'ResourceReference'];
+        $this->tables = array(...self::USER_TABLES, 'Resource', 'ResourceType', 'ResourceReference');
         parent::prepareTables();
     }
 
@@ -101,7 +101,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $coll = new Doctrine_Collection('User');
         $this->assertCount(0, $coll);
 
-        $coll[]->name = 'zYne';
+        $coll->offsetGet(null)->name = 'zYne';
 
         $this->assertCount(1, $coll);
         $this->assertEquals('zYne', $coll[0]->name);
@@ -134,19 +134,19 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame('resource 2', $resources[1]->name);
 
         // Aliased associations can still lazy-load on first access after loadRelated().
-        $this->assertEqualsCanonicalizing(['type 1', 'type 2'], array_column($resources[0]->Type->getData(), 'type'));
-        $this->assertEqualsCanonicalizing(['type 3', 'type 4'], array_column($resources[1]->Type->getData(), 'type'));
+        $this->assertEqualsCanonicalizing(array('type 1', 'type 2'), array_column($resources[0]->Type->getData(), 'type'));
+        $this->assertEqualsCanonicalizing(array('type 3', 'type 4'), array_column($resources[1]->Type->getData(), 'type'));
     }
 
     public function testJoinedAssociationAliasLoadsBothCollectionsInOneQuery(): void
     {
         $this->saveResourcesWithTypes();
-        $count = $this->connection->count();
+        $count     = $this->connection->count();
         $resources = $this->connection->query('FROM Resource r LEFT JOIN r.Type t ORDER BY r.id, t.id');
 
         $this->assertCount(2, $resources);
-        $this->assertSame(['type 1', 'type 2'], array_column($resources[0]->Type->getData(), 'type'));
-        $this->assertSame(['type 3', 'type 4'], array_column($resources[1]->Type->getData(), 'type'));
+        $this->assertSame(array('type 1', 'type 2'), array_column($resources[0]->Type->getData(), 'type'));
+        $this->assertSame(array('type 3', 'type 4'), array_column($resources[1]->Type->getData(), 'type'));
         $this->assertSame($count + 1, $this->connection->count());
     }
 
@@ -231,12 +231,12 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(($count + 1), $this->connection->count());
 
         $this->assertEqualsCanonicalizing(
-            ['111 555 333', '123 213', '444 555'],
+            array('111 555 333', '123 213', '444 555'),
             array_column($coll[4]->Phonenumber->getData(), 'phonenumber')
         );
         $this->assertEquals('111 222 333', $coll[5]->Phonenumber[0]->phonenumber);
         $this->assertEqualsCanonicalizing(
-            ['111 222 333', '222 123', '123 456'],
+            array('111 222 333', '222 123', '123 456'),
             array_column($coll[6]['Phonenumber']->getData(), 'phonenumber')
         );
 
@@ -277,6 +277,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $user->attribute(Doctrine_Core::ATTR_COLL_KEY, 'id');
 
         $users = $user->getTable()->findAll();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertFalse($users->contains(0));
         $this->assertCount(8, $users);
     }
@@ -287,6 +288,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
         $user->attribute(Doctrine_Core::ATTR_COLL_KEY, 'name');
 
         $users = $user->getTable()->findAll();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertFalse($users->contains(0));
         $this->assertCount(8, $users);
     }
@@ -303,6 +305,7 @@ class Doctrine_CollectionTestCase extends Doctrine_UnitTestCase
 
         $q     = new Doctrine_Query();
         $users = $q->from('User u, u.Phonenumber p')->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertFalse($users->contains(0));
         $this->assertCount(8, $users);
 

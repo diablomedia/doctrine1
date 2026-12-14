@@ -88,13 +88,14 @@ class Doctrine_Query_ComponentAliasTestCase extends Doctrine_UnitTestCase
         $q->from('User u, u.Group g, g.Phonenumber');
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($users);
 
         $this->assertCount(8, $users);
         $byId = array_column($users, null, 'id');
-        $this->assertSame([], $byId[11]['Group']);
+        $this->assertSame(array(), $byId[11]['Group']);
         $this->assertCount(1, $byId[5]['Group']);
         $this->assertSame('Action Actors', $byId[5]['Group'][0]['name']);
-        $this->assertSame(['123 123'], array_column($byId[5]['Group'][0]['Phonenumber'], 'phonenumber'));
+        $this->assertSame(array('123 123'), array_column($byId[5]['Group'][0]['Phonenumber'], 'phonenumber'));
     }
 
     public function testQueryWithMultipleNestedAliases(): void
@@ -105,6 +106,7 @@ class Doctrine_Query_ComponentAliasTestCase extends Doctrine_UnitTestCase
         $q->from('User u, u.Phonenumber, u.Group g, g.Phonenumber')->where('u.id IN (5,6)');
 
         $users = $q->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
 
         $count = count($this->conn);
 
@@ -126,6 +128,7 @@ class Doctrine_Query_ComponentAliasTestCase extends Doctrine_UnitTestCase
         $q->from('User u, u.Phonenumber, u.Group g, g.Phonenumber')->where('u.id IN (5,6)');
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($users);
 
         $this->assertCount(2, $users);
         $this->assertJoinedPhones(array_column($users, null, 'id'));
@@ -133,10 +136,10 @@ class Doctrine_Query_ComponentAliasTestCase extends Doctrine_UnitTestCase
 
     private function assertJoinedPhones(array $byId): void
     {
-        $this->assertEqualsCanonicalizing(['123 123', '456 456', '789 789'], array_column($byId[5]['Phonenumber'], 'phonenumber'));
+        $this->assertEqualsCanonicalizing(array('123 123', '456 456', '789 789'), array_column($byId[5]['Phonenumber'], 'phonenumber'));
         $this->assertCount(1, $byId[5]['Group']);
-        $this->assertSame(['123 123'], array_column($byId[5]['Group'][0]['Phonenumber'], 'phonenumber'));
-        $this->assertSame([], $byId[6]['Group']);
-        $this->assertSame(['123 123'], array_column($byId[6]['Phonenumber'], 'phonenumber'));
+        $this->assertSame(array('123 123'), array_column($byId[5]['Group'][0]['Phonenumber'], 'phonenumber'));
+        $this->assertSame(array(), $byId[6]['Group']);
+        $this->assertSame(array('123 123'), array_column($byId[6]['Phonenumber'], 'phonenumber'));
     }
 }

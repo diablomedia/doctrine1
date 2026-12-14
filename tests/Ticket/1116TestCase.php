@@ -37,7 +37,7 @@ class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1116_User'];
+        $this->tables = array('Ticket_1116_User');
         parent::prepareTables();
     }
 
@@ -65,7 +65,7 @@ class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
 
         $test = $q->fetchOne();
         $this->assertFalse($test);
-        $this->conn->getTable('Ticket_1116_User')->create(['username' => 'test'])->save();
+        $this->conn->getTable('Ticket_1116_User')->create(array('username' => 'test'))->save();
         $this->assertSame('test', $q->fetchOne()->username);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

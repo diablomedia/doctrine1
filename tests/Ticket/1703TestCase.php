@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1703TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1703_Content';
         $this->tables[] = 'Ticket_1703_Revision';
@@ -66,6 +66,10 @@ class Ticket_1703_Content extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $content_id
+ * @property string|null $user_name
+ */
 class Ticket_1703_Revision extends Doctrine_Record
 {
     public function setTableDefinition()

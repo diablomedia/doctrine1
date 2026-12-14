@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_923TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $d                 = new T923_Diagnostic();
         $d->id_type        = 101;
@@ -61,7 +61,7 @@ class Doctrine_Ticket_923TestCase extends Doctrine_UnitTestCase
         $d->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T923_Diagnostic';
         parent::prepareTables();
@@ -83,6 +83,13 @@ class Doctrine_Ticket_923TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $diag_timestamp
+ * @property int|string|null $diagnostic_id
+ * @property int|string|null $id_type
+ * @property int|string|null $operator_id
+ */
 class T923_Diagnostic extends Doctrine_Record
 {
     public function setTableDefinition()

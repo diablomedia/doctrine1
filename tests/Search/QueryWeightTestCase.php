@@ -35,7 +35,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Search_QueryWeightTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'SearchTest';
         parent::prepareTables();

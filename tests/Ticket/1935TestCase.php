@@ -6,7 +6,7 @@ class Doctrine_Ticket_1935TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1935_Article'];
+        $this->tables = array('Ticket_1935_Article');
         parent::prepareTables();
     }
 
@@ -25,12 +25,12 @@ class Doctrine_Ticket_1935TestCase extends Doctrine_UnitTestCase
 
         $expected = 'SELECT COUNT(`t`.`id`) AS `t__0` FROM `ticket_1935_article` `t` HAVING `t__0` > 1';
         $this->assertSame(str_replace('`', $this->conn->identifier_quoting['start'], $expected), $q->getSqlQuery());
-        $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertSame(2, (int) $q->fetchOne(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
 
         $q->having('num_records > ?', 1);
-        $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertSame(2, (int) $q->fetchOne(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
         $q->having('num_records > ?', 2);
-        $this->assertSame([], $q->fetchArray());
+        $this->assertSame(array(), $q->fetchArray());
     }
 }
 

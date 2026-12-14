@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1653_User';
@@ -42,7 +42,7 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -67,8 +67,8 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 
     public static function collectionOrders(): iterable
     {
-        yield 'invalid collection first' => ['emails', 'otherEmails'];
-        yield 'invalid collection last' => ['otherEmails', 'emails'];
+        yield 'invalid collection first' => array('emails', 'otherEmails');
+        yield 'invalid collection last' => array('otherEmails', 'emails');
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('collectionOrders')]
@@ -76,20 +76,20 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $table = $this->conn->getTable('Ticket_1653_User');
-        $table->hasMany('Ticket_1653_Email as otherEmails', ['local' => 'id', 'foreign' => 'user_id']);
-        $user = $table->create(['id' => 1, 'name' => 'Ada']);
-        $invalid = new Ticket_1653_Email();
-        $valid = new Ticket_1653_Email();
-        $valid->address = 'ada@example.org';
-        $emails = ['emails' => $invalid, 'otherEmails' => $valid];
-        $user->{$first}[] = $emails[$first];
+        $table->hasMany('Ticket_1653_Email as otherEmails', array('local' => 'id', 'foreign' => 'user_id'));
+        $user              = $table->create(array('id' => 1, 'name' => 'Ada'));
+        $invalid           = new Ticket_1653_Email();
+        $valid             = new Ticket_1653_Email();
+        $valid->address    = 'ada@example.org';
+        $emails            = array('emails' => $invalid, 'otherEmails' => $valid);
+        $user->{$first}[]  = $emails[$first];
         $user->{$second}[] = $emails[$second];
 
         $state = $user->state();
         self::assertTrue($user->isValid());
         self::assertFalse($user->isValid(true));
         self::assertSame($state, $user->state());
-        self::assertSame(['notnull'], $invalid->getErrorStack()->toArray()['address']);
+        self::assertSame(array('notnull'), $invalid->getErrorStack()->toArray()['address']);
 
         $invalid->address = 'other@example.org';
         self::assertTrue($user->isValid(true));
@@ -112,6 +112,11 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $emails
+ * @property string|null $name
+ */
 class Ticket_1653_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -130,11 +135,13 @@ class Ticket_1653_User extends Doctrine_Record
     {
         if ($this->name == 'test') {
             $this->getErrorStack()->add('badName', 'No testnames allowed!');
-            return false;
         }
     }
 }
 
+/**
+ * @property string|null $address
+ */
 class Ticket_1653_Email extends Doctrine_Record
 {
     public function setTableDefinition()

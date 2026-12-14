@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property Doctrine_Collection $RTC5
+ */
 class M2MTest2 extends Doctrine_Record
 {
     public function setTableDefinition()

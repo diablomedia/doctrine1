@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                              = new User();
         $user->name                        = 'romanb';
@@ -43,7 +43,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Email', 'Entity', 'Phonenumber');
         parent::prepareTables();
@@ -53,8 +53,8 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
     {
         // An aggregate named after a boolean field must still retain its numeric value.
         $driver = new Doctrine_Hydrator_ScalarDriver(
-            ['b' => ['table' => $this->conn->getTable('BooleanTest'), 'agg' => ['is_working']]],
-            ['t' => 'b'],
+            array('b' => array('table' => $this->conn->getTable('BooleanTest'), 'agg' => array('is_working'))),
+            array('t' => 'b'),
             Doctrine_Core::HYDRATE_SCALAR
         );
         $stmt = $this->conn->execute(
@@ -62,10 +62,10 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
              UNION ALL SELECT 2, 2, 1, 0'
         );
 
-        $this->assertSame([
-            ['b_id' => 1, 'b_is_working_notnull' => false, 'b_is_working' => 3],
-            ['b_id' => 2, 'b_is_working_notnull' => true, 'b_is_working' => 0],
-        ], $driver->hydrateResultSet($stmt));
+        $this->assertSame(array(
+            array('b_id' => 1, 'b_is_working_notnull' => false, 'b_is_working' => 3),
+            array('b_id' => 2, 'b_is_working_notnull' => true, 'b_is_working' => 0),
+        ), $driver->hydrateResultSet($stmt));
     }
 
     public function testHydrateScalarWithJoin(): void

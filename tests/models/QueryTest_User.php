@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $username
+ * @property QueryTest_Rank $visibleRank
+ */
 class QueryTest_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -20,15 +25,15 @@ class QueryTest_User extends Doctrine_Record
     public function setUp()
     {
         $this->hasOne('QueryTest_Rank as visibleRank', array(
-            'local' => 'visibleRankId', 'foreign' => 'id'
+            'local' => 'visibleRankId', 'foreign' => 'id',
         ));
 
         $this->hasOne('QueryTest_Subscription', array(
-            'local' => 'subscriptionId', 'foreign' => 'id'
+            'local' => 'subscriptionId', 'foreign' => 'id',
         ));
 
         $this->hasMany('QueryTest_Rank as ranks', array(
-            'local' => 'userId', 'foreign' => 'rankId', 'refClass' => 'QueryTest_UserRank'
+            'local' => 'userId', 'foreign' => 'rankId', 'refClass' => 'QueryTest_UserRank',
         ));
     }
 }

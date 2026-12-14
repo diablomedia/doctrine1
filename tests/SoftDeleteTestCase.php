@@ -34,9 +34,9 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['SoftDeleteTest'];
+        $this->tables = array('SoftDeleteTest');
         parent::prepareTables();
     }
 
@@ -62,16 +62,17 @@ class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
     public function testHardDeleteRemovesOnlyTheRequestedRow(): void
     {
         $table = $this->conn->getTable('SoftDeleteTest');
-        $first = $table->create(['name' => 'first', 'something' => 'a']);
+        $first = $table->create(array('name' => 'first', 'something' => 'a'));
+        self::assertInstanceOf(SoftDeleteTest::class, $first);
         $first->save();
-        $second = $table->create(['name' => 'second', 'something' => 'b']);
+        $second = $table->create(array('name' => 'second', 'something' => 'b'));
         $second->save();
 
         $first->hardDelete();
         $second->delete();
         $this->conn->clear();
 
-        $this->assertSame(['second'], $this->conn->fetchColumn('SELECT name FROM soft_delete_test'));
+        $this->assertSame(array('second'), $this->conn->fetchColumn('SELECT name FROM soft_delete_test'));
         $this->assertCount(0, $this->conn->query('FROM SoftDeleteTest'));
     }
 
@@ -112,13 +113,13 @@ class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
     public function testTicket1170(): void
     {
         $table = $this->conn->getTable('SoftDeleteTest');
-        $table->create(['name' => 'test1', 'something' => 'test2'])->save();
-        $table->create(['name' => 'keep', 'something' => 'other'])->save();
+        $table->create(array('name' => 'test1', 'something' => 'test2'))->save();
+        $table->create(array('name' => 'keep', 'something' => 'other'))->save();
         $this->conn->clear();
 
         Doctrine_Query::create()->delete('SoftDeleteTest s')->where('s.name = ?', 'test1')->execute();
-        $this->assertSame(['test1'], $this->conn->fetchColumn('SELECT name FROM soft_delete_test WHERE deleted_at IS NOT NULL'));
-        $this->assertSame(['keep'], array_column($this->conn->query('FROM SoftDeleteTest')->getData(), 'name'));
+        $this->assertSame(array('test1'), $this->conn->fetchColumn('SELECT name FROM soft_delete_test WHERE deleted_at IS NOT NULL'));
+        $this->assertSame(array('keep'), array_column($this->conn->query('FROM SoftDeleteTest')->getData(), 'name'));
 
         $q = Doctrine_Query::create()
                 ->from('SoftDeleteTest s')

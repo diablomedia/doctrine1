@@ -16,17 +16,17 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_626BTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('T626_Group', 'T626B_Student', 'T626_Course', 'T626B_StudentCourse');
         parent::prepareTables();
     }
 
-    protected function newCourse($id, $name)
+    protected function newCourse(int|string $id, string $name): T626_Course
     {
         $course       = new T626_Course();
         $course->id   = $id;
@@ -35,7 +35,7 @@ class Doctrine_Ticket_626BTestCase extends Doctrine_UnitTestCase
         return $course;
     }
 
-    protected function newGroup($id, $name)
+    protected function newGroup(int|string $id, string $name): T626_Group
     {
         $group       = new T626_Group();
         $group->id   = $id;
@@ -44,7 +44,7 @@ class Doctrine_Ticket_626BTestCase extends Doctrine_UnitTestCase
         return $group;
     }
 
-    protected function newStudent($id, $name, $group)
+    protected function newStudent(int|string $id, string $name, T626_Group $group): T626B_Student
     {
         $u           = new T626B_Student();
         $u->id       = $id;
@@ -54,7 +54,7 @@ class Doctrine_Ticket_626BTestCase extends Doctrine_UnitTestCase
         return $u;
     }
 
-    protected function newStudentCourse($student, $course)
+    protected function newStudentCourse(T626B_Student $student, T626_Course $course): T626B_StudentCourse
     {
         $sc             = new T626B_StudentCourse;
         $sc->student_id = $student->id;
@@ -81,6 +81,11 @@ class Doctrine_Ticket_626BTestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property int|string|null $group_id
+ * @property string|null $name
+ */
 class T626B_Student extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -99,6 +104,10 @@ class T626B_Student extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T626_Group extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -119,6 +128,10 @@ class T626_Group extends Doctrine_Record
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T626_Course extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -135,6 +148,10 @@ class T626_Course extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $course_id
+ * @property int|string|null $student_id
+ */
 class T626B_StudentCourse extends Doctrine_Record
 {
     public function setTableDefinition()

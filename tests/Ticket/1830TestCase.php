@@ -5,11 +5,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1830TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Ticket_1830_Article');
         parent::prepareTables();
@@ -50,6 +50,9 @@ class Doctrine_Ticket_1830TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ */
 class Ticket_1830_Article extends Doctrine_Record
 {
     public function setTableDefinition()

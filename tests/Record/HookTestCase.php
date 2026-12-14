@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('RecordHookTest', 'SoftDeleteTest');
 
@@ -59,7 +59,7 @@ class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 
     public function testUpdateHooksGetInvoked(): void
     {
-        $record = new RecordHookTest();
+        $record       = new RecordHookTest();
         $record->name = 'record';
         $record->save();
         $this->conn->clear();
@@ -80,7 +80,7 @@ class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 
     public function testDeleteHooksGetInvoked(): void
     {
-        $record = new RecordHookTest();
+        $record       = new RecordHookTest();
         $record->name = 'record 2';
         $record->save();
         $this->conn->clear();

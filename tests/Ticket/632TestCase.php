@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_632_User';
         $this->tables[] = 'Ticket_632_Group';
@@ -42,14 +42,14 @@ class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
-        $user                 = new Ticket_632_User();
-        $user->username       = 'jwage';
-        $user->password       = 'changeme';
-        $user->Groups[]->name = 'Group One';
-        $user->Groups[]->name = 'Group Two';
-        $user->Groups[]->name = 'Group Three';
+        $user                                = new Ticket_632_User();
+        $user->username                      = 'jwage';
+        $user->password                      = 'changeme';
+        $user->Groups->offsetGet(null)->name = 'Group One';
+        $user->Groups->offsetGet(null)->name = 'Group Two';
+        $user->Groups->offsetGet(null)->name = 'Group Three';
         $user->save();
     }
 
@@ -60,6 +60,7 @@ class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
             ->where('u.username = ?', 'jwage')
             ->limit(1)
             ->fetchOne();
+        self::assertInstanceOf(Ticket_632_User::class, $user);
         $this->assertEquals(3, $user->Groups->count());
         unset($user->Groups[2]);
         $this->assertEquals(2, $user->Groups->count());
@@ -71,6 +72,11 @@ class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Groups
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_632_User extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -34,19 +34,19 @@
 class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mssql';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
     public function testAlterTableName(): void
     {
         $this->export->alterTable('user', array(
-            'name' => 'userlist'
+            'name' => 'userlist',
         ));
 
         $this->assertEquals("EXECUTE sp_RENAME '[user]', 'userlist';", $this->adapter->pop());
@@ -62,8 +62,8 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
                         'length'  => 1,
                         'default' => 'M',
                     ),
-                )
-            )
+                ),
+            ),
         ));
 
         $this->assertEquals("EXECUTE sp_RENAME '[user].[sex]', 'gender', 'COLUMN';", $this->adapter->pop());
@@ -74,7 +74,7 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
             'remove' => array(
                 'file_limit' => array(),
                 'time_limit' => array(),
-            )
+            ),
         ));
 
         $this->assertEquals('ALTER TABLE user DROP COLUMN file_limit, time_limit;', $this->adapter->pop());
@@ -90,7 +90,7 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
                         'length' => '20',
                     ),
                 ),
-            )
+            ),
         ));
 
         $this->assertEquals('ALTER TABLE user ALTER COLUMN name VARCHAR(20) NULL;', $this->adapter->pop());
@@ -118,7 +118,7 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
                         'length' => '20',
                     ),
                 ),
-            )
+            ),
         ));
 
         $this->assertEquals('ALTER TABLE user ALTER COLUMN name VARCHAR(20) NULL; ALTER TABLE user ALTER COLUMN name2 VARCHAR(20) NULL;', $this->adapter->pop());
@@ -161,11 +161,11 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'         => array('type' => 'boolean', 'primary' => true, 'notnull' => true),
-                        'foreignKey' => array('type' => 'integer')
+                        'foreignKey' => array('type' => 'integer'),
                         );
         $options = array('foreignKeys' => array(array('local'        => 'foreignKey',
                                                       'foreign'      => 'id',
-                                                      'foreignTable' => 'sometable'))
+                                                      'foreignTable' => 'sometable')),
                          );
 
 
@@ -201,7 +201,7 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
 
         $options = array('primary' => array('id'),
                          'indexes' => array('myindex' => array(
-                                                    'fields' => array('name')))
+                                                    'fields' => array('name'))),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
@@ -213,11 +213,11 @@ class Doctrine_Export_MssqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'   => array('type' => 'boolean', 'primary' => true, 'notnull' => true),
-                        'lang' => array('type' => 'integer', 'primary' => true, 'notnull' => true)
+                        'lang' => array('type' => 'integer', 'primary' => true, 'notnull' => true),
                         );
         $options = array('foreignKeys' => array(array('local'        => array('id', 'lang' ),
                                                       'foreign'      => array('id', 'lang'),
-                                                      'foreignTable' => 'sometable'))
+                                                      'foreignTable' => 'sometable')),
                          );
 
         $sql = $this->export->createTableSql($name, $fields, $options);

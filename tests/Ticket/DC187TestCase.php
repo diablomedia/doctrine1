@@ -36,7 +36,7 @@ class Doctrine_Ticket_DC187TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_DC187_User'];
+        $this->tables = array('Ticket_DC187_User');
         parent::prepareTables();
     }
 
@@ -47,14 +47,16 @@ class Doctrine_Ticket_DC187TestCase extends Doctrine_UnitTestCase
     public function testOnlyLiveRecordsParticipateInTheUniqueCheck(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
-        $table = $this->conn->getTable('Ticket_DC187_User');
-        $attributes = ['username' => 'ada', 'email' => 'ada@example.com'];
-        $original = $table->create($attributes);
+        $table      = $this->conn->getTable('Ticket_DC187_User');
+        $attributes = array('username' => 'ada', 'email' => 'ada@example.com');
+        $original   = $table->create($attributes);
+        self::assertInstanceOf(Ticket_DC187_User::class, $original);
         $original->save();
         $original->delete();
         $this->conn->clear();
 
         $replacement = $table->create($attributes);
+        self::assertInstanceOf(Ticket_DC187_User::class, $replacement);
         $replacement->save();
         $this->assertNotEquals($original->id, $replacement->id);
         $duplicate = $table->create($attributes);
@@ -72,6 +74,9 @@ class Doctrine_Ticket_DC187TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ */
 class Ticket_DC187_User extends Doctrine_Record
 {
     public function setTableDefinition()

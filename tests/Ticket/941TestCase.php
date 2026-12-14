@@ -7,13 +7,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Site', 'Variable', 'SiteVarvalue');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $site              = new Site();
         $site->site_id     = 1;
@@ -122,6 +122,10 @@ class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $site_domain
+ * @property int|string|null $site_id
+ */
 abstract class BaseSite extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -139,6 +143,10 @@ abstract class BaseSite extends Doctrine_Record
                                                   'foreign'      => 'variable_id'));
     }
 }
+/**
+ * @property int|string|null $variable_id
+ * @property string|null $variable_name
+ */
 abstract class BaseVariable extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -159,6 +167,11 @@ abstract class BaseVariable extends Doctrine_Record
                                                     'foreign'  => 'variable_id'));
     }
 }
+/**
+ * @property int|string|null $site_id
+ * @property int|string|null $variable_id
+ * @property string|null $varvalue_value
+ */
 abstract class BaseSiteVarvalue extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -1,5 +1,6 @@
 includes:
     - ./phpstan-baseline.php
+    - ./phpstan-tests-baseline.neon
     - ./phpstan-php82.php
 parameters:
     inferPrivatePropertyTypeFromConstructor: true
@@ -7,6 +8,10 @@ parameters:
     level: 8
     paths:
         - ./lib
+        - ./tests
+    excludePaths:
+        - tests/coverage/*
+        - tests/DoctrineTest/doctrine_tests/*
     ignoreErrors:
         -
             identifier: missingType.generics

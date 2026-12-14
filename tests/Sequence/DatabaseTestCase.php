@@ -6,7 +6,7 @@ final class Doctrine_Sequence_DatabaseTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['CustomSequenceRecord'];
+        $this->tables = array('CustomSequenceRecord');
         parent::prepareTables();
     }
 
@@ -60,7 +60,7 @@ final class Doctrine_Sequence_DatabaseTestCase extends Doctrine_UnitTestCase
     public function testRecordUpdatesDoNotConsumeSequenceValues(): void
     {
         $this->conn->export->createSequence('custom_seq', 42);
-        $first = new CustomSequenceRecord();
+        $first       = new CustomSequenceRecord();
         $first->name = 'first';
         $first->save();
         $this->assertSame(42, (int) $first->id);
@@ -68,14 +68,18 @@ final class Doctrine_Sequence_DatabaseTestCase extends Doctrine_UnitTestCase
         $first->save();
         $this->assertSame(42, $this->conn->sequence->currId('custom_seq'));
 
-        $second = new CustomSequenceRecord();
+        $second       = new CustomSequenceRecord();
         $second->name = 'second';
         $second->save();
         $this->assertSame(43, (int) $second->id);
         $this->conn->clear();
-        $table = $this->conn->getTable('CustomSequenceRecord');
-        $this->assertSame('updated', $table->find(42)->name);
-        $this->assertSame('second', $table->find(43)->name);
+        $table    = $this->conn->getTable('CustomSequenceRecord');
+        $reloaded = $table->find(42);
+        self::assertInstanceOf(CustomSequenceRecord::class, $reloaded);
+        $this->assertSame('updated', $reloaded->name);
+        $reloaded = $table->find(43);
+        self::assertInstanceOf(CustomSequenceRecord::class, $reloaded);
+        $this->assertSame('second', $reloaded->name);
     }
 
     public function testRollbackRestoresStoredSequenceValueAndRemovesRecord(): void
@@ -83,7 +87,7 @@ final class Doctrine_Sequence_DatabaseTestCase extends Doctrine_UnitTestCase
         $this->conn->export->createSequence('custom_seq', 50);
         $this->assertSame(50, (int) $this->conn->sequence->nextId('custom_seq'));
         $this->conn->beginTransaction();
-        $record = new CustomSequenceRecord();
+        $record       = new CustomSequenceRecord();
         $record->name = 'discarded';
         $record->save();
         $this->assertSame(51, $this->conn->sequence->currId('custom_seq'));

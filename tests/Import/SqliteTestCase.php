@@ -34,7 +34,7 @@
 class Doctrine_Import_SqliteTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'import';
+    protected const MODULE      = 'import';
 
     public function testListSequencesExecutesSql(): void
     {

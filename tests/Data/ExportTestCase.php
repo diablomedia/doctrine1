@@ -36,9 +36,9 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['I18nTestExport'];
+        $this->tables = array('I18nTestExport');
         parent::prepareTables();
     }
 
@@ -51,7 +51,7 @@ class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
         $i                           = new I18nTestExport();
         $i->Translation['en']->title = 'english test';
         $i->Translation['fr']->title = 'french test';
-        $i->test_object              = (object) ['code' => '007'];
+        $i->test_object              = (object) array('code' => '007');
         $i->save();
 
         $this->conn->clear();
@@ -67,6 +67,7 @@ class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(isset($array['I18nTestExportTranslation']['I18nTestExportTranslation_1_fr']));
 
         $i = $this->conn->getTable('I18nTestExport')->find($i->id);
+        self::assertInstanceOf(I18nTestExport::class, $i);
         $i->Translation->delete();
         $i->delete();
 
@@ -87,6 +88,11 @@ class Doctrine_Data_ExportTestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Translation
+ * @property object|null $test_object
+ */
 class I18nTestExport extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -34,9 +34,11 @@
 class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'import';
+    protected const MODULE      = 'import';
 
+    /** @var Doctrine_Import_Schema */
     public $buildSchema;
+    /** @var array */
     public $schema;
 
     public function testYmlImport(): void
@@ -93,10 +95,10 @@ class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
 
     }
 
-    protected function _verifyMultiDirectionalRelationship($class, $relationAlias, $relation)
+    protected function _verifyMultiDirectionalRelationship(string $class, string $relationAlias, array $relation): bool
     {
         $foreignClass = $relation['class'];
-        $foreignAlias = isset($relation['foreignAlias']) ? $relation['foreignAlias']:$class;
+        $foreignAlias = $relation['foreignAlias'] ?? $class;
 
         $foreignClassRelations = $this->schema[$foreignClass]['relations'];
 

@@ -34,7 +34,7 @@
 class Doctrine_Sequence_MysqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mysql';
-    protected const MODULE = 'sequence';
+    protected const MODULE      = 'sequence';
 
     public function testCurrIdExecutesSql(): void
     {

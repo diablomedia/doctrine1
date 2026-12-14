@@ -16,18 +16,18 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_876TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Profile', 'Person', 'sfGuardUser');
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function newPerson($name)
+    public function newPerson(string $name): Person
     {
         // Creating sfGuardUser
         $guardUser = new sfGuardUser();
@@ -47,7 +47,7 @@ class Doctrine_Ticket_876TestCase extends Doctrine_UnitTestCase
         return $person;
     }
 
-    public function newProfile($name, $person)
+    public function newProfile(string $name, Person $person): Profile
     {
         $profile = new Profile();
 
@@ -77,7 +77,8 @@ class Doctrine_Ticket_876TestCase extends Doctrine_UnitTestCase
         $query->leftJoin('p.Profiles ps');
         $query->where('s.id = ?', $id);
 
-        $user  = $query->fetchOne();
+        $user = $query->fetchOne();
+        self::assertInstanceOf(sfGuardUser::class, $user);
         $array = $user->toArray(true);
 
         $this->assertEquals(1, $array['id']);

@@ -42,9 +42,9 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->conn->exec("INSERT INTO entity (id, name, type) VALUES (2, 'group', 1), (5, 'first', 0), (7, 'last', 0)");
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'EnumTest'];
+        $this->tables = array('Email', 'Entity', 'EnumTest');
         parent::prepareTables();
     }
 
@@ -62,7 +62,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (type = 0)", $q->getSqlQuery());
         $this->assertSame(2, $q->execute());
-        $this->assertSame(['group', 'someone', 'someone'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(array('group', 'someone', 'someone'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testUpdateWorksWithMultipleColumns(): void
@@ -80,8 +80,8 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("UPDATE entity SET name = 'someone', email_id = 5 WHERE (type = 0)", $q->getSqlQuery());
         $this->conn->exec("INSERT INTO email (id, address) VALUES (5, 'new@example.com')");
         $this->assertSame(2, $q->execute());
-        $this->assertSame([null, 5, 5], $this->conn->fetchColumn('SELECT email_id FROM entity ORDER BY id'));
-        $this->assertSame(['group', 'someone', 'someone'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(array(null, 5, 5), $this->conn->fetchColumn('SELECT email_id FROM entity ORDER BY id'));
+        $this->assertSame(array('group', 'someone', 'someone'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testUpdateSupportsConditions(): void
@@ -92,7 +92,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (id = 5 AND (type = 0))", $q->getSqlQuery());
         $this->assertSame(1, $q->execute());
-        $this->assertSame(['group', 'someone', 'last'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(array('group', 'someone', 'last'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testUpdateSupportsColumnReferencing(): void
@@ -103,7 +103,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('UPDATE entity SET id = id + 1 WHERE (type = 0)', $q->getSqlQuery());
         $this->assertSame(2, $q->execute());
-        $this->assertSame([2, 6, 8], $this->conn->fetchColumn('SELECT id FROM entity ORDER BY id'));
+        $this->assertSame(array(2, 6, 8), $this->conn->fetchColumn('SELECT id FROM entity ORDER BY id'));
     }
 
     public function testBoundUpdateKeepsSetAndWhereParametersSeparate(): void
@@ -115,7 +115,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
             ->andWhere('u.id = ?', 5);
 
         $this->assertSame(1, $query->execute());
-        $this->assertSame(["O'Neil", '007'], $this->conn->fetchArray('SELECT name, loginname FROM entity WHERE id = 5'));
+        $this->assertSame(array("O'Neil", '007'), $this->conn->fetchArray('SELECT name, loginname FROM entity WHERE id = 5'));
         $this->assertSame(0, $query->execute());
     }
 
@@ -151,6 +151,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
                     ->from('User u')
                     ->where('u.id = ?', $id)
                     ->fetchOne();
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertNull($user->name);
         $this->assertSame('jwage', $user->loginname);
@@ -179,6 +180,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
                         ->from('EnumTest t')
                         ->where('t.id = ?', $id)
                         ->fetchOne();
+        self::assertInstanceOf(EnumTest::class, $enumTest);
 
         $this->assertEquals('closed', $enumTest->status);
         $this->assertEquals('test2', $enumTest->text);

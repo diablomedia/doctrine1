@@ -6,7 +6,7 @@ class Photo extends Doctrine_Record
         $this->hasMany('Tag', array(
             'local'    => 'photo_id',
             'foreign'  => 'tag_id',
-            'refClass' => 'Phototag'
+            'refClass' => 'Phototag',
         ));
     }
     public function setTableDefinition()

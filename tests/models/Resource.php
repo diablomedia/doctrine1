@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $name
+ */
 class Resource extends Doctrine_Record
 {
     public function setUp()

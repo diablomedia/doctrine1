@@ -34,9 +34,9 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
 {
-    const LANG = 'deu';
+    public const LANG = 'deu';
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1621b_Term';
@@ -46,7 +46,7 @@ class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $lang                                 = new Ticket_1621b_Language();
         $lang->id                             = 'deu';
@@ -141,6 +141,7 @@ class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
                 ->leftJoin('c.narrowerConcepts n')
                 ->where('c.id = ?', 2);
         $rs = $q->fetchOne();
+        self::assertInstanceOf(Ticket_1621b_Concept::class, $rs);
 
         $this->assertEquals('Baum', $rs->preferedTerm->lexicalValue);
     }
@@ -148,6 +149,13 @@ class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
 
 
 
+/**
+ * @property Doctrine_Collection $altTerms
+ * @property Doctrine_Collection $broaderConcepts
+ * @property string|null $identifier
+ * @property Ticket_1621b_PrefTerm|Ticket_1621b_CurrentLanguagePrefTerm $preferedTerm
+ * @property Doctrine_Collection $preferedTerms
+ */
 class Ticket_1621b_Concept extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -184,6 +192,10 @@ class Ticket_1621b_Concept extends Doctrine_Record
 
 
 
+/**
+ * @property string|null $langId
+ * @property string|null $lexicalValue
+ */
 class Ticket_1621b_Term extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -236,6 +248,10 @@ class Ticket_1621b_CurrentLanguagePrefTerm extends Ticket_1621b_PrefTerm
 
 
 
+/**
+ * @property string|null $id
+ * @property Doctrine_Collection $Translation
+ */
 class Ticket_1621b_Language extends Doctrine_Record
 {
     public function setTableDefinition()

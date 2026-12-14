@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $u                 = new Ticket_DC198_User();
         $u->name           = 'test';
@@ -44,7 +44,7 @@ class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
         parent::prepareData();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC198_User';
         $this->tables[] = 'Ticket_DC198_Email';
@@ -54,7 +54,8 @@ class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
 
     public function testRemoveEmail(): void
     {
-        $u       = Doctrine_Query::create()->from('Ticket_DC198_User')->fetchOne();
+        $u = Doctrine_Query::create()->from('Ticket_DC198_User')->fetchOne();
+        self::assertInstanceOf(Ticket_DC198_User::class, $u);
         $u->name = 'test2';
         $u->email->delete();
         $u->refreshRelated('email');
@@ -70,6 +71,9 @@ class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $address
+ */
 class Ticket_DC198_Email extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -91,6 +95,10 @@ class Ticket_DC198_Email extends Doctrine_Record
     }
 }
 
+/**
+ * @property Ticket_DC198_Email $email
+ * @property string|null $name
+ */
 class Ticket_DC198_User extends Doctrine_Record
 {
     public function setTableDefinition()

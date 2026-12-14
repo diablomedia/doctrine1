@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'ForeignKeyTest';
@@ -195,13 +195,18 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
    delete procedure, as well as to verify the object states at the defined points. */
 class CascadeDeleteListener extends Doctrine_Record_Listener
 {
+    /** @var Doctrine_Record_CascadingDeleteTestCase */
     private $_test;
-    public $preDeleteInvoked          = false;
-    public $preDeleteInvocationCount  = 0;
-    public $postDeleteInvoked         = false;
+    /** @var bool */
+    public $preDeleteInvoked = false;
+    /** @var int */
+    public $preDeleteInvocationCount = 0;
+    /** @var bool */
+    public $postDeleteInvoked = false;
+    /** @var int */
     public $postDeleteInvocationCount = 0;
 
-    public function __construct($test)
+    public function __construct(Doctrine_Record_CascadingDeleteTestCase $test)
     {
         $this->_test = $test;
     }
@@ -220,7 +225,7 @@ class CascadeDeleteListener extends Doctrine_Record_Listener
         $this->postDeleteInvocationCount++;
     }
 
-    public function reset()
+    public function reset(): void
     {
         $this->preDeleteInvoked          = false;
         $this->preDeleteInvocationCount  = 0;
@@ -232,6 +237,10 @@ class CascadeDeleteListener extends Doctrine_Record_Listener
 /* The following is a typical one-to-one cascade => delete scenario. The association
    is bidirectional, as is the cascade. */
 
+/**
+ * @property CascadeDelete_House $house
+ * @property string|null $name
+ */
 class CascadeDelete_HouseOwner extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -247,6 +256,10 @@ class CascadeDelete_HouseOwner extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $bathrooms
+ * @property CascadeDelete_HouseOwner $owner
+ */
 class CascadeDelete_House extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -268,6 +281,10 @@ class CascadeDelete_House extends Doctrine_Record
    deletion routines with composite keys. Composite foreign keys are currently not
    supported, so we can't test this class in a cascade => delete scenario. */
 
+/**
+ * @property int|string|null $id1
+ * @property int|string|null $id2
+ */
 class CascadeDelete_CompositeKeyItem extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -282,6 +299,11 @@ class CascadeDelete_CompositeKeyItem extends Doctrine_Record
    Note that such a scenario is very unlikely in the real world and also pretty
    slow. */
 
+/**
+ * @property Doctrine_Collection $Bs
+ * @property Doctrine_Collection $assocsA
+ * @property string|null $name
+ */
 class CascadeDelete_ManyManySideA extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -304,6 +326,10 @@ class CascadeDelete_ManyManySideA extends Doctrine_Record
     }
 }
 
+/**
+ * @property Doctrine_Collection $assocsB
+ * @property string|null $name
+ */
 class CascadeDelete_ManyManySideB extends Doctrine_Record
 {
     public function setTableDefinition()

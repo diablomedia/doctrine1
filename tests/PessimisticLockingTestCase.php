@@ -39,15 +39,15 @@ class Doctrine_PessimisticLockingTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = ['Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry', 'Phototag'];
+        $this->tables = array('Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry', 'Phototag');
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
-        $this->entry = new Forum_Entry();
+        $this->entry         = new Forum_Entry();
         $this->entry->author = 'Bart Simpson';
-        $this->entry->topic = 'I love donuts!';
+        $this->entry->topic  = 'I love donuts!';
         $this->entry->save();
     }
 
@@ -112,7 +112,7 @@ class Doctrine_PessimisticLockingTestCase extends Doctrine_UnitTestCase
 
     public function testCleanupByOwnerReleasesOnlyOldLocks(): void
     {
-        $thread = new Forum_Thread();
+        $thread         = new Forum_Thread();
         $thread->closed = 0;
         $thread->save();
 
@@ -129,14 +129,14 @@ class Doctrine_PessimisticLockingTestCase extends Doctrine_UnitTestCase
 
     public function testCompositeKeyLockCanBeReleasedThroughAReloadedRecord(): void
     {
-        $tag = new Phototag();
+        $tag           = new Phototag();
         $tag->photo_id = 17;
-        $tag->tag_id = 42;
+        $tag->tag_id   = 42;
         $tag->save();
         $this->assertTrue($this->lockingManager->getLock($tag, 'romanb'));
 
         $this->conn->clear();
-        $reloaded = $this->conn->getTable('Phototag')->find([17, 42]);
+        $reloaded = $this->conn->getTable('Phototag')->find(array(17, 42));
         $this->assertSame('romanb', $this->lockingManager->getLockOwner($reloaded));
         $this->assertFalse($this->lockingManager->getLock($reloaded, 'konstav'));
         $this->assertTrue($this->lockingManager->releaseLock($reloaded, 'romanb'));

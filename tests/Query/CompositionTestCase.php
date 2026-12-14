@@ -7,7 +7,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Account', 'Email', 'Entity', 'Phonenumber'];
+        $this->tables = array('Account', 'Email', 'Entity', 'Phonenumber');
         parent::prepareTables();
     }
 
@@ -28,54 +28,54 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
             . ' WHERE u.id > ? GROUP BY u.id HAVING COUNT(p.id) > ? ORDER BY total DESC, u.id ASC LIMIT 5 OFFSET 2',
             $query->getDql()
         );
-        self::assertSame(['private', 10, 1], $query->getFlattenedParams());
-        self::assertSame(['private', 10, 1, 7, 8, 9, 11, 12], $query->getCountQueryParams([[7, 8], 9, [11, 12]]));
+        self::assertSame(array('private', 10, 1), $query->getFlattenedParams());
+        self::assertSame(array('private', 10, 1, 7, 8, 9, 11, 12), $query->getCountQueryParams(array(array(7, 8), 9, array(11, 12))));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateAndDeleteBindOnlyTheIntendedRows(): void
     {
-        foreach ([10, 20, 30] as $amount) {
-            $this->conn->getTable('Account')->create(['amount' => $amount])->save();
+        foreach (array(10, 20, 30) as $amount) {
+            $this->conn->getTable('Account')->create(array('amount' => $amount))->save();
         }
 
         $update = $this->query->update('Account a')->set('a.amount', 'a.amount + ?', 5)
             ->where('a.amount >= ?', 20)->andWhere('a.amount < ?', 30);
         self::assertSame('UPDATE Account a SET a.amount = a.amount + ? WHERE a.amount >= ? AND a.amount < ?', $update->getDql());
-        self::assertSame([5, 20, 30], $update->getFlattenedParams());
+        self::assertSame(array(5, 20, 30), $update->getFlattenedParams());
         self::assertSame(1, $update->execute());
 
         $delete = Doctrine_Query::create($this->conn)->delete('Account a')->where('a.amount = ?', 30);
         self::assertSame('DELETE FROM Account a WHERE a.amount = ?', $delete->getDql());
         self::assertSame(1, $delete->execute());
-        self::assertSame([10, 25], $this->conn->fetchColumn('SELECT amount FROM account ORDER BY amount'));
+        self::assertSame(array(10, 25), $this->conn->fetchColumn('SELECT amount FROM account ORDER BY amount'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQueryCacheUsesParameterShapeAndResultCacheUsesValues(): void
     {
-        $query = $this->query->select('a.amount')->from('Account a')->where('a.id IN (?)');
-        $sqlKey = $query->calculateQueryCacheHash([[1, 2]]);
-        self::assertSame($sqlKey, $query->calculateQueryCacheHash([[3, 4]]));
-        self::assertNotSame($sqlKey, $query->calculateQueryCacheHash([[1]]));
-        self::assertNotSame($query->calculateResultCacheHash([[1, 2]]), $query->calculateResultCacheHash([[3, 4]]));
+        $query  = $this->query->select('a.amount')->from('Account a')->where('a.id IN (?)');
+        $sqlKey = $query->calculateQueryCacheHash(array(array(1, 2)));
+        self::assertSame($sqlKey, $query->calculateQueryCacheHash(array(array(3, 4))));
+        self::assertNotSame($sqlKey, $query->calculateQueryCacheHash(array(array(1))));
+        self::assertNotSame($query->calculateResultCacheHash(array(array(1, 2))), $query->calculateResultCacheHash(array(array(3, 4))));
         $query->orderBy('a.id');
-        self::assertNotSame($sqlKey, $query->calculateQueryCacheHash([[1, 2]]));
+        self::assertNotSame($sqlKey, $query->calculateQueryCacheHash(array(array(1, 2))));
     }
 
     public static function invalidQueries(): iterable
     {
-        yield 'unknown column' => ['SELECT u.id FROM User u WHERE u.missing = 1', 'Unknown column missing'];
-        yield 'unknown function' => ['SELECT INVALIDFUNC(u.id) FROM User u', 'Unknown function INVALIDFUNC.'];
-        yield 'invalid index' => ['SELECT u.id FROM User u INDEXBY u.missing', "Couldn't use key mapping. Column missing does not exist."];
-        yield 'missing root' => [
+        yield 'unknown column' => array('SELECT u.id FROM User u WHERE u.missing = 1', 'Unknown column missing');
+        yield 'unknown function' => array('SELECT INVALIDFUNC(u.id) FROM User u', 'Unknown function INVALIDFUNC.');
+        yield 'invalid index' => array('SELECT u.id FROM User u INDEXBY u.missing', "Couldn't use key mapping. Column missing does not exist.");
+        yield 'missing root' => array(
             'SELECT p.id FROM User u LEFT JOIN u.Phonenumber p',
             'The root class of the query (alias u)',
-        ];
-        yield 'missing intermediate entity' => [
+        );
+        yield 'missing intermediate entity' => array(
             'SELECT u.id, e.address FROM User u LEFT JOIN u.Group g LEFT JOIN g.Email e',
             "The left side of the join between the aliases 'g' and 'e' must have at least the primary key field(s) selected.",
-        ];
+        );
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('invalidQueries')]
@@ -105,10 +105,10 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
     {
         $query = $this->query->select('a.amount')->from('Account a')->orderBy('a.amount DESC')->limit(4)->offset(2);
         self::assertSame('SELECT a.id AS a__id, a.amount AS a__amount FROM account a ORDER BY a.amount DESC LIMIT 4 OFFSET 2', $query->getSqlQuery());
-        foreach (['limit', 'offset', 'orderby'] as $name) {
+        foreach (array('limit', 'offset', 'orderby') as $name) {
             self::assertSame($query, $query->removeDqlQueryPart($name));
             self::assertSame($query, $query->removeSqlQueryPart($name));
-            $empty = $name === 'orderby' ? [] : false;
+            $empty = $name === 'orderby' ? array() : false;
             self::assertSame($empty, $query->getDqlPart($name));
             self::assertSame($empty, $query->getSqlQueryPart($name));
             if ($name === 'offset') {
@@ -120,10 +120,10 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
 
     private function usersWithMatchingPhones(): Doctrine_Query
     {
-        foreach (['Alice', 'Ben', 'Cara'] as $name) {
-            $user = new User();
+        foreach (array('Alice', 'Ben', 'Cara') as $name) {
+            $user       = new User();
             $user->name = $name;
-            foreach (['111', '222', '999'] as $i => $number) {
+            foreach (array('111', '222', '999') as $i => $number) {
                 $user->Phonenumber[$i]->phonenumber = $number;
             }
             $user->save();
@@ -139,13 +139,13 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
     {
         $query = $this->usersWithMatchingPhones()->orderBy('u.name ASC')->limit(1);
         self::assertSame(3, $query->count());
-        foreach (['Alice', 'Ben', 'Cara'] as $offset => $name) {
+        foreach (array('Alice', 'Ben', 'Cara') as $offset => $name) {
             $rows = $query->offset($offset)->fetchArray();
             self::assertCount(1, $rows);
             self::assertSame($name, $rows[0]['name']);
-            self::assertEqualsCanonicalizing(['111', '222'], array_column($rows[0]['Phonenumber'], 'phonenumber'));
+            self::assertEqualsCanonicalizing(array('111', '222'), array_column($rows[0]['Phonenumber'], 'phonenumber'));
         }
-        self::assertSame([], $query->offset(3)->fetchArray());
+        self::assertSame(array(), $query->offset(3)->fetchArray());
     }
 
     // MySQL currently counts distinct parent/child pairs when the child column is in ORDER BY.
@@ -156,6 +156,6 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         $rows = $query->fetchArray();
         self::assertCount(1, $rows);
         self::assertSame('Ben', $rows[0]['name']);
-        self::assertSame(['222', '111'], array_column($rows[0]['Phonenumber'], 'phonenumber'));
+        self::assertSame(array('222', '111'), array_column($rows[0]['Phonenumber'], 'phonenumber'));
     }
 }

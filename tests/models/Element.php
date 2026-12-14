@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Doctrine_Collection $Child
+ * @property string|null $name
+ */
 class Element extends Doctrine_Record
 {
     public function setTableDefinition()

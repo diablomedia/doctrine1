@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_AyoubTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_Ayoub_Sura';
         $this->tables[] = 'Ticket_Ayoub_Place';
@@ -58,6 +58,11 @@ class Doctrine_Ticket_AyoubTestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Ticket_Ayoub_Place $Ticket_Ayoub_Place
+ * @property Doctrine_Collection $Translation
+ */
 class Ticket_Ayoub_Sura extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -84,6 +89,9 @@ class Ticket_Ayoub_Sura extends Doctrine_Record
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ */
 class Ticket_Ayoub_Place extends Doctrine_Record
 {
     public function setTableDefinition()

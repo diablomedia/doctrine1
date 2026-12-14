@@ -34,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = [
+        $this->tables = array(
             ...self::USER_TABLES, 'Account', 'Address', 'EntityAddress', 'EntityReference',
             'Element', 'TestError', 'Description', 'Task', 'Resource', 'Assignment',
             'Album', 'Book', 'GzipTest', 'UnderscoreColumn', 'NotNullTest',
-        ];
+        );
         parent::prepareTables();
     }
 
@@ -91,6 +91,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
 
         $user = $user->getTable()->find($user->id);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $user->state());
 
 
@@ -120,7 +121,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testNotNullConstraint(): void
     {
-        $record = new NotNullTest();
+        $record       = new NotNullTest();
         $record->name = null;
         $record->type = 1;
 
@@ -136,7 +137,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testNotNullConstraintOnUpdate(): void
     {
-        $record = new NotNullTest();
+        $record       = new NotNullTest();
         $record->name = 'original';
         $record->save();
 
@@ -155,7 +156,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testGzipType(): void
     {
         Doctrine_TestDatabase::prepareGzipColumn($this->conn->getTable('GzipTest'), 'gzip');
-        $gzip = new GzipTest();
+        $gzip       = new GzipTest();
         $gzip->gzip = 'compressed';
 
         $this->assertEquals('compressed', $gzip->gzip);
@@ -166,6 +167,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
         $gzip = $gzip->getTable()->find($gzip->id);
+        self::assertInstanceOf(GzipTest::class, $gzip);
         $this->assertEquals('compressed', $gzip->gzip);
 
         $gzip->gzip = 'compressed 2';
@@ -234,6 +236,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(is_numeric($a['id']));
         $this->connection->clear();
         $user = $user->getTable()->find($user->id);
+        self::assertInstanceOf(User::class, $user);
 
         $a = $user->toArray();
 
@@ -255,7 +258,8 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testUpdatingWithNullValue(): void
     {
-        $user       = $this->connection->getTable('User')->find(5);
+        $user = $this->connection->getTable('User')->find(5);
+        self::assertInstanceOf(User::class, $user);
         $user->name = null;
         $this->assertNull($user->name);
 
@@ -266,13 +270,15 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $user = $this->connection->getTable('User')->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertNull($user->name);
     }
 
     public function testSerialize(): void
     {
-        $user  = $this->connection->getTable('User')->find(4);
+        $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $str   = serialize($user);
         $user2 = unserialize($str);
 
@@ -312,6 +318,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(array('entity1' => 3, 'entity2' => 4), $record->identifier());
 
         $record = $record->getTable()->find($record->identifier());
+        self::assertInstanceOf(EntityReference::class, $record);
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $record->state());
         $this->assertEquals(4, $record->entity2);
         $this->assertEquals(3, $record->entity1);
@@ -331,6 +338,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $record->entity1);
         $this->assertEquals(array('entity1' => 2, 'entity2' => 5), $record->identifier());
         $record = $record->getTable()->find($record->identifier());
+        self::assertInstanceOf(EntityReference::class, $record);
 
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $record->state());
         $this->assertEquals(5, $record->entity2);
@@ -362,6 +370,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     {
         $this->conn->clear();
         $task = $this->connection->create('Task');
+        self::assertInstanceOf(Task::class, $task);
 
         $task->name                   = 'Task 1';
         $task->ResourceAlias[0]->name = 'Resource 1';
@@ -393,6 +402,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->connection->flush();
 
         $task = $task->getTable()->find($task->identifier());
+        self::assertInstanceOf(Task::class, $task);
 
         $this->assertEquals('Task 1', $task->name);
         $this->assertEquals('Resource 1', $task->ResourceAlias[0]->name);
@@ -411,6 +421,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->save();
         $id   = $user->identifier();
         $user = $user->getTable()->find($id);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('Jack Daniels', $user->name);
         $this->assertEquals(null, $user->created);
         $this->assertEquals(null, $user->updated);
@@ -487,11 +498,13 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(5, $elements->count());
 
         $e = $e->getTable()->find(1);
+        self::assertInstanceOf(Element::class, $e);
         $this->assertEquals('parent', $e->name);
 
         $this->assertEquals('child 1', $e->Child[0]->name);
 
         $c = $e->getTable()->find(2);
+        self::assertInstanceOf(Element::class, $c);
         $this->assertEquals('child 1', $c->name);
 
         $this->assertEquals(1, $e->Child[0]->parent_id);
@@ -600,6 +613,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testUpdate(): void
     {
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $user->set('name', 'Jack Daniels', true);
 
 
@@ -613,12 +627,14 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testCopy(): void
     {
         $user = $this->connection->getTable('User')->find(4);
-        $new  = $user->copy();
+        self::assertInstanceOf(User::class, $user);
+        $new = $user->copy();
 
         $this->assertInstanceOf(Doctrine_Record::class, $new);
         $this->assertTrue($new->state() == Doctrine_Record::STATE_TDIRTY);
 
         $new = $user->copy();
+        self::assertInstanceOf(User::class, $new);
         $new->save();
         $this->assertEquals($user->name, $new->name);
         $this->assertTrue(is_numeric($new->id) && $new->id > 0);
@@ -630,7 +646,8 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testCopyAndModify(): void
     {
         $user = $this->connection->getTable('User')->find(4);
-        $new  = $user->copy();
+        self::assertInstanceOf(User::class, $user);
+        $new = $user->copy();
 
         $this->assertInstanceOf(Doctrine_Record::class, $new);
         $this->assertTrue($new->state() == Doctrine_Record::STATE_TDIRTY);
@@ -651,6 +668,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testReferences(): void
     {
         $user = $this->connection->getTable('User')->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertInstanceOf(Doctrine_Collection::class, $user->Phonenumber);
         $this->assertEquals(3, $user->Phonenumber->count());
@@ -664,6 +682,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->getTable()->clear();
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals(0, $user->Phonenumber->count());
         $this->assertEquals('Doctrine_Collection', get_class($user->Phonenumber));
@@ -686,6 +705,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(2, $user->Phonenumber->count());
 
         $user->Phonenumber[3]->phonenumber = '123 123';
@@ -694,6 +714,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(3, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(3, $user->Phonenumber->count());
 
         // DELETING REFERENCES
@@ -703,6 +724,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(0, $user->Phonenumber->count());
 
         // ADDING REFERENCES WITH STRING KEYS
@@ -714,6 +736,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(2, $user->Phonenumber->count());
 
         // REPLACING ONE-TO-MANY REFERENCE
@@ -728,6 +751,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(3, $user->Phonenumber->count());
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         //$this->assertEquals($user->Phonenumber->count(), 3);
 
 
@@ -744,6 +768,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($user->Email->id, $user->email_id);
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertInstanceOf(Email::class, $user->Email);
         $this->assertEquals($user->Email->id, $user->email_id);
@@ -753,7 +778,8 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
         // REPLACING ONE-TO-ONE REFERENCES
 
-        $email          = $this->connection->create('Email');
+        $email = $this->connection->create('Email');
+        self::assertInstanceOf(Email::class, $email);
         $email->address = 'absolutist@nottodrink.com';
         $user->Email    = $email;
 
@@ -763,6 +789,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         unset($user);
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertInstanceOf(Email::class, $user->Email);
         $this->assertEquals('absolutist@nottodrink.com', $user->Email->address);
 
@@ -773,7 +800,8 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testDeleteReference(): void
     {
         $user = $this->objTable->find(5);
-        $int  = $user->Phonenumber->delete();
+        self::assertInstanceOf(User::class, $user);
+        $int = $user->Phonenumber->delete();
 
         $this->assertTrue($user->Phonenumber->count() == 0);
     }
@@ -782,6 +810,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testSaveAssociations(): void
     {
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $gf = $this->connection->getTable('Group');
 
@@ -793,8 +822,10 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         // ADDING ASSOCIATED REFERENCES
 
 
-        $group1         = $gf->find(1);
-        $group2         = $gf->find(2);
+        $group1 = $gf->find(1);
+        self::assertInstanceOf(Group::class, $group1);
+        $group2 = $gf->find(2);
+        self::assertInstanceOf(Group::class, $group2);
         $user->Group[1] = $group1;
         $user->Group[2] = $group2;
 
@@ -807,6 +838,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         // UNSETTING ASSOCIATED REFERENCES
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(3, $user->Group->count());
         $this->assertEquals(1, $user->Group[1]->id);
         $this->assertEquals(2, $user->Group[2]->id);
@@ -821,6 +853,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         // CHECKING THE PERSISTENCE OF UNSET ASSOCIATED REFERENCES
         $this->connection->clear();
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(1, $user->Group->count());
         $this->assertEquals(3, $user->Group[0]->id);
         $this->assertEquals(3, $gf->findAll()->count());
@@ -833,6 +866,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(2, $user->Group->count());
         $this->assertEquals($user->Group[0]->identifier(), $group2->identifier());
         $this->assertEquals($user->Group[1]->identifier(), $group1->identifier());
@@ -842,6 +876,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->free();
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(0, $user->Group->count());
 
 
@@ -875,6 +910,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testCount(): void
     {
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertTrue(is_int($user->count()));
     }
@@ -882,6 +918,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testGetReference(): void
     {
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertInstanceOf(Doctrine_Record::class, $user->Email);
         $this->assertInstanceOf(Doctrine_Collection::class, $user->Phonenumber);
@@ -892,12 +929,14 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testGetIterator(): void
     {
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $this->assertInstanceOf(ArrayIterator::class, $user->getIterator());
     }
 
     public function testRefreshRelated(): void
     {
-        $user                      = $this->connection->getTable('User')->find(4);
+        $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $user->Address[0]->address = 'Address #1';
         $user->Address[1]->address = 'Address #2';
         $user->save();
@@ -912,7 +951,8 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testRefreshDeep(): void
     {
-        $user                      = $this->connection->getTable('User')->find(4);
+        $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $user->Address[0]->address = 'Address #1';
         $user->Address[1]->address = 'Address #2';
         $user->save();
@@ -955,6 +995,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $query->from('UnderscoreColumn');
 
         $result = $query->execute()->getFirst();
+        self::assertInstanceOf(UnderscoreColumn::class, $result);
         $this->assertEquals('test', $result->_underscore_);
     }
 
@@ -981,6 +1022,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $count++;
 
         $users = Doctrine_Query::create()->from('User u')->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertEquals($count, $users->count());
         $users->free();
 
@@ -992,10 +1034,12 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->free();
 
         $users = Doctrine_Query::create()->from('User u')->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertEquals($count, $users->count());
         $users->free();
 
         $user = Doctrine_Query::create()->from('User u')->where('u.loginname = ?', 'jwage2')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('jon wage changed', $user->name);
 
         $user->name = 'jon wage changed2';
@@ -1003,6 +1047,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
 
         $user = Doctrine_Query::create()->from('User u')->where('u.loginname = ?', 'jwage2')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('jon wage changed2', $user->name);
     }
 

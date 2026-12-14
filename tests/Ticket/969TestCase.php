@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $d           = new T2();
         $d->t2_id    = 1;
@@ -53,7 +53,7 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T1';
@@ -72,6 +72,7 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('b.T3 c')
                 ->setHydrationMode(Doctrine_Core::HYDRATE_ARRAY)
                 ->fetchOne();
+        self::assertIsArray($result);
 
         // there are 10 rows in T3, and they all have hello_id = 10, so we should have 10 rows here
         $this->assertCount(10, $result['T2']['T3']);
@@ -83,6 +84,7 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('a.T2 b')
                 ->leftJoin('b.T3 c')
                 ->fetchOne();
+        self::assertInstanceOf(T1::class, $result);
 
         // test that no additional queries are executed when accessing the relations (lazy-loading).
         $queryCountBefore = $this->conn->count();
@@ -92,22 +94,30 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $t1_id
+ * @property int|string|null $t2_id
+ */
 class T1 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t1');
         $this->hasColumn('t1_id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
-        $this->hasColumn('t2_id', 'integer', 3, ['unsigned' => true]);
+        $this->hasColumn('t2_id', 'integer', 3, array('unsigned' => true));
     }
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
         $this->hasOne('T2', array('local' => 't2_id', 'foreign' => 't2_id'));
     }
 }
 
+/**
+ * @property int|string|null $hello_id
+ * @property int|string|null $t2_id
+ */
 class T2 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -119,11 +129,14 @@ class T2 extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
         $this->hasMany('T3', array('local' => 'hello_id', 'foreign' => 'hello_id'));
     }
 }
 
+/**
+ * @property int|string|null $hello_id
+ */
 class T3 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -135,6 +148,6 @@ class T3 extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
     }
 }

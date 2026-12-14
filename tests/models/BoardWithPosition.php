@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property int|string|null $position
+ */
 class BoardWithPosition extends Doctrine_Record
 {
     public function setTableDefinition()

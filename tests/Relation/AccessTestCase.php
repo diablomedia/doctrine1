@@ -3,7 +3,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $this->conn->clear();
         $o1       = new File_Owner();
@@ -24,7 +24,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Data_File', 'File_Owner','MyUser',
             'MyOneThing',
@@ -51,8 +51,10 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(count($owner2) == 1);
 
-        $check  = $check[0];
+        $check = $check[0];
+        self::assertInstanceOf(File_Owner::class, $check);
         $owner1 = $owner1[0];
+        self::assertInstanceOf(File_Owner::class, $owner1);
         $owner2 = $owner2[0];
         $this->assertEquals('owner1', $owner1->name);
         $this->assertEquals(1, $owner1->id);
@@ -77,6 +79,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
             ->from('File_Owner o')
             ->where('o.name = ?', 'owner1')
             ->fetchOne();
+        self::assertInstanceOf(File_Owner::class, $owner);
 
         $this->assertFalse($owner->hasReference('Data_File'));
         $queryCount = $this->connection->count();
@@ -118,6 +121,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
             ->from('Data_File f')
             ->where('f.filename = ?', 'file4')
             ->fetchOne();
+        self::assertInstanceOf(Data_File::class, $file);
 
         $this->assertFalse($file->hasReference('File_Owner'));
         $queryCount = $this->connection->count();
@@ -156,7 +160,9 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(count($file2) == 1);
 
         $check = $check[0];
+        self::assertInstanceOf(Data_File::class, $check);
         $file1 = $file1[0];
+        self::assertInstanceOf(Data_File::class, $file1);
         $file2 = $file2[0];
 
         $check2 = $this->connection->query('FROM Data_File WHERE Data_File.id = ' . $file1->get('id'));
@@ -172,36 +178,36 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 
     public function testMultipleLeftJoinBranches(): void
     {
-        $user = new MyUser();
+        $user       = new MyUser();
         $user->name = 'user1';
         for ($i = 0; $i < 6; ++$i) {
-            $user->MyOneThing[$i]->name = 'one' . $i;
+            $user->MyOneThing[$i]->name   = 'one' . $i;
             $user->MyOtherThing[$i]->name = 'other' . $i;
         }
         $user->save();
 
         // Each branch has both matched and unmatched rows in the same result.
-        foreach ([0, 1, 2, 4, 5] as $index) {
+        foreach (array(0, 1, 2, 4, 5) as $index) {
             $user->MyOneThing[$index]->MyUserOneThing[0]->user_id = $user->id;
         }
-        foreach ([3, 4] as $index) {
+        foreach (array(3, 4) as $index) {
             $user->MyOtherThing[$index]->MyUserOtherThing[0]->user_id = $user->id;
         }
         $user->save();
 
-        foreach ([
+        foreach (array(
             'FROM MyUser u, u.MyOneThing a, a.MyUserOneThing b, u.MyOtherThing c, c.MyUserOtherThing d',
             'FROM MyUser u, u.MyOtherThing c, c.MyUserOtherThing d, u.MyOneThing a, a.MyUserOneThing b',
-        ] as $dql) {
+        ) as $dql) {
             $this->conn->clear();
             $users = $this->conn->query($dql);
             $this->assertCount(1, $users);
-            $loaded = $users[0];
+            $loaded     = $users[0];
             $queryCount = $this->conn->count();
 
             $this->assertCount(6, $loaded->MyOneThing);
             $this->assertCount(6, $loaded->MyOtherThing);
-            $one = [];
+            $one = array();
             foreach ($loaded->MyOneThing as $thing) {
                 foreach ($thing->MyUserOneThing as $link) {
                     $this->assertSame($thing->id, $link->one_thing_id);
@@ -209,9 +215,9 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
                     $one[] = $thing->name;
                 }
             }
-            $this->assertEqualsCanonicalizing(['one0', 'one1', 'one2', 'one4', 'one5'], $one);
+            $this->assertEqualsCanonicalizing(array('one0', 'one1', 'one2', 'one4', 'one5'), $one);
 
-            $other = [];
+            $other = array();
             foreach ($loaded->MyOtherThing as $thing) {
                 foreach ($thing->MyUserOtherThing as $link) {
                     $this->assertSame($thing->id, $link->other_thing_id);
@@ -219,7 +225,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
                     $other[] = $thing->name;
                 }
             }
-            $this->assertEqualsCanonicalizing(['other3', 'other4'], $other);
+            $this->assertEqualsCanonicalizing(array('other3', 'other4'), $other);
             $this->assertSame($queryCount, $this->conn->count());
         }
     }

@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $deer        = new mkAnimal();
         $deer->title = 'Cervus Elaphus';
@@ -56,11 +56,14 @@ class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = ['mkNode'];
+        $this->tables = array('mkNode');
         parent::prepareTables();
     }
 }
 
+/**
+ * @property string|null $title
+ */
 class mkNode extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -73,16 +76,16 @@ class mkNode extends Doctrine_Record
 
         $this->setSubclasses(array(
             'mkOrganism' => array(
-                'type' => 'organism'
+                'type' => 'organism',
             ),
             'mkAnimal' => array(
                 'type'     => 'organism',
-                'sub_type' => 'animal'
+                'sub_type' => 'animal',
             ),
             'mkPlant' => array(
                 'type'     => 'organism',
-                'sub_type' => 'plant'
-            )
+                'sub_type' => 'plant',
+            ),
         ));
     }
 }
@@ -96,12 +99,12 @@ class mkOrganism extends mkNode
         $this->setSubclasses(array(
             'mkAnimal' => array(
                 'type'     => 'organism',
-                'sub_type' => 'animal'
+                'sub_type' => 'animal',
             ),
             'mkPlant' => array(
                 'type'     => 'organism',
-                'sub_type' => 'plant'
-            )
+                'sub_type' => 'plant',
+            ),
         ));
     }
 }

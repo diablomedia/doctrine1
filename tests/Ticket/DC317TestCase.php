@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC317_Page';
         parent::prepareTables();
@@ -48,6 +48,7 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
         $page->save();
 
         $tree = Doctrine::getTable('Ticket_DC317_Page')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
         $tree->createRoot($page);
 
         $this->assertEquals('my-topic', $page->topic);
@@ -56,35 +57,46 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(Doctrine_Collection::class, $tree);
     }
 
-    #[\PHPUnit\Framework\Attributes\TestWith(['my-topic'])]
-    #[\PHPUnit\Framework\Attributes\TestWith(['007'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(array('my-topic'))]
+    #[\PHPUnit\Framework\Attributes\TestWith(array('007'))]
     public function testInsertingAndMovingChildrenPreservesStringRoot(string $topic): void
     {
         $tree = $this->conn->getTable('Ticket_DC317_Page')->getTree();
-        $root = new Ticket_DC317_Page();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
+
+        $root        = new Ticket_DC317_Page();
         $root->topic = $topic;
         $root->title = 'Root';
         $tree->createRoot($root);
 
-        $first = new Ticket_DC317_Page();
+        $first        = new Ticket_DC317_Page();
         $first->title = 'First';
-        $first->getNode()->insertAsLastChildOf($root);
+        $firstNode    = $first->getNode();
+        self::assertInstanceOf(Doctrine_Node_NestedSet::class, $firstNode);
+        $firstNode->insertAsLastChildOf($root);
         $first->refresh();
         $this->assertSame($topic, $first->topic);
 
         $root->refresh();
-        $second = new Ticket_DC317_Page();
+        $second        = new Ticket_DC317_Page();
         $second->title = 'Second';
-        $second->getNode()->insertAsLastChildOf($root);
-        $second->getNode()->moveAsPrevSiblingOf($first);
+        $secondNode    = $second->getNode();
+        self::assertInstanceOf(Doctrine_Node_NestedSet::class, $secondNode);
+        $secondNode->insertAsLastChildOf($root);
+        $secondNode->moveAsPrevSiblingOf($first);
 
-        $pages = $tree->fetchTree(['root_id' => $topic], Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertSame(['Root', 'Second', 'First'], array_column($pages, 'title'));
-        $this->assertSame([1, 2, 4], array_column($pages, 'lft'));
-        $this->assertSame([6, 3, 5], array_column($pages, 'rgt'));
+        $pages = $tree->fetchTree(array('root_id' => $topic), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($pages);
+        $this->assertSame(array('Root', 'Second', 'First'), array_column($pages, 'title'));
+        $this->assertSame(array(1, 2, 4), array_column($pages, 'lft'));
+        $this->assertSame(array(6, 3, 5), array_column($pages, 'rgt'));
     }
 }
 
+/**
+ * @property string|null $title
+ * @property string|null $topic
+ */
 class Ticket_DC317_Page extends Doctrine_Record
 {
     public function setTableDefinition()

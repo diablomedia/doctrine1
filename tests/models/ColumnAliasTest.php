@@ -1,4 +1,11 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $alias1
+ * @property int|string|null $alias2
+ * @property string|null $anotherField
+ * @property int|string|null $bookId
+ */
 class ColumnAliasTest extends Doctrine_Record
 {
     public function setTableDefinition()

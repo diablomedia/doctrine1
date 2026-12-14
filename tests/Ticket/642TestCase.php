@@ -36,20 +36,20 @@ class Doctrine_Ticket_642TestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('mysql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
+        $this->adapter = new Doctrine_Adapter_Mock('mysql');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter);
     }
 
     public function testInit(): void
     {
-        $this->assertSame($this->dbh, $this->conn->getDbh());
+        $this->assertSame($this->adapter, $this->conn->getDbh());
     }
 
 
     public function testTest(): void
     {
         $this->conn->export->exportClasses(array('stDummyObj'));
-        $queries = $this->dbh->getAll();
+        $queries = $this->adapter->getAll();
 
         // Default was not being defined, even if notnull was set
         $this->assertEquals("CREATE TABLE st_dummy_obj (id BIGINT AUTO_INCREMENT, startdate DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL, PRIMARY KEY(id)) ENGINE = INNODB", $queries[1]);
@@ -64,7 +64,7 @@ class stDummyObj extends Doctrine_Record
         $this->setTableName('st_dummy_obj');
         $this->hasColumn('startDate', 'timestamp', null, array(
             'notnull' => true,
-            'default' => '0000-00-00 00:00:00'
+            'default' => '0000-00-00 00:00:00',
         ));
     }
 }

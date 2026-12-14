@@ -140,19 +140,19 @@ class Doctrine_Query_CacheTestCase extends Doctrine_UnitTestCase
         $coll->free(true);
 
         $count = $this->conn->count();
-        $coll = $q->execute([5]);
+        $coll  = $q->execute(array(5));
         $this->assertSame($count, $this->conn->count());
         $this->assertInstanceOf(Doctrine_Collection::class, $coll);
         $this->assertCount(1, $coll);
         $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
         $this->assertEquals(5, $coll[0]->id);
 
-        $other = $q->execute([6]);
+        $other = $q->execute(array(6));
         $this->assertSame($count + 1, $this->conn->count());
         $this->assertCount(1, $other);
         $this->assertEquals(6, $other[0]->id);
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash([5])));
-        $this->assertTrue($cache->contains($q->calculateResultCacheHash([6])));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(5))));
+        $this->assertTrue($cache->contains($q->calculateResultCacheHash(array(6))));
     }
 
     public function testUseCacheSupportsBooleanTrueAsParameter(): void
@@ -261,7 +261,7 @@ class Doctrine_Query_CacheTestCase extends Doctrine_UnitTestCase
         $this->assertCount(0, $coll);
     }
 
-    protected function _getCacheDriver()
+    protected function _getCacheDriver(): Doctrine_Cache_Driver
     {
         return new Doctrine_Cache_Array();
     }

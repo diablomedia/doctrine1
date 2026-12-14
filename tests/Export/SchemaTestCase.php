@@ -34,8 +34,9 @@
 class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
+    /** @var array */
     public $tables = array('Entity',
                       'EntityReference',
                       'EntityAddress',

@@ -1,4 +1,11 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $RTC1
+ * @property Doctrine_Collection $RTC2
+ * @property Doctrine_Collection $RTC3
+ * @property string|null $name
+ */
 class M2MTest extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -68,7 +68,7 @@ w00t: not now
     public function testParserWritingToDisk(): void
     {
         $parser = Doctrine_Parser::getParser('Yml');
-        $file = $this->fixtureDirectory() . '/test.yml';
+        $file   = $this->fixtureDirectory() . '/test.yml';
         $parser->doDump('test', $file);
 
         $this->assertEquals('test', file_get_contents($file));

@@ -35,13 +35,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC24TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('ticket_DC24_master', 'ticket_DC24_servant');
         parent::prepareTables();
     } // end prepareTables();
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $servant      = new Ticket_DC24_Servant;
         $servant->bar = 6;
@@ -63,6 +63,7 @@ class Doctrine_Ticket_DC24TestCase extends Doctrine_UnitTestCase
             ->innerJoin('m.Ticket_DC24_Servant s')
             ->where('m.id = 1')
             ->fetchOne();
+        self::assertInstanceOf(Ticket_DC24_Master::class, $master);
 
         $master->foo = 5;
         $master->save();
@@ -72,10 +73,15 @@ class Doctrine_Ticket_DC24TestCase extends Doctrine_UnitTestCase
             ->from('Ticket_DC24_Master m')
             ->where('m.id = 1')
             ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($master2);
         $this->assertEquals(1, $master2['servant_id']);
     } // end testTest();
 } // end Doctrine_Ticket_DC24TestCase;
 
+/**
+ * @property int|string|null $foo
+ * @property int|string|null $servant_id
+ */
 class Ticket_DC24_Master extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -106,6 +112,9 @@ class Ticket_DC24_Master extends Doctrine_Record
     } // end setUp();
 } // end Ticket_DC24_Master;
 
+/**
+ * @property int|string|null $bar
+ */
 class Ticket_DC24_Servant extends Doctrine_Record
 {
     public function setTableDefinition()

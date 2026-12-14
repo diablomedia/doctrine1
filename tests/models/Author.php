@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Book $Book
+ * @property string|null $name
+ */
 class Author extends Doctrine_Record
 {
     public function setUp()

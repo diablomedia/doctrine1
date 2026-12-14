@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property string|null $name
+ * @property int|string|null $version
+ * @property int|string|null $id
+ */
 class VersioningTest extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -12,6 +17,10 @@ class VersioningTest extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $version
+ */
 class VersioningTest2 extends Doctrine_Record
 {
     public function setTableDefinition()

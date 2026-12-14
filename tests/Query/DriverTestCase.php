@@ -33,10 +33,10 @@
 #[\PHPUnit\Framework\Attributes\Group('query')]
 class Doctrine_Query_DriverTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
 

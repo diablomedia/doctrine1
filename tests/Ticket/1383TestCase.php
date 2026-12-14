@@ -36,7 +36,7 @@ class Doctrine_Ticket_1383TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [...self::USER_TABLES, 'Ticket_1383_Image', 'Ticket_1383_Brand'];
+        $this->tables = array(...self::USER_TABLES, 'Ticket_1383_Image', 'Ticket_1383_Brand');
         parent::prepareTables();
     }
 
@@ -65,7 +65,7 @@ class Ticket_1383_Image extends Doctrine_Record
         $this->hasColumn('name', 'string', 128, array('notnull' => true, 'unique' => true));
 
         $this->setSubclasses(array(
-            'Ticket_1383_Brand_Image' => array('owner_type' => 0)
+            'Ticket_1383_Brand_Image' => array('owner_type' => 0),
         ));
     }
 }
@@ -74,6 +74,10 @@ class Ticket_1383_Brand_Image extends Ticket_1383_Image
 {
 }
 
+/**
+ * @property Doctrine_Collection $Ticket_1383_Brand_Image
+ * @property string|null $name
+ */
 class Ticket_1383_Brand extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -88,7 +92,7 @@ class Ticket_1383_Brand extends Doctrine_Record
             'Ticket_1383_Brand_Image',
             array(
                 'local'   => 'id',
-                'foreign' => 'owner_id'
+                'foreign' => 'owner_id',
             )
         );
     }

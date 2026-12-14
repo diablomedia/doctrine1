@@ -43,10 +43,10 @@ class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
 
         $r->bind('Email', $p);
 
-        $this->assertEquals(array('type'  => Doctrine_Relation::ONE,
+        $this->assertEquals(array('type'                                  => Doctrine_Relation::ONE,
                                                                   'local' => 'email_id',
                                                                   'class' => 'Email',
-                                                                  'alias' => 'Email'
+                                                                  'alias' => 'Email',
                                                                   ), $r->getPendingRelation('Email'));
     }
     public function testBindThrowsExceptionIfTypeNotSet(): void

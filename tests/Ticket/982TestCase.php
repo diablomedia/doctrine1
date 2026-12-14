@@ -6,17 +6,19 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
 {
+    /** @var T982_MyModel */
     protected $myModelOne;
+    /** @var T982_MyModel */
     protected $myModelTwo;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T982_MyModel';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $myModelZero           = new T982_MyModel();
         $myModelZero->id       = 0;
@@ -40,6 +42,7 @@ class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
         $this->conn->getTable('T982_MyModel')->clear();
 
         $myModelZero = $this->conn->getTable('T982_MyModel')->find(0);
+        self::assertInstanceOf(T982_MyModel::class, $myModelZero);
 
         $this->assertEquals(0, $myModelZero->id);
         $this->assertEquals(0, $myModelZero->parentid);
@@ -50,6 +53,7 @@ class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
         $this->assertEquals('0', $myModelZero->parent->parentid);
 
         $myModelOne = $this->conn->getTable('T982_MyModel')->find(1);
+        self::assertInstanceOf(T982_MyModel::class, $myModelOne);
 
         $this->assertEquals('1', $myModelOne->id);
         $this->assertEquals('0', $myModelOne->parentid);
@@ -59,6 +63,7 @@ class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
         $this->assertEquals('0', $myModelOne->parent->parentid);
 
         $myModelTwo = $this->conn->getTable('T982_MyModel')->find(2);
+        self::assertInstanceOf(T982_MyModel::class, $myModelTwo);
 
         $this->assertEquals('2', $myModelTwo->id);
         $this->assertEquals('1', $myModelTwo->parentid);
@@ -67,6 +72,11 @@ class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property int|string|null $parentid
+ * @property T982_MyModel $parent
+ */
 class T982_MyModel extends Doctrine_Record
 {
     public function setTableDefinition()

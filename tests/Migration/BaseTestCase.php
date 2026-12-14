@@ -93,6 +93,7 @@ class Doctrine_Migration_BaseTestCase extends Doctrine_UnitTestCase
 
 class Doctrine_Migration_Base_TestCase_TestBase01 extends Doctrine_Migration_Base
 {
+    /** @var array */
     public $mergedOptions = array();
 
     public function table($upDown, $tableName, array $fields = array(), array $options = array())

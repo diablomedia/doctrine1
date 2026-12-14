@@ -618,7 +618,7 @@ class Doctrine_Core
     /**
      * Recursively load all models from a directory or array of directories
      *
-     * @param string   $directory      Path to directory of models or array of directory paths
+     * @param string|string[] $directory Path to directory of models or array of directory paths
      * @param integer  $modelLoading   Pass value of Doctrine_Core::ATTR_MODEL_LOADING to force a certain style of model loading
      *                                  Allowed Doctrine_Core::MODEL_LOADING_AGGRESSIVE(default) or Doctrine_Core::MODEL_LOADING_CONSERVATIVE
      * @param string  $classPrefix     The class prefix of the models to load. This is useful if the class name and file name are not the same

@@ -15,13 +15,14 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->cache = new Doctrine_Cache_Db(['connection' => $this->conn, 'tableName' => 'records']);
+        $this->cache = new Doctrine_Cache_Db(array('connection' => $this->conn, 'tableName' => 'records'));
         $this->cache->createTable();
     }
 
     public function testStore(): void
     {
         $record = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $record);
         $this->cache->save('user_4', $record);
         $cached = $this->cache->fetch('user_4');
         $this->assertInstanceOf(User::class, $cached);
@@ -32,13 +33,16 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
     public function testCachedRecordKeepsItsSavedStateAfterAnUpdate(): void
     {
         $user = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $user);
         $original = $user->name;
         $this->cache->save('user_4', $user);
         $user->name = 'Updated';
         $user->save();
         $this->conn->clear();
 
-        $this->assertSame('Updated', $this->objTable->find(4)->name);
+        $reloaded = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('Updated', $reloaded->name);
         $this->assertSame($original, $this->cache->fetch('user_4')->name);
     }
 
@@ -83,11 +87,11 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
 
     public function testSaveStats(): void
     {
-        $stats = [5 => 1, 6 => 1, 7 => 1];
+        $stats = array(5 => 1, 6 => 1, 7 => 1);
         $this->cache->save('stats', $stats);
         $this->assertSame($stats, $this->cache->fetch('stats'));
-        $this->cache->save('stats', [5 => 3, 6 => 2, 7 => 3]);
-        $this->assertSame([5 => 3, 6 => 2, 7 => 3], $this->cache->fetch('stats'));
+        $this->cache->save('stats', array(5 => 3, 6 => 2, 7 => 3));
+        $this->assertSame(array(5 => 3, 6 => 2, 7 => 3), $this->cache->fetch('stats'));
     }
 
     public function testClean(): void

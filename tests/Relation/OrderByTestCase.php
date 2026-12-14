@@ -34,6 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Connection_Profiler */
     protected $profiler;
 
     public function prepareData(): void
@@ -45,10 +46,10 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->profiler = new Doctrine_Connection_Profiler();
         $this->conn->addListener($this->profiler);
 
-        $this->tables = [
+        $this->tables = array(
             'OrderByTest_Article', 'OrderByTest_Friend', 'OrderByTest_Group',
             'OrderByTest_User', 'OrderByTest_UserGroup', 'OrderByTest_Category', 'OrderByTest_BlogPost',
-        ];
+        );
         parent::prepareTables();
     }
 
@@ -89,6 +90,7 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 
         $this->conn->clear();
         $user = $userTable->find($user->id);
+        self::assertInstanceOf(OrderByTest_User::class, $user);
         $articles = $user->Articles;
         $this->assertEquals('SELECT o.id AS o__id, o.title AS o__title, o.content AS o__content, o.user_id AS o__user_id FROM order_by_test__article o WHERE (o.user_id IN (?)) ORDER BY o.title ASC', $this->profiler->pop()->getQuery());
 
@@ -108,37 +110,38 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 
     public function testLazyCollectionsUseRelatedFieldsForOrdering(): void
     {
-        $user = new OrderByTest_User();
+        $user           = new OrderByTest_User();
         $user->username = 'owner';
-        foreach (['Zoe', 'Ada'] as $name) {
-            $user->Articles[]->title = $name;
-            $user->Groups[]->name = $name;
-            $user->Friends[]->username = $name;
-            $user->ChildrenUsers[]->username = $name;
+        foreach (array('Zoe', 'Ada') as $name) {
+            $user->Articles->offsetGet(null)->title         = $name;
+            $user->Groups->offsetGet(null)->name            = $name;
+            $user->Friends->offsetGet(null)->username       = $name;
+            $user->ChildrenUsers->offsetGet(null)->username = $name;
         }
         $user->save();
         $this->conn->clear();
 
         $owner = $user->getTable()->find($user->id);
-        $this->assertSame(['Ada', 'Zoe'], array_column($owner->Articles->toArray(false), 'title'));
-        $this->assertSame(['Ada', 'Zoe'], array_column($owner->Groups->toArray(false), 'name'));
-        $this->assertSame(['Ada', 'Zoe'], array_column($owner->Friends->toArray(false), 'username'));
-        $this->assertSame(['Ada', 'Zoe'], array_column($owner->ChildrenUsers->toArray(false), 'username'));
+        self::assertInstanceOf(OrderByTest_User::class, $owner);
+        $this->assertSame(array('Ada', 'Zoe'), array_column($owner->Articles->toArray(false), 'title'));
+        $this->assertSame(array('Ada', 'Zoe'), array_column($owner->Groups->toArray(false), 'name'));
+        $this->assertSame(array('Ada', 'Zoe'), array_column($owner->Friends->toArray(false), 'username'));
+        $this->assertSame(array('Ada', 'Zoe'), array_column($owner->ChildrenUsers->toArray(false), 'username'));
     }
 
     private function createCategories(): void
     {
-        $books = new OrderByTest_Category();
-        $books->name = 'Books';
+        $books                  = new OrderByTest_Category();
+        $books->name            = 'Books';
         $books->Posts[0]->title = 'Alpha';
         $books->save();
 
-        $art = new OrderByTest_Category();
-        $art->name = 'Art';
-        $art->Posts[0]->title = 'Zulu';
-        $art->Posts[1]->title = 'Beta';
+        $art                     = new OrderByTest_Category();
+        $art->name               = 'Art';
+        $art->Posts[0]->title    = 'Zulu';
+        $art->Posts[1]->title    = 'Beta';
         $art->Posts[1]->is_first = false;
-        $art->Posts[2]->title = 'Beta';
+        $art->Posts[2]->title    = 'Beta';
         $art->Posts[2]->is_first = true;
         $art->save();
         $this->conn->clear();
@@ -155,12 +158,13 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 
         $this->createCategories();
         $rows = $q->addSelect('c.name, p.title, p.is_first')->fetchArray();
-        $this->assertSame(['Art', 'Books'], array_column($rows, 'name'));
-        $this->assertSame(['Beta', 'Beta', 'Zulu'], array_column($rows[0]['Posts'], 'title'));
-        $this->assertSame([true, false, null], array_column($rows[0]['Posts'], 'is_first'));
+        self::assertIsArray($rows);
+        $this->assertSame(array('Art', 'Books'), array_column($rows, 'name'));
+        $this->assertSame(array('Beta', 'Beta', 'Zulu'), array_column($rows[0]['Posts'], 'title'));
+        $this->assertSame(array(true, false, null), array_column($rows[0]['Posts'], 'is_first'));
 
         $category = $this->conn->getTable('OrderByTest_Category')->findOneByName('Art');
-        $posts = $category->Posts;
+        $posts    = $category->Posts;
 
         $this->assertEquals('SELECT o.id AS o__id, o.title AS o__title, o.is_first AS o__is_first, o.category_id AS o__category_id FROM order_by_test__blog_post o WHERE (o.category_id IN (?)) ORDER BY o.title ASC, o.is_first DESC', $this->profiler->pop()->getQuery());
         $this->assertSame(array_column($rows[0]['Posts'], 'id'), $posts->getPrimaryKeys());
@@ -177,9 +181,10 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT o.id AS o__id, o2.id AS o2__id FROM order_by_test__category o LEFT JOIN order_by_test__blog_post o2 ON o.id = o2.category_id ORDER BY o2.title ASC, o.name ASC, o2.is_first DESC', $q->getSqlQuery());
         $this->createCategories();
         $rows = $q->addSelect('c.name, p.title, p.is_first')->fetchArray();
-        $this->assertSame(['Books', 'Art'], array_column($rows, 'name'));
-        $this->assertSame(['Beta', 'Beta', 'Zulu'], array_column($rows[1]['Posts'], 'title'));
-        $this->assertSame([true, false, null], array_column($rows[1]['Posts'], 'is_first'));
+        self::assertIsArray($rows);
+        $this->assertSame(array('Books', 'Art'), array_column($rows, 'name'));
+        $this->assertSame(array('Beta', 'Beta', 'Zulu'), array_column($rows[1]['Posts'], 'title'));
+        $this->assertSame(array(true, false, null), array_column($rows[1]['Posts'], 'is_first'));
     }
 
     public function testWeirdSort(): void
@@ -241,6 +246,16 @@ class OrderByTest_Group extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Articles
+ * @property Doctrine_Collection $ChildrenUsers
+ * @property Doctrine_Collection $Friends
+ * @property Doctrine_Collection $Groups
+ * @property OrderByTest_User $ParentUser
+ * @property string|null $password
+ * @property string|null $username
+ */
 class OrderByTest_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -296,6 +311,10 @@ class OrderByTest_UserGroup extends Doctrine_Record
 }
 
 
+/**
+ * @property Doctrine_Collection $Posts
+ * @property string|null $name
+ */
 class OrderByTest_Category extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -309,7 +328,7 @@ class OrderByTest_Category extends Doctrine_Record
     {
         $this->hasMany('OrderByTest_BlogPost as Posts', array(
             'local'   => 'id',
-            'foreign' => 'category_id'
+            'foreign' => 'category_id',
         ));
     }
 }
@@ -329,7 +348,7 @@ class OrderByTest_BlogPost extends Doctrine_Record
     {
         $this->hasOne('OrderByTest_Category', array(
             'local'   => 'category_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }

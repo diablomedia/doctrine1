@@ -36,7 +36,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
+        $this->tables = array('Email', 'Entity', 'Phonenumber', 'Groupuser');
         parent::prepareTables();
     }
 

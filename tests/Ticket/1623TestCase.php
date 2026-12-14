@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1623TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1623_User';
@@ -42,13 +42,13 @@ class Doctrine_Ticket_1623TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $firstUser = null;
         $oldUser   = null;
 
         for ($i = 1; $i <= 20; $i++) {
-            $userI       = $user       = new Ticket_1623_User();
+            $userI       = $user = new Ticket_1623_User();
             $userI->name = "test$i";
             for ($j = 1; $j <= 20; $j++) {
                 $userJ             = new Ticket_1623_User();
@@ -110,6 +110,10 @@ class Doctrine_Ticket_1623TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $children
+ * @property string|null $name
+ */
 class Ticket_1623_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -125,7 +129,7 @@ class Ticket_1623_User extends Doctrine_Record
             array('local'                                               => 'parentId',
                                                 'refClass'              => 'Ticket_1623_UserReference',
                                                 'foreign'               => 'childId',
-                                                'refClassRelationAlias' => 'childrenLinks'
+                                                'refClassRelationAlias' => 'childrenLinks',
                                                 )
         );
 
@@ -134,7 +138,7 @@ class Ticket_1623_User extends Doctrine_Record
             array('local'                                                => 'childId',
                                                  'foreign'               => 'parentId',
                                                  'refClass'              => 'Ticket_1623_UserReference',
-                                                 'refClassRelationAlias' => 'parentLinks'
+                                                 'refClassRelationAlias' => 'parentLinks',
                                                  )
         );
     }

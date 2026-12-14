@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class MysqlUser extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -11,7 +15,7 @@ class MysqlUser extends Doctrine_Record
         $this->hasMany('MysqlGroup', array(
             'local'    => 'user_id',
             'foreign'  => 'group_id',
-            'refClass' => 'MysqlGroupMember'
+            'refClass' => 'MysqlGroupMember',
         ));
     }
 }

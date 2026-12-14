@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $name
+ */
 class TestMovie extends Doctrine_Record
 {
     public function setUp()

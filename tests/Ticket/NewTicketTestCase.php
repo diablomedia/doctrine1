@@ -33,10 +33,12 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_NewTicketTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Testing_Product */
     private $p1;
+    /** @var Testing_Product */
     private $p2;
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $ad1         = new Testing_AttributeDefinition();
         $ad1['name'] = 'price';
@@ -71,7 +73,7 @@ class Doctrine_Ticket_NewTicketTestCase extends Doctrine_UnitTestCase
         $pa2->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Testing_AttributeDefinition','Testing_Attribute', 'Testing_Product',
                 'Testing_ProductAttribute');
@@ -106,7 +108,7 @@ class Doctrine_Ticket_NewTicketTestCase extends Doctrine_UnitTestCase
         $this->assertSame('Basketball', $r1[0]['name']);
         $this->assertCount(2, $r1[0]['Attributes']);
         $this->assertSame('Football', $r2[0]['name']);
-        $this->assertSame([], $r2[0]['Attributes']);
+        $this->assertSame(array(), $r2[0]['Attributes']);
     }
 }
 
@@ -155,7 +157,7 @@ class Testing_Attribute extends Doctrine_Record
             array(
                                 'local'    => 'attribute_definition_id',
                                 'foreign'  => 'id',
-                                'onDelete' => 'CASCADE'
+                                'onDelete' => 'CASCADE',
                 )
         );
     }
@@ -215,7 +217,7 @@ class Testing_ProductAttribute extends Doctrine_Record
             array(
                         'local'            => 'product_id',
                         'foreign'          => 'id',
-                                'onDelete' => 'CASCADE'
+                                'onDelete' => 'CASCADE',
                 )
         );
         $this->hasOne(
@@ -223,7 +225,7 @@ class Testing_ProductAttribute extends Doctrine_Record
             array(
                         'local'            => 'attribute_id',
                         'foreign'          => 'id',
-                                'onDelete' => 'RESTRICT'
+                                'onDelete' => 'RESTRICT',
                 )
         );
     }

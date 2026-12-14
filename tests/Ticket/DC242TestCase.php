@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC242TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC242_User';
         $this->tables[] = 'Ticket_DC242_Role';
@@ -76,6 +76,9 @@ class Doctrine_Ticket_DC242TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Roles
+ */
 class Ticket_DC242_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -90,6 +93,9 @@ class Ticket_DC242_User extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_DC242_Role extends Doctrine_Record
 {
     public function setTableDefinition()

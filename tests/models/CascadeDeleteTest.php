@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Doctrine_Collection $Related
+ * @property string|null $name
+ */
 class CascadeDeleteTest extends Doctrine_Record
 {
     public function setTableDefinition()

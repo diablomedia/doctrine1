@@ -9,16 +9,16 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T1195_Item';
         $this->tables[] = 'T1195_Ref';
 
-        parent :: prepareTables();
+        parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $item       = new T1195_Item();
         $item->col1 = 'a';
@@ -99,6 +99,10 @@ class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $col1
+ * @property string|null $col2
+ */
 class T1195_Item extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -110,6 +114,9 @@ class T1195_Item extends Doctrine_Record
     }
 }
 
+/**
+ * @property T1195_Item $Item
+ */
 class T1195_Ref extends Doctrine_Record
 {
     public function setTableDefinition()

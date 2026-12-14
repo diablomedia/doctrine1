@@ -10,9 +10,31 @@
 >
     <projectFiles>
         <directory name="./lib/" />
+        <directory name="./tests/" />
+        <ignoreFiles allowMissingFiles="true">
+            <directory name="vendor" />
+            <directory name="tests/coverage" />
+            <directory name="tests/DoctrineTest/doctrine_tests" />
+        </ignoreFiles>
     </projectFiles>
 
+    <taintAnalysis>
+        <ignoreFiles>
+            <!-- These executable fixtures pass the test runner's CLI arguments to Doctrine. -->
+            <file name="tests/CliTestCase/cli-default.php" />
+            <file name="tests/CliTestCase/cli-with-custom-tasks.php" />
+            <file name="tests/CliTestCase/cli-without-autoregistered-custom-tasks.php" />
+        </ignoreFiles>
+    </taintAnalysis>
+
     <issueHandlers>
+        <!-- Fixture models are subclassed dynamically. Keep these style suggestions informational in tests. -->
+        <ClassMustBeFinal>
+            <errorLevel type="info"><directory name="tests" /></errorLevel>
+        </ClassMustBeFinal>
+        <MissingOverrideAttribute>
+            <errorLevel type="info"><directory name="tests" /></errorLevel>
+        </MissingOverrideAttribute>
         <!-- CLI output is terminal text, so HTML escaping is not applicable. -->
         <TaintedHtml>
             <errorLevel type="info">

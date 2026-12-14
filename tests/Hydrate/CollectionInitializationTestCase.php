@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $user       = new User();
         $user->name = 'romanb';
@@ -45,7 +45,7 @@ class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTes
         $user->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Email', 'Entity', 'Phonenumber');
         parent::prepareTables();

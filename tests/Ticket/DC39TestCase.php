@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC39TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $g1         = new Ticket_DC39_Group();
         $g1['name'] = 'group1';
@@ -55,7 +55,7 @@ class Doctrine_Ticket_DC39TestCase extends Doctrine_UnitTestCase
         $u2->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC39_Group';
         $this->tables[] = 'Ticket_DC39_User';
@@ -66,8 +66,9 @@ class Doctrine_Ticket_DC39TestCase extends Doctrine_UnitTestCase
     {
         // link group (id 2) with users (id 1,2)
         $group = Doctrine::getTable('Ticket_DC39_Group')->find(2);
+        self::assertInstanceOf(Ticket_DC39_Group::class, $group);
         $group->synchronizeWithArray(array(
-                'Users' => array(1, 2)
+                'Users' => array(1, 2),
             ));
         $group->save();
 
@@ -81,6 +82,9 @@ class Doctrine_Ticket_DC39TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Users
+ */
 class Ticket_DC39_Group extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -92,7 +96,7 @@ class Ticket_DC39_Group extends Doctrine_Record
     {
         $this->hasMany('Ticket_DC39_User as Users', array(
             'local'   => 'id',
-            'foreign' => 'group_id'
+            'foreign' => 'group_id',
         ));
     }
 }
@@ -109,7 +113,7 @@ class Ticket_DC39_User extends Doctrine_Record
     {
         $this->hasOne('Ticket_DC39_Group as Group', array(
             'local'   => 'group_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }

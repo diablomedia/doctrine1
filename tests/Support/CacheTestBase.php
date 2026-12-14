@@ -33,15 +33,16 @@
  */
 abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Cache_Driver */
     protected $cache;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user       = new User();
         $user->name = 'Hans';
@@ -142,6 +143,6 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
         $this->assertNotEmpty($cache->contains('foo'));
     }
 
-    abstract protected function _clearCache();
-    abstract protected function _getCacheDriver();
+    abstract protected function _clearCache(): void;
+    abstract protected function _getCacheDriver(): Doctrine_Cache_Driver;
 }

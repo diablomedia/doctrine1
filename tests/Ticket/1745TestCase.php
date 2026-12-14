@@ -33,14 +33,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1745TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('locality');
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $locality              = new Locality();
         $locality->postal_code = '1920';
@@ -80,6 +80,10 @@ class Doctrine_Ticket_1745TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $city
+ * @property string|null $postal_code
+ */
 class Locality extends Doctrine_Record
 {
     public function setTableDefinition()

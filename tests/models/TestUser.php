@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property string|null $name
+ * @property Doctrine_Collection $UserBookmarks
+ * @property Doctrine_Collection $UserVotes
+ */
 class TestUser extends Doctrine_Record
 {
     public function setUp()

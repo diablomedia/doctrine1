@@ -10,12 +10,12 @@ class App_Category extends Doctrine_Record
     {
         $this->hasMany('App', array(
             'local'   => 'id',
-            'foreign' => 'app_category_id'
+            'foreign' => 'app_category_id',
         ));
 
         $this->hasMany('App_Category as Parent', array(
             'local'   => 'parent_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }

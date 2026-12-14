@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property int|string|null $group_id
+ * @property int|string|null $user_id
+ */
 class MyUserGroup extends Doctrine_Record
 {
     public function setTableDefinition()

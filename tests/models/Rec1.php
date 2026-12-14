@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Rec2 $Account
+ * @property string|null $first_name
+ */
 class Rec1 extends Doctrine_Record
 {
     public function setTableDefinition()

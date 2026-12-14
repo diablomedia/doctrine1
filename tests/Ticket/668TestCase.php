@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_668TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T668_User';
@@ -42,7 +42,7 @@ class Doctrine_Ticket_668TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 

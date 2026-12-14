@@ -48,7 +48,8 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING COUNT(p.id) > 2', $q->getSqlQuery());
         $rows = $q->groupBy('u.id, u.name')->orderBy('u.id')->fetchArray();
-        $this->assertSame([5, 8, 10], array_column($rows, 'id'));
+        self::assertIsArray($rows);
+        $this->assertSame(array(5, 8, 10), array_column($rows, 'id'));
     }
 
     public function testAggregateFunctionsInHavingReturnValidSql2(): void
@@ -59,7 +60,8 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING MAX(e.name) = 'zYne'", $q->getSqlQuery());
         $rows = $q->groupBy('u.id, u.name')->fetchArray();
-        $this->assertSame(['zYne'], array_column($rows, 'name'));
+        self::assertIsArray($rows);
+        $this->assertSame(array('zYne'), array_column($rows, 'name'));
     }
 
     public function testAggregateFunctionsInHavingSupportMultipleParameters(): void
@@ -68,10 +70,10 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 
         $q->parseDqlQuery("SELECT CONCAT(u.name, u.loginname) name FROM User u LEFT JOIN u.Phonenumber p HAVING name = 'xx'");
         $this->assertStringContainsString('HAVING', $q->getSqlQuery());
-        $user = $this->objTable->create(['name' => 'x', 'loginname' => 'x']);
+        $user = $this->objTable->create(array('name' => 'x', 'loginname' => 'x'));
         $user->save();
         $rows = $q->groupBy('u.id, u.name, u.loginname')->fetchArray();
-        $this->assertSame([['name' => 'xx']], $rows);
+        $this->assertSame(array(array('name' => 'xx')), $rows);
     }
 
     public function testReturnFuncIfNumeric(): void

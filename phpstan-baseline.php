@@ -116,12 +116,6 @@ $ignoreErrors[] = array(
     'path'       => __DIR__ . '/lib/Doctrine/Cache/Memcache.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Constant XC_TYPE_VAR not found\\.$#',
-    'identifier' => 'constant.notFound',
-    'count'      => 2,
-    'path'       => __DIR__ . '/lib/Doctrine/Cache/Xcache.php',
-);
-$ignoreErrors[] = array(
     'message'    => '#^Parameter \\#1 \\$className of method Doctrine_Cli\\:\\:createTaskInstance\\(\\) expects class\\-string\\<Doctrine_Task\\>, class\\-string\\|null given\\.$#',
     'identifier' => 'argument.type',
     'count'      => 1,
@@ -368,13 +362,13 @@ $ignoreErrors[] = array(
     'path'       => __DIR__ . '/lib/Doctrine/Connection/Statement.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method postDelete\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method postDelete\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Connection/UnitOfWork.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method preDelete\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method preDelete\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Connection/UnitOfWork.php',
@@ -872,37 +866,37 @@ $ignoreErrors[] = array(
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method postSerialize\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method postSerialize\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method postUnserialize\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method postUnserialize\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method postValidate\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method postValidate\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method preSerialize\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method preSerialize\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method preUnserialize\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method preUnserialize\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Cannot call method preValidate\\(\\) on Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|null\\.$#',
+    'message'    => '#^Cannot call method preValidate\\(\\) on Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface\\|null\\.$#',
     'identifier' => 'method.nonObject',
     'count'      => 1,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
@@ -936,18 +930,6 @@ $ignoreErrors[] = array(
     'identifier' => 'offsetAccess.invalidOffset',
     'count'      => 4,
     'path'       => __DIR__ . '/lib/Doctrine/Record.php',
-);
-$ignoreErrors[] = array(
-    'message'    => '#^Parameter \\#1 \\$listener of method Doctrine_Configurable\\:\\:addRecordListener\\(\\) expects Doctrine_EventListener_Interface\\|Doctrine_Overloadable, Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface given\\.$#',
-    'identifier' => 'argument.type',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Record/Abstract.php',
-);
-$ignoreErrors[] = array(
-    'message'    => '#^Parameter \\#1 \\$listener of method Doctrine_Configurable\\:\\:setRecordListener\\(\\) expects Doctrine_EventListener_Interface\\|Doctrine_Overloadable, Doctrine_EventListener_Interface\\|Doctrine_Overloadable\\|Doctrine_Record_Listener_Interface given\\.$#',
-    'identifier' => 'argument.type',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Record/Abstract.php',
 );
 $ignoreErrors[] = array(
     'message'    => '#^Result of method Doctrine_Table\\:\\:addIndex\\(\\) \\(void\\) is used\\.$#',

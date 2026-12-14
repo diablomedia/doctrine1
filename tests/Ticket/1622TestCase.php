@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1622TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1622_User';
@@ -42,7 +42,7 @@ class Doctrine_Ticket_1622TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user       = new Ticket_1622_User();
         $user->name = 'floriank';
@@ -76,6 +76,10 @@ class Doctrine_Ticket_1622TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ * @property Doctrine_Collection $parents
+ */
 class Ticket_1622_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -91,7 +95,7 @@ class Ticket_1622_User extends Doctrine_Record
             array('local'                                               => 'parent_id',
                                                 'refClass'              => 'Ticket_1622_UserReference',
                                                 'foreign'               => 'child_id',
-                                                'refClassRelationAlias' => 'childrenLinks'
+                                                'refClassRelationAlias' => 'childrenLinks',
                                                 )
         );
 
@@ -100,7 +104,7 @@ class Ticket_1622_User extends Doctrine_Record
             array('local'                                                => 'child_id',
                                                  'foreign'               => 'parent_id',
                                                  'refClass'              => 'Ticket_1622_UserReference',
-                                                 'refClassRelationAlias' => 'parentLinks'
+                                                 'refClassRelationAlias' => 'parentLinks',
                                                  )
         );
     }

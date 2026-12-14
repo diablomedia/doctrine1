@@ -34,18 +34,21 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC600TestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Cache_Db */
     protected $_cacheDriver;
+    /** @var Doctrine_Connection_Profiler */
     protected $_profiler;
+    /** @var Doctrine_Connection */
     protected $_conn;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'DC600Model';
         $this->tables[] = 'DC600Cache';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -159,14 +162,14 @@ class Doctrine_Ticket_DC600TestCase extends Doctrine_UnitTestCase
 
         $array = array(
             array(1, 2, 3, 4),
-            array(1, 2, 3, 4, 5)
+            array(1, 2, 3, 4, 5),
         );
 
         $hash = $query->calculateQueryCacheHash($array);
 
         $array = array(
             array(9, 8, 7, 6),
-            array(5, 4, 3, 2, 1)
+            array(5, 4, 3, 2, 1),
         );
 
         $this->assertEquals($hash, $query->calculateQueryCacheHash($array));
@@ -182,14 +185,14 @@ class Doctrine_Ticket_DC600TestCase extends Doctrine_UnitTestCase
 
         $array = array(
             array(1, 2, 3, 4),
-            array(1, 2, 3, 4, 5)
+            array(1, 2, 3, 4, 5),
         );
 
         $hash = $query->calculateQueryCacheHash($array);
 
         $array = array(
             array(1, 2, 3, 4, 5),
-            array(1, 2, 3, 4)
+            array(1, 2, 3, 4),
         );
 
         $this->assertNotEquals($hash, $query->calculateQueryCacheHash($array));

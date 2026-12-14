@@ -3,6 +3,11 @@ class gnatUserTable
 {
 }
 
+/**
+ * @property gnatEmail $Email
+ * @property int|string|null $foreign_id
+ * @property string|null $name
+ */
 class gnatUser extends Doctrine_Record
 {
     public function setTableDefinition()

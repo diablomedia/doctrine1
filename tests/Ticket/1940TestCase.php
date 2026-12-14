@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1940TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1940_User';
         parent::prepareTables();
@@ -68,22 +68,22 @@ class Ticket_1940_User extends Doctrine_Record
         $this->hasAccessor('username', 'customGetUsername');
     }
 
-    public function getEmailAddress()
+    public function getEmailAddress(): string
     {
         return $this->_get('email_address') . '-modified';
     }
 
-    public function setEmailAddress($emailAddress)
+    public function setEmailAddress(string $emailAddress): void
     {
         $this->_set('email_address', $emailAddress . '-modified');
     }
 
-    public function customGetUsername()
+    public function customGetUsername(): string
     {
         return $this->_get('username') . '-modified';
     }
 
-    public function customSetPassword($value)
+    public function customSetPassword(string $value): mixed
     {
         return $this->_set('password', md5($value));
     }

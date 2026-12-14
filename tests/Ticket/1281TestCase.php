@@ -36,8 +36,9 @@ class Doctrine_Ticket_1281TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
-        $users      = Doctrine_Core::getTable('User')->findAll();
-        $user       = $users->getFirst();
+        $users = Doctrine_Core::getTable('User')->findAll();
+        $user  = $users->getFirst();
+        self::assertInstanceOf(User::class, $user);
         $user->name = 'zYne-';
 
         // new values

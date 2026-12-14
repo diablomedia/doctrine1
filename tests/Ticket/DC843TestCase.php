@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_DC843TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC843_Model';
         parent::prepareTables();
@@ -42,13 +42,13 @@ class Doctrine_Ticket_DC843TestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('mssql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC843');
+        $this->adapter = new Doctrine_Adapter_Mock('mssql');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter, 'DC843');
     }
 
     public function testInit(): void
     {
-        $this->assertSame($this->dbh, $this->conn->getDbh());
+        $this->assertSame($this->adapter, $this->conn->getDbh());
     }
 
     public function testWithMagicMethod(): void
@@ -56,7 +56,7 @@ class Doctrine_Ticket_DC843TestCase extends Doctrine_UnitTestCase
         Doctrine::getTable('Ticket_DC843_Model')->findByUsernameAndFoo('foo', 'bar');
 
         $expected = "SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c843__model] [t] WHERE ([t].[username] = 'foo' AND [t].[foo] LIKE 'bar')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testQuery(): void
@@ -68,7 +68,7 @@ class Doctrine_Ticket_DC843TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c843__model] [t] WHERE ([t].[username] = 'foo' AND [t].[foo] LIKE 'bar')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testQueryWithLike(): void
@@ -80,7 +80,7 @@ class Doctrine_Ticket_DC843TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c843__model] [t] WHERE ([t].[username] LIKE 'foo' AND [t].[foo] LIKE 'bar')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 }
 

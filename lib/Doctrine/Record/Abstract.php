@@ -65,7 +65,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
     /**
      * addListener
      *
-     * @param Doctrine_EventListener_Interface|Doctrine_Overloadable|Doctrine_Record_Listener_Interface $listener
+     * @param Doctrine_Record_Listener_Interface|Doctrine_Overloadable $listener
      * @param string $name
      * @return $this
      */
@@ -79,7 +79,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
     /**
      * getListener
      *
-     * @return Doctrine_EventListener_Interface|Doctrine_Overloadable|null
+     * @return Doctrine_Record_Listener_Interface|Doctrine_Overloadable|null
      */
     public function getListener()
     {
@@ -89,7 +89,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
     /**
      * setListener
      *
-     * @param Doctrine_EventListener_Interface|Doctrine_Overloadable|Doctrine_Record_Listener_Interface $listener
+     * @param Doctrine_Record_Listener_Interface|Doctrine_Overloadable $listener
      * @return $this
      */
     public function setListener($listener)

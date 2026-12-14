@@ -4,11 +4,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('TestPerson', 'TestAddress');
 
@@ -68,10 +68,10 @@ class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
 
     private function assertAssociationPersists(TestPerson|TestAddress $root): void
     {
-        $person = $root instanceof TestPerson ? $root : $root->Person;
-        $address = $root instanceof TestAddress ? $root : $root->Addresses[0];
+        $person             = $root instanceof TestPerson ? $root : $root->Person;
+        $address            = $root instanceof TestAddress ? $root : $root->Addresses[0];
         $person->first_name = 'Alex';
-        $address->street = 'Main Street';
+        $address->street    = 'Main Street';
         $root->save();
         $this->conn->clear();
 
@@ -83,6 +83,11 @@ class Doctrine_Validator_ForeignKeysTestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Addresses
+ * @property int|string|null $id
+ * @property string|null $first_name
+ */
 class TestPerson extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -99,6 +104,11 @@ class TestPerson extends Doctrine_Record
     }
 }
 
+/**
+ * @property TestPerson $Person
+ * @property int|string|null $person_id
+ * @property string|null $street
+ */
 class TestAddress extends Doctrine_Record
 {
     public function setTableDefinition()

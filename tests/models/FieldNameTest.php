@@ -1,4 +1,11 @@
 <?php
+/**
+ * @property array|null $someArray
+ * @property string|null $someColumn
+ * @property string|null $someEnum
+ * @property int|string|null $someInt
+ * @property object|null $someObject
+ */
 class FieldNameTest extends Doctrine_Record
 {
     public function setTableDefinition()

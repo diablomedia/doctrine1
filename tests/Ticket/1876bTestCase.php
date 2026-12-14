@@ -4,14 +4,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array(
-            'T1876b_Recipe', 'T1876b_Company', 'T1876b_RecipeIngredient'
+            'T1876b_Recipe', 'T1876b_Company', 'T1876b_RecipeIngredient',
         );
 
         parent::prepareTables();
@@ -30,9 +30,9 @@ class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
         for ($i = 0; $i < 10; $i++) {
             $recipe = new T1876b_Recipe();
 
-            $recipe->name                      = 'test ' . $i;
-            $recipe->company_id                = ($i % 3 == 0) ? 1 : 2;
-            $recipe->RecipeIngredients[]->name = 'test';
+            $recipe->name                                     = 'test ' . $i;
+            $recipe->company_id                               = ($i % 3 == 0) ? 1 : 2;
+            $recipe->RecipeIngredients->offsetGet(null)->name = 'test';
 
             $recipe->save($this->connection);
 
@@ -67,6 +67,11 @@ class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property Doctrine_Collection $RecipeIngredients
+ * @property int|string|null $company_id
+ * @property string|null $name
+ */
 class T1876b_Recipe extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -85,6 +90,9 @@ class T1876b_Recipe extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class T1876b_Company extends Doctrine_Record
 {
     public function setTableDefinition()

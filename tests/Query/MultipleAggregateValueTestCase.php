@@ -37,11 +37,11 @@ class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCas
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'Album', 'Book'];
+        $this->tables = array('Email', 'Entity', 'Album', 'Book');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
     protected function setUp(): void
@@ -75,6 +75,7 @@ class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCas
         $query->limit(1);
 
         $user = $query->execute()->getFirst();
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertSame('jon', $user->name);
         $this->assertEquals(3, $user->num_albums);

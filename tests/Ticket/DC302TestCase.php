@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC302_Role';
         $this->tables[] = 'Ticket_DC302_RoleReference';
@@ -43,7 +43,7 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $role1       = new Ticket_DC302_Role();
         $role1->name = 'admin'; // id: 1
@@ -113,7 +113,8 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
         $profiler = new Doctrine_Connection_Profiler();
         $this->conn->addListener($profiler);
 
-        $role    = Doctrine::getTable('Ticket_DC302_Role')->find(3);
+        $role = Doctrine::getTable('Ticket_DC302_Role')->find(3);
+        self::assertInstanceOf(Ticket_DC302_Role::class, $role);
         $parents = $role->Parents->toArray();
 
         $this->assertEquals(1, $parents[1]['Ticket_DC302_RoleReference'][0]['position']);
@@ -124,6 +125,10 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Parents
+ * @property string|null $name
+ */
 class Ticket_DC302_Role extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -155,6 +160,10 @@ class Ticket_DC302_RoleReference extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_DC302_User extends Doctrine_Record
 {
     public function setTableDefinition()

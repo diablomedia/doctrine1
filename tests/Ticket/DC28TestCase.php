@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC28TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC28_Tree';
         parent::prepareTables();
@@ -46,7 +46,7 @@ class Doctrine_Ticket_DC28TestCase extends Doctrine_UnitTestCase
             ->select('a.id, t.lang')
             ->from('Ticket_DC28_Tree a')
             ->innerJoin('a.Translation t WITH t.name != ?', 'test')
-            ;
+        ;
         $q->execute();
         //echo $q->getSqlQuery().PHP_EOL;
 
@@ -61,6 +61,7 @@ class Doctrine_Ticket_DC28TestCase extends Doctrine_UnitTestCase
         //echo $q->getSqlQuery().PHP_EOL;
         $tree_table = Doctrine_Core::getTable('Ticket_DC28_Tree');
         $tree       = $tree_table->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
         $tree->setBaseQuery($q);
         //echo $q->getSqlQuery().PHP_EOL;
 

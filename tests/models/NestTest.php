@@ -1,4 +1,11 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Children
+ * @property Doctrine_Collection $Parents
+ * @property string|null $name
+ * @property Doctrine_Collection $Relatives
+ */
 class NestTest extends Doctrine_Record
 {
     public function setTableDefinition()

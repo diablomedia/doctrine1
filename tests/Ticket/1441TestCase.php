@@ -34,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1441TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1441_User';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user           = new Ticket_1441_User();
         $user->username = 'jwage';
@@ -70,6 +70,10 @@ class Doctrine_Ticket_1441TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1441_User extends Doctrine_Record
 {
     public function setTableDefinition()

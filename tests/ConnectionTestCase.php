@@ -37,7 +37,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
@@ -50,20 +50,21 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     public function testPortableStatementsConvertEmptyParametersToNull(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EMPTY_TO_NULL);
-        $row = $this->conn->fetchRow('SELECT ? AS empty_value, ? AS zero_value', ['', '0']);
-        $this->assertSame(['empty_value' => null, 'zero_value' => '0'], $row);
+        $row = $this->conn->fetchRow('SELECT ? AS empty_value, ? AS zero_value', array('', '0'));
+        $this->assertSame(array('empty_value' => null, 'zero_value' => '0'), $row);
     }
 
     #[Group('database')]
     public function testReusingPreparedStatementReplacesNamedParameters(): void
     {
         $stmt = $this->conn->prepare('UPDATE entity SET name = :name WHERE id = :id');
-        $stmt->execute([':name' => "O'Neil", ':id' => 1]);
-        $stmt->execute([':id' => 2, ':name' => '007']);
-        $this->assertSame(["O'Neil", '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        self::assertInstanceOf(Doctrine_Connection_Statement::class, $stmt);
+        $stmt->execute(array(':name' => "O'Neil", ':id' => 1));
+        $stmt->execute(array(':id' => 2, ':name' => '007'));
+        $this->assertSame(array("O'Neil", '007'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
 
-        $stmt->execute([':id' => 1, ':name' => null]);
-        $this->assertSame([null, '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $stmt->execute(array(':id' => 1, ':name' => null));
+        $this->assertSame(array(null, '007'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     #[Group('database')]
@@ -71,12 +72,12 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $row = $this->conn->fetchRow(
             'SELECT :number AS number, :code AS code, :missing AS missing',
-            [':number' => 7, ':code' => '007', ':missing' => null]
+            array(':number' => 7, ':code' => '007', ':missing' => null)
         );
 
         // PDO MySQL returns a numeric placeholder without a column type as text.
         $number = $this->conn instanceof Doctrine_Connection_Mysql ? '7' : 7;
-        $this->assertSame(['number' => $number, 'code' => '007', 'missing' => null], $row);
+        $this->assertSame(array('number' => $number, 'code' => '007', 'missing' => null), $row);
     }
 
     #[Group('database')]
@@ -204,7 +205,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     public function testFetchPairs(): void
     {
         $rows = $this->conn->fetchAll('SELECT id, name FROM entity ORDER BY id');
-        $this->assertSame([1 => 'zYne', 2 => 'John'], array_column($rows, 'name', 'id'));
+        $this->assertSame(array(1 => 'zYne', 2 => 'John'), array_column($rows, 'name', 'id'));
     }
 
     #[Group('database')]
@@ -306,6 +307,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         }
 
         self::assertSame(0, $this->conn->getTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
         self::assertFalse($this->dbh->inTransaction());
         $this->conn->beginTransaction();
         $this->conn->exec('DELETE FROM entity');
@@ -326,9 +328,10 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 
         self::assertSame(1, $this->conn->getTransactionLevel());
         self::assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
         self::assertTrue($this->dbh->inTransaction());
         $this->conn->commit();
-        self::assertSame([2], $this->conn->fetchColumn('SELECT id FROM entity'));
+        self::assertSame(array(2), $this->conn->fetchColumn('SELECT id FROM entity'));
     }
 
     #[Group('database')]

@@ -34,14 +34,8 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 {
-    private const FORUM_ORDER = ['Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry'];
-    private $correct2 = array(
-              0 => 'Resource',
-              1 => 'Task',
-              2 => 'ResourceType',
-              3 => 'Assignment',
-              4 => 'ResourceReference',
-            );
+    private const FORUM_ORDER = array('Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry');
+
     public function testbuildFlushTree(): void
     {
         $task = new Task();

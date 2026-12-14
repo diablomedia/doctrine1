@@ -37,12 +37,12 @@ class Doctrine_Ticket_574TestCase extends Doctrine_UnitTestCase
     /**
      * prepareData
      */
-    public function prepareData()
+    public function prepareData(): void
     {
         for ($i = 0; $i < 10; $i++) {
-            $oAuthor          = new Author;
+            $oAuthor             = new Author;
             $oAuthor->Book->name = "Book $i";
-            $oAuthor->name    = "Author $i";
+            $oAuthor->name       = "Author $i";
             $oAuthor->save();
         }
     }
@@ -53,7 +53,7 @@ class Doctrine_Ticket_574TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'Book', 'Author'];
+        $this->tables = array('Email', 'Entity', 'Book', 'Author');
         parent::prepareTables();
     }
 

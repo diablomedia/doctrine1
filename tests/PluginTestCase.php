@@ -36,13 +36,13 @@
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['Wiki'];
+        $this->tables = array('Wiki');
         // #469: nested I18n plugins export incomplete foreign keys on MySQL.
         if ($this->conn instanceof Doctrine_Connection_Mysql) {
             $this->conn->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL & ~Doctrine_Core::EXPORT_CONSTRAINTS);
@@ -56,7 +56,7 @@ class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
         $sql = current($sql);
 
         if ($this->conn instanceof Doctrine_Connection_Mysql) {
-            $tables = ['wiki_translation_version', 'wiki_translation_index', 'wiki_translation', 'wiki'];
+            $tables = array('wiki_translation_version', 'wiki_translation_index', 'wiki_translation', 'wiki');
             $this->assertCount(count($tables), $sql);
             foreach ($tables as $index => $table) {
                 $this->assertStringStartsWith("CREATE TABLE $table (", $sql[$index]);
@@ -112,6 +112,7 @@ class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
 
         $wiki = Doctrine_Query::create()->from('Wiki w')->where('w.id = 1')->fetchOne();
+        self::assertInstanceOf(Wiki::class, $wiki);
 
         $wiki->save();
 
@@ -159,6 +160,9 @@ class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ */
 class Wiki extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -670,7 +670,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * 'correct' order. Basically this means that the records of those
      * components can be saved safely in the order specified by the returned array.
      *
-     * @param array|Doctrine_Table[] $tables     an array of Doctrine_Table objects or component names
+     * @param array<Doctrine_Table|string> $tables     an array of Doctrine_Table objects or component names
      * @return array            an array of component names in flushing order
      */
     public function buildFlushTree(array $tables)

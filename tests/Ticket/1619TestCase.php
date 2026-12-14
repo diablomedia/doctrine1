@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1619TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1619_Article';
         // #469: nested I18n plugins export incomplete foreign keys on MySQL.
@@ -62,6 +62,9 @@ class Doctrine_Ticket_1619TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ */
 class Ticket_1619_Article extends Doctrine_Record
 {
     public function setTableDefinition()

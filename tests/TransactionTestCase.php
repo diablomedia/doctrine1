@@ -34,15 +34,17 @@
 class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'transaction';
+    protected const MODULE      = 'transaction';
 
-    protected function useSavepointListener(): void
+    protected function useSavepointListener(): TransactionListener
     {
         $this->transaction = new Doctrine_Transaction_Mock();
 
         $this->listener = new TransactionListener();
 
         $this->conn->setListener($this->listener);
+
+        return $this->listener;
     }
 
     public function testInit(): void
@@ -53,21 +55,21 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
 
     public function testCreateSavepointListenersGetInvoked(): void
     {
-        $this->useSavepointListener();
+        $listener = $this->useSavepointListener();
         $this->transaction->beginTransaction('point');
 
-        $this->assertEquals('postSavepointCreate', $this->listener->pop());
-        $this->assertEquals('preSavepointCreate', $this->listener->pop());
+        $this->assertEquals('postSavepointCreate', $listener->pop());
+        $this->assertEquals('preSavepointCreate', $listener->pop());
     }
 
     public function testCommitSavepointListenersGetInvoked(): void
     {
-        $this->useSavepointListener();
+        $listener = $this->useSavepointListener();
         $this->transaction->beginTransaction('point');
         $this->transaction->commit('point');
 
-        $this->assertEquals('postSavepointCommit', $this->listener->pop());
-        $this->assertEquals('preSavepointCommit', $this->listener->pop());
+        $this->assertEquals('postSavepointCommit', $listener->pop());
+        $this->assertEquals('preSavepointCommit', $listener->pop());
         $this->assertEquals(0, $this->transaction->getTransactionLevel());
     }
 
@@ -102,17 +104,17 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
 
     public function testRollbackSavepointListenersGetInvoked(): void
     {
-        $this->useSavepointListener();
+        $listener = $this->useSavepointListener();
         $this->transaction->beginTransaction('point');
         $this->transaction->rollback('point');
 
-        $this->assertEquals('postSavepointRollback', $this->listener->pop());
-        $this->assertEquals('preSavepointRollback', $this->listener->pop());
-        $this->assertEquals('postSavepointCreate', $this->listener->pop());
-        $this->assertEquals('preSavepointCreate', $this->listener->pop());
+        $this->assertEquals('postSavepointRollback', $listener->pop());
+        $this->assertEquals('preSavepointRollback', $listener->pop());
+        $this->assertEquals('postSavepointCreate', $listener->pop());
+        $this->assertEquals('preSavepointCreate', $listener->pop());
         $this->assertEquals(0, $this->transaction->getTransactionLevel());
 
-        $this->listener = new Doctrine_Eventlistener();
+        $this->listener = new Doctrine_EventListener();
         $this->conn->setListener($this->listener);
     }
 
@@ -144,7 +146,7 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
     public function testGetIsolationIsOnlyImplementedAtDriverLevel(): void
     {
         $this->expectException(Doctrine_Transaction_Exception::class);
-        $this->transaction->GetIsolation('READ UNCOMMITTED');
+        $this->transaction->getIsolation();
     }
 
     public function testTransactionLevelIsInitiallyZero(): void
@@ -243,6 +245,7 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
             $conn->commit();
         } catch (Exception $e) {
             $conn->rollback();
+            throw $e;
         }
 
         $this->assertTrue($user->id > 0);
@@ -261,6 +264,7 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
 }
 class TransactionListener extends Doctrine_EventListener
 {
+    /** @var array */
     protected $_messages = array();
 
     public function preTransactionCommit(Doctrine_Event $event)
@@ -331,7 +335,7 @@ class TransactionListener extends Doctrine_EventListener
         $this->_messages[] = __FUNCTION__;
     }
 
-    public function pop()
+    public function pop(): mixed
     {
         return array_pop($this->_messages);
     }

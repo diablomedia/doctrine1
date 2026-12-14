@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_2334TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_2334_TestMSSQLUnsignedInt';
         parent::prepareTables();
@@ -44,7 +44,7 @@ class Doctrine_Ticket_2334TestCase extends Doctrine_UnitTestCase
 
         $conn = Doctrine_Manager::getInstance()->connection($dbh, 'mssql');
 
-        list($sql) = $conn->export->exportSortedClassesSql(array('Ticket_2334_TestMSSQLUnsignedInt'), false);
+        [$sql] = $conn->export->exportSortedClassesSql(array('Ticket_2334_TestMSSQLUnsignedInt'), false);
 
         $this->assertEquals('CREATE TABLE test_string_length (id INT NOT NULL identity, test_int BIGINT NULL, PRIMARY KEY([id]))', $sql);
 

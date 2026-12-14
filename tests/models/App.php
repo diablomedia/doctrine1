@@ -10,12 +10,12 @@ class App extends Doctrine_Record
     public function setUp()
     {
         $this->hasOne('User', array(
-            'local' => 'user_id', 'foreign' => 'id'
+            'local' => 'user_id', 'foreign' => 'id',
         ));
 
         $this->hasOne('App_Category as Category', array(
             'local'   => 'app_category_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }

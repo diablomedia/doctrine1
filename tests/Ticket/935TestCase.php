@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_935TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $d     = new EnumUpdateBug();
         $d->id = 1;
         $d->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'EnumUpdateBug';
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
@@ -62,11 +62,16 @@ class Doctrine_Ticket_935TestCase extends Doctrine_UnitTestCase
                  ->from('EnumUpdateBug a')
                  ->where('a.id = 1')
                  ->fetchOne();
+        self::assertInstanceOf(EnumUpdateBug::class, $row);
 
         $this->assertEquals(5, $row->bla_id);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property int|string|null $bla_id
+ */
 class EnumUpdateBug extends Doctrine_Record
 {
     public function setTableDefinition()

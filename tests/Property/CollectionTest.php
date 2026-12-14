@@ -14,15 +14,15 @@ final class CollectionTest extends TestCase
     use TestTrait;
 
     private Doctrine_Table $table;
-    private array $records = [];
+    private array $records = array();
 
     protected function setUp(): void
     {
         $connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
-        Doctrine_TestDatabase::prepareTables($connection, [Account::class]);
+        Doctrine_TestDatabase::prepareTables($connection, array(Account::class));
         $this->table = $connection->getTable(Account::class);
         for ($i = 0; $i < 8; ++$i) {
-            $connection->insert($this->table, ['amount' => $i]);
+            $connection->insert($this->table, array('amount' => $i));
         }
         $this->records = $this->table->createQuery('a')->orderBy('a.amount')->execute()->getData();
     }
@@ -51,6 +51,7 @@ final class CollectionTest extends TestCase
         $indices = Generators::seq(Generators::elements(array_keys($this->records)));
         $this->forAll($indices, $indices)->then(function (array $before, array $after): void {
             $collection = $this->collection($before);
+            self::assertInstanceOf(Doctrine_Collection::class, $collection);
             $collection->takeSnapshot();
             $collection->clear();
             foreach ($after as $index) {
@@ -58,7 +59,7 @@ final class CollectionTest extends TestCase
             }
 
             $original = array_values(array_unique($before));
-            $current = array_values(array_unique($after));
+            $current  = array_values(array_unique($after));
             self::assertSame($this->recordsAt($original), $collection->getSnapshot());
             self::assertSame($this->recordsAt($current), $collection->getData());
             self::assertSame($this->recordsAt(array_diff($original, $current)), $collection->getDeleteDiff());
@@ -71,8 +72,9 @@ final class CollectionTest extends TestCase
         $indices = Generators::seq(Generators::elements(array_keys($this->records)));
         $this->forAll($indices, $indices)->then(function (array $left, array $right): void {
             $target = $this->collection($left);
-            $source = $this->collection($right);
-            $order = array_values(array_unique([...$left, ...$right]));
+            self::assertInstanceOf(Doctrine_Collection::class, $target);
+            $source   = $this->collection($right);
+            $order    = array_values(array_unique(array(...$left, ...$right)));
             $expected = $this->recordsAt($order);
 
             $target->merge($source);

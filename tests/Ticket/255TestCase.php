@@ -35,7 +35,7 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_255_User'];
+        $this->tables = array('Ticket_255_User');
         parent::prepareTables();
     }
 
@@ -48,11 +48,11 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $table = $this->conn->getTable('Ticket_255_User');
-        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
-        $table->create(['username' => 'ada', 'email_address' => 'b@example.com'])->save();
-        $table->create(['username' => 'bob', 'email_address' => 'a@example.com'])->save();
+        $table->create(array('username' => 'ada', 'email_address' => 'a@example.com'))->save();
+        $table->create(array('username' => 'ada', 'email_address' => 'b@example.com'))->save();
+        $table->create(array('username' => 'bob', 'email_address' => 'a@example.com'))->save();
 
-        $duplicate = $table->create(['username' => 'ada', 'email_address' => 'a@example.com']);
+        $duplicate = $table->create(array('username' => 'ada', 'email_address' => 'a@example.com'));
         try {
             $duplicate->save();
             $this->fail('The username and email pair should be unique.');
@@ -67,8 +67,9 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
         $table = $this->conn->getTable('Ticket_255_User');
-        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
-        $user = $table->create(['username' => 'ada', 'email_address' => 'b@example.com']);
+        $table->create(array('username' => 'ada', 'email_address' => 'a@example.com'))->save();
+        $user = $table->create(array('username' => 'ada', 'email_address' => 'b@example.com'));
+        self::assertInstanceOf(Ticket_255_User::class, $user);
         $user->save();
         $user->email_address = 'a@example.com';
         try {
@@ -78,7 +79,9 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
             $this->assertSame(23000, $e->getCode(), $e->getMessage());
         }
         $this->conn->clear();
-        $this->assertSame('b@example.com', $table->find($user->id)->email_address);
+        $reloaded = $table->find($user->id);
+        self::assertInstanceOf(Ticket_255_User::class, $reloaded);
+        $this->assertSame('b@example.com', $reloaded->email_address);
     }
 
     public function testTest2(): void
@@ -91,6 +94,10 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $email_address
+ */
 class Ticket_255_User extends Doctrine_Record
 {
     public function setTableDefinition()

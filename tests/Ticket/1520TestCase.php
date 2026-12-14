@@ -36,7 +36,7 @@ class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1520_Product'];
+        $this->tables = array('Ticket_1520_Product');
         parent::prepareTables();
     }
 
@@ -46,16 +46,17 @@ class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
 
     public function testReassigningTheSameDecimalDoesNotMarkItModified(): void
     {
-        $product = new Ticket_1520_Product();
+        $product        = new Ticket_1520_Product();
         $product->title = 'test';
         $product->price = 200;
         $product->save();
         $this->conn->clear();
 
         $loaded = $product->getTable()->find($product->id);
+        self::assertInstanceOf(Ticket_1520_Product::class, $loaded);
         $this->assertEquals(200, $loaded->price);
         $loaded->price = 200;
-        $this->assertSame([], $loaded->getModified());
+        $this->assertSame(array(), $loaded->getModified());
 
         $loaded->price = '200.01';
         $this->assertArrayHasKey('price', $loaded->getModified());
@@ -65,6 +66,11 @@ class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|float|int|null $price
+ * @property string|null $title
+ */
 class Ticket_1520_Product extends Doctrine_Record
 {
     public function setTableDefinition()

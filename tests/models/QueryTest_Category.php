@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ * @property int|string|null $position
+ */
 class QueryTest_Category extends Doctrine_Record
 {
     /**
@@ -45,13 +50,13 @@ class QueryTest_Category extends Doctrine_Record
     public function setUp()
     {
         $this->hasMany('QueryTest_Category as subCategories', array(
-            'local' => 'id', 'foreign' => 'parentCategoryId'
+            'local' => 'id', 'foreign' => 'parentCategoryId',
         ));
         $this->hasOne('QueryTest_Category as rootCategory', array(
-            'local' => 'rootCategoryId', 'foreign' => 'id'
+            'local' => 'rootCategoryId', 'foreign' => 'id',
         ));
         $this->hasMany('QueryTest_Board as boards', array(
-            'local' => 'id', 'foreign' => 'categoryId', 'onDelete' => 'CASCADE'
+            'local' => 'id', 'foreign' => 'categoryId', 'onDelete' => 'CASCADE',
         ));
     }
 }

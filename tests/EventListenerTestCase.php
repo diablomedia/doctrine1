@@ -34,13 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_EventListener_TestLogger */
     private $logger;
 
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('EventListenerTest');
         parent::prepareTables();
@@ -184,21 +185,24 @@ class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
 
 class Doctrine_EventListener_TestLogger implements Doctrine_Overloadable, Countable
 {
+    /** @var array */
     private $messages = array();
 
     public function __call($m, $a)
     {
         $this->messages[] = $m;
+
+        return null;
     }
-    public function pop()
+    public function pop(): mixed
     {
         return array_pop($this->messages);
     }
-    public function clear()
+    public function clear(): void
     {
         $this->messages = array();
     }
-    public function getAll()
+    public function getAll(): array
     {
         return $this->messages;
     }

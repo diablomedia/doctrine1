@@ -35,7 +35,7 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['MigrationPhonenumber', 'MigrationUser', 'MigrationProfile'];
+        $this->tables = array('MigrationPhonenumber', 'MigrationUser', 'MigrationProfile');
         parent::prepareTables();
     }
 
@@ -71,7 +71,7 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertSame(11, $migration->migrate());
         $this->assertSame(11, $migration->getCurrentVersion());
         $this->assertSame(5, $migration->migrate(5));
-        $this->assertSame([5], $this->conn->fetchColumn('SELECT version FROM ' . $migration->getTableName()));
+        $this->assertSame(array(5), $this->conn->fetchColumn('SELECT version FROM ' . $migration->getTableName()));
     }
 
     public function testMigration(): void
@@ -170,29 +170,34 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
     public function testGeneratedMigrationReplaysSchemaChangesInBothDirections(): void
     {
         $builder = new Doctrine_Migration_Builder();
-        $column = ['type' => 'string', 'length' => 32, 'notnull' => true, 'default' => 'pending'];
-        $index = ['fields' => ['status']];
-        $up = [
+        $column  = array('type' => 'string', 'length' => 32, 'notnull' => true, 'default' => 'pending');
+        $index   = array('fields' => array('status'));
+        $up      = array(
             $builder->buildAddColumn('invoices', 'status', $column),
             $builder->buildAddIndex('invoices', 'by_status', $index),
-        ];
-        $down = [
+        );
+        $down = array(
             $builder->buildRemoveIndex('invoices', 'by_status', $index),
             $builder->buildRemoveColumn('invoices', 'status', $column),
-        ];
+        );
 
         $file = $this->fixtureDirectory() . '/AddInvoiceStatus.php';
         file_put_contents($file, $builder->generateMigrationClass(
-            'add_invoice_status', [], implode(PHP_EOL, $up), implode(PHP_EOL, $down), true
+            'add_invoice_status',
+            array(),
+            implode(PHP_EOL, $up),
+            implode(PHP_EOL, $down),
+            true
         ));
         require $file;
 
+        self::assertTrue(class_exists('AddInvoiceStatus', false));
         $migration = new AddInvoiceStatus();
         $migration->up();
         $migration->down();
 
         $expected = new class extends Doctrine_Migration_Base {};
-        $expected->addColumn('invoices', 'status', 'string', '32', ['notnull' => true, 'default' => 'pending']);
+        $expected->addColumn('invoices', 'status', 'string', '32', array('notnull' => true, 'default' => 'pending'));
         $expected->addIndex('invoices', 'by_status', $index);
         $expected->removeIndex('invoices', 'by_status');
         $expected->removeColumn('invoices', 'status');

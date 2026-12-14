@@ -34,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC86TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC86_Test';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $r       = new Ticket_DC86_Test();
         $r->id   = 1;
@@ -71,6 +71,10 @@ class Doctrine_Ticket_DC86TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $date
+ */
 class Ticket_DC86_Test extends Doctrine_Record
 {
     public function setTableDefinition()

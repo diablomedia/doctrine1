@@ -34,14 +34,15 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1106TestCase extends Doctrine_UnitTestCase
 {
+    /** @var int|string */
     protected $user_id;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                 = new User();
         $user->name           = 'John';
@@ -54,6 +55,7 @@ class Doctrine_Ticket_1106TestCase extends Doctrine_UnitTestCase
     public function testAfterOriginalSave(): void
     {
         $user = Doctrine_Query::create()->from('User u, u.Group')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('John', $user->name);
         $this->assertEquals('Original Group', $user->Group[0]->name);
     }
@@ -61,6 +63,7 @@ class Doctrine_Ticket_1106TestCase extends Doctrine_UnitTestCase
     public function testModifyRelatedRecord(): void
     {
         $user = Doctrine_Query::create()->from('User u, u.Group')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
 
         // Modify Record
         $user->name           = 'Stephen';
@@ -80,6 +83,7 @@ class Doctrine_Ticket_1106TestCase extends Doctrine_UnitTestCase
     public function testQueryAfterSave(): void
     {
         $user = Doctrine_Query::create()->from('User u, u.Group')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
 
         // Modify Record
         $user->name           = 'Stephen';
@@ -87,6 +91,7 @@ class Doctrine_Ticket_1106TestCase extends Doctrine_UnitTestCase
         $user->save();
         $this->conn->clear();
         $user = Doctrine_Core::getTable('User')->find($this->user_id);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('Stephen', $user->name);
         $this->assertEquals('New Group', $user->Group[0]->name);
     }

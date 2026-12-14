@@ -34,7 +34,7 @@
 class Doctrine_Export_PgsqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Pgsql';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
     public function testCreateDatabaseExecutesSql(): void
     {
@@ -89,11 +89,11 @@ class Doctrine_Export_PgsqlTestCase extends Doctrine_UnitTestCase
         $name = 'mytable';
 
         $fields = array('id'         => array('type' => 'boolean', 'primary' => true),
-                        'foreignKey' => array('type' => 'integer')
+                        'foreignKey' => array('type' => 'integer'),
                         );
         $options = array('foreignKeys' => array(array('local'        => 'foreignKey',
                                                       'foreign'      => 'id',
-                                                      'foreignTable' => 'sometable'))
+                                                      'foreignTable' => 'sometable')),
                          );
 
 
@@ -134,7 +134,7 @@ class Doctrine_Export_PgsqlTestCase extends Doctrine_UnitTestCase
         $sql = $this->export->exportClassesSql(array('FooRecord', 'FooReferenceRecord', 'FooLocallyOwned', 'FooForeignlyOwned', 'FooForeignlyOwnedWithPK', 'FooBarRecord', 'BarRecord'));
         //dirname(__FILE__) . DIRECTORY_SEPARATOR . '_files');
 
-        $this->assertEquals(array( 0   => 'CREATE TABLE foo_reference (foo1 BIGINT, foo2 BIGINT, PRIMARY KEY(foo1, foo2))',
+        $this->assertEquals(array( 0        => 'CREATE TABLE foo_reference (foo1 BIGINT, foo2 BIGINT, PRIMARY KEY(foo1, foo2))',
                                          1  => 'CREATE TABLE foo_locally_owned (id BIGSERIAL, name VARCHAR(200), PRIMARY KEY(id))',
                                          2  => 'CREATE TABLE foo_foreignly_owned_with_pk (id BIGSERIAL, name VARCHAR(200), PRIMARY KEY(id))',
                                          3  => 'CREATE TABLE foo_foreignly_owned (id BIGSERIAL, name VARCHAR(200), fooid BIGINT, PRIMARY KEY(id))',
@@ -152,14 +152,14 @@ class Doctrine_Export_PgsqlTestCase extends Doctrine_UnitTestCase
     {
         $changes = array(
             'add'    => array('newfield' => array('type' => 'int')),
-            'remove' => array('oldfield' => array())
+            'remove' => array('oldfield' => array()),
         );
 
         $sql = $this->export->alterTableSql('mytable', $changes);
 
         $this->assertEquals(array(
             0 => 'ALTER TABLE mytable ADD newfield INT',
-            1 => 'ALTER TABLE mytable DROP oldfield'
+            1 => 'ALTER TABLE mytable DROP oldfield',
         ), $sql);
     }
 
@@ -169,14 +169,14 @@ class Doctrine_Export_PgsqlTestCase extends Doctrine_UnitTestCase
 
         $changes = array(
             'add'    => array('newfield' => array('type' => 'int')),
-            'remove' => array('oldfield' => array())
+            'remove' => array('oldfield' => array()),
         );
 
         $sql = $this->export->alterTableSql('mytable', $changes);
 
         $this->assertEquals(array(
             0 => 'ALTER TABLE "mytable" ADD "newfield" INT',
-            1 => 'ALTER TABLE "mytable" DROP "oldfield"'
+            1 => 'ALTER TABLE "mytable" DROP "oldfield"',
         ), $sql);
     }
 }

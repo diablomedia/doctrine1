@@ -248,8 +248,9 @@ class Doctrine_RawSqlTestCase extends Doctrine_UnitTestCase
         $query->addComponent('phonenumber', 'Entity.Phonenumber');
         $this->assertEquals('SELECT entity.name AS entity__name, entity.id AS entity__id, phonenumber.id AS phonenumber__id, phonenumber.phonenumber AS phonenumber__phonenumber, phonenumber.entity_id AS phonenumber__entity_id FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id ORDER BY entity.id, phonenumber.id LIMIT 3', $query->getSqlQuery());
         $coll = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($coll);
 
-        $this->assertSame([1, 2, 3], array_column($coll, 'id'));
+        $this->assertSame(array(1, 2, 3), array_column($coll, 'id'));
         $this->assertSame('123 123', $coll[2]['Phonenumber'][0]['phonenumber']);
     }
 
@@ -262,8 +263,9 @@ class Doctrine_RawSqlTestCase extends Doctrine_UnitTestCase
         $query->addComponent('phonenumber', 'Entity.Phonenumber');
         $this->assertEquals('SELECT entity.name AS entity__name, entity.id AS entity__id, phonenumber.id AS phonenumber__id, phonenumber.phonenumber AS phonenumber__phonenumber, phonenumber.entity_id AS phonenumber__entity_id FROM entity LEFT JOIN phonenumber ON phonenumber.entity_id = entity.id ORDER BY entity.id, phonenumber.id LIMIT 3', $query->getSqlQuery());
         $coll = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($coll);
 
-        $this->assertSame([1, 2, 3], array_column($coll, 'id'));
+        $this->assertSame(array(1, 2, 3), array_column($coll, 'id'));
         $this->assertSame('123 123', $coll[2]['Phonenumber'][0]['phonenumber']);
     }
 

@@ -14,7 +14,7 @@ class ORM_TestEntry extends Doctrine_Record
     public function setUp()
     {
         $this->hasOne('ORM_TestItem', array(
-            'local' => 'itemID', 'foreign' => 'id'
+            'local' => 'itemID', 'foreign' => 'id',
         ));
     }
 }

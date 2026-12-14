@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Group
+ * @property string|null $name
+ */
 class mmrUser_C extends Doctrine_Record
 {
     public function setUp()

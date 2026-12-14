@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property Doctrine_Collection $Song
+ */
 class Album extends Doctrine_Record
 {
     public function setUp()

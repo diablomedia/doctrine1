@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property string|null $deleted_at
+ * @property string|null $name
+ * @property string|null $something
+ */
 class SoftDeleteTest extends Doctrine_Record
 {
     public function setTableDefinition()

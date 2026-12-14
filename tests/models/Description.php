@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $description
+ */
 class Description extends Doctrine_Record
 {
     public function setTableDefinition()

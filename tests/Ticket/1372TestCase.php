@@ -35,7 +35,7 @@ class Doctrine_Ticket_1372TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [];
+        $this->tables = array();
         parent::prepareTables();
     }
 
@@ -46,7 +46,7 @@ class Doctrine_Ticket_1372TestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInheritedIndexesAreCreatedOnlyOnce(): void
     {
-        $classes = ['Ticket_1372_ParentClass', 'Ticket_1372_Child_1', 'Ticket_1372_Child_2'];
+        $classes    = array('Ticket_1372_ParentClass', 'Ticket_1372_Child_1', 'Ticket_1372_Child_2');
         $statements = $this->conn->export->exportSortedClassesSql($classes, false);
         $this->assertSame($statements, array_unique($statements));
         foreach ($statements as $sql) {
@@ -56,7 +56,7 @@ class Doctrine_Ticket_1372TestCase extends Doctrine_UnitTestCase
         $this->conn->exec('INSERT INTO parent_class (type, value_1, value_2) VALUES (1, 2, 3), (2, 2, 3)');
         $this->conn->export->dropIndex('parent_class', 'type_idx');
         $this->conn->export->dropIndex('parent_class', 'values_idx');
-        $this->assertSame([1, 2], $this->conn->fetchColumn('SELECT type FROM parent_class ORDER BY type'));
+        $this->assertSame(array(1, 2), $this->conn->fetchColumn('SELECT type FROM parent_class ORDER BY type'));
     }
 
     public function testExportSql(): void

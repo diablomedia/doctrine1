@@ -84,6 +84,9 @@ class Doctrine_Ticket_1706TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_1706_User extends Doctrine_Record
 {
     public function setTableDefinition()

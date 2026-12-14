@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1562TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1562_User';
         parent::prepareTables();
@@ -81,17 +81,17 @@ class Ticket_1562_UserTable extends Doctrine_Table
 
 class Ticket_1562_Template extends Doctrine_Template
 {
-    public function getTestAccessor()
+    public function getTestAccessor(): string
     {
         return __METHOD__;
     }
 
-    public function getTestAccessorTableProxy()
+    public function getTestAccessorTableProxy(): string
     {
         return __METHOD__;
     }
 
-    public function getTestAccessor2TableProxy()
+    public function getTestAccessor2TableProxy(): never
     {
         throw new Doctrine_Exception('Test');
     }

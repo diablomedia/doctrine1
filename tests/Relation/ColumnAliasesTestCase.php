@@ -3,17 +3,17 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array(
             'ColumnAliasTest2',
-            'ColumnAliasTest3'
+            'ColumnAliasTest3',
         );
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -26,7 +26,9 @@ class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
 
         $this->assertNotNull($c2->column_alias_test3_id);
         $this->conn->clear();
-        $this->assertSame('bar', $this->conn->getTable('ColumnAliasTest2')->find($c2->id)->ColumnAliasTest3->alias1);
+        $reloaded = $this->conn->getTable('ColumnAliasTest2')->find($c2->id);
+        self::assertInstanceOf(ColumnAliasTest2::class, $reloaded);
+        $this->assertSame('bar', $reloaded->ColumnAliasTest3->alias1);
     }
 
 
@@ -39,10 +41,18 @@ class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
 
         $this->assertNotNull($c3->id);
         $this->conn->clear();
-        $this->assertSame('bar', $this->conn->getTable('ColumnAliasTest3')->find($c3->id)->ColumnAliasTest2->alias1);
+        $reloaded = $this->conn->getTable('ColumnAliasTest3')->find($c3->id);
+        self::assertInstanceOf(ColumnAliasTest3::class, $reloaded);
+        $this->assertSame('bar', $reloaded->ColumnAliasTest2->alias1);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property ColumnAliasTest3 $ColumnAliasTest3
+ * @property string|null $alias1
+ * @property int|string|null $column_alias_test3_id
+ */
 class ColumnAliasTest2 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -59,6 +69,11 @@ class ColumnAliasTest2 extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property ColumnAliasTest2 $ColumnAliasTest2
+ * @property string|null $alias1
+ */
 class ColumnAliasTest3 extends Doctrine_Record
 {
     public function setTableDefinition()

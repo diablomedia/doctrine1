@@ -34,12 +34,12 @@
 class Doctrine_SequenceTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'sequence';
+    protected const MODULE      = 'sequence';
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
     public function testSequencesAreSupportedForRecords(): void

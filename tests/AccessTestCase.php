@@ -34,19 +34,19 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
     public function testUnset(): void
     {
-        $collection = new Doctrine_Collection('User');
+        $collection    = new Doctrine_Collection('User');
         $collection[0] = new User();
         unset($collection[0]);
         $this->assertArrayNotHasKey(0, $collection);
@@ -85,6 +85,7 @@ class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $user = $this->connection->getTable('User')->find($user->identifier());
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('Jack', $user->name);
 
         $user['name'] = 'Jack';
@@ -105,6 +106,7 @@ class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $user = $this->connection->getTable('User')->find($user->identifier());
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('Jack', $user->name);
 
         $user->name = 'Jack';
@@ -124,6 +126,7 @@ class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $user = $this->connection->getTable('User')->find($user->identifier());
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals('Jack', $user->get('name'));
 

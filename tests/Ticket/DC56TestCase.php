@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC56TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC56_Location';
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
@@ -52,6 +52,10 @@ class Doctrine_Ticket_DC56TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property float $lat
+ * @property float $long
+ */
 class Ticket_DC56_Location extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -63,11 +67,11 @@ class Ticket_DC56_Location extends Doctrine_Record
     {
         $this->actAs('Geographical', array(
             'latitude' => array(
-                'name' => 'lat'
+                'name' => 'lat',
             ),
             'longitude' => array(
-                'name' => 'long'
-            )
+                'name' => 'long',
+            ),
         ));
     }
 }

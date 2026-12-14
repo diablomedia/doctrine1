@@ -9,11 +9,11 @@ class Doctrine_Ticket_1713TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Parent1713'];
+        $this->tables = array('Parent1713');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $record          = new Child1713A();
         $record['title'] = 'Child1713A';

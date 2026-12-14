@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC23TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC23_User';
         $this->tables[] = 'Ticket_DC23_Contact';
@@ -48,41 +48,41 @@ class Doctrine_Ticket_DC23TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $yml = <<<END
----
-Ticket_DC23_BlogPost:
-  BlogPost_1:
-    Translation:
-      en:
-        title: Test
-        body: Testing
+            ---
+            Ticket_DC23_BlogPost:
+              BlogPost_1:
+                Translation:
+                  en:
+                    title: Test
+                    body: Testing
 
-Ticket_DC23_User: 
-  User_1: 
-    name: jwage
-    Contact:
-      name: Test Contact
-      Address: Address_1
-      Phonenumbers:
-        Phonenumber_1:
-          name: test1
-        Phonenumber_2:
-          name: test2
-  User_2:
-    name: romanb
-    Contact:
-      name: Roman
-      Address:
-        name: Testing
-      Phonenumbers: [Phonenumber_3]
+            Ticket_DC23_User:
+              User_1:
+                name: jwage
+                Contact:
+                  name: Test Contact
+                  Address: Address_1
+                  Phonenumbers:
+                    Phonenumber_1:
+                      name: test1
+                    Phonenumber_2:
+                      name: test2
+              User_2:
+                name: romanb
+                Contact:
+                  name: Roman
+                  Address:
+                    name: Testing
+                  Phonenumbers: [Phonenumber_3]
 
-Ticket_DC23_Phonenumber:
-  Phonenumber_3:
-    name: Testing
+            Ticket_DC23_Phonenumber:
+              Phonenumber_3:
+                name: Testing
 
-Ticket_DC23_Address:
-  Address_1:
-    name: Test Address
-END;
+            Ticket_DC23_Address:
+              Address_1:
+                name: Test Address
+            END;
         try {
             Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
@@ -105,7 +105,6 @@ END;
             $this->assertCount(1, $results[0]['Translation']);
 
         } catch (Exception $e) {
-            echo $e->getTraceAsString();
             $this->fail($e->getMessage());
         }
     }
@@ -140,7 +139,7 @@ class Ticket_DC23_User extends Doctrine_Record
             array(
                 'local'    => 'contact_id',
                 'foreign'  => 'id',
-                'onDelete' => 'CASCADE'
+                'onDelete' => 'CASCADE',
             )
         );
     }
@@ -161,7 +160,7 @@ class Ticket_DC23_Contact extends Doctrine_Record
             array(
                 'local'    => 'address_id',
                 'foreign'  => 'id',
-                'onDelete' => 'CASCADE'
+                'onDelete' => 'CASCADE',
             )
         );
 
@@ -169,7 +168,7 @@ class Ticket_DC23_Contact extends Doctrine_Record
             'Ticket_DC23_Phonenumber as Phonenumbers',
             array(
                 'local'   => 'id',
-                'foreign' => 'contact_id'
+                'foreign' => 'contact_id',
             )
         );
     }
@@ -198,7 +197,7 @@ class Ticket_DC23_Phonenumber extends Doctrine_Record
             array(
                 'local'    => 'contact_id',
                 'foreign'  => 'id',
-                'onDelete' => 'CASCADE'
+                'onDelete' => 'CASCADE',
             )
         );
     }

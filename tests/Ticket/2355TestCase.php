@@ -36,7 +36,7 @@ class Doctrine_Ticket_2355TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['News', 'Episode', 'Writer', 'WriterEpisode', 'Director', 'DirectorEpisode'];
+        $this->tables = array('News', 'Episode', 'Writer', 'WriterEpisode', 'Director', 'DirectorEpisode');
         parent::prepareTables();
     }
 
@@ -47,35 +47,35 @@ class Doctrine_Ticket_2355TestCase extends Doctrine_UnitTestCase
     public function testImport(): void
     {
         $yml = <<<END
-Director:
-  david_nutter:
-    name: David Nutter
+            Director:
+              david_nutter:
+                name: David Nutter
 
 
-Writer:
-  alfred_gough:
-    name: Alfred Gough
-  miles_millar:
-    name: Miles Millar
+            Writer:
+              alfred_gough:
+                name: Alfred Gough
+              miles_millar:
+                name: Miles Millar
 
 
-News:
-  News_1:
-    title: Date de retour de Smallville aux Etats-Unis
+            News:
+              News_1:
+                title: Date de retour de Smallville aux Etats-Unis
 
-  News_2:
-    title: Audiences de l'épisode 8.22 Doomsday aux Etats-Unis
+              News_2:
+                title: Audiences de l'épisode 8.22 Doomsday aux Etats-Unis
 
 
-Episode:
-  Episode_101:
-    season: 1
-    number: 1
-    title_us: Pilot
-    title_fr: Bienvenue sur Terre
-    Directors: [david_nutter]
-    Writers: [alfred_gough, miles_millar]
-END;
+            Episode:
+              Episode_101:
+                season: 1
+                number: 1
+                title_us: Pilot
+                title_fr: Bienvenue sur Terre
+                Directors: [david_nutter]
+                Writers: [alfred_gough, miles_millar]
+            END;
         Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
@@ -94,7 +94,7 @@ END;
         $this->assertEquals('David Nutter', $e[0]->Directors[0]->name);
         $this->assertEquals(2, $e[0]->Writers->count());
         $this->assertEqualsCanonicalizing(
-            ['Alfred Gough', 'Miles Millar'],
+            array('Alfred Gough', 'Miles Millar'),
             array_column($e[0]->Writers->getData(), 'name')
         );
 

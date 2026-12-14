@@ -244,6 +244,8 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAddReturnsValidSql(): void
     {
+        $this->assertSame(2, $this->expr->add([2]));
+        $this->assertSame('007', $this->expr->add(['007']));
         $this->assertEquals('(2 + 3)', $this->expr->add(array(2, 3)));
         $this->assertValue(9, $this->expr->add([2, 3, 4]));
     }

@@ -77,7 +77,7 @@ class Doctrine_Collection_OnDemand implements Iterator
     /**
      * @return void
      */
-    private function _hydrateCurrent()
+    private function _hydrateCurrent(): void
     {
         $record = $this->_hydrator->hydrateResultSet($this->_stmt);
         if ($record instanceof Doctrine_Collection) {

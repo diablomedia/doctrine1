@@ -665,7 +665,7 @@ class Doctrine_Cli
      * @param array $registeredTask
      * @return array
      */
-    private function createOldStyleTaskList(array $registeredTask)
+    private function createOldStyleTaskList(array $registeredTask): array
     {
         $taskNames = array();
 

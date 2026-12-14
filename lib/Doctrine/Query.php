@@ -1630,7 +1630,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
      *
      * @return boolean  TRUE if the query is ordered by a joined column, FALSE otherwise.
      */
-    private function _isOrderedByJoinedColumn()
+    private function _isOrderedByJoinedColumn(): bool
     {
         if (! $this->_queryComponents) {
             throw new Doctrine_Query_Exception('The query is in an invalid state for this '

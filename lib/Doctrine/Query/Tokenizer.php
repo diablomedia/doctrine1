@@ -297,7 +297,7 @@ class Doctrine_Query_Tokenizer
      *
      * @return string
      */
-    private function getSplitRegExpFromArray(array $d)
+    private function getSplitRegExpFromArray(array $d): string
     {
         foreach ($d as $key => $string) {
             $escapedString = preg_quote($string);
@@ -324,7 +324,7 @@ class Doctrine_Query_Tokenizer
      *
      * @return array
      */
-    private function clauseExplodeRegExp($str, $regexp, $e1 = '(', $e2 = ')')
+    private function clauseExplodeRegExp(string $str, string $regexp, string $e1 = '(', string $e2 = ')'): array
     {
         $terms = $this->clauseExplodeCountBrackets($str, $regexp, $e1, $e2);
         $terms = $this->mergeBracketTerms($terms);
@@ -347,7 +347,7 @@ class Doctrine_Query_Tokenizer
      *
      * @return array
      */
-    private function clauseExplodeCountBrackets($str, $regexp, $e1 = '(', $e2 = ')')
+    private function clauseExplodeCountBrackets(string $str, string $regexp, string $e1 = '(', string $e2 = ')'): array
     {
         $quoteTerms = $this->quotedStringExplode($str);
         $terms      = array();
@@ -420,7 +420,7 @@ class Doctrine_Query_Tokenizer
      *
      * @return array
      */
-    private function clauseExplodeNonQuoted($str, $regexp)
+    private function clauseExplodeNonQuoted(string $str, string $regexp): array
     {
         $str  = preg_split($regexp, $str, -1, PREG_SPLIT_DELIM_CAPTURE);
         $term = array();
@@ -467,7 +467,7 @@ class Doctrine_Query_Tokenizer
      *
      * @return array
      */
-    private function mergeBracketTerms(array $terms)
+    private function mergeBracketTerms(array $terms): array
     {
         $res = array();
         $i   = 0;

@@ -202,7 +202,7 @@ class Doctrine_Node_NestedSet_PreOrderIterator implements Iterator
     /**
      * @return void
      */
-    private function updateLevel()
+    private function updateLevel(): void
     {
         if (! (isset($this->options['include_record']) && $this->options['include_record'] && $this->index == 0)) {
             /** @var Doctrine_Node_NestedSet $node */
@@ -216,7 +216,7 @@ class Doctrine_Node_NestedSet_PreOrderIterator implements Iterator
     /**
      * @return false|Doctrine_Record
      */
-    private function advanceIndex()
+    private function advanceIndex(): Doctrine_Record|false
     {
         $this->index++;
         $i = $this->index;

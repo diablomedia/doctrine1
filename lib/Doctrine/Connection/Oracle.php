@@ -104,10 +104,10 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
      * @param  string $query
      * @param  int|bool $limit
      * @param  int|bool $offset
-     * @param  string $column
+     * @param  string|null $column
      * @return string
      */
-    private function _createLimitSubquery($query, $limit, $offset, $column = null)
+    private function _createLimitSubquery(string $query, int|bool $limit, int|bool $offset, ?string $column = null): string
     {
         $limit  = (int) $limit;
         $offset = (int) $offset;

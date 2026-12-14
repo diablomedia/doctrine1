@@ -183,7 +183,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _collectDeletions(Doctrine_Record $record, array &$deletions)
+    private function _collectDeletions(Doctrine_Record $record, array &$deletions): void
     {
         if (! $record->exists()) {
             return;
@@ -200,7 +200,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param array $deletions  Map of the records to delete. Keys=Oids Values=Records.
      * @return true
      */
-    private function _executeDeletions(array $deletions)
+    private function _executeDeletions(array $deletions): true
     {
         // collect class names
         $classNames = array();
@@ -294,7 +294,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param integer $numRecords  The number of records that are going to be deleted.
      * @return string  The SQL condition "pk = ? OR pk = ? OR pk = ? ..."
      */
-    private function _buildSqlSingleKeyCondition($columnNames, $numRecords)
+    private function _buildSqlSingleKeyCondition(array $columnNames, int $numRecords): string
     {
         $idColumn = $this->conn->quoteIdentifier($columnNames[0]);
         return implode(' OR ', array_fill(0, $numRecords, "$idColumn = ?"));
@@ -307,7 +307,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param integer $numRecords  The number of records that are going to be deleted.
      * @return string  The SQL condition "(pk1 = ? AND pk2 = ?) OR (pk1 = ? AND pk2 = ?) ..."
      */
-    private function _buildSqlCompositeKeyCondition($columnNames, $numRecords)
+    private function _buildSqlCompositeKeyCondition(array $columnNames, int $numRecords): string
     {
         $singleCondition = '';
         foreach ($columnNames as $columnName) {
@@ -480,15 +480,15 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
     /**
      * Invokes preDelete event listeners.
      *
-     * @return boolean  Whether a listener has used it's veto (don't delete!).
+     * @return bool Whether a listener vetoed deletion.
      */
-    private function _preDelete(Doctrine_Record $record)
+    private function _preDelete(Doctrine_Record $record): bool
     {
         $event = new Doctrine_Event($record, Doctrine_Event::RECORD_DELETE);
         $record->preDelete($event);
         $record->getTable()->getRecordListener()->preDelete($event);
 
-        return $event->skipOperation;
+        return (bool) $event->skipOperation;
     }
 
     /**
@@ -496,7 +496,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _postDelete(Doctrine_Record $record)
+    private function _postDelete(Doctrine_Record $record): void
     {
         $event = new Doctrine_Event($record, Doctrine_Event::RECORD_DELETE);
         $record->postDelete($event);
@@ -824,7 +824,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param Doctrine_Record $record
      * @return void
      */
-    private function _deleteCTIParents(Doctrine_Table $table, $record)
+    private function _deleteCTIParents(Doctrine_Table $table, Doctrine_Record $record): void
     {
         if ($table->getOption('joinedParents')) {
             foreach (array_reverse($table->getOption('joinedParents')) as $parent) {
@@ -840,7 +840,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _insertCTIRecord(Doctrine_Table $table, Doctrine_Record $record)
+    private function _insertCTIRecord(Doctrine_Table $table, Doctrine_Record $record): void
     {
         $dataSet   = $this->_formatDataSet($record);
         $component = $table->getComponentName();
@@ -871,7 +871,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _updateCTIRecord(Doctrine_Table $table, Doctrine_Record $record)
+    private function _updateCTIRecord(Doctrine_Table $table, Doctrine_Record $record): void
     {
         $identifier = $record->identifier();
         $dataSet    = $this->_formatDataSet($record);
@@ -907,7 +907,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return array[]
      */
-    private function _formatDataSet(Doctrine_Record $record)
+    private function _formatDataSet(Doctrine_Record $record): array
     {
         $table     = $record->getTable();
         $dataSet   = array();

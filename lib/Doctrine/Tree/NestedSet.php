@@ -127,7 +127,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
     /**
      * Fetches a/the root node.
      *
-     * @param integer $root_id
+     * @param int|string $root_id
      * @return false|Doctrine_Record
      * @todo Better $root_id = null and exception if $root_id == null && hasManyRoots?
      *       Fetching with id = 1 is too magical and cant work reliably anyway.
@@ -250,7 +250,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
      * returns parsed query with root id where clause added if applicable
      *
      * @param Doctrine_Query    $query
-     * @param integer|array   $rootId  id of destination root
+     * @param int|string|array $rootId  id of destination root
      * @return Doctrine_Query
      */
     public function returnQueryWithRootId($query, $rootId = 1)
@@ -295,7 +295,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
      *
      * @return Doctrine_Query
      */
-    private function _createBaseQuery()
+    private function _createBaseQuery(): Doctrine_Query
     {
         $this->_baseAlias = 'base';
         $q                = Doctrine_Core::getTable($this->getBaseComponent())

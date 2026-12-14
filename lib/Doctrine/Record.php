@@ -834,7 +834,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      * @param boolean $exists               whether or not this record exists in persistent data store
      * @return void
      */
-    private function prepareIdentifiers($exists = true)
+    private function prepareIdentifiers(bool $exists = true): void
     {
         switch ($this->_table->getIdentifierType()) {
             case Doctrine_Core::IDENTIFIER_AUTOINC:

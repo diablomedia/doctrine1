@@ -36,9 +36,9 @@ class Doctrine_Query_Having extends Doctrine_Query_Condition
      * DQL Aggregate Function parser
      *
      * @param string $func
-     * @return mixed
+     * @return string
      */
-    private function parseAggregateFunction($func)
+    private function parseAggregateFunction(string $func): string
     {
         $pos = strpos($func, '(');
 
@@ -75,10 +75,10 @@ class Doctrine_Query_Having extends Doctrine_Query_Condition
      * _parseAliases
      * Processes part of the query not being an aggregate function
      *
-     * @param mixed $value
+     * @param string $value
      * @return string
      */
-    private function _parseAliases($value)
+    private function _parseAliases(string $value): string
     {
         if (! is_numeric($value)) {
             $a = explode('.', $value);

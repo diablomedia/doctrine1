@@ -780,7 +780,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      * Makes this node a root node. Only used in multiple-root trees.
      *
      * @todo Exception handling/wrapping
-     * @param int $newRootId
+     * @param int|string $newRootId
      *
      * @return bool
      */
@@ -991,11 +991,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @param int     $destLeft     node left value
      * @param int        $destRight    node right value
-     * @param int $destRoot
+     * @param int|string $destRoot
      *
      * @return void
      */
-    private function insertNode(int $destLeft = 0, int $destRight = 0, int $destRoot = 1): void
+    private function insertNode(int $destLeft = 0, int $destRight = 0, int|string $destRoot = 1): void
     {
         $this->setLeftValue($destLeft);
         $this->setRightValue($destRight);
@@ -1069,11 +1069,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @param int $first         First node to be shifted
      * @param int $delta         Value to be shifted by, can be negative
-     * @param int $rootId
+     * @param int|string $rootId
      *
      * @return void
      */
-    private function shiftRlValues(int $first, int $delta, int $rootId = 1): void
+    private function shiftRlValues(int $first, int $delta, int|string $rootId = 1): void
     {
         // shift left columns
         $componentName = $this->_tree->getBaseComponent();
@@ -1111,11 +1111,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      * @param int $first     First node to be shifted (L value)
      * @param int $last     Last node to be shifted (L value)
      * @param int $delta         Value to be shifted by, can be negative
-     * @param int $rootId
+     * @param int|string $rootId
      *
      * @return void
      */
-    private function shiftRlRange(int $first, int $last, int $delta, int $rootId = 1): void
+    private function shiftRlRange(int $first, int $last, int $delta, int|string $rootId = 1): void
     {
         $componentName = $this->_tree->getBaseComponent();
 
@@ -1212,7 +1212,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
 
     /**
      * get records root id value
-     * @return int
+     * @return int|string
      */
     public function getRootValue()
     {
@@ -1225,7 +1225,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     /**
      * sets records root id value
      *
-     * @param int $value
+     * @param int|string $value
      *
      * @return void
      */

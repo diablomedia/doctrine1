@@ -55,6 +55,34 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
         $tree = $tree->fetchTree(array('root_id' => 'my-topic'));
         $this->assertInstanceOf(Doctrine_Collection::class, $tree);
     }
+
+    #[\PHPUnit\Framework\Attributes\TestWith(['my-topic'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['007'])]
+    public function testInsertingAndMovingChildrenPreservesStringRoot(string $topic): void
+    {
+        $tree = $this->conn->getTable('Ticket_DC317_Page')->getTree();
+        $root = new Ticket_DC317_Page();
+        $root->topic = $topic;
+        $root->title = 'Root';
+        $tree->createRoot($root);
+
+        $first = new Ticket_DC317_Page();
+        $first->title = 'First';
+        $first->getNode()->insertAsLastChildOf($root);
+        $first->refresh();
+        $this->assertSame($topic, $first->topic);
+
+        $root->refresh();
+        $second = new Ticket_DC317_Page();
+        $second->title = 'Second';
+        $second->getNode()->insertAsLastChildOf($root);
+        $second->getNode()->moveAsPrevSiblingOf($first);
+
+        $pages = $tree->fetchTree(['root_id' => $topic], Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertSame(['Root', 'Second', 'First'], array_column($pages, 'title'));
+        $this->assertSame([1, 2, 4], array_column($pages, 'lft'));
+        $this->assertSame([6, 3, 5], array_column($pages, 'rgt'));
+    }
 }
 
 class Ticket_DC317_Page extends Doctrine_Record

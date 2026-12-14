@@ -83,14 +83,23 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
             'd' => array('type' => 'boolean', 'default' => true),
             'e' => array('type' => 'boolean', 'default' => 0),
             'f' => array('type' => 'boolean', 'default' => '1'),
+            'g' => array('type' => 'boolean', 'default' => ''),
         );
 
         $this->export->createTable('mytable', $fields);
 
         $this->assertEquals(
-            'CREATE TABLE mytable (a TINYINT(1) DEFAULT 0 NOT NULL, b TINYINT(1) DEFAULT 1 NOT NULL, c TINYINT(1) DEFAULT 0, d TINYINT(1) DEFAULT 1, e TINYINT(1) DEFAULT 0, f TINYINT(1) DEFAULT 1) ENGINE = INNODB',
+            'CREATE TABLE mytable (a TINYINT(1) DEFAULT 0 NOT NULL, b TINYINT(1) DEFAULT 1 NOT NULL, c TINYINT(1) DEFAULT 0, d TINYINT(1) DEFAULT 1, e TINYINT(1) DEFAULT 0, f TINYINT(1) DEFAULT 1, g TINYINT(1) DEFAULT NULL) ENGINE = INNODB',
             $this->adapter->pop()
         );
+    }
+
+    public function testCreateTableRejectsFractionalBooleanDefault(): void
+    {
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->createTable('mytable', array(
+            'flag' => array('type' => 'boolean', 'default' => 0.5),
+        ));
     }
 
     public function testCreateTableSupportsMultiplePks(): void

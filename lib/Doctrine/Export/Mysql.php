@@ -649,7 +649,7 @@ class Doctrine_Export_Mysql extends Doctrine_Export
                 $fieldType = $field['type'];
             }
 
-            if ($fieldType === 'boolean') {
+            if ($fieldType === 'boolean' && $field['default'] !== null) {
                 $value = $field['default'];
                 if (is_bool($value)) {
                     $value = (int) $value;
@@ -661,6 +661,11 @@ class Doctrine_Export_Mysql extends Doctrine_Export
                         $value = 0;
                     }
                 } elseif (is_int($value) || is_float($value)) {
+                    if ($value !== 0 && $value !== 0.0 && $value !== 1 && $value !== 1.0) {
+                        throw new Doctrine_Export_Exception(
+                            'Unsupported boolean default value: ' . var_export($field['default'], true)
+                        );
+                    }
                     $value = (int) $value;
                 }
 

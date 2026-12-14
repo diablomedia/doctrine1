@@ -302,7 +302,7 @@ class Doctrine_Migration
 
         $result = $this->_connection->fetchColumn('SELECT version FROM ' . $this->_migrationTableName);
 
-        return isset($result[0]) ? true : false;
+        return isset($result[0]);
     }
 
     /**
@@ -462,7 +462,7 @@ class Doctrine_Migration
      */
     public function hasErrors()
     {
-        return $this->getNumErrors() > 0 ? true : false;
+        return $this->getNumErrors() > 0;
     }
 
     /**

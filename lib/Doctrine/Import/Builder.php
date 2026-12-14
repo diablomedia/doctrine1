@@ -1060,7 +1060,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         $definition['topLevelClassName'] = $definition['className'];
 
         if ($this->generateBaseClasses()) {
-            $definition['is_package'] = (isset($definition['package']) && $definition['package']) ? true : false;
+            $definition['is_package'] = isset($definition['package']) && $definition['package'];
 
             if ($definition['is_package']) {
                 $e                          = explode('.', trim($definition['package']));

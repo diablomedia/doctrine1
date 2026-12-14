@@ -60,11 +60,6 @@ class Doctrine_Validator_Timestamp extends Doctrine_Validator_Driver
         if (! $dateValidator->validate($date)) {
             return false;
         }
-
-        if (! $timeValidator->validate($time)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $timeValidator->validate($time);
     }
 }

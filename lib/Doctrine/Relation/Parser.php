@@ -114,11 +114,7 @@ class Doctrine_Relation_Parser
      */
     public function hasRelation($name)
     {
-        if (! isset($this->_pending[$name]) && ! isset($this->_relations[$name])) {
-            return false;
-        }
-
-        return true;
+        return isset($this->_pending[$name]) || isset($this->_relations[$name]);
     }
 
     /**

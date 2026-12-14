@@ -24,6 +24,17 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         return new Doctrine_Pager($query, 1, 2);
     }
 
+    public function testLayoutDistinguishesMaskAliasesFromLiteralValues(): void
+    {
+        $pager = $this->pager();
+        $layout = new Doctrine_Pager_Layout($pager, $pager->getRange('sliding', ['chunk' => 2]), '/page/{%page_number}');
+        $layout->setTemplate('{%label}: {%number}');
+        $layout->addMaskReplacement('number', 'page_number');
+        $layout->addMaskReplacement('label', 'page_number', true);
+
+        self::assertSame('page_number: 2', $layout->processPage(['page_number' => 2]));
+    }
+
     public function testSlidingRangeIncludesBothEndsAndExcludesOtherPages(): void
     {
         $pager = $this->pager();

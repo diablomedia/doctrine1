@@ -418,7 +418,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $this->getTable()->getRecordListener()->postValidate($event);
         $this->postValidate($event);
 
-        $valid = $this->getErrorStack()->count() == 0 ? true : false;
+        $valid = $this->getErrorStack()->count() == 0;
         if ($valid && $deep) {
             $stateBeforeLock = $this->_state;
             $this->_state    = $this->exists() ? self::STATE_LOCKED : self::STATE_TLOCKED;
@@ -1244,10 +1244,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 $count++;
             }
         }
-        if ($count < $this->_table->getColumnCount()) {
-            return true;
-        }
-        return false;
+        return $count < $this->_table->getColumnCount();
     }
 
     /**
@@ -1763,11 +1760,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         if (isset($this->_values[$offset])) {
             return true;
         }
-        if (isset($this->_references[$offset])
-            && $this->_references[$offset] !== self::$_null) {
-            return true;
-        }
-        return false;
+        return isset($this->_references[$offset])
+            && $this->_references[$offset] !== self::$_null;
     }
 
     /**

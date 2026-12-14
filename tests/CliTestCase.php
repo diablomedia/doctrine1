@@ -338,6 +338,20 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Doctrine_Task_TaskName', $cli->_getTaskClassFromArgs(['scriptName', 'task-name']));
     }
 
+    #[\PHPUnit\Framework\Attributes\TestWith([['doctrine'], "doctrine sample\n"])]
+    #[\PHPUnit\Framework\Attributes\TestWith([['doctrine', 'help'], "doctrine sample - Sample task\n\n"])]
+    public function testOnlyExplicitHelpIncludesTaskDescriptions(array $arguments, string $listing): void
+    {
+        $task = new Doctrine_Cli_TestCase_EmptyTask();
+        $task->taskName = 'sample';
+        $task->description = 'Sample task';
+        $cli = new Doctrine_Cli_TestCase_PassiveCli([], new Doctrine_Cli_Formatter());
+        $cli->setRegisteredTasks([$task]);
+
+        $this->expectOutputString("Doctrine Command Line Interface\n\n" . $listing);
+        $cli->run($arguments);
+    }
+
     public function testRunByDefaultDoesNotThrowExceptions(): void
     {
         //Hide printed output from the CLI

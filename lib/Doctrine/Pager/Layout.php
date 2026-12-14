@@ -275,7 +275,7 @@ class Doctrine_Pager_Layout
         if (($oldMask = trim($oldMask)) != 'page_number') {
             $this->_maskReplacements[$oldMask] = [
                 'newMask' => $newMask,
-                'asValue' => ($asValue === false) ? false : true,
+                'asValue' => $asValue !== false,
             ];
         }
     }

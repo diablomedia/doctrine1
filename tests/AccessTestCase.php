@@ -51,6 +51,16 @@ class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
         $this->assertArrayNotHasKey(0, $collection);
     }
 
+    public function testContainsTracksLoadedAndClearedRelations(): void
+    {
+        $user = new User();
+        self::assertFalse($user->contains('Email'));
+        $user->setRelated('Email', new Email());
+        self::assertTrue($user->contains('Email'));
+        $user->clearRelated('Email');
+        self::assertFalse($user->contains('Email'));
+    }
+
     public function testIsset(): void
     {
         $user = new User();

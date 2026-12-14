@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -28,14 +29,14 @@ class DC521TestModel extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('dc521_test_model');
-        $this->hasColumn('id', 'integer', null, array(
-             'type'          => 'integer',
-             'primary'       => true,
-             'autoincrement' => true,
-             ));
-        $this->hasColumn('data', 'string', null, array(
-             'type' => 'string',
-             ));
+        $this->hasColumn('id', 'integer', null, [
+            'type'          => 'integer',
+            'primary'       => true,
+            'autoincrement' => true,
+        ]);
+        $this->hasColumn('data', 'string', null, [
+            'type' => 'string',
+        ]);
     }
 
     public function setUp()
@@ -52,11 +53,11 @@ class DC521IdOnlyTestModel extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('dc521_idonly_test_model');
-        $this->hasColumn('id', 'integer', null, array(
-             'type'          => 'integer',
-             'primary'       => true,
-             'autoincrement' => true,
-             ));
+        $this->hasColumn('id', 'integer', null, [
+            'type'          => 'integer',
+            'primary'       => true,
+            'autoincrement' => true,
+        ]);
     }
 
     public function setUp()
@@ -79,14 +80,12 @@ class DC521IdOnlyTestModel extends Doctrine_Record
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_DC521TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     protected function setUp(): void
     {
         parent::setUp();
-        $adapter = new class('pgsql') extends Doctrine_Adapter_Mock {
+        $adapter = new class ('pgsql') extends Doctrine_Adapter_Mock {
             public function query($queryString)
             {
                 if (!str_starts_with($queryString, 'SELECT CURRVAL(')) {
@@ -94,7 +93,7 @@ class Doctrine_Ticket_DC521TestCase extends Doctrine_UnitTestCase
                 }
 
                 $this->addQuery($queryString);
-                return new class($this) extends Doctrine_Adapter_Statement_Mock {
+                return new class ($this) extends Doctrine_Adapter_Statement_Mock {
                     public function fetchColumn($columnIndex = 0)
                     {
                         return 1;

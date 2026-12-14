@@ -1,4 +1,5 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_DbProfilerTestCase extends Doctrine_UnitTestCase
 {

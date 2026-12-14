@@ -1,4 +1,5 @@
 <?php
+
 class NestReference extends Doctrine_Record
 {
     public function setTableDefinition()

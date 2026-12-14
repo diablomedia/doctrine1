@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateYamlDb.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_GenerateYamlDb extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('yaml_schema_path' => 'Specify the path to your yaml schema files.');
+    public $requiredArguments = ['yaml_schema_path' => 'Specify the path to your yaml schema files.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     public function execute()
     {

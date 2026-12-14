@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 2761 $
  * @author      Jonathan H. Wage <jwage@mac.com>
  */
-class Doctrine_Cli_Exception extends Doctrine_Exception
-{
-}
+class Doctrine_Cli_Exception extends Doctrine_Exception {}

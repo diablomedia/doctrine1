@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Hydrate.php 3192 2007-11-19 17:55:23Z romanb $
  *
@@ -35,12 +36,12 @@ abstract class Doctrine_Hydrator_Abstract extends Doctrine_Locator_Injectable
     /**
      * @var array
      */
-    protected $_queryComponents = array();
+    protected $_queryComponents = [];
 
     /**
      * @var array
      */
-    protected $_tableAliases = array();
+    protected $_tableAliases = [];
 
     /**
      * @var null|array

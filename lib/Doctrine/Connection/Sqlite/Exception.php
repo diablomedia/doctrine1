@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -37,20 +38,20 @@ class Doctrine_Connection_Sqlite_Exception extends Doctrine_Connection_Exception
      * @var array $errorRegexps         an array that is used for determining portable
      *                                  error code from a native database error message
      */
-    protected static $errorRegexps = array(
-                              '/^no such table:/'                    => Doctrine_Core::ERR_NOSUCHTABLE,
-                              '/^no such index:/'                    => Doctrine_Core::ERR_NOT_FOUND,
-                              '/^(table|index) .* already exists$/'  => Doctrine_Core::ERR_ALREADY_EXISTS,
-                              '/PRIMARY KEY must be unique/i'        => Doctrine_Core::ERR_CONSTRAINT,
-                              '/is not unique/'                      => Doctrine_Core::ERR_CONSTRAINT,
-                              '/columns .* are not unique/i'         => Doctrine_Core::ERR_CONSTRAINT,
-                              '/uniqueness constraint failed/'       => Doctrine_Core::ERR_CONSTRAINT,
-                              '/may not be NULL/'                    => Doctrine_Core::ERR_CONSTRAINT_NOT_NULL,
-                              '/^no such column:/'                   => Doctrine_Core::ERR_NOSUCHFIELD,
-                              '/column not present in both tables/i' => Doctrine_Core::ERR_NOSUCHFIELD,
-                              '/^near ".*": syntax error$/'          => Doctrine_Core::ERR_SYNTAX,
-                              '/[0-9]+ values for [0-9]+ columns/i'  => Doctrine_Core::ERR_VALUE_COUNT_ON_ROW,
-                              );
+    protected static $errorRegexps = [
+        '/^no such table:/'                    => Doctrine_Core::ERR_NOSUCHTABLE,
+        '/^no such index:/'                    => Doctrine_Core::ERR_NOT_FOUND,
+        '/^(table|index) .* already exists$/'  => Doctrine_Core::ERR_ALREADY_EXISTS,
+        '/PRIMARY KEY must be unique/i'        => Doctrine_Core::ERR_CONSTRAINT,
+        '/is not unique/'                      => Doctrine_Core::ERR_CONSTRAINT,
+        '/columns .* are not unique/i'         => Doctrine_Core::ERR_CONSTRAINT,
+        '/uniqueness constraint failed/'       => Doctrine_Core::ERR_CONSTRAINT,
+        '/may not be NULL/'                    => Doctrine_Core::ERR_CONSTRAINT_NOT_NULL,
+        '/^no such column:/'                   => Doctrine_Core::ERR_NOSUCHFIELD,
+        '/column not present in both tables/i' => Doctrine_Core::ERR_NOSUCHFIELD,
+        '/^near ".*": syntax error$/'          => Doctrine_Core::ERR_SYNTAX,
+        '/[0-9]+ values for [0-9]+ columns/i'  => Doctrine_Core::ERR_VALUE_COUNT_ON_ROW,
+    ];
 
     /**
      * This method checks if native error code/message can be

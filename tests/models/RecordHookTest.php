@@ -1,15 +1,16 @@
 <?php
+
 /**
  * @property string|null $name
  */
 class RecordHookTest extends Doctrine_Record
 {
     /** @var array */
-    protected $_messages = array();
+    protected $_messages = [];
 
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string', 100, array('primary' => true));
+        $this->hasColumn('name', 'string', 100, ['primary' => true]);
     }
     public function preSave($event)
     {

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@ class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSavingWithAnExpression(): void
     {

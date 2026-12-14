@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: DbTestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -39,10 +40,10 @@ class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
     {
         parent::setUp();
 
-        $this->cache = new Doctrine_Cache_Db(array(
+        $this->cache = new Doctrine_Cache_Db([
             'connection' => $this->connection,
             'tableName'  => 'd_cache',
-        ));
+        ]);
         $this->cache->createTable();
     }
 
@@ -71,7 +72,7 @@ class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
         $this->assertSame('Hans', $users[0]->name);
         $this->assertNotEmpty($this->cache->contains('hans_query'));
 
-        $this->conn->exec('UPDATE entity SET name = ? WHERE name = ?', array('Anna', 'Hans'));
+        $this->conn->exec('UPDATE entity SET name = ? WHERE name = ?', ['Anna', 'Hans']);
         $this->conn->clear();
         $this->assertSame('Hans', $this->cachedUsers()->execute()[0]->name);
         $this->assertCount(0, $this->cachedUsers()->expireResultCache()->execute());
@@ -86,7 +87,7 @@ class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
 
         $this->cache->save('item', 'new');
         $this->assertSame('new', $this->cache->fetch('item'));
-        $this->assertNull($this->conn->fetchOne('SELECT expire FROM d_cache WHERE id = ?', array('item')));
+        $this->assertNull($this->conn->fetchOne('SELECT expire FROM d_cache WHERE id = ?', ['item']));
     }
 
     public function testUpdatingAnEntryCanSetAnExpiry(): void
@@ -99,14 +100,14 @@ class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
 
     public function testSerializedValuesRetainTypesAndBinaryData(): void
     {
-        $value = array('bytes' => "\0\xff", 'code' => '007', 'flags' => array(false, null, 0, 1.5));
+        $value = ['bytes' => "\0\xff", 'code' => '007', 'flags' => [false, null, 0, 1.5]];
         $this->cache->save('data', $value);
         $this->assertSame($value, $this->cache->fetch('data'));
     }
 
     public function testPrefixIsolatesIndividualKeysInSharedTable(): void
     {
-        $shop = new Doctrine_Cache_Db(array('connection' => $this->conn, 'tableName' => 'd_cache', 'prefix' => 'shop:'));
+        $shop = new Doctrine_Cache_Db(['connection' => $this->conn, 'tableName' => 'd_cache', 'prefix' => 'shop:']);
         $this->cache->save('item', 'default');
         $shop->save('item', 'product');
         $this->assertSame('product', $shop->fetch('item'));

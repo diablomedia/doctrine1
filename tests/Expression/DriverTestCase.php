@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,15 +36,15 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
         $this->expr = $this->conn->expression;
-        foreach (array(null, 11, 12, 14, 15) as $created) {
-            $this->objTable->create(array('name' => 'Ada', 'created' => $created))->save();
+        foreach ([null, 11, 12, 14, 15] as $created) {
+            $this->objTable->create(['name' => 'Ada', 'created' => $created])->save();
         }
     }
 
@@ -52,7 +53,7 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
         $this->assertSame($expected, $this->conn->fetchColumn("SELECT id FROM entity WHERE $condition ORDER BY id"));
     }
 
-    private function assertValue(mixed $expected, string $expression, array $params = array()): void
+    private function assertValue(mixed $expected, string $expression, array $params = []): void
     {
         $value = $this->conn->fetchOne('SELECT ' . $expression, $params);
         if (is_string($expected)) {
@@ -128,35 +129,35 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     public function testUpperReturnsValidSql(): void
     {
         $this->assertEquals('UPPER(id)', $this->expr->upper('id'));
-        $this->assertValue('ADA', $this->expr->upper('?'), array('Ada'));
+        $this->assertValue('ADA', $this->expr->upper('?'), ['Ada']);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLowerReturnsValidSql(): void
     {
         $this->assertEquals('LOWER(id)', $this->expr->lower('id'));
-        $this->assertValue('ada', $this->expr->lower('?'), array('Ada'));
+        $this->assertValue('ada', $this->expr->lower('?'), ['Ada']);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLengthReturnsValidSql(): void
     {
         $this->assertEquals('LENGTH(id)', $this->expr->length('id'));
-        $this->assertValue(4, $this->expr->length('?'), array('Ada '));
+        $this->assertValue(4, $this->expr->length('?'), ['Ada ']);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLtrimReturnsValidSql(): void
     {
         $this->assertEquals('LTRIM(id)', $this->expr->ltrim('id'));
-        $this->assertValue('Ada ', $this->expr->ltrim('?'), array('  Ada '));
+        $this->assertValue('Ada ', $this->expr->ltrim('?'), ['  Ada ']);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testTrimAndRtrimHandleLeadingSpacesDifferently(): void
     {
-        $this->assertValue('Ada', $this->expr->trim('?'), array('  Ada '));
-        $this->assertValue('  Ada', $this->expr->rtrim('?'), array('  Ada '));
+        $this->assertValue('Ada', $this->expr->trim('?'), ['  Ada ']);
+        $this->assertValue('  Ada', $this->expr->rtrim('?'), ['  Ada ']);
     }
 
     // SQLite does not register LOCATE on the connection.
@@ -170,7 +171,7 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     public function testConcatReturnsValidSql(): void
     {
         $this->assertEquals('CONCAT(id, type)', $this->expr->concat('id', 'type'));
-        $this->assertValue('Ada Lovelace', $this->expr->concat('?', '?', '?'), array('Ada', ' ', 'Lovelace'));
+        $this->assertValue('Ada Lovelace', $this->expr->concat('?', '?', '?'), ['Ada', ' ', 'Lovelace']);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -186,15 +187,15 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSubstringCountsCharactersInBoundUnicodeText(): void
     {
-        $this->assertValue('é🐬', $this->expr->substring('?', 2, 2), array('Aé🐬Z'));
-        $this->assertValue('🐬Z', $this->expr->substring('?', -2, 2), array('Aé🐬Z'));
-        $this->assertValue('', $this->expr->substring('?', 5, 2), array('Aé🐬Z'));
+        $this->assertValue('é🐬', $this->expr->substring('?', 2, 2), ['Aé🐬Z']);
+        $this->assertValue('🐬Z', $this->expr->substring('?', -2, 2), ['Aé🐬Z']);
+        $this->assertValue('', $this->expr->substring('?', 5, 2), ['Aé🐬Z']);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCoalescePreservesZeroAndEmptyStrings(): void
     {
-        $this->assertValue('', $this->expr->coalesce('NULL', '?', '?'), array('', 'fallback'));
+        $this->assertValue('', $this->expr->coalesce('NULL', '?', '?'), ['', 'fallback']);
         $this->assertSame(0, $this->conn->fetchOne('SELECT ' . $this->expr->coalesce('NULL', '0', '42')));
         $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->coalesce('NULL', 'NULL')));
     }
@@ -203,8 +204,8 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     public function testCoalesceSuppliesFallbackOnlyForMissingColumnValues(): void
     {
         $value = $this->expr->coalesce('created', '11');
-        $this->assertMatchingIds(array(1, 2), $this->expr->eq($value, '11'));
-        $this->assertMatchingIds(array(3, 4, 5), $this->expr->gt($value, '11'));
+        $this->assertMatchingIds([1, 2], $this->expr->eq($value, '11'));
+        $this->assertMatchingIds([3, 4, 5], $this->expr->gt($value, '11'));
     }
 
     /**
@@ -230,31 +231,31 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSubReturnsValidSql(): void
     {
-        $this->assertEquals('(2 - 3)', $this->expr->sub(array(2, 3)));
-        $this->assertValue(5, $this->expr->sub(array(12, 4, 3)));
+        $this->assertEquals('(2 - 3)', $this->expr->sub([2, 3]));
+        $this->assertValue(5, $this->expr->sub([12, 4, 3]));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testMulReturnsValidSql(): void
     {
-        $this->assertEquals('(2 * 3)', $this->expr->mul(array(2, 3)));
-        $this->assertValue(24, $this->expr->mul(array(2, 3, 4)));
+        $this->assertEquals('(2 * 3)', $this->expr->mul([2, 3]));
+        $this->assertValue(24, $this->expr->mul([2, 3, 4]));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAddReturnsValidSql(): void
     {
-        $this->assertSame(2, $this->expr->add(array(2)));
-        $this->assertSame('007', $this->expr->add(array('007')));
-        $this->assertEquals('(2 + 3)', $this->expr->add(array(2, 3)));
-        $this->assertValue(9, $this->expr->add(array(2, 3, 4)));
+        $this->assertSame(2, $this->expr->add([2]));
+        $this->assertSame('007', $this->expr->add(['007']));
+        $this->assertEquals('(2 + 3)', $this->expr->add([2, 3]));
+        $this->assertValue(9, $this->expr->add([2, 3, 4]));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testDivReturnsValidSql(): void
     {
-        $this->assertEquals('(2 / 3)', $this->expr->div(array(2, 3)));
-        $this->assertValue(4, $this->expr->div(array(24, 3, 2)));
+        $this->assertEquals('(2 / 3)', $this->expr->div([2, 3]));
+        $this->assertValue(4, $this->expr->div([24, 3, 2]));
     }
 
     /**
@@ -264,42 +265,42 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     public function testEqReturnsValidSql(): void
     {
         $this->assertEquals('1 = 1', $this->expr->eq(1, 1));
-        $this->assertMatchingIds(array(3), $this->expr->eq('created', 12));
+        $this->assertMatchingIds([3], $this->expr->eq('created', 12));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNeqReturnsValidSql(): void
     {
         $this->assertEquals('1 <> 2', $this->expr->neq(1, 2));
-        $this->assertMatchingIds(array(2, 4, 5), $this->expr->neq('created', 12));
+        $this->assertMatchingIds([2, 4, 5], $this->expr->neq('created', 12));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGtReturnsValidSql(): void
     {
         $this->assertEquals('2 > 1', $this->expr->gt(2, 1));
-        $this->assertMatchingIds(array(4, 5), $this->expr->gt('created', 12));
+        $this->assertMatchingIds([4, 5], $this->expr->gt('created', 12));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGteReturnsValidSql(): void
     {
         $this->assertEquals('1 >= 1', $this->expr->gte(1, 1));
-        $this->assertMatchingIds(array(3, 4, 5), $this->expr->gte('created', 12));
+        $this->assertMatchingIds([3, 4, 5], $this->expr->gte('created', 12));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLtReturnsValidSql(): void
     {
         $this->assertEquals('1 < 2', $this->expr->lt(1, 2));
-        $this->assertMatchingIds(array(2), $this->expr->lt('created', 12));
+        $this->assertMatchingIds([2], $this->expr->lt('created', 12));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLteReturnsValidSql(): void
     {
         $this->assertEquals('1 <= 1', $this->expr->lte(1, 1));
-        $this->assertMatchingIds(array(2, 3), $this->expr->lte('created', 12));
+        $this->assertMatchingIds([2, 3], $this->expr->lte('created', 12));
     }
 
     /**
@@ -309,34 +310,34 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     public function testNotReturnsValidSql(): void
     {
         $this->assertEquals('NOT(id)', $this->expr->not('id'));
-        $this->assertMatchingIds(array(2, 4, 5), $this->expr->not($this->expr->eq('created', 12)));
+        $this->assertMatchingIds([2, 4, 5], $this->expr->not($this->expr->eq('created', 12)));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInReturnsValidSql(): void
     {
-        $this->assertEquals('id IN (1, 2)', $this->expr->in('id', array(1, 2)));
-        $this->assertMatchingIds(array(2, 4), $this->expr->in('created', array(11, 14)));
+        $this->assertEquals('id IN (1, 2)', $this->expr->in('id', [1, 2]));
+        $this->assertMatchingIds([2, 4], $this->expr->in('created', [11, 14]));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIsNullReturnsValidSql(): void
     {
         $this->assertEquals('type IS NULL', $this->expr->isNull('type'));
-        $this->assertMatchingIds(array(1), $this->expr->isNull('created'));
+        $this->assertMatchingIds([1], $this->expr->isNull('created'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIsNotNullReturnsValidSql(): void
     {
         $this->assertEquals('type IS NOT NULL', $this->expr->isNotNull('type'));
-        $this->assertMatchingIds(array(2, 3, 4, 5), $this->expr->isNotNull('created'));
+        $this->assertMatchingIds([2, 3, 4, 5], $this->expr->isNotNull('created'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testBetweenReturnsValidSql(): void
     {
         $this->assertEquals('age BETWEEN 12 AND 14', $this->expr->between('age', 12, 14));
-        $this->assertMatchingIds(array(3, 4), $this->expr->between('created', 12, 14));
+        $this->assertMatchingIds([3, 4], $this->expr->between('created', 12, 14));
     }
 }

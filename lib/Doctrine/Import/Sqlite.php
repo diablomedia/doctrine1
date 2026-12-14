@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Sqlite.php 7644 2010-06-08 15:12:02Z jwage $
  *
@@ -38,7 +39,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
      */
     public function listDatabases()
     {
-        return array();
+        return [];
     }
 
     /**
@@ -48,7 +49,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
      */
     public function listFunctions()
     {
-        return array();
+        return [];
     }
 
     /**
@@ -59,7 +60,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
      */
     public function listTriggers($database = null)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -73,7 +74,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
         $query      = "SELECT name FROM sqlite_master WHERE type='table' AND sql NOT NULL ORDER BY name";
         $tableNames = $this->conn->fetchColumn($query);
 
-        $result = array();
+        $result = [];
         foreach ($tableNames as $tableName) {
             if ($sqn = $this->conn->fixSequenceName($tableName, true)) {
                 $result[] = $sqn;
@@ -105,7 +106,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
         $query .= ' AND sql NOT NULL ORDER BY name';
         $indexes = $this->conn->fetchColumn($query);
 
-        $result = array();
+        $result = [];
         foreach ($indexes as $sql) {
             if (preg_match('/^create unique index ([^ ]+) on /i', $sql, $tmp)) {
                 $index = $this->conn->formatter->fixIndexName($tmp[1]);
@@ -132,28 +133,28 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
         $sql    = 'PRAGMA table_info(' . $table . ')';
         $result = $this->conn->fetchAll($sql);
 
-        $description = array();
-        $columns     = array();
+        $description = [];
+        $columns     = [];
         foreach ($result as $key => $val) {
             $val = array_change_key_case($val, CASE_LOWER);
             /** @var Doctrine_DataDict_Sqlite $dataDict */
             $dataDict = $this->conn->dataDict;
             $decl     = $dataDict->getPortableDeclaration($val);
 
-            $description = array(
-                    'name'          => $val['name'],
-                    'ntype'         => $val['type'],
-                    'type'          => $decl['type'][0],
-                    'alltypes'      => $decl['type'],
-                    'notnull'       => (bool) $val['notnull'],
-                    'default'       => $val['dflt_value'],
-                    'primary'       => (bool) $val['pk'],
-                    'length'        => null,
-                    'scale'         => null,
-                    'precision'     => null,
-                    'unsigned'      => null,
-                    'autoincrement' => ($val['pk'] == 1 && $decl['type'][0] == 'integer'),
-                    );
+            $description = [
+                'name'          => $val['name'],
+                'ntype'         => $val['type'],
+                'type'          => $decl['type'][0],
+                'alltypes'      => $decl['type'],
+                'notnull'       => (bool) $val['notnull'],
+                'default'       => $val['dflt_value'],
+                'primary'       => (bool) $val['pk'],
+                'length'        => null,
+                'scale'         => null,
+                'precision'     => null,
+                'unsigned'      => null,
+                'autoincrement' => ($val['pk'] == 1 && $decl['type'][0] == 'integer'),
+            ];
             $columns[$val['name']] = $description;
         }
         return $columns;
@@ -193,7 +194,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
      */
     public function listTableTriggers($table)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -207,7 +208,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
         $query = "SELECT name, sql FROM sqlite_master WHERE type='view' AND sql NOT NULL";
         $views = $this->conn->fetchAll($query);
 
-        $result = array();
+        $result = [];
         foreach ($views as $row) {
             if (preg_match("/^create view .* \bfrom\b\s+\b{$table}\b /i", $row['sql'])) {
                 if (! empty($row['name'])) {
@@ -225,7 +226,7 @@ class Doctrine_Import_Sqlite extends Doctrine_Import
      */
     public function listUsers()
     {
-        return array();
+        return [];
     }
 
     /**

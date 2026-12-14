@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -69,7 +70,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
     {
         Doctrine::getTable('Ticket_DC841_Model')
             ->createQuery('t')
-            ->leftJoin('t.Ticket_DC841_Model WITH t.id = ?', array(30))
+            ->leftJoin('t.Ticket_DC841_Model WITH t.id = ?', [30])
             ->where('t.username = ?', 'foo')
             ->execute();
 
@@ -88,14 +89,14 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] = ? AND [t].[foo] = 't.foo = ?' AND [t].[password] = ?)";
         // The mock's SQL interpolator also replaces question marks inside literals.
         $this->assertSame($expected, $query->getSqlQuery());
-        $this->assertSame(array('foo', 'test'), $query->getParams()['where']);
+        $this->assertSame(['foo', 'test'], $query->getParams()['where']);
     }
 
     public function testSelectWithIn(): void
     {
         Doctrine::getTable('Ticket_DC841_Model')
             ->createQuery('t')
-            ->whereIn('t.username', array('foo', 'bar'))
+            ->whereIn('t.username', ['foo', 'bar'])
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] IN ('foo', 'bar'))";
@@ -159,12 +160,12 @@ class Ticket_DC841_Model extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array(
+        $this->hasColumn('id', 'integer', null, [
             'type'          => 'integer',
             'unsigned'      => false,
             'primary'       => true,
             'autoincrement' => true,
-        ));
+        ]);
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
         $this->hasColumn('foo', 'string', 255);
@@ -172,8 +173,8 @@ class Ticket_DC841_Model extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC841_Model', array(
-             'local'   => 'id',
-             'foreign' => 'id'));
+        $this->hasOne('Ticket_DC841_Model', [
+            'local'   => 'id',
+            'foreign' => 'id']);
     }
 }

@@ -18,7 +18,7 @@ final class RecordTest extends TestCase
     protected function setUp(): void
     {
         $connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
-        Doctrine_TestDatabase::prepareTables($connection, array());
+        Doctrine_TestDatabase::prepareTables($connection, []);
         $this->table = $connection->getTable(SerializeTest::class);
         $this->table->setColumn('payload', 'json');
         $this->table->export();
@@ -34,22 +34,22 @@ final class RecordTest extends TestCase
     {
         $this->forAll(
             Generators::string(),
-            Generators::seq(Generators::elements(null, false, true, 0, '0', 'é', '東京'))
+            Generators::seq(Generators::elements(null, false, true, 0, '0', 'é', '東京')),
         )->then(function (string $label, array $items): void {
-            $payload = array('label' => $label, 'items' => $items);
-            $record  = $this->table->create(array('payload' => $payload, 'gziptest' => $label));
+            $payload = ['label' => $label, 'items' => $items];
+            $record  = $this->table->create(['payload' => $payload, 'gziptest' => $label]);
             self::assertInstanceOf(SerializeTest::class, $record);
             $record->save();
             $this->table->clear();
 
             $loaded   = $this->table->find($record->id);
             $restored = unserialize(serialize($loaded));
-            foreach (array($record, $loaded, $restored) as $version) {
+            foreach ([$record, $loaded, $restored] as $version) {
                 self::assertInstanceOf(stdClass::class, $version->payload);
                 // JSON objects have no member order. Keep list order and scalar types strict.
                 $actual = (array) $version->payload;
                 ksort($actual);
-                self::assertSame(array('items' => $items, 'label' => $label), $actual);
+                self::assertSame(['items' => $items, 'label' => $label], $actual);
                 self::assertSame($label, $version->gziptest);
             }
         });
@@ -64,15 +64,15 @@ final class RecordTest extends TestCase
                         self::fail('Expected a UTF-8 continuation byte.');
                     }
 
-                    $record = $this->table->create(array('payload' => array($label)));
+                    $record = $this->table->create(['payload' => [$label]]);
                     self::assertInstanceOf(SerializeTest::class, $record);
                     try {
-                        $record->payload = array($label . chr($continuationByte));
+                        $record->payload = [$label . chr($continuationByte)];
                         self::fail('Expected the JSON column to reject an unpaired UTF-8 continuation byte.');
                     } catch (Doctrine_Record_Exception) {
-                        self::assertSame(array($label), $record->payload);
+                        self::assertSame([$label], $record->payload);
                     }
-                }
+                },
             );
     }
 
@@ -82,15 +82,15 @@ final class RecordTest extends TestCase
             Generators::bool(),
             Generators::choose(0, 100000),
             Generators::string(),
-            Generators::seq(Generators::elements(null, false, true, 0, '0', '', 'é', '東京'))
+            Generators::seq(Generators::elements(null, false, true, 0, '0', '', 'é', '東京')),
         )->then(function (bool $flag, int $number, string $text, array $values): void {
-            $fields = array(
+            $fields = [
                 'booltest'    => $flag,
                 'integertest' => $number,
                 'stringtest'  => $text,
-                'arraytest'   => array('items' => $values, 'label' => $text),
+                'arraytest'   => ['items' => $values, 'label' => $text],
                 'gziptest'    => implode("\0", $values),
-            );
+            ];
             $record = $this->table->create($fields);
             self::assertInstanceOf(SerializeTest::class, $record);
             $record->save();
@@ -108,7 +108,7 @@ final class RecordTest extends TestCase
     {
         $this->forAll(Generators::nat(), Generators::pos(), Generators::bool())
             ->then(function (int $initial, int $increase, bool $flag): void {
-                $record = $this->table->create(array('integertest' => $initial, 'booltest' => $flag));
+                $record = $this->table->create(['integertest' => $initial, 'booltest' => $flag]);
                 self::assertInstanceOf(SerializeTest::class, $record);
                 $record->save();
                 $record->integertest = (string) $initial;
@@ -117,13 +117,13 @@ final class RecordTest extends TestCase
 
                 $updated             = $initial + $increase;
                 $record->integertest = $updated;
-                self::assertSame(array('integertest' => $initial), $record->getModified(true));
-                self::assertSame(array('integertest' => $updated), $record->getModified());
+                self::assertSame(['integertest' => $initial], $record->getModified(true));
+                self::assertSame(['integertest' => $updated], $record->getModified());
 
                 $record->save();
                 self::assertFalse($record->isModified());
-                self::assertSame(array('integertest' => $initial), $record->getLastModified(true));
-                self::assertSame(array('integertest' => $updated), $record->getLastModified());
+                self::assertSame(['integertest' => $initial], $record->getLastModified(true));
+                self::assertSame(['integertest' => $updated], $record->getLastModified());
                 $this->table->clear();
                 $reloaded = $this->table->find($record->id);
                 self::assertInstanceOf(SerializeTest::class, $reloaded);

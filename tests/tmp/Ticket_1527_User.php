@@ -10,6 +10,4 @@
  * @author     ##NAME## <##EMAIL##>
  * @version    SVN: $Id: Builder.php 7490 2010-03-29 19:53:27Z jwage $
  */
-class Ticket_1527_User extends BaseTicket_1527_User
-{
-}
+class Ticket_1527_User extends BaseTicket_1527_User {}

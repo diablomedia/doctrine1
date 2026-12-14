@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,16 +37,12 @@ class Doctrine_SequenceTestCase extends Doctrine_UnitTestCase
     protected const MOCK_DRIVER = 'Sqlite';
     protected const MODULE      = 'sequence';
 
-    public function prepareData(): void
-    {
-    }
-    public function prepareTables(): void
-    {
-    }
+    public function prepareData(): void {}
+    public function prepareTables(): void {}
     public function testSequencesAreSupportedForRecords(): void
     {
         $this->adapter->forceLastInsertIdFail();
-        $r       = new CustomSequenceRecord;
+        $r       = new CustomSequenceRecord();
         $r->name = 'custom seq';
         $r->save();
 

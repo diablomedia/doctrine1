@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,8 +37,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Record_Country', 'Record_City', 'Record_District', 'Entity',
-                              'Email', 'Groupuser', 'Account', 'EntityReference');
+        $this->tables = ['Record_Country', 'Record_City', 'Record_District', 'Entity',
+            'Email', 'Groupuser', 'Account', 'EntityReference'];
 
         parent::prepareTables();
     }
@@ -73,10 +74,10 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')->innerJoin('c.City c2 ON c2.id = 2')
-          ->where('c.id = ?', array(1));
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON (r2.id = 2) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertSame(array('City 2'), array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertSame(['City 2'], array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
 
@@ -86,11 +87,11 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')
-          ->innerJoin('c.City c2 WITH LOWER(c2.name) LIKE LOWER(?)', array('city 1'))
-          ->where('c.id = ?', array(1));
+          ->innerJoin('c.City c2 WITH LOWER(c2.name) LIKE LOWER(?)', ['city 1'])
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (LOWER(r2.name) LIKE LOWER(?)) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertSame(array('City 1'), array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertSame(['City 1'], array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
     public function testSubQueryInJoins(): void
@@ -101,8 +102,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
           ->innerJoin('c.City c2 WITH (c2.name = ? OR c2.id IN (SELECT c3.id FROM Record_City c3 WHERE c3.id = ? OR c3.id = ?))');
         $sql = $q->getSqlQuery();
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND ((r2.name = ? OR r2.id IN (SELECT r3.id AS r3__id FROM record__city r3 WHERE (r3.id = ? OR r3.id = ?))))', $sql);
-        $rows = $q->fetchArray(array('City 2', 1, 99));
-        $this->assertEqualsCanonicalizing(array('City 1', 'City 2'), array_column($rows[0]['City'], 'name'));
+        $rows = $q->fetchArray(['City 2', 1, 99]);
+        $this->assertEqualsCanonicalizing(['City 1', 'City 2'], array_column($rows[0]['City'], 'name'));
     }
 
     public function testQueryMultipleAggFunctionInJoins(): void
@@ -111,8 +112,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')
-          ->innerJoin('c.City c2 WITH LOWER(UPPER(c2.name)) LIKE LOWER(?)', array('city 1'))
-          ->where('c.id = ?', array(1));
+          ->innerJoin('c.City c2 WITH LOWER(UPPER(c2.name)) LIKE LOWER(?)', ['city 1'])
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (LOWER(UPPER(r2.name)) LIKE LOWER(?)) WHERE (r.id = ?)', $q->getSqlQuery());
     }
@@ -124,8 +125,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')
-          ->innerJoin('c.City c2 WITH LOWER(UPPER(c2.name)) LIKE CONCAT(UPPER(?), UPPER(c2.name))', array('city 1'))
-          ->where('c.id = ?', array(1));
+          ->innerJoin('c.City c2 WITH LOWER(UPPER(c2.name)) LIKE CONCAT(UPPER(?), UPPER(c2.name))', ['city 1'])
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (LOWER(UPPER(r2.name)) LIKE CONCAT(UPPER(?), UPPER(r2.name))) WHERE (r.id = ?)', $q->getSqlQuery());
     }
@@ -137,8 +138,8 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')
-          ->innerJoin('c.City c2 WITH CONCAT(UPPER(c2.name), c2.name) LIKE UPPER(?)', array('CITY 1city 1'))
-          ->where('c.id = ?', array(1));
+          ->innerJoin('c.City c2 WITH CONCAT(UPPER(c2.name), c2.name) LIKE UPPER(?)', ['CITY 1city 1'])
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (CONCAT(UPPER(r2.name), r2.name) LIKE UPPER(?)) WHERE (r.id = ?)', $q->getSqlQuery());
     }
@@ -150,11 +151,11 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')
-          ->innerJoin('c.City c2 WITH c2.id IN (?, ?)', array(1, 2))
-          ->where('c.id = ?', array(1));
+          ->innerJoin('c.City c2 WITH c2.id IN (?, ?)', [1, 2])
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (r2.id IN (?, ?)) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(array('City 1', 'City 2'), array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertEqualsCanonicalizing(['City 1', 'City 2'], array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
 
@@ -164,10 +165,10 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')->innerJoin('c.City c2 WITH c2.id = 2')
-          ->where('c.id = ?', array(1));
+          ->where('c.id = ?', [1]);
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id FROM record__country r INNER JOIN record__city r2 ON r.id = r2.country_id AND (r2.id = 2) WHERE (r.id = ?)', $q->getSqlQuery());
-        $this->assertSame(array('City 2'), array_column($q->fetchArray()[0]['City'], 'name'));
+        $this->assertSame(['City 2'], array_column($q->fetchArray()[0]['City'], 'name'));
     }
 
     public function testRecordHydrationWorksWithDeeplyNestedStructuresAndArrayFetching(): void
@@ -176,10 +177,10 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')->leftJoin('c.City c2')->leftJoin('c2.District d')
-          ->where('c.id = ?', array(1))
+          ->where('c.id = ?', [1])
           ->orderBy('c2.id');
 
-        $countries = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $countries = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $c = $countries[0];
         $this->assertEquals('City 1', $c['City'][0]['name']);
@@ -196,7 +197,7 @@ class Doctrine_Query_JoinTestCase extends Doctrine_UnitTestCase
 
         $q->select('c.*, c2.*, d.*')
           ->from('Record_Country c')->leftJoin('c.City c2')->leftJoin('c2.District d')
-          ->where('c.id = ?', array(1))
+          ->where('c.id = ?', [1])
           ->orderBy('c2.id');
 
         $this->assertEquals('SELECT r.id AS r__id, r.name AS r__name, r2.id AS r2__id, r2.name AS r2__name, r2.country_id AS r2__country_id, r2.district_id AS r2__district_id, r3.id AS r3__id, r3.name AS r3__name FROM record__country r LEFT JOIN record__city r2 ON r.id = r2.country_id LEFT JOIN record__district r3 ON r2.district_id = r3.id WHERE (r.id = ?) ORDER BY r2.id', $q->getSqlQuery());

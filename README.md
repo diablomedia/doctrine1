@@ -38,6 +38,8 @@ When a test writes files, use `$this->fixtureDirectory()` for a temporary direct
 
 Run `composer static-analysis` for PHPStan and Psalm, and `composer style-check` for PHP CS Fixer. All three check the library and tests, including test helpers and fixtures. Coverage reports and temporary files under `tests/DoctrineTest/doctrine_tests` are excluded.
 
+Run `vendor/bin/php-cs-fixer fix` to apply the configured rules. The `@PER-CS` preset follows the latest PHP-FIG coding style supported by the installed fixer and uses short arrays (`[]`). Automatic class renaming is disabled because legacy classes and test models can have names that differ from their filenames.
+
 PHPStan tracks existing test findings in `phpstan-tests-baseline.neon`. Psalm tracks them alongside the library findings in `psalm-baseline.xml`. When fixing a finding, remove its baseline entry or reduce its count. For dynamic record fields, document the model with `@property` and assert the expected hydration type before reading fields from a query result.
 
 ### Running the same tests on different drivers

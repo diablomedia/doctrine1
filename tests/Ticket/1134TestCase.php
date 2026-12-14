@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -61,7 +62,7 @@ class Doctrine_Ticket_1134TestCase extends Doctrine_UnitTestCase
         $user = Doctrine_Query::create()->from('Ticket_1134_User u')->fetchOne();
         self::assertInstanceOf(Ticket_1134_User::class, $user);
         $user->is_pimp = '1';
-        $this->assertSame(array(), $user->getModified());
+        $this->assertSame([], $user->getModified());
     }
 }
 
@@ -75,7 +76,5 @@ class Ticket_1134_User extends Doctrine_Record
         $this->hasColumn('is_pimp', 'boolean', true);
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }

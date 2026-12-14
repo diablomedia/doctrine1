@@ -1,4 +1,5 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('query')]
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
@@ -14,7 +15,7 @@ class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
         $q = $this->query->select('u.name')->from('User u');
 
         $this->assertSame('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->where('u.id = ?', 4)->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q->where('u.id = ?', 4)->fetchArray(), 'name'));
     }
 
     public function testShortAliasesWithOneToManyLeftJoin(): void

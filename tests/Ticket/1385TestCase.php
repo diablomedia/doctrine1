@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -79,7 +80,7 @@ class Ticket_1385_User1 extends Doctrine_Record
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('email_address', 'string', 255, array('email' => array('check_mx' => false)));
+        $this->hasColumn('email_address', 'string', 255, ['email' => ['check_mx' => false]]);
     }
 }
 
@@ -94,7 +95,7 @@ class Ticket_1385_User2 extends Doctrine_Record
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('email_address', 'string', 255, array('email' => array('check_mx' => true)));
+        $this->hasColumn('email_address', 'string', 255, ['email' => ['check_mx' => true]]);
     }
 }
 
@@ -109,6 +110,6 @@ class Ticket_1385_User3 extends Doctrine_Record
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('email_address', 'string', 255, array('email'));
+        $this->hasColumn('email_address', 'string', 255, ['email']);
     }
 }

@@ -42,11 +42,11 @@ final class Doctrine_TestDatabase
     public static function pdoParameters(string $driver): array
     {
         if ($driver === 'sqlite') {
-            return array('sqlite::memory:');
+            return ['sqlite::memory:'];
         }
 
         [$port, $password] = self::mysqlCredentials($driver);
-        return array("mysql:host=127.0.0.1;port=$port;dbname=doctrine_test;charset=utf8mb4", 'doctrine', $password);
+        return ["mysql:host=127.0.0.1;port=$port;dbname=doctrine_test;charset=utf8mb4", 'doctrine', $password];
     }
 
     public static function dsn(string $driver): string
@@ -71,13 +71,13 @@ final class Doctrine_TestDatabase
             throw new RuntimeException('Run composer test-mysql to start the disposable MySQL server.');
         }
 
-        return array($port, $password);
+        return [$port, $password];
     }
 
     // Independent sessions must be able to store different rows under the same table name.
     public static function createSessionTable(Doctrine_Connection $conn, string $model): void
     {
-        foreach ($conn->export->exportSortedClassesSql(array($model), false) as $sql) {
+        foreach ($conn->export->exportSortedClassesSql([$model], false) as $sql) {
             $conn->exec(preg_replace('/^CREATE TABLE /', 'CREATE TEMPORARY TABLE ', $sql));
         }
     }

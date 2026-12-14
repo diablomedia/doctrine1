@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: NestedSet.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -165,7 +166,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
      * @param integer $hydrationMode  One of the Doctrine_Core::HYDRATE_* constants.
      * @return false|array|Doctrine_Collection          The tree or FALSE if the tree could not be found.
      */
-    public function fetchTree($options = array(), $hydrationMode = null)
+    public function fetchTree($options = [], $hydrationMode = null)
     {
         // fetch tree
         $q = $this->getBaseQuery();
@@ -177,19 +178,19 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
         // if tree has many roots, then specify root id
         $rootId = $options['root_id'] ?? '1';
         if (is_array($rootId)) {
-            $q->addOrderBy($this->_baseAlias . '.' . $this->getAttribute('rootColumnName') .
-                    ', ' . $this->_baseAlias . '.lft ASC');
+            $q->addOrderBy($this->_baseAlias . '.' . $this->getAttribute('rootColumnName')
+                    . ', ' . $this->_baseAlias . '.lft ASC');
         } else {
             $q->addOrderBy($this->_baseAlias . '.lft ASC');
         }
 
         if (! is_null($depth)) {
-            $q->addWhere($this->_baseAlias . '.level BETWEEN ? AND ?', array(0, $depth));
+            $q->addWhere($this->_baseAlias . '.level BETWEEN ? AND ?', [0, $depth]);
         }
 
         $q = $this->returnQueryWithRootId($q, $rootId);
 
-        $tree = $q->execute(array(), $hydrationMode);
+        $tree = $q->execute([], $hydrationMode);
 
         if (count($tree) <= 0) {
             return false;
@@ -207,7 +208,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
      * @return Doctrine_Collection|array|false                 The branch or FALSE if the branch could not be found.
      * @todo Only fetch the lft and rgt values of the initial record. more is not needed.
      */
-    public function fetchBranch($pk, $options = array(), $hydrationMode = null)
+    public function fetchBranch($pk, $options = [], $hydrationMode = null)
     {
         $record = $this->table->find($pk);
         if (! ($record instanceof Doctrine_Record) || !$record->exists()) {
@@ -218,19 +219,19 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
         $depth = $options['depth'] ?? null;
 
         $q      = $this->getBaseQuery();
-        $params = array($record->get('lft'), $record->get('rgt'));
+        $params = [$record->get('lft'), $record->get('rgt')];
         $q->addWhere($this->_baseAlias . '.lft >= ? AND ' . $this->_baseAlias . '.rgt <= ?', $params)
                 ->addOrderBy($this->_baseAlias . '.lft asc');
 
         if (! is_null($depth)) {
-            $q->addWhere($this->_baseAlias . '.level BETWEEN ? AND ?', array($record->get('level'), $record->get('level') + $depth));
+            $q->addWhere($this->_baseAlias . '.level BETWEEN ? AND ?', [$record->get('level'), $record->get('level') + $depth]);
         }
 
         /** @var Doctrine_Node_NestedSet $node */
         $node = $record->getNode();
         $q    = $this->returnQueryWithRootId($q, $node->getRootValue());
 
-        return $q->execute(array(), $hydrationMode);
+        return $q->execute([], $hydrationMode);
     }
 
     /**
@@ -259,7 +260,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
             if (is_array($rootId)) {
                 $query->addWhere(
                     $root . ' IN (' . implode(',', array_fill(0, count($rootId), '?')) . ')',
-                    $rootId
+                    $rootId,
                 );
             } else {
                 $query->addWhere($root . ' = ?', $rootId);

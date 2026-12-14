@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Node.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -115,7 +116,7 @@ class Doctrine_Node implements IteratorAggregate
      * @return Doctrine_Node
      * @throws Doctrine_Node_Exception          if $implName is not a valid class
      */
-    public static function factory(Doctrine_Record $record, $implName, $options = array())
+    public static function factory(Doctrine_Record $record, $implName, $options = [])
     {
         /** @phpstan-var class-string<Doctrine_Node> $class */
         $class = 'Doctrine_Node_' . $implName;
@@ -157,7 +158,7 @@ class Doctrine_Node implements IteratorAggregate
      *
      * @return Traversable
      */
-    public function traverse($type = 'Pre', $options = array())
+    public function traverse($type = 'Pre', $options = [])
     {
         return $this->getIterator($type, $options);
     }
@@ -177,7 +178,7 @@ class Doctrine_Node implements IteratorAggregate
         }
 
         if ($options === null) {
-            $options = ($this->iteratorOptions ?? array());
+            $options = ($this->iteratorOptions ?? []);
         }
 
         $implName = $this->record->getTable()->getOption('treeImpl');

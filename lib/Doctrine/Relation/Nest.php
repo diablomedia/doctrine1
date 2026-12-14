@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Self.php 1434 2007-05-22 15:57:17Z zYne $
  *
@@ -83,7 +84,7 @@ class Doctrine_Relation_Nest extends Doctrine_Relation_Association
             }
             $q->addComponent($assocTable, $path);
 
-            $params = ($this->definition['equal']) ? array($id, $id) : array($id);
+            $params = ($this->definition['equal']) ? [$id, $id] : [$id];
 
             /** @var Doctrine_Collection $res No hydration parameter passed */
             $res = $q->execute($params);

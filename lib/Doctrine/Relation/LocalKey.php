@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: LocalKey.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -60,7 +61,7 @@ class Doctrine_Relation_LocalKey extends Doctrine_Relation
 
             $related = $this->getTable()
                             ->getConnection()
-                            ->query($dql, array($id))
+                            ->query($dql, [$id])
                             ->getFirst();
 
             if (empty($related)) {

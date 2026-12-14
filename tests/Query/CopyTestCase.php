@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -53,20 +54,20 @@ class Doctrine_Query_CopyTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
         $this->assertNotSame($q, $q2);
         $this->assertCount(8, $q->fetchArray());
-        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q2->where('u.id = ?', 4)->fetchArray(), 'name'));
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q2->where('u.id = ?', 4)->fetchArray(), 'name'));
         $this->assertCount(8, $q->fetchArray());
     }
 
     public function testCopyOfExecutedQueryKeepsIndependentBindingsAndPagination(): void
     {
         $base = $this->query->from('User u')->where('u.id >= ?', 5)->orderBy('u.id')->limit(2);
-        $this->assertSame(array(5, 6), Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
+        $this->assertSame([5, 6], Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
 
         $copy = $base->copy()->andWhere('u.id < ?', 9)->offset(1);
-        $this->assertSame(array(6, 7), Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
-        $this->assertSame(array(5, 9), $copy->getFlattenedParams());
-        $this->assertSame(array(5), $base->getFlattenedParams());
-        $this->assertSame(array(5, 6), Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
+        $this->assertSame([6, 7], Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
+        $this->assertSame([5, 9], $copy->getFlattenedParams());
+        $this->assertSame([5], $base->getFlattenedParams());
+        $this->assertSame([5, 6], Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
     }
 
     public function testCopyOfQueryWithSubqueryDoesNotShareParameters(): void
@@ -76,8 +77,8 @@ class Doctrine_Query_CopyTestCase extends Doctrine_UnitTestCase
         $this->assertSame(range(5, 11), Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
 
         $copy = $base->copy()->andWhere('u.id < ?', 8);
-        $this->assertSame(array(5, 6, 7), Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
-        $this->assertSame(array(5), $base->getFlattenedParams());
+        $this->assertSame([5, 6, 7], Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
+        $this->assertSame([5], $base->getFlattenedParams());
         $this->assertSame(range(5, 11), Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
     }
 }

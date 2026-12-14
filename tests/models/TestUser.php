@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property string|null $name
  * @property Doctrine_Collection $UserBookmarks
@@ -10,16 +11,16 @@ class TestUser extends Doctrine_Record
     {
         $this->hasMany(
             'TestMovie as UserBookmarks',
-            array('local'                => 'user_id',
-                              'foreign'  => 'movie_id',
-                              'refClass' => 'TestMovieUserBookmark')
+            ['local'                => 'user_id',
+                'foreign'  => 'movie_id',
+                'refClass' => 'TestMovieUserBookmark'],
         );
 
         $this->hasMany(
             'TestMovie as UserVotes',
-            array('local'                => 'user_id',
-                              'foreign'  => 'movie_id',
-                              'refClass' => 'TestMovieUserVote')
+            ['local'                => 'user_id',
+                'foreign'  => 'movie_id',
+                'refClass' => 'TestMovieUserVote'],
         );
     }
     public function setTableDefinition()

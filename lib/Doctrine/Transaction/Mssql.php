@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mssql.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -49,7 +50,7 @@ class Doctrine_Transaction_Mssql extends Doctrine_Transaction
      * @throws Doctrine_Transaction_Exception       if using unknown isolation level or unknown wait option
      * @return void
      */
-    public function setIsolation($isolation, $options = array())
+    public function setIsolation($isolation, $options = [])
     {
         switch ($isolation) {
             case 'READ UNCOMMITTED':

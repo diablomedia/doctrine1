@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -78,14 +79,14 @@ class T1500_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id as id', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('user_id as id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('group_id as groupId', 'integer', null);
         $this->hasColumn('name', 'string', 100);
     }
 
     public function setUp()
     {
-        $this->hasOne('T1500_Group as Group', array('local' => 'groupId', 'foreign' => 'id'));
+        $this->hasOne('T1500_Group as Group', ['local' => 'groupId', 'foreign' => 'id']);
     }
 }
 
@@ -97,12 +98,12 @@ class T1500_Group extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('group_id as id', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('group_id as id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 100);
     }
 
     public function setUp()
     {
-        $this->hasMany('T1500_User as Users', array('local' => 'id', 'foreign' => 'groupId'));
+        $this->hasMany('T1500_User as Users', ['local' => 'id', 'foreign' => 'groupId']);
     }
 }

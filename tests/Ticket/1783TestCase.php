@@ -1,4 +1,5 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1783TestCase extends Doctrine_UnitTestCase
@@ -30,6 +31,6 @@ class Ticket_1783 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('bigint', 'integer', null, array('type' => 'integer', 'unsigned' => true));
+        $this->hasColumn('bigint', 'integer', null, ['type' => 'integer', 'unsigned' => true]);
     }
 }

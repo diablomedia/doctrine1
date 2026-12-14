@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,13 +35,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('InheritanceDeal', 'InheritanceEntityUser', 'InheritanceUser');
+        $this->tables = ['InheritanceDeal', 'InheritanceEntityUser', 'InheritanceUser'];
 
         parent::prepareTables();
     }
@@ -50,7 +49,7 @@ class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
         $user           = new InheritanceUser();
         $user->username = 'Alex';
         $user->save();
-        foreach (array(1 => 'Included', 2 => 'Other type') as $type => $name) {
+        foreach ([1 => 'Included', 2 => 'Other type'] as $type => $name) {
             $deal       = new InheritanceDeal();
             $deal->name = $name;
             $deal->save();
@@ -71,7 +70,7 @@ class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($sql, $query->getSqlQuery());
         $rows = $query->fetchArray();
         self::assertIsArray($rows);
-        $this->assertSame(array('Included'), array_column($rows, 'name'));
-        $this->assertSame(array('Alex'), array_column($rows[0]['Users'], 'username'));
+        $this->assertSame(['Included'], array_column($rows, 'name'));
+        $this->assertSame(['Alex'], array_column($rows[0]['Users'], 'username'));
     }
 }

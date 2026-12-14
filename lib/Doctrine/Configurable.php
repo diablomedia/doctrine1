@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Configurable.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -36,7 +37,7 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
     /**
      * @var array $attributes               an array of containing all attributes
      */
-    protected $attributes = array();
+    protected $attributes = [];
 
     /**
      * @var Doctrine_Configurable|null $parent   the parent of this component
@@ -48,12 +49,12 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
      *                                      keys as template names and values as names of the concrete
      *                                      implementation classes
      */
-    protected $_impl = array();
+    protected $_impl = [];
 
     /**
      * @var array $_params                  an array of user defined parameters
      */
-    protected $_params = array();
+    protected $_params = [];
 
     /**
      * setAttribute
@@ -251,8 +252,8 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
      */
     public function addRecordListener($listener, $name = null)
     {
-        if (! isset($this->attributes[Doctrine_Core::ATTR_RECORD_LISTENER]) ||
-             ! ($this->attributes[Doctrine_Core::ATTR_RECORD_LISTENER] instanceof Doctrine_Record_Listener_Chain)) {
+        if (! isset($this->attributes[Doctrine_Core::ATTR_RECORD_LISTENER])
+             || ! ($this->attributes[Doctrine_Core::ATTR_RECORD_LISTENER] instanceof Doctrine_Record_Listener_Chain)) {
             $this->attributes[Doctrine_Core::ATTR_RECORD_LISTENER] = new Doctrine_Record_Listener_Chain();
         }
         $this->attributes[Doctrine_Core::ATTR_RECORD_LISTENER]->add($listener, $name);
@@ -303,8 +304,8 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
      */
     public function addListener($listener, $name = null)
     {
-        if (! isset($this->attributes[Doctrine_Core::ATTR_LISTENER]) ||
-             ! ($this->attributes[Doctrine_Core::ATTR_LISTENER] instanceof Doctrine_EventListener_Chain)) {
+        if (! isset($this->attributes[Doctrine_Core::ATTR_LISTENER])
+             || ! ($this->attributes[Doctrine_Core::ATTR_LISTENER] instanceof Doctrine_EventListener_Chain)) {
             $this->attributes[Doctrine_Core::ATTR_LISTENER] = new Doctrine_EventListener_Chain();
         }
         $this->attributes[Doctrine_Core::ATTR_LISTENER]->add($listener, $name);

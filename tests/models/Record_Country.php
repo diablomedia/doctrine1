@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property Doctrine_Collection $City
  * @property string|null $name
@@ -11,9 +12,9 @@ class Record_Country extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasMany('Record_City as City', array(
+        $this->hasMany('Record_City as City', [
             'local'   => 'id',
             'foreign' => 'country_id',
-        ));
+        ]);
     }
 }

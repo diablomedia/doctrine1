@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_NjeroTestCase
  *
@@ -15,9 +16,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_NjeroTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
@@ -71,7 +70,7 @@ class Doctrine_Ticket_NjeroTestCase extends Doctrine_UnitTestCase
         # this test passes, but there is another issue just not reflected in this test yet, see "in my app" note below
 
         $q->from('PolicyN p, p.RateN r, r.PolicyCodeN y, r.CoverageCodeN c, r.LiabilityCodeN l')
-        ->where('(p.id = ?)', array('1'));
+        ->where('(p.id = ?)', ['1']);
 
         $p = $q->execute()->getFirst();
         self::assertInstanceOf(PolicyN::class, $p);

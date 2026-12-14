@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateSql.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,13 +41,13 @@ class Doctrine_Task_DumpData extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('data_fixtures_path' => 'Specify path to write the yaml data fixtures file to.',
-                                           'models_path'   => 'Specify path to your Doctrine_Record definitions.');
+    public $requiredArguments = ['data_fixtures_path' => 'Specify path to write the yaml data fixtures file to.',
+        'models_path'   => 'Specify path to your Doctrine_Record definitions.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     public function execute()
     {

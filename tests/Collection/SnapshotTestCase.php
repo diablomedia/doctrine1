@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -42,7 +43,7 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Phonenumber', 'Groupuser', 'Account');
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser', 'Account'];
 
         parent::prepareTables();
     }
@@ -53,9 +54,9 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         $rolledBack[0]->amount = 21;
         $this->conn->beginTransaction();
         $rolledBack->save($this->conn);
-        self::assertSame(array(21), $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertSame([21], $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertTrue($this->conn->rollback());
-        self::assertSame(array(), $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertSame([], $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertCount(1, $rolledBack->getInsertDiff());
 
         $committed            = new Doctrine_Collection('Account');
@@ -65,7 +66,7 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         self::assertCount(1, $committed->getInsertDiff());
         $this->conn->commit();
 
-        self::assertSame(array(42), $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertSame([42], $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertCount(0, $committed->getInsertDiff());
         self::assertCount(0, $rolledBack->getSnapshot());
         self::assertCount(1, $rolledBack->getInsertDiff());

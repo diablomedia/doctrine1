@@ -1,4 +1,5 @@
 <?php
+
 class JC3 extends Doctrine_Record
 {
     public function setTableDefinition()

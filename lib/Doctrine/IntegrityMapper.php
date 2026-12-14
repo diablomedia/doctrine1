@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -66,7 +67,7 @@ class Doctrine_IntegrityMapper
 
             foreach ($record->get($relation->getAlias()) as $coll) {
                 if (! ($coll instanceof Doctrine_Collection)) {
-                    $coll = array($coll);
+                    $coll = [$coll];
                 }
                 foreach ($coll as $record) {
                     $this->invokeIntegrityActions($record);
@@ -94,10 +95,10 @@ class Doctrine_IntegrityMapper
     {
         $q = $record->getTable()->createQuery();
 
-        $aliases = array();
-        $indexes = array();
-        $fields  = array();
-        $cond    = array();
+        $aliases = [];
+        $indexes = [];
+        $fields  = [];
+        $cond    = [];
         $params  = '';
 
         $root                = $record->getTable()->getComponentName();
@@ -121,7 +122,7 @@ class Doctrine_IntegrityMapper
         }
         $q->where(implode(' AND ', $cond));
 
-        return $q->execute(array($params));
+        return $q->execute([$params]);
     }
 
     /**

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('Wiki');
+        $this->tables = ['Wiki'];
         // #469: nested I18n plugins export incomplete foreign keys on MySQL.
         if ($this->conn instanceof Doctrine_Connection_Mysql) {
             $this->conn->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL & ~Doctrine_Core::EXPORT_CONSTRAINTS);
@@ -52,11 +51,11 @@ class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
 
     public function testNestedPluginsGetExportedRecursively(): void
     {
-        $sql = $this->conn->export->exportSortedClassesSql(array('Wiki'));
+        $sql = $this->conn->export->exportSortedClassesSql(['Wiki']);
         $sql = current($sql);
 
         if ($this->conn instanceof Doctrine_Connection_Mysql) {
-            $tables = array('wiki_translation_version', 'wiki_translation_index', 'wiki_translation', 'wiki');
+            $tables = ['wiki_translation_version', 'wiki_translation_index', 'wiki_translation', 'wiki'];
             $this->assertCount(count($tables), $sql);
             foreach ($tables as $index => $table) {
                 $this->assertStringStartsWith("CREATE TABLE $table (", $sql[$index]);
@@ -173,10 +172,10 @@ class Wiki extends Doctrine_Record
 
     public function setUp()
     {
-        $options  = array('fields' => array('title', 'content'));
+        $options  = ['fields' => ['title', 'content']];
         $auditLog = new Doctrine_Template_Versionable($options);
         $search   = new Doctrine_Template_Searchable($options);
-        $slug     = new Doctrine_Template_Sluggable(array('fields' => array('title'), 'indexName' => 'plugin_test_case_sluggable'));
+        $slug     = new Doctrine_Template_Sluggable(['fields' => ['title'], 'indexName' => 'plugin_test_case_sluggable']);
         $i18n     = new Doctrine_Template_I18n($options);
 
         $i18n->addChild($auditLog)

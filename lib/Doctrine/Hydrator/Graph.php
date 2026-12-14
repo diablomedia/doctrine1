@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -44,7 +45,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
     /**
      * @var array|null
      */
-    protected $_tables = array();
+    protected $_tables = [];
 
     /**
      * Gets the custom field used for indexing for the specified component alias.
@@ -68,32 +69,32 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
         // if only one component is involved we can make our lives easier
         $isSimpleQuery = count($this->_queryComponents) <= 1;
         // Holds the resulting hydrated data structure
-        $result = array();
+        $result = [];
         // Holds array of record instances so we can call hooks on it
-        $instances = array();
+        $instances = [];
         // Holds hydration listeners that get called during hydration
-        $listeners = array();
+        $listeners = [];
         // Lookup map to quickly discover/lookup existing records in the result
-        $identifierMap = array();
+        $identifierMap = [];
         // Holds for each component the last previously seen element in the result set
-        $prev = array();
+        $prev = [];
         // holds the values of the identifier/primary key fields of components,
         // separated by a pipe '|' and grouped by component alias (r, u, i, ... whatever)
         // the $idTemplate is a prepared template. $id is set to a fresh template when
         // starting to process a row.
-        $id         = array();
-        $idTemplate = array();
+        $id         = [];
+        $idTemplate = [];
 
         // Initialize
         foreach ($this->_queryComponents as $dqlAlias => $data) {
             $componentName             = $data['table']->getComponentName();
             $instances[$componentName] = $data['table']->getRecordInstance();
             $listeners[$componentName] = $data['table']->getRecordListener();
-            $identifierMap[$dqlAlias]  = array();
+            $identifierMap[$dqlAlias]  = [];
             $prev[$dqlAlias]           = null;
             $idTemplate[$dqlAlias]     = '';
         }
-        $cache = array();
+        $cache = [];
 
         $result     = $this->getElementCollection($rootComponentName);
         $indexField = $this->_getCustomIndexField($rootAlias);
@@ -105,7 +106,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
         }
 
         // Process result set
-        $cache = array();
+        $cache = [];
 
         $event = new Doctrine_Event(null, Doctrine_Event::HYDRATE, null);
 
@@ -133,7 +134,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
             $table = $this->_queryComponents[$rootAlias]['table'];
 
             $id                 = $idTemplate; // initialize the id-memory
-            $nonemptyComponents = array();
+            $nonemptyComponents = [];
             $rowData            = $this->_gatherRowData($data, $cache, $id, $nonemptyComponents);
 
             if ($this->_hydrationMode == Doctrine_Core::HYDRATE_ON_DEMAND) {
@@ -205,8 +206,8 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                 // It would be nice if this could be moved to the query parser but I could not find a good place to implement it
                 if (! isset($map['parent'])) {
                     throw new Doctrine_Hydrator_Exception(
-                        '"' . $componentName . '" with an alias of "' . $dqlAlias . '"' .
-                        ' in your query does not reference the parent component it is related to.'
+                        '"' . $componentName . '" with an alias of "' . $dqlAlias . '"'
+                        . ' in your query does not reference the parent component it is related to.',
                     );
                 }
 
@@ -301,7 +302,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
      */
     protected function _gatherRowData(&$data, &$cache, &$id, &$nonemptyComponents)
     {
-        $rowData = array();
+        $rowData = [];
 
         foreach ($data as $key => $value) {
             // Parse each column name only once. Cache the results.
@@ -325,7 +326,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                 }
                 $type = $table->getTypeOfColumn($last);
                 // Binary and compressed columns also arrive as PHP strings.
-                $cache[$key]['rtrim'] = in_array($type, array('string', 'char', 'varchar', 'text', 'clob'), true)
+                $cache[$key]['rtrim'] = in_array($type, ['string', 'char', 'varchar', 'text', 'clob'], true)
                     && ($table->getConnection()->getAttribute(Doctrine_Core::ATTR_PORTABILITY) & Doctrine_Core::PORTABILITY_RTRIM);
                 if ($type == 'integer' || $type == 'string') {
                     $cache[$key]['isSimpleType'] = true;
@@ -429,9 +430,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
     /**
      * @return void
      */
-    public function flush()
-    {
-    }
+    public function flush() {}
 
     /**
      * Get the classname to return. Most often this is just the options['name']
@@ -458,7 +457,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
             return $component;
         }
 
-        $matchedComponents = array($component);
+        $matchedComponents = [$component];
         foreach ($subclasses as $subclass) {
             $table          = Doctrine_Core::getTable($subclass);
             $inheritanceMap = $table->getOption('inheritanceMap');

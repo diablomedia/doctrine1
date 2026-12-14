@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mssql.php 7660 2010-06-08 18:30:22Z jwage $
  *
@@ -47,10 +48,10 @@ class Doctrine_Export_Mssql extends Doctrine_Export
         $options = $this->conn->getOptions();
         if (isset($options['database_device']) && $options['database_device']) {
             $query .= ' ON ' . $this->conn->getOption('database_device');
-            $query .= $this->conn->getOption('database_size') ? '=' .
-                     $this->conn->getOption('database_size') : '';
+            $query .= $this->conn->getOption('database_size') ? '='
+                     . $this->conn->getOption('database_size') : '';
         }
-        return $this->conn->standaloneQuery($query, array());
+        return $this->conn->standaloneQuery($query, []);
     }
 
     /**
@@ -62,7 +63,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
     public function dropDatabase($database)
     {
         $name = $this->conn->quoteIdentifier($database, true);
-        return $this->conn->standaloneQuery('DROP DATABASE ' . $name, array());
+        return $this->conn->standaloneQuery('DROP DATABASE ' . $name, []);
     }
 
     /**
@@ -205,7 +206,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
             $postQueries .= sprintf(
                 "EXECUTE sp_RENAME '%s', '%s';",
                 $this->conn->quoteIdentifier($name),
-                $changeName
+                $changeName,
             );
         }
 
@@ -226,7 +227,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
             }
             $query .= 'DROP COLUMN ';
 
-            $dropped = array();
+            $dropped = [];
             foreach ($changes['remove'] as $fieldName => $field) {
                 $fieldName = $this->conn->quoteIdentifier($fieldName, true);
                 $dropped[] = $fieldName;
@@ -235,7 +236,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
             $query .= implode(', ', $dropped) . ' ';
         }
 
-        $rename = array();
+        $rename = [];
         if (! empty($changes['rename']) && is_array($changes['rename'])) {
             foreach ($changes['rename'] as $fieldName => $field) {
                 $rename[$field['name']] = $fieldName;
@@ -250,7 +251,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
 
             $query .= 'ALTER COLUMN ';
 
-            $altered = array();
+            $altered = [];
             foreach ($changes['change'] as $fieldName => $field) {
                 if (isset($rename[$fieldName])) {
                     $oldFieldName = $rename[$fieldName];
@@ -280,7 +281,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
                         $name,
                         $defaultName,
                         $defaultValue,
-                        $fieldName
+                        $fieldName,
                     );
                 } else {
                     $altered[] = $declaration;
@@ -289,7 +290,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
 
             $query .= implode(sprintf(
                 '; ALTER TABLE %s ALTER COLUMN ',
-                $this->conn->quoteIdentifier($name, true)
+                $this->conn->quoteIdentifier($name, true),
             ), $altered) . ' ';
         }
 
@@ -303,7 +304,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
                     "EXECUTE sp_RENAME '%s.%s', '%s', 'COLUMN';",
                     $this->conn->quoteIdentifier($name),
                     $renamedField,
-                    $this->conn->quoteIdentifier($field['name'], true)
+                    $this->conn->quoteIdentifier($field['name'], true),
                 );
             }
         }
@@ -339,12 +340,12 @@ class Doctrine_Export_Mssql extends Doctrine_Export
      *                          );
      * @return true
      */
-    public function createSequence($seqName, $start = 1, array $options = array())
+    public function createSequence($seqName, $start = 1, array $options = [])
     {
         $sequenceName = $this->conn->quoteIdentifier($this->conn->getSequenceName($seqName), true);
         $seqcolName   = $this->conn->quoteIdentifier($this->conn->getOption('seqcol_name'), true);
-        $query        = 'CREATE TABLE ' . $sequenceName . ' (' . $seqcolName .
-                 ' INT PRIMARY KEY CLUSTERED IDENTITY(' . $start . ', 1) NOT NULL)';
+        $query        = 'CREATE TABLE ' . $sequenceName . ' (' . $seqcolName
+                 . ' INT PRIMARY KEY CLUSTERED IDENTITY(' . $start . ', 1) NOT NULL)';
 
         $res = $this->conn->exec($query);
 
@@ -353,8 +354,8 @@ class Doctrine_Export_Mssql extends Doctrine_Export
         }
 
         try {
-            $query = 'SET IDENTITY_INSERT ' . $sequenceName . ' ON ' .
-                     'INSERT INTO ' . $sequenceName . ' (' . $seqcolName . ') VALUES ( ' . $start . ')';
+            $query = 'SET IDENTITY_INSERT ' . $sequenceName . ' ON '
+                     . 'INSERT INTO ' . $sequenceName . ' (' . $seqcolName . ') VALUES ( ' . $start . ')';
             $res = $this->conn->exec($query);
         } catch (Exception $e) {
             $result = $this->conn->exec('DROP TABLE ' . $sequenceName);
@@ -402,7 +403,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
      *
      * @return array
      */
-    public function createTableSql($name, array $fields, array $options = array())
+    public function createTableSql($name, array $fields, array $options = [])
     {
         if (! $name) {
             throw new Doctrine_Export_Exception('no valid table name specified');
@@ -432,7 +433,7 @@ class Doctrine_Export_Mssql extends Doctrine_Export
         $queryFields = $this->getFieldDeclarationList($fields);
 
         if (isset($options['primary']) && ! empty($options['primary'])) {
-            $primaryKeys = array_map(array($this->conn, 'quoteIdentifier'), array_values($options['primary']));
+            $primaryKeys = array_map([$this->conn, 'quoteIdentifier'], array_values($options['primary']));
             $queryFields .= ', PRIMARY KEY(' . implode(', ', $primaryKeys) . ')';
         }
 
@@ -478,8 +479,8 @@ class Doctrine_Export_Mssql extends Doctrine_Export
     public function getNotNullFieldDeclaration(array $definition)
     {
         return (
-            (isset($definition['notnull']) && $definition['notnull']) ||
-            (isset($definition['primary']) && $definition['primary'])
+            (isset($definition['notnull']) && $definition['notnull'])
+            || (isset($definition['primary']) && $definition['primary'])
         ) ? ' NOT NULL' : ' NULL';
     }
 
@@ -498,8 +499,8 @@ class Doctrine_Export_Mssql extends Doctrine_Export
                 $field['default'] = empty($field['notnull'])
                     ? null : $this->valid_default_values[$field['type']];
 
-                if ($field['default'] === '' &&
-                   ($this->conn->getAttribute(Doctrine_Core::ATTR_PORTABILITY) & Doctrine_Core::PORTABILITY_EMPTY_TO_NULL)) {
+                if ($field['default'] === ''
+                   && ($this->conn->getAttribute(Doctrine_Core::ATTR_PORTABILITY) & Doctrine_Core::PORTABILITY_EMPTY_TO_NULL)) {
                     $field['default'] = null;
                 }
             }

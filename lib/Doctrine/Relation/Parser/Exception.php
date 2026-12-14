@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,6 +31,4 @@
  * @version     $Revision$
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Relation_Parser_Exception extends Doctrine_Relation_Exception
-{
-}
+class Doctrine_Relation_Parser_Exception extends Doctrine_Relation_Exception {}

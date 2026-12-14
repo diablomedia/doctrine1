@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 2552 2007-09-19 19:33:00Z Jonathan.Wage $
  *
@@ -30,6 +31,4 @@
  * @since       1.0
  * @version     $Revision: 2552 $
  */
-class Doctrine_Data_Exception extends Doctrine_Exception
-{
-}
+class Doctrine_Data_Exception extends Doctrine_Exception {}

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,10 +37,10 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             'QueryTest_Category', 'QueryTest_Board', 'QueryTest_Entry', 'QueryTest_User',
             'QueryTest_Rank', 'QueryTest_Subscription',
-        );
+        ];
         parent::prepareTables();
     }
 
@@ -100,7 +101,7 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
             ->leftJoin('le.author a')
             ->where('c.parentCategoryId IS NULL')
             ->orderBy('c.position ASC, subCats.position ASC, b.position ASC')
-            ->execute(array(), $hydration);
+            ->execute([], $hydration);
 
         $this->assertCount(1, $categories);
         $this->assertSame('Cat1', $categories[0]['name']);

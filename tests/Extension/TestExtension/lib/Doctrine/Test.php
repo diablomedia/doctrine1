@@ -1,5 +1,3 @@
 <?php
 
-class Doctrine_Test
-{
-}
+class Doctrine_Test {}

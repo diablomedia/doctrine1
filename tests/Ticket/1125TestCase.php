@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,21 +37,19 @@ class Doctrine_Ticket_1125TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array();
+        $this->tables = [];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testTest(): void
     {
-        $fields = array('id' => array('primary'          => true,
-                                         'autoincrement' => true,
-                                         'type'          => 'integer',
-                                         'length'        => 4),
-                        'name' => array('type' => 'string'));
+        $fields = ['id' => ['primary'          => true,
+            'autoincrement' => true,
+            'type'          => 'integer',
+            'length'        => 4],
+            'name' => ['type' => 'string']];
         $profiler = new Doctrine_Connection_Profiler();
         $this->conn->setListener($profiler);
         $this->conn->export->createTable('test', $fields);

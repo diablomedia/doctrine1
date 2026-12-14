@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Migrate.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_Migrate extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('migrations_path' => 'Specify path to your migrations directory.');
+    public $requiredArguments = ['migrations_path' => 'Specify path to your migrations directory.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('version' => 'Version to migrate to. If you do not specify, the db will be migrated from the current version to the latest.');
+    public $optionalArguments = ['version' => 'Version to migrate to. If you do not specify, the db will be migrated from the current version to the latest.'];
 
     /**
      * @return void

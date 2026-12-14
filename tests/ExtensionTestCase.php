@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,12 +36,12 @@
 class Doctrine_ExtensionTestCase extends Doctrine_UnitTestCase
 {
     /** @var array */
-    protected $tables = array('ExtensionBehaviorTest');
+    protected $tables = ['ExtensionBehaviorTest'];
 
     public function prepareTables(): void
     {
         Doctrine_Core::setExtensionsPath(dirname(__FILE__) . '/Extension');
-        spl_autoload_register(array('Doctrine', 'extensionsAutoload'));
+        spl_autoload_register(['Doctrine', 'extensionsAutoload']);
 
         Doctrine_Manager::getInstance()
             ->registerExtension('TestExtension');
@@ -62,7 +63,7 @@ class Doctrine_ExtensionTestCase extends Doctrine_UnitTestCase
 
     public function tearDown(): void
     {
-        spl_autoload_unregister(array('Doctrine', 'extensionsAutoload'));
+        spl_autoload_unregister(['Doctrine', 'extensionsAutoload']);
         Doctrine_Manager::getInstance()->deRegisterExtension('TestExtension');
     }
 }

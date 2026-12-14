@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -265,7 +266,7 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
 class TransactionListener extends Doctrine_EventListener
 {
     /** @var array */
-    protected $_messages = array();
+    protected $_messages = [];
 
     public function preTransactionCommit(Doctrine_Event $event)
     {

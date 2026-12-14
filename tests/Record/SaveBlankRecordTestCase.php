@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,14 +37,12 @@ class Doctrine_Record_SaveBlankRecordTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('MyGroup', 'MyUser', 'MyUserGroup');
+        $this->tables = ['MyGroup', 'MyUser', 'MyUserGroup'];
 
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSaveBlankRecord(): void
     {

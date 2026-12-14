@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'Phonenumber', 'Groupuser', 'Album', 'Song', 'Book', 'Author');
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser', 'Album', 'Song', 'Book', 'Author'];
         parent::prepareTables();
     }
     public function prepareData(): void
@@ -108,7 +109,7 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
     public function testInitializeData(): void
     {
-        foreach (array(4 => array('Damage Done' => 3, 'Haven' => 4), 5 => array('Clayman' => 0, 'Colony' => 2)) as $id => $expected) {
+        foreach ([4 => ['Damage Done' => 3, 'Haven' => 4], 5 => ['Clayman' => 0, 'Colony' => 2]] as $id => $expected) {
             $reloaded = $this->objTable->find($id);
             self::assertInstanceOf(User::class, $reloaded);
             $albums = $reloaded->Album;

@@ -6,13 +6,11 @@ final class Doctrine_Sequence_DatabaseTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('CustomSequenceRecord');
+        $this->tables = ['CustomSequenceRecord'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testFirstRequestCreatesSequenceAndSubsequentRequestsAdvanceIt(): void
     {

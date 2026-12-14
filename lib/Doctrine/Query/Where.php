@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Where.php 7672 2010-06-08 20:46:54Z jwage $
  *
@@ -58,7 +59,7 @@ class Doctrine_Query_Where extends Doctrine_Query_Condition
         }
 
         if (count($terms) < 3) {
-            $terms = $this->_tokenizer->sqlExplode($where, array('=', '<', '<>', '>', '!='));
+            $terms = $this->_tokenizer->sqlExplode($where, ['=', '<', '<>', '>', '!=']);
         }
 
         if (count($terms) > 1) {
@@ -135,8 +136,8 @@ class Doctrine_Query_Where extends Doctrine_Query_Condition
         // Check if we are not dealing with "obj.field IN :named"
         if (substr($rightExpr, 0, 1) == ':' && $isInX) {
             throw new Doctrine_Query_Exception(
-                'Cannot use ' . $operator . ' with a named parameter in "' .
-                $leftExprOriginal . ' ' . $operator . ' ' . $rightExpr . '"'
+                'Cannot use ' . $operator . ' with a named parameter in "'
+                . $leftExprOriginal . ' ' . $operator . ' ' . $rightExpr . '"',
             );
         }
 
@@ -156,7 +157,7 @@ class Doctrine_Query_Where extends Doctrine_Query_Condition
     protected function _buildWhereInArraySqlPart($rightExpr)
     {
         $params = $this->query->getInternalParams();
-        $value  = array();
+        $value  = [];
 
         for ($i = 0, $l = count($params); $i < $l; $i++) {
             if (is_array($params[$i])) {

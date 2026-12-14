@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property SelfRefTest $createdBy
  * @property string|null $name
@@ -12,6 +13,6 @@ class SelfRefTest extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasOne('SelfRefTest as createdBy', array('local' => 'created_by'));
+        $this->hasOne('SelfRefTest as createdBy', ['local' => 'created_by']);
     }
 }

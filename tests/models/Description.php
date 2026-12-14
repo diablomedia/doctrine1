@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property string|null $description
  */

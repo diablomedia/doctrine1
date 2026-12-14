@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,15 +39,15 @@ class Doctrine_Template_SoftDelete extends Doctrine_Template
      *
      * @var array
      */
-    protected $_options = array(
+    protected $_options = [
         'name'    => 'deleted_at',
         'type'    => 'timestamp',
         'length'  => null,
-        'options' => array(
+        'options' => [
             'notnull' => false,
-        ),
+        ],
         'hardDelete' => false,
-    );
+    ];
 
     /** @var Doctrine_Template_Listener_SoftDelete */
     protected $_listener;
@@ -61,7 +62,7 @@ class Doctrine_Template_SoftDelete extends Doctrine_Template
         // BC to 1.0.X of SoftDelete behavior
         if ($this->_options['type'] == 'boolean') {
             $this->_options['length']  = 1;
-            $this->_options['options'] = array('default' => false, 'notnull' => true);
+            $this->_options['options'] = ['default' => false, 'notnull' => true];
         }
 
         $this->hasColumn($this->_options['name'], $this->_options['type'], $this->_options['length'], $this->_options['options']);

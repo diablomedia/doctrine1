@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -42,9 +43,9 @@ class Doctrine_Ticket_1281TestCase extends Doctrine_UnitTestCase
         $user->name = 'zYne-';
 
         // new values
-        $this->assertEquals(array('name' => 'zYne-'), $user->getModified());
+        $this->assertEquals(['name' => 'zYne-'], $user->getModified());
 
         // old values
-        $this->assertEquals(array('name' => 'zYne'), $user->getModified(true));
+        $this->assertEquals(['name' => 'zYne'], $user->getModified(true));
     }
 }

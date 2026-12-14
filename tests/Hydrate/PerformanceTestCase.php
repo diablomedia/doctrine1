@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -44,7 +45,7 @@ class Doctrine_Hydrate_PerformanceTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('HydratePerformance');
+        $this->tables = ['HydratePerformance'];
         parent::prepareTables();
     }
 

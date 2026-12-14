@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,12 +35,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'ForeignKeyTest';
         $this->tables[] = 'CascadeDelete_HouseOwner';
         $this->tables[] = 'CascadeDelete_House';
@@ -51,7 +50,7 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
     }
     public function testCascadingDeleteEmulation(): void
     {
-        $r                    = new ForeignKeyTest;
+        $r                    = new ForeignKeyTest();
         $r->name              = 'Parent';
         $r->Children[0]->name = 'Child 1';
         $this->assertEquals(null, $r->id);
@@ -85,7 +84,7 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
         $cascadeListener = new CascadeDeleteListener($this);
         $this->conn->getTable('ForeignKeyTest')->addRecordListener($cascadeListener);
 
-        $r                                 = new ForeignKeyTest;
+        $r                                 = new ForeignKeyTest();
         $r->name                           = 'Parent';
         $r->Children[0]->name              = 'Child 1';
         $r->Children[0]->Children[0]->name = 'Child 1 Child 1';
@@ -245,14 +244,14 @@ class CascadeDelete_HouseOwner extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 50);
     }
     public function setUp()
     {
-        $this->hasOne('CascadeDelete_House as house', array(
-                'local'   => 'id', 'foreign' => 'owner_id',
-                'cascade' => array('delete')));
+        $this->hasOne('CascadeDelete_House as house', [
+            'local'   => 'id', 'foreign' => 'owner_id',
+            'cascade' => ['delete']]);
     }
 }
 
@@ -264,15 +263,15 @@ class CascadeDelete_House extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('bathrooms', 'integer', 1);
         $this->hasColumn('owner_id', 'integer', 4);
     }
     public function setUp()
     {
-        $this->hasOne('CascadeDelete_HouseOwner as owner', array(
-                'local'   => 'owner_id', 'foreign' => 'id',
-                'cascade' => array('delete')));
+        $this->hasOne('CascadeDelete_HouseOwner as owner', [
+            'local'   => 'owner_id', 'foreign' => 'id',
+            'cascade' => ['delete']]);
     }
 }
 
@@ -289,8 +288,8 @@ class CascadeDelete_CompositeKeyItem extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id1', 'integer', 4, array('primary' => true));
-        $this->hasColumn('id2', 'integer', 4, array('primary' => true));
+        $this->hasColumn('id1', 'integer', 4, ['primary' => true]);
+        $this->hasColumn('id2', 'integer', 4, ['primary' => true]);
     }
 }
 
@@ -308,21 +307,21 @@ class CascadeDelete_ManyManySideA extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 4);
     }
     public function setUp()
     {
-        $this->hasMany('CascadeDelete_ManyManySideB as Bs', array(
-                'local'    => 'a_id', 'foreign' => 'b_id',
-                'refClass' => 'CascadeDelete_ManyManyAToB',
-                'cascade'  => array('delete')));
+        $this->hasMany('CascadeDelete_ManyManySideB as Bs', [
+            'local'    => 'a_id', 'foreign' => 'b_id',
+            'refClass' => 'CascadeDelete_ManyManyAToB',
+            'cascade'  => ['delete']]);
 
         // overrides the doctrine-generated relation to the association class
         // in order to apply the app-level cascade
-        $this->hasMany('CascadeDelete_ManyManyAToB as assocsA', array(
-                'local'   => 'id', 'foreign' => 'a_id',
-                'cascade' => array('delete')));
+        $this->hasMany('CascadeDelete_ManyManyAToB as assocsA', [
+            'local'   => 'id', 'foreign' => 'a_id',
+            'cascade' => ['delete']]);
     }
 }
 
@@ -334,21 +333,21 @@ class CascadeDelete_ManyManySideB extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 4);
     }
     public function setUp()
     {
-        $this->hasMany('CascadeDelete_ManyManySideA as As', array(
-                'local'    => 'b_id', 'foreign' => 'a_id',
-                'refClass' => 'CascadeDelete_ManyManyAToB',
-                'cascade'  => array('delete')));
+        $this->hasMany('CascadeDelete_ManyManySideA as As', [
+            'local'    => 'b_id', 'foreign' => 'a_id',
+            'refClass' => 'CascadeDelete_ManyManyAToB',
+            'cascade'  => ['delete']]);
 
         // overrides the doctrine-generated relation to the association class
         // in order to apply the app-level cascade
-        $this->hasMany('CascadeDelete_ManyManyAToB as assocsB', array(
-                'local'   => 'id', 'foreign' => 'b_id',
-                'cascade' => array('delete')));
+        $this->hasMany('CascadeDelete_ManyManyAToB as assocsB', [
+            'local'   => 'id', 'foreign' => 'b_id',
+            'cascade' => ['delete']]);
     }
 }
 
@@ -356,7 +355,7 @@ class CascadeDelete_ManyManyAToB extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('a_id', 'integer', 4, array('primary' => true));
-        $this->hasColumn('b_id', 'integer', 4, array('primary' => true));
+        $this->hasColumn('a_id', 'integer', 4, ['primary' => true]);
+        $this->hasColumn('b_id', 'integer', 4, ['primary' => true]);
     }
 }

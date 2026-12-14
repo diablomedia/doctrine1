@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('I18nTest');
+        $this->tables = ['I18nTest'];
         parent::prepareTables();
     }
 
@@ -135,8 +134,8 @@ class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
 
         $this->assertSame(
-            array('revised title', 'joku otsikko', 'second title'),
-            $this->conn->fetchColumn('SELECT title FROM i18n_test_translation ORDER BY id, lang')
+            ['revised title', 'joku otsikko', 'second title'],
+            $this->conn->fetchColumn('SELECT title FROM i18n_test_translation ORDER BY id, lang'),
         );
     }
 
@@ -144,7 +143,7 @@ class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
     {
         $this->insertTranslations();
         $this->updateTranslation();
-        $i = Doctrine_Query::create()->from('I18nTest i')->innerJoin('i.Translation t INDEXBY t.lang')->orderby('t.lang')->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $i = Doctrine_Query::create()->from('I18nTest i')->innerJoin('i.Translation t INDEXBY t.lang')->orderby('t.lang')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($i);
 
         $this->assertEquals('updated name', $i['Translation']['EN']['name']);

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Compiler.php 7677 2010-07-28 03:37:42Z kriswallsmith $
  *
@@ -43,22 +44,22 @@ class Doctrine_Compiler
      * @param array $includedDrivers
      * @return string $target Path the compiled file was written to
      */
-    public static function compile($target = null, $includedDrivers = array())
+    public static function compile($target = null, $includedDrivers = [])
     {
         if (! is_array($includedDrivers)) {
-            $includedDrivers = array($includedDrivers);
+            $includedDrivers = [$includedDrivers];
         }
 
-        $excludedDrivers = array();
+        $excludedDrivers = [];
 
         // If we have an array of specified drivers then lets determine which drivers we should exclude
         if (! empty($includedDrivers)) {
-            $drivers = array('db2',
-                             'mssql',
-                             'mysql',
-                             'oracle',
-                             'pgsql',
-                             'sqlite');
+            $drivers = ['db2',
+                'mssql',
+                'mysql',
+                'oracle',
+                'pgsql',
+                'sqlite'];
 
             $excludedDrivers = array_diff($drivers, $includedDrivers);
         }
@@ -79,7 +80,7 @@ class Doctrine_Compiler
 
         $classes = array_merge(get_declared_classes(), get_declared_interfaces());
 
-        $ret = array();
+        $ret = [];
 
         foreach ($classes as $class) {
             $e = explode('_', $class);

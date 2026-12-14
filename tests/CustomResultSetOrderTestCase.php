@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,7 +35,6 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
 {
-
     /**
      * Prepares the data under test.
      *
@@ -86,7 +86,7 @@ class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
      */
     public function prepareTables(): void
     {
-        $this->tables = array('CategoryWithPosition', 'BoardWithPosition');
+        $this->tables = ['CategoryWithPosition', 'BoardWithPosition'];
         parent::prepareTables();
     }
 
@@ -108,19 +108,19 @@ class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
             ->from('CategoryWithPosition c')
             ->leftJoin('c.Boards b')
             ->orderBy('c.position, b.position, c.name')
-            ->execute(array(), $hydration);
+            ->execute([], $hydration);
 
-        $actual = array();
+        $actual = [];
         foreach ($categories as $category) {
-            $positions = array();
+            $positions = [];
             foreach ($category['Boards'] as $board) {
                 $this->assertSame($category['id'], $board['category_id']);
                 $positions[] = $board['position'];
             }
-            $actual[] = array($category['name'], $positions);
+            $actual[] = [$category['name'], $positions];
         }
 
-        $this->assertSame(array(array('First', array(0, 1, 2)), array('Second', array(0)), array('Third', array())), $actual);
+        $this->assertSame([['First', [0, 1, 2]], ['Second', [0]], ['Third', []]], $actual);
         $this->assertSame($before + 1, $this->conn->count());
     }
 }

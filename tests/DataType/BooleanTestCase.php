@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,12 +35,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables = array('BooleanTest');
+        $this->tables = ['BooleanTest'];
         parent::prepareTables();
     }
 
@@ -74,7 +73,7 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
     }
     private function insertBooleans(): void
     {
-        foreach (array(true, false, null) as $value) {
+        foreach ([true, false, null] as $value) {
             $test             = new BooleanTest();
             $test->is_working = $value;
             $test->save();
@@ -102,13 +101,13 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
     {
         $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
-        $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(false));
+        $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', [false]);
         self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
-        $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(true));
+        $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', [true]);
         self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertTrue($ret[0]->is_working);
@@ -139,8 +138,8 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
             ->fetchArray();
         self::assertIsArray($rows);
 
-        $this->assertSame(array(true, false, null), array_column($rows, 'is_working'));
-        $this->assertSame(array(false, false, false), array_column($rows, 'is_working_notnull'));
+        $this->assertSame([true, false, null], array_column($rows, 'is_working'));
+        $this->assertSame([false, false, false], array_column($rows, 'is_working_notnull'));
     }
 
     public function testSavingNullValue(): void

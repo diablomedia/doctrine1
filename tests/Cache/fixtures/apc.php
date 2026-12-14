@@ -3,7 +3,7 @@
 // Minimal user-cache API for PHP versions without the legacy APC extension.
 function apc_clear_cache(string $type): void
 {
-    $GLOBALS['apcEntries'] = array();
+    $GLOBALS['apcEntries'] = [];
 }
 
 function apc_store(string $key, mixed $value, int $ttl): bool
@@ -28,5 +28,5 @@ function apc_delete(string $key): bool
 function apc_cache_info(string $type): array
 {
     $keys = array_keys($GLOBALS['apcEntries']);
-    return array('cache_list' => array_map(fn ($key) => array('info' => $key), $keys));
+    return ['cache_list' => array_map(fn($key) => ['info' => $key], $keys)];
 }

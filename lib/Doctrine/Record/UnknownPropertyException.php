@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 4252 2008-04-19 07:37:53Z jwage $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 4252 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Record_UnknownPropertyException extends Doctrine_Record_Exception
-{
-}
+class Doctrine_Record_UnknownPropertyException extends Doctrine_Record_Exception {}

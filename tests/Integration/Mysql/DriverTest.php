@@ -41,7 +41,7 @@ final class DriverTest extends TestCase
         self::assertSame("O'Neil 🐬", $loaded->name);
         $loaded->name = '007';
         $loaded->save();
-        self::assertSame('007', $this->conn->fetchOne('SELECT name FROM mysql_user WHERE id = :id', array('id' => $id)));
+        self::assertSame('007', $this->conn->fetchOne('SELECT name FROM mysql_user WHERE id = :id', ['id' => $id]));
         $loaded->delete();
         self::assertSame(0, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM mysql_user'));
     }
@@ -53,7 +53,7 @@ final class DriverTest extends TestCase
             entity_id INT NOT NULL,
             amount INT NOT NULL
         ) ENGINE=InnoDB');
-        $this->conn->getTable('MysqlUser')->hasMany('Account as Accounts', array('local' => 'id', 'foreign' => 'entity_id'));
+        $this->conn->getTable('MysqlUser')->hasMany('Account as Accounts', ['local' => 'id', 'foreign' => 'entity_id']);
         $this->conn->exec("INSERT INTO mysql_user (id, name) VALUES (1, 'Ada'), (2, 'Ben')");
         $this->conn->exec('INSERT INTO account (entity_id, amount) VALUES (1, 10), (1, 20), (2, 30)');
 
@@ -67,7 +67,7 @@ final class DriverTest extends TestCase
         self::assertSame(1, $query->count());
         $rows = $query->fetchArray();
         self::assertIsArray($rows);
-        self::assertSame(array('Ada'), array_column($rows, 'name'));
+        self::assertSame(['Ada'], array_column($rows, 'name'));
         self::assertSame(2, (int) $rows[0]['total']);
     }
 
@@ -79,11 +79,11 @@ final class DriverTest extends TestCase
         )");
         $columns = $this->conn->import->listTableColumns('mysql_choices');
         self::assertSame('enum', $columns['status_code']['type']);
-        self::assertSame(array('new', 'in progress', "won't fix"), $columns['status_code']['values']);
+        self::assertSame(['new', 'in progress', "won't fix"], $columns['status_code']['values']);
         self::assertSame('new', $columns['status_code']['default']);
         self::assertSame(11, $columns['status_code']['length']);
         self::assertSame('set', $columns['labels']['type']);
-        self::assertSame(array('red', 'blue', 'green'), $columns['labels']['values']);
+        self::assertSame(['red', 'blue', 'green'], $columns['labels']['values']);
         self::assertSame(strlen('red,blue,green'), $columns['labels']['length']);
     }
 
@@ -121,7 +121,7 @@ final class DriverTest extends TestCase
             digest BINARY(16), payload VARBINARY(255), location POINT, shape GEOMETRY
         )');
         $columns = $this->conn->import->listTableColumns('mysql_binary');
-        foreach (array('digest', 'payload', 'location', 'shape') as $name) {
+        foreach (['digest', 'payload', 'location', 'shape'] as $name) {
             self::assertSame('blob', $columns[$name]['type']);
             self::assertNull($columns[$name]['length']);
         }
@@ -130,7 +130,7 @@ final class DriverTest extends TestCase
     public function testIsolationLevelChangesAreVisibleOnTheSession(): void
     {
         $transaction = $this->conn->transaction;
-        foreach (array('READ UNCOMMITTED', 'READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE') as $level) {
+        foreach (['READ UNCOMMITTED', 'READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE'] as $level) {
             $transaction->setIsolation($level);
             self::assertSame($level, str_replace('-', ' ', $transaction->getIsolation()));
         }
@@ -140,19 +140,19 @@ final class DriverTest extends TestCase
     {
         $this->conn->beginTransaction('checkpoint');
         self::assertTrue($this->conn->getDbh()->inTransaction());
-        $this->conn->exec('INSERT INTO mysql_user (name) VALUES (?)', array('Ada'));
+        $this->conn->exec('INSERT INTO mysql_user (name) VALUES (?)', ['Ada']);
         $this->conn->commit('checkpoint');
 
         self::assertSame(0, $this->conn->getTransactionLevel());
         self::assertFalse($this->conn->getDbh()->inTransaction());
-        self::assertSame(array('Ada'), $this->conn->fetchColumn('SELECT name FROM mysql_user'));
+        self::assertSame(['Ada'], $this->conn->fetchColumn('SELECT name FROM mysql_user'));
     }
 
     public function testReleasingASavepointDoesNotCommitTheOuterTransaction(): void
     {
         $this->conn->beginTransaction();
         $this->conn->beginTransaction('checkpoint');
-        $this->conn->exec('INSERT INTO mysql_user (name) VALUES (?)', array('Ada'));
+        $this->conn->exec('INSERT INTO mysql_user (name) VALUES (?)', ['Ada']);
         $this->conn->commit('checkpoint');
         self::assertSame('Ada', $this->conn->fetchOne('SELECT name FROM mysql_user'));
 
@@ -163,9 +163,9 @@ final class DriverTest extends TestCase
     public function testDuplicateKeyIsTranslatedToAPortableError(): void
     {
         $sql = 'INSERT INTO mysql_user (name) VALUES (?)';
-        $this->conn->exec($sql, array('Ada'));
+        $this->conn->exec($sql, ['Ada']);
         try {
-            $this->conn->exec($sql, array('Ada'));
+            $this->conn->exec($sql, ['Ada']);
             self::fail('Expected the unique constraint to reject the second insert.');
         } catch (Doctrine_Connection_Mysql_Exception $error) {
             self::assertSame(Doctrine_Core::ERR_ALREADY_EXISTS, $error->getPortableCode());

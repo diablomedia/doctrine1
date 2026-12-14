@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,10 +37,10 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             'QueryTest_Category', 'QueryTest_Board', 'QueryTest_Entry', 'QueryTest_User',
             'QueryTest_Rank', 'QueryTest_Subscription',
-        );
+        ];
         parent::prepareTables();
     }
 
@@ -140,7 +141,7 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
             ->leftJoin('b.lastEntry le')
             ->leftJoin('le.author a')
             ->leftJoin('a.visibleRank vr')
-            ->execute(array(), $hydration);
+            ->execute([], $hydration);
 
         $this->assertCount(1, $categories);
         $this->assertCount(1, $categories[0]['boards']);

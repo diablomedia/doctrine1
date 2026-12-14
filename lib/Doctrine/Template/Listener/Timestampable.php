@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,7 +39,7 @@ class Doctrine_Template_Listener_Timestampable extends Doctrine_Record_Listener
      *
      * @var array
      */
-    protected $_options = array();
+    protected $_options = [];
 
     /**
      * __construct

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,7 +38,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
@@ -50,8 +51,8 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     public function testPortableStatementsConvertEmptyParametersToNull(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EMPTY_TO_NULL);
-        $row = $this->conn->fetchRow('SELECT ? AS empty_value, ? AS zero_value', array('', '0'));
-        $this->assertSame(array('empty_value' => null, 'zero_value' => '0'), $row);
+        $row = $this->conn->fetchRow('SELECT ? AS empty_value, ? AS zero_value', ['', '0']);
+        $this->assertSame(['empty_value' => null, 'zero_value' => '0'], $row);
     }
 
     #[Group('database')]
@@ -59,12 +60,12 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $stmt = $this->conn->prepare('UPDATE entity SET name = :name WHERE id = :id');
         self::assertInstanceOf(Doctrine_Connection_Statement::class, $stmt);
-        $stmt->execute(array(':name' => "O'Neil", ':id' => 1));
-        $stmt->execute(array(':id' => 2, ':name' => '007'));
-        $this->assertSame(array("O'Neil", '007'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $stmt->execute([':name' => "O'Neil", ':id' => 1]);
+        $stmt->execute([':id' => 2, ':name' => '007']);
+        $this->assertSame(["O'Neil", '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
 
-        $stmt->execute(array(':id' => 1, ':name' => null));
-        $this->assertSame(array(null, '007'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $stmt->execute([':id' => 1, ':name' => null]);
+        $this->assertSame([null, '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     #[Group('database')]
@@ -72,12 +73,12 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $row = $this->conn->fetchRow(
             'SELECT :number AS number, :code AS code, :missing AS missing',
-            array(':number' => 7, ':code' => '007', ':missing' => null)
+            [':number' => 7, ':code' => '007', ':missing' => null],
         );
 
         // PDO MySQL returns a numeric placeholder without a column type as text.
         $number = $this->conn instanceof Doctrine_Connection_Mysql ? '7' : 7;
-        $this->assertSame(array('number' => $number, 'code' => '007', 'missing' => null), $row);
+        $this->assertSame(['number' => $number, 'code' => '007', 'missing' => null], $row);
     }
 
     #[Group('database')]
@@ -85,7 +86,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $listener = $this->createMock(Doctrine_EventListener::class);
         $listener->expects($this->once())->method('preError')->with(
-            $this->callback(static fn (Doctrine_Event $event) => $event->getCode() === Doctrine_Event::CONN_ERROR)
+            $this->callback(static fn(Doctrine_Event $event) => $event->getCode() === Doctrine_Event::CONN_ERROR),
         );
         $this->conn->addListener($listener);
 
@@ -123,16 +124,16 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $a = $this->conn->fetchAll('SELECT id, name FROM entity ORDER BY id');
 
 
-        $this->assertEquals(array(
-                            0 => array(
-                              'id'   => '1',
-                              'name' => 'zYne',
-                            ),
-                            1 => array(
-                              'id'   => '2',
-                              'name' => 'John',
-                            ),
-                          ), $a);
+        $this->assertEquals([
+            0 => [
+                'id'   => '1',
+                'name' => 'zYne',
+            ],
+            1 => [
+                'id'   => '2',
+                'name' => 'John',
+            ],
+        ], $a);
     }
 
     #[Group('database')]
@@ -142,7 +143,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(2, $c);
 
-        $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity WHERE id = ?', array(1));
+        $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity WHERE id = ?', [1]);
 
         $this->assertEquals(1, $c);
     }
@@ -153,16 +154,16 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $a = $this->conn->fetchColumn('SELECT id, name FROM entity ORDER BY id');
 
-        $this->assertEquals(array(
-                              0 => '1',
-                              1 => '2',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+            1 => '2',
+        ], $a);
 
-        $a = $this->conn->fetchColumn('SELECT id, name FROM entity WHERE id = ?', array(1));
+        $a = $this->conn->fetchColumn('SELECT id, name FROM entity WHERE id = ?', [1]);
 
-        $this->assertEquals(array(
-                              0 => '1',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+        ], $a);
     }
 
     #[Group('database')]
@@ -170,17 +171,17 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $a = $this->conn->fetchArray('SELECT id, name FROM entity ORDER BY id');
 
-        $this->assertEquals(array(
-                              0 => '1',
-                              1 => 'zYne',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+            1 => 'zYne',
+        ], $a);
 
-        $a = $this->conn->fetchArray('SELECT id, name FROM entity WHERE id = ?', array(1));
+        $a = $this->conn->fetchArray('SELECT id, name FROM entity WHERE id = ?', [1]);
 
-        $this->assertEquals(array(
-                              0 => '1',
-                              1 => 'zYne',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+            1 => 'zYne',
+        ], $a);
     }
 
     #[Group('database')]
@@ -188,24 +189,24 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     {
         $c = $this->conn->fetchRow('SELECT id, name FROM entity ORDER BY id');
 
-        $this->assertEquals(array(
-                              'id'   => '1',
-                              'name' => 'zYne',
-                            ), $c);
+        $this->assertEquals([
+            'id'   => '1',
+            'name' => 'zYne',
+        ], $c);
 
-        $c = $this->conn->fetchRow('SELECT id, name FROM entity WHERE id = ?', array(1));
+        $c = $this->conn->fetchRow('SELECT id, name FROM entity WHERE id = ?', [1]);
 
-        $this->assertEquals(array(
-                              'id'   => '1',
-                              'name' => 'zYne',
-                            ), $c);
+        $this->assertEquals([
+            'id'   => '1',
+            'name' => 'zYne',
+        ], $c);
     }
 
     #[Group('database')]
     public function testFetchPairs(): void
     {
         $rows = $this->conn->fetchAll('SELECT id, name FROM entity ORDER BY id');
-        $this->assertSame(array(1 => 'zYne', 2 => 'John'), array_column($rows, 'name', 'id'));
+        $this->assertSame([1 => 'zYne', 2 => 'John'], array_column($rows, 'name', 'id'));
     }
 
     #[Group('database')]
@@ -331,7 +332,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         self::assertInstanceOf(PDO::class, $this->dbh);
         self::assertTrue($this->dbh->inTransaction());
         $this->conn->commit();
-        self::assertSame(array(2), $this->conn->fetchColumn('SELECT id FROM entity'));
+        self::assertSame([2], $this->conn->fetchColumn('SELECT id FROM entity'));
     }
 
     #[Group('database')]

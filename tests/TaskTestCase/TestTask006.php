@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Fixture for Doctrine_Task_TestCase
  *
@@ -12,7 +13,5 @@ class Doctrine_Task_TestCase_TestTask006 extends Doctrine_Task
         $this->setTaskName('invalid_task_name');
     }
 
-    public function execute()
-    {
-    }
+    public function execute() {}
 }

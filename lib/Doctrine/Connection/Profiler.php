@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,28 +36,24 @@ class Doctrine_Connection_Profiler implements Doctrine_Overloadable, IteratorAgg
     /**
      * @var array $events         an array containing all listened events
      */
-    private $events = array();
+    private $events = [];
 
     /**
      * @var array $eventSequences         an array containing sequences of all listened events as keys
      */
-    private $eventSequences = array();
+    private $eventSequences = [];
 
     /**
      * constructor
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * setFilterQueryType
      *
      * @return void
      */
-    public function setFilterQueryType()
-    {
-    }
+    public function setFilterQueryType() {}
     /**
      * method overloader
      * this method is used for invoking different listeners, for the full

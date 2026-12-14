@@ -45,19 +45,17 @@ class T2158_Model1 extends Doctrine_Record
 
 class T2158_Model2 extends Doctrine_Record
 {
-    public function setTableDefinition()
-    {
-    }
+    public function setTableDefinition() {}
 
 
     public function setUp()
     {
         $this->hasMany(
             'T2158_Model1 as Relation',
-            array(
+            [
                 'local'   => 'id',
                 'foreign' => 'm2_id',
-            )
+            ],
         );
     }
 }

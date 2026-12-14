@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,12 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables = array('CascadeDeleteTest', 'CascadeDeleteRelatedTest', 'CascadeDeleteRelatedTest2');
+        $this->tables = ['CascadeDeleteTest', 'CascadeDeleteRelatedTest', 'CascadeDeleteRelatedTest2'];
 
         parent::prepareTables();
     }
@@ -50,7 +49,7 @@ class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
     }
     public function testOnDeleteCascadeEmulation(): void
     {
-        $c                                             = new CascadeDeleteTest;
+        $c                                             = new CascadeDeleteTest();
         $c->name                                       = 'c 1';
         $c->Related->offsetGet(null)->name             = 'r 1';
         $c->Related->offsetGet(null)->name             = 'r 2';
@@ -69,6 +68,6 @@ class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
         $this->assertCount(0, $this->conn->query('FROM CascadeDeleteTest'));
         $survivors = $this->conn->query('FROM CascadeDeleteRelatedTest2');
-        $this->assertEqualsCanonicalizing(array('r r 1', 'r r 2'), array_column($survivors->getData(), 'name'));
+        $this->assertEqualsCanonicalizing(['r r 1', 'r r 2'], array_column($survivors->getData(), 'name'));
     }
 }

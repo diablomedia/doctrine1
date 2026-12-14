@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,13 +38,11 @@ class Doctrine_TreeStructureTestCase extends Doctrine_UnitTestCase
     public function prepareTables(): void
     {
         // we don't need the standard tables here
-        $this->tables = array('TreeLeaf');
+        $this->tables = ['TreeLeaf'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSelfReferentialRelationship(): void
     {

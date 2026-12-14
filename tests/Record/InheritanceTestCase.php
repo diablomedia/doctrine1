@@ -23,7 +23,7 @@ class Doctrine_Record_InheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('SymfonyRecord');
+        $this->tables = ['SymfonyRecord'];
         parent::prepareTables();
     }
 
@@ -44,7 +44,7 @@ class Doctrine_Record_InheritanceTestCase extends Doctrine_UnitTestCase
         // load our record
         $record = Doctrine_Query::create()->query(
             'SELECT * FROM SymfonyRecord r',
-            array()
+            [],
         )->getFirst();
 
         // did we get a record object?

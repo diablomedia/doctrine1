@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Task.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -52,17 +53,17 @@ abstract class Doctrine_Task
     /**
      * @var array
      */
-    public $arguments = array();
+    public $arguments = [];
 
     /**
      * @var array
      */
-    public $requiredArguments = array();
+    public $requiredArguments = [];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     /**
      * __construct
@@ -125,7 +126,7 @@ abstract class Doctrine_Task
         if (is_object($this->dispatcher) && method_exists($this->dispatcher, 'notify')) {
             $args = func_get_args();
 
-            return call_user_func_array(array($this->dispatcher, 'notify'), $args);
+            return call_user_func_array([$this->dispatcher, 'notify'], $args);
         } elseif ($notification !== null) {
             return $notification;
         } else {
@@ -142,7 +143,7 @@ abstract class Doctrine_Task
     {
         $args = func_get_args();
 
-        call_user_func_array(array($this, 'notify'), $args);
+        call_user_func_array([$this, 'notify'], $args);
 
         $answer = strtolower(trim(fgets(STDIN)));
 
@@ -256,7 +257,7 @@ abstract class Doctrine_Task
     {
         if (! self::validateTaskName($taskName)) {
             throw new InvalidArgumentException(
-                sprintf('The task name "%s", in %s, is invalid', $taskName, get_class($this))
+                sprintf('The task name "%s", in %s, is invalid', $taskName, get_class($this)),
             );
         }
 

@@ -1,4 +1,5 @@
 <?php
+
 class ResourceReference extends Doctrine_Record
 {
     public function setTableDefinition()

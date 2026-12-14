@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,14 +36,14 @@ class Doctrine_Ticket_927TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData(): void
     {
-        $oEmail          = new Email;
+        $oEmail          = new Email();
         $oEmail->address = 'david.stendardi@adenclassifieds.com';
         $oEmail->save();
     }
 
     public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'Email';
 
         parent::prepareTables();

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -48,7 +49,7 @@ class Doctrine_Ticket_642TestCase extends Doctrine_UnitTestCase
 
     public function testTest(): void
     {
-        $this->conn->export->exportClasses(array('stDummyObj'));
+        $this->conn->export->exportClasses(['stDummyObj']);
         $queries = $this->adapter->getAll();
 
         // Default was not being defined, even if notnull was set
@@ -62,9 +63,9 @@ class stDummyObj extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('st_dummy_obj');
-        $this->hasColumn('startDate', 'timestamp', null, array(
+        $this->hasColumn('startDate', 'timestamp', null, [
             'notnull' => true,
             'default' => '0000-00-00 00:00:00',
-        ));
+        ]);
     }
 }

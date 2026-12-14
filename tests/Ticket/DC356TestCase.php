@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -67,7 +68,7 @@ class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('DC356Page', 'DC356Page_Page');
+        $this->tables = ['DC356Page', 'DC356Page_Page'];
         parent::prepareTables();
     }
 
@@ -92,23 +93,23 @@ class DC356Page extends Doctrine_Record
             'id',
             'integer',
             4,
-            array('primary' => true,'autoincrement' => true)
+            ['primary' => true,'autoincrement' => true],
         );
-        $this->hasColumn('name', 'string', 64, array('notnull' => true));
+        $this->hasColumn('name', 'string', 64, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasMany('DC356Page as Children', array(
+        $this->hasMany('DC356Page as Children', [
             'local'    => 'parent_id',
             'foreign'  => 'child_id',
             'refClass' => 'DC356Page_Page',
-        ));
-        $this->hasMany('DC356Page as Parents', array(
+        ]);
+        $this->hasMany('DC356Page as Parents', [
             'local'    => 'child_id',
             'foreign'  => 'parent_id',
             'refClass' => 'DC356Page_Page',
-        ));
+        ]);
     }
 }
 
@@ -121,9 +122,9 @@ class DC356Page_Page extends Doctrine_Record
             'id',
             'integer',
             4,
-            array('primary' => true,'autoincrement' => true)
+            ['primary' => true,'autoincrement' => true],
         );
-        $this->hasColumn('parent_id', 'integer', 4, array());
-        $this->hasColumn('child_id', 'integer', 4, array());
+        $this->hasColumn('parent_id', 'integer', 4, []);
+        $this->hasColumn('child_id', 'integer', 4, []);
     }
 }

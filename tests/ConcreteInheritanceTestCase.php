@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,13 +36,11 @@ class Doctrine_ConcreteInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('ConcreteParent', 'ConcreteChild');
+        $this->tables = ['ConcreteParent', 'ConcreteChild'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testChildInheritsParentColumns(): void
     {

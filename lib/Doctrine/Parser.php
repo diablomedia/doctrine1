@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Parser.php 1080 2007-02-10 18:17:08Z jwage $
  *
@@ -73,7 +74,7 @@ abstract class Doctrine_Parser
          */
         $class = 'Doctrine_Parser_' . ucfirst($type);
 
-        return new $class;
+        return new $class();
     }
 
     /**

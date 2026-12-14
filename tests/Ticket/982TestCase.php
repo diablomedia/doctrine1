@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Test to ensure LocalKey Relations allow 0 for id value
  */
@@ -13,7 +14,7 @@ class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T982_MyModel';
         parent::prepareTables();
     }
@@ -81,12 +82,12 @@ class T982_MyModel extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'notnull' => true));
-        $this->hasColumn('parentid', 'integer', 4, array('notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'notnull' => true]);
+        $this->hasColumn('parentid', 'integer', 4, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasOne('T982_MyModel as parent', array('local' => 'parentid', 'foreign' => 'id'));
+        $this->hasOne('T982_MyModel as parent', ['local' => 'parentid', 'foreign' => 'id']);
     }
 }

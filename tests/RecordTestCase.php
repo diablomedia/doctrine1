@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,11 +37,11 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             ...self::USER_TABLES, 'Account', 'Address', 'EntityAddress', 'EntityReference',
             'Element', 'TestError', 'Description', 'Task', 'Resource', 'Assignment',
             'Album', 'Book', 'GzipTest', 'UnderscoreColumn', 'NotNullTest',
-        );
+        ];
         parent::prepareTables();
     }
 
@@ -79,13 +80,13 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->name      = 'John Rambo';
         $account         = $user->Account;
         $account->amount = 2000;
-        $this->assertEquals(array('id', 'entity_id', 'amount'), $account->getTable()->getColumnNames());
+        $this->assertEquals(['id', 'entity_id', 'amount'], $account->getTable()->getColumnNames());
 
         $this->connection->flush();
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $user->state());
         $this->assertInstanceOf(Account::class, $account);
 
-        $this->assertEquals(array('id', 'entity_id', 'amount'), $account->getTable()->getColumnNames());
+        $this->assertEquals(['id', 'entity_id', 'amount'], $account->getTable()->getColumnNames());
         $this->assertEquals($account->entity_id, $user->id);
         $this->assertEquals(2000, $account->amount);
 
@@ -99,7 +100,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(Account::class, $account);
 
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $account->state());
-        $this->assertEquals(array('id', 'entity_id', 'amount'), $account->getTable()->getColumnNames());
+        $this->assertEquals(['id', 'entity_id', 'amount'], $account->getTable()->getColumnNames());
 
         $this->assertEquals($account->entity_id, $user->id);
         $this->assertEquals(2000, $account->amount);
@@ -181,11 +182,11 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testDefaultValues(): void
     {
-        $test = new FieldNameTest;
+        $test = new FieldNameTest();
 
         $this->assertEquals('some string', $test->someColumn);
         $this->assertEquals('php', $test->someEnum);
-        $this->assertEquals(array(), $test->someArray);
+        $this->assertEquals([], $test->someArray);
         $this->assertTrue(is_object($test->someObject));
         $this->assertEquals(11, $test->someInt);
     }
@@ -299,9 +300,9 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     public function testCompositePK(): void
     {
         $record = new EntityReference();
-        $this->assertEquals(array('entity1','entity2'), $record->getTable()->getIdentifier());
+        $this->assertEquals(['entity1','entity2'], $record->getTable()->getIdentifier());
         $this->assertEquals(Doctrine_Core::IDENTIFIER_COMPOSITE, $record->getTable()->getIdentifierType());
-        $this->assertEquals(array('entity1' => null, 'entity2' => null), $record->identifier());
+        $this->assertEquals(['entity1' => null, 'entity2' => null], $record->identifier());
         $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $record->state());
 
         $record->entity1 = 3;
@@ -309,13 +310,13 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(4, $record->entity2);
         $this->assertEquals(3, $record->entity1);
         $this->assertEquals(Doctrine_Record::STATE_TDIRTY, $record->state());
-        $this->assertEquals(array('entity1' => null, 'entity2' => null), $record->identifier());
+        $this->assertEquals(['entity1' => null, 'entity2' => null], $record->identifier());
 
         $record->save();
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $record->state());
         $this->assertEquals(4, $record->entity2);
         $this->assertEquals(3, $record->entity1);
-        $this->assertEquals(array('entity1' => 3, 'entity2' => 4), $record->identifier());
+        $this->assertEquals(['entity1' => 3, 'entity2' => 4], $record->identifier());
 
         $record = $record->getTable()->find($record->identifier());
         self::assertInstanceOf(EntityReference::class, $record);
@@ -323,33 +324,33 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(4, $record->entity2);
         $this->assertEquals(3, $record->entity1);
 
-        $this->assertEquals(array('entity1' => 3, 'entity2' => 4), $record->identifier());
+        $this->assertEquals(['entity1' => 3, 'entity2' => 4], $record->identifier());
 
         $record->entity2 = 5;
         $record->entity1 = 2;
         $this->assertEquals(Doctrine_Record::STATE_DIRTY, $record->state());
         $this->assertEquals(5, $record->entity2);
         $this->assertEquals(2, $record->entity1);
-        $this->assertEquals(array('entity1' => 3, 'entity2' => 4), $record->identifier());
+        $this->assertEquals(['entity1' => 3, 'entity2' => 4], $record->identifier());
 
         $record->save();
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $record->state());
         $this->assertEquals(5, $record->entity2);
         $this->assertEquals(2, $record->entity1);
-        $this->assertEquals(array('entity1' => 2, 'entity2' => 5), $record->identifier());
+        $this->assertEquals(['entity1' => 2, 'entity2' => 5], $record->identifier());
         $record = $record->getTable()->find($record->identifier());
         self::assertInstanceOf(EntityReference::class, $record);
 
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $record->state());
         $this->assertEquals(5, $record->entity2);
         $this->assertEquals(2, $record->entity1);
-        $this->assertEquals(array('entity1' => 2, 'entity2' => 5), $record->identifier());
+        $this->assertEquals(['entity1' => 2, 'entity2' => 5], $record->identifier());
 
         $record->refresh();
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $record->state());
         $this->assertEquals(5, $record->entity2);
         $this->assertEquals(2, $record->entity1);
-        $this->assertEquals(array('entity1' => 2, 'entity2' => 5), $record->identifier());
+        $this->assertEquals(['entity1' => 2, 'entity2' => 5], $record->identifier());
 
         $record          = new EntityReference();
         $record->entity2 = 6;
@@ -379,7 +380,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
         $this->assertInstanceOf(Resource::class, $task->ResourceAlias[0]);
         $this->assertEquals('Resource 1', $task->ResourceAlias[0]->name);
-        $this->assertEquals(array(1), $this->dbh->query('SELECT COUNT(*) FROM assignment')->fetch(PDO::FETCH_NUM));
+        $this->assertEquals([1], $this->dbh->query('SELECT COUNT(*) FROM assignment')->fetch(PDO::FETCH_NUM));
 
         $task = new Task();
         $this->assertInstanceOf(Task::class, $task);
@@ -425,7 +426,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Jack Daniels', $user->name);
         $this->assertEquals(null, $user->created);
         $this->assertEquals(null, $user->updated);
-        $this->assertEquals(array(), $user->getTable()->getData());
+        $this->assertEquals([], $user->getTable()->getData());
     }
 
 
@@ -452,7 +453,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     {
         $table = $this->connection->getTable('User');
 
-        $this->assertEquals(array(), $this->connection->getTable('User')->getData());
+        $this->assertEquals([], $this->connection->getTable('User')->getData());
         $user = new User();
         $this->assertEquals(Doctrine_Lib::getRecordStateAsString($user->state()), Doctrine_Lib::getRecordStateAsString(Doctrine_Record::STATE_TCLEAN));
         $user->name = 'John Locke';
@@ -603,7 +604,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(is_numeric($user->id) && $user->id > 0);
 
-        $this->assertTrue($user->getModified() == array());
+        $this->assertTrue($user->getModified() == []);
         $this->assertTrue($user->state() == Doctrine_Record::STATE_CLEAN);
 
         $user->delete();
@@ -620,7 +621,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->save();
         $user->refresh();
 
-        $this->assertEquals(array(), $user->getModified());
+        $this->assertEquals([], $user->getModified());
         $this->assertEquals('Jack Daniels', $user->name);
     }
 
@@ -843,7 +844,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $user->Group[1]->id);
         $this->assertEquals(2, $user->Group[2]->id);
 
-        $user->unlink('Group', array($group1->id, $group2->id), true);
+        $user->unlink('Group', [$group1->id, $group2->id], true);
         $this->assertEquals(1, $user->Group->count());
 
         $user->save();
@@ -871,7 +872,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($user->Group[0]->identifier(), $group2->identifier());
         $this->assertEquals($user->Group[1]->identifier(), $group1->identifier());
 
-        $user->unlink('Group', array(), true);
+        $user->unlink('Group', [], true);
         $user->save();
         $user->free();
 
@@ -941,10 +942,10 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->Address[1]->address = 'Address #2';
         $user->save();
         $this->assertCount(2, $user->Address);
-        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', array($user->id, $user->Address[1]->id))->execute();
+        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', [$user->id, $user->Address[1]->id])->execute();
         $user->refreshRelated('Address');
         $this->assertCount(1, $user->Address);
-        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', array($user->id, $user->Address[0]->id))->execute();
+        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', [$user->id, $user->Address[0]->id])->execute();
         $user->refreshRelated();
         $this->assertCount(0, $user->Address);
     }
@@ -958,12 +959,12 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user->save();
         $this->assertCount(2, $user->Address);
 
-        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', array($user->id, $user->Address[1]->id))->execute();
+        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', [$user->id, $user->Address[1]->id])->execute();
         $user->refresh(true);
         $this->assertCount(1, $user->Address);
 
         $address = $user->Address[0];
-        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', array($user->id, $user->Address[0]->id))->execute();
+        Doctrine_Query::create()->delete()->from('EntityAddress')->where('user_id = ? AND address_id = ?', [$user->id, $user->Address[0]->id])->execute();
         $user->refresh(true);
         $this->assertCount(0, $user->Address);
 

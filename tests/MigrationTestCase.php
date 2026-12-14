@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,13 +36,11 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('MigrationPhonenumber', 'MigrationUser', 'MigrationProfile');
+        $this->tables = ['MigrationPhonenumber', 'MigrationUser', 'MigrationProfile'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testVersionPersistsAcrossMigrationInstances(): void
@@ -71,7 +70,7 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertSame(11, $migration->migrate());
         $this->assertSame(11, $migration->getCurrentVersion());
         $this->assertSame(5, $migration->migrate(5));
-        $this->assertSame(array(5), $this->conn->fetchColumn('SELECT version FROM ' . $migration->getTableName()));
+        $this->assertSame([5], $this->conn->fetchColumn('SELECT version FROM ' . $migration->getTableName()));
     }
 
     public function testMigration(): void
@@ -106,19 +105,19 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($this->conn->import->tableExists('migration_phonenumber'));
         $this->assertFalse($this->conn->import->tableExists('migration_user'));
         $this->assertFalse($this->conn->import->tableExists('migration_profile'));
-        $this->assertEquals(array(
-          1  => 'AddPhonenumber',
-          2  => 'AddUser',
-          3  => 'AddProfile',
-          4  => 'DropProfile',
-          5  => 'Test5',
-          6  => 'Test6',
-          7  => 'Test7',
-          8  => 'Test8',
-          9  => 'Test9',
-          10 => 'Test10',
-          11 => 'Test11',
-        ), $migration->getMigrationClasses());
+        $this->assertEquals([
+            1  => 'AddPhonenumber',
+            2  => 'AddUser',
+            3  => 'AddProfile',
+            4  => 'DropProfile',
+            5  => 'Test5',
+            6  => 'Test6',
+            7  => 'Test7',
+            8  => 'Test8',
+            9  => 'Test9',
+            10 => 'Test10',
+            11 => 'Test11',
+        ], $migration->getMigrationClasses());
     }
 
     public function testMigrationDefaultsToLatestVersion(): void
@@ -170,24 +169,24 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
     public function testGeneratedMigrationReplaysSchemaChangesInBothDirections(): void
     {
         $builder = new Doctrine_Migration_Builder();
-        $column  = array('type' => 'string', 'length' => 32, 'notnull' => true, 'default' => 'pending');
-        $index   = array('fields' => array('status'));
-        $up      = array(
+        $column  = ['type' => 'string', 'length' => 32, 'notnull' => true, 'default' => 'pending'];
+        $index   = ['fields' => ['status']];
+        $up      = [
             $builder->buildAddColumn('invoices', 'status', $column),
             $builder->buildAddIndex('invoices', 'by_status', $index),
-        );
-        $down = array(
+        ];
+        $down = [
             $builder->buildRemoveIndex('invoices', 'by_status', $index),
             $builder->buildRemoveColumn('invoices', 'status', $column),
-        );
+        ];
 
         $file = $this->fixtureDirectory() . '/AddInvoiceStatus.php';
         file_put_contents($file, $builder->generateMigrationClass(
             'add_invoice_status',
-            array(),
+            [],
             implode(PHP_EOL, $up),
             implode(PHP_EOL, $down),
-            true
+            true,
         ));
         require $file;
 
@@ -197,7 +196,7 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $migration->down();
 
         $expected = new class extends Doctrine_Migration_Base {};
-        $expected->addColumn('invoices', 'status', 'string', '32', array('notnull' => true, 'default' => 'pending'));
+        $expected->addColumn('invoices', 'status', 'string', '32', ['notnull' => true, 'default' => 'pending']);
         $expected->addIndex('invoices', 'by_status', $index);
         $expected->removeIndex('invoices', 'by_status');
         $expected->removeColumn('invoices', 'status');
@@ -215,13 +214,13 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
 
     public function testMigrationClassNameInflected(): void
     {
-        $tests = array('test-class-Name',
-                       'test_class_name',
-                       'test:class:name',
-                       'test(class)name',
-                       'test*class*name',
-                       'test class name',
-                       'test&class&name');
+        $tests = ['test-class-Name',
+            'test_class_name',
+            'test:class:name',
+            'test(class)name',
+            'test*class*name',
+            'test class name',
+            'test&class&name'];
 
         $builder = new Doctrine_Migration_Builder();
 

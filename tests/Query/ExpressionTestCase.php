@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,13 +36,13 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
-        $this->objTable->create(array('name' => 'Ada', 'loginname' => 'alice'))->save();
+        $this->objTable->create(['name' => 'Ada', 'loginname' => 'alice'])->save();
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -58,25 +59,25 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
     {
         $this->conn->setAttribute(
             Doctrine_Core::ATTR_PORTABILITY,
-            Doctrine_Core::PORTABILITY_ALL & ~Doctrine_Core::PORTABILITY_EXPR
+            Doctrine_Core::PORTABILITY_ALL & ~Doctrine_Core::PORTABILITY_EXPR,
         );
         $query = $this->query->select("COALESCE(NULLIF(u.name, 'Ada'), u.loginname) display_name")
             ->from('User u');
 
         $this->assertStringContainsString('NULLIF(', $query->getSqlQuery());
-        $this->assertSame('alice', $query->execute(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $this->assertSame('alice', $query->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNestedFunctionsFilterBoundValuesAndHydrateAliases(): void
     {
-        $this->objTable->create(array('name' => 'Bob', 'loginname' => 'bob'))->save();
+        $this->objTable->create(['name' => 'Bob', 'loginname' => 'bob'])->save();
         $query = $this->query->select("u.id, CONCAT(UPPER(u.name), ':', LOWER(u.loginname)) label")
             ->from('User u')
             ->where('LOWER(u.name) = LOWER(?)', 'aDa');
 
-        $this->assertSame(array(array(1, 'ADA:alice')), $query->execute(array(), Doctrine_Core::HYDRATE_NONE));
-        $this->assertSame(array('ADA:alice'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'label'));
+        $this->assertSame([[1, 'ADA:alice']], $query->execute([], Doctrine_Core::HYDRATE_NONE));
+        $this->assertSame(['ADA:alice'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'label'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -98,7 +99,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT u.id, CONCAT(u.name, u.loginname) FROM User u');
 
         $this->assertEquals('SELECT e.id AS e__id, CONCAT(e.name, e.loginname) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertSame(array(array(1, 'Adaalice')), $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
+        $this->assertSame([[1, 'Adaalice']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -109,7 +110,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.id, CONCAT(u.name, 'The Man') FROM User u");
 
         $this->assertEquals("SELECT e.id AS e__id, CONCAT(e.name, 'The Man') AS e__0 FROM entity e WHERE (e.type = 0)", $q->getSqlQuery());
-        $this->assertSame(array(array(1, 'AdaThe Man')), $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
+        $this->assertSame([[1, 'AdaThe Man']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -120,7 +121,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.id, CONCAT(u.name, 'The Man', u.loginname) FROM User u");
 
         $this->assertEquals("SELECT e.id AS e__id, CONCAT(e.name, 'The Man', e.loginname) AS e__0 FROM entity e WHERE (e.type = 0)", $q->getSqlQuery());
-        $this->assertSame(array(array(1, 'AdaThe Manalice')), $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
+        $this->assertSame([[1, 'AdaThe Manalice']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
     public function testNonPortableFunctionsAreSupported(): void
@@ -135,7 +136,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
 
         $query->select("l.*, i18n.*, GeoDistKM(l.lat, l.lon, $lat, $lon) distance")
               ->from('Location l, l.LocationI18n i18n')
-              ->where('l.id <> ? AND i18n.culture = ?', array(1, 'en'))
+              ->where('l.id <> ? AND i18n.culture = ?', [1, 'en'])
               ->having("distance < $radius")
               ->orderby('distance ASC')
               ->groupby('l.id')

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -41,7 +42,7 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
     {
         $this->tables = self::USER_TABLES;
         // Removing an optional email must leave the user and its memberships intact.
-        $this->conn->getTable('Entity')->hasOne('Email', array('local' => 'email_id', 'foreign' => 'id', 'onDelete' => 'SET NULL'));
+        $this->conn->getTable('Entity')->hasOne('Email', ['local' => 'email_id', 'foreign' => 'id', 'onDelete' => 'SET NULL']);
         parent::prepareTables();
     }
 
@@ -74,7 +75,7 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $data                                  = $user->toArray(true);
         $data['Phonenumber'][0]['phonenumber'] = '555 321';
         array_pop($data['Phonenumber']);
-        $data['Group'] = array(array('name' => 'New Group'), array('_identifier' => $this->previous_group));
+        $data['Group'] = [['name' => 'New Group'], ['_identifier' => $this->previous_group]];
         $user->synchronizeWithArray($data);
 
         return $data;
@@ -116,7 +117,7 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('johndow@mail.com', $user->Email->address);
-        $this->assertEqualsCanonicalizing(array('New Group', 'Group One'), array_column($user->Group->getData(), 'name'));
+        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
     }
 
     public function testSynchronizeAddRecord(): void
@@ -124,7 +125,7 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $this->saveChanges();
         $user                       = $this->loadUser();
         $userArray                  = $user->toArray(true);
-        $userArray['Phonenumber'][] = array('phonenumber' => '333 238');
+        $userArray['Phonenumber'][] = ['phonenumber' => '333 238'];
 
         $user->synchronizeWithArray($userArray);
 
@@ -138,12 +139,12 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $this->saveChanges();
         $user                  = $this->loadUser();
         $data                  = $user->toArray(true);
-        $data['Phonenumber'][] = array('phonenumber' => '333 238');
+        $data['Phonenumber'][] = ['phonenumber' => '333 238'];
         $user->synchronizeWithArray($data);
         $user->save();
         $this->conn->clear();
         $user = $this->loadUser();
-        $this->assertSame(array('555 321', '333 238'), array_column($user->Phonenumber->getData(), 'phonenumber'));
+        $this->assertSame(['555 321', '333 238'], array_column($user->Phonenumber->getData(), 'phonenumber'));
     }
 
     public function testSynchronizeRemoveRecord(): void
@@ -177,6 +178,6 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(User::class, $user);
         $this->assertCount(0, $user->Phonenumber);
         $this->assertFalse(isset($user->Email));
-        $this->assertEqualsCanonicalizing(array('New Group', 'Group One'), array_column($user->Group->getData(), 'name'));
+        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
     }
 }

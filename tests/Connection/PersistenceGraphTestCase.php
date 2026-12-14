@@ -7,29 +7,27 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Entity', 'Email', 'Phonenumber', 'Groupuser', 'ForeignKeyTest', 'Account');
+        $this->tables = ['Entity', 'Email', 'Phonenumber', 'Groupuser', 'ForeignKeyTest', 'Account'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testFlushOrdersReferencedRowsBeforeForeignKeys(): void
     {
         $user = $this->conn->getTable('User');
-        self::assertSame(array(), $this->unitOfWork->buildFlushTree(array()));
-        self::assertSame(array('User'), $this->unitOfWork->buildFlushTree(array($user, 'User')));
-        foreach (array(
-            array('Phonenumber', $user, 'Email'),
-            array('Email', 'Phonenumber', $user),
-            array($user, 'Email', 'Phonenumber', 'User'),
-        ) as $tables) {
-            self::assertSame(array('Email', 'User', 'Phonenumber'), $this->unitOfWork->buildFlushTree($tables));
+        self::assertSame([], $this->unitOfWork->buildFlushTree([]));
+        self::assertSame(['User'], $this->unitOfWork->buildFlushTree([$user, 'User']));
+        foreach ([
+            ['Phonenumber', $user, 'Email'],
+            ['Email', 'Phonenumber', $user],
+            [$user, 'Email', 'Phonenumber', 'User'],
+        ] as $tables) {
+            self::assertSame(['Email', 'User', 'Phonenumber'], $this->unitOfWork->buildFlushTree($tables));
         }
-        $order = $this->unitOfWork->buildFlushTree(array('Groupuser', 'Group', $user));
+        $order = $this->unitOfWork->buildFlushTree(['Groupuser', 'Group', $user]);
         self::assertSame('Groupuser', array_pop($order));
-        self::assertEqualsCanonicalizing(array('User', 'Group'), $order);
+        self::assertEqualsCanonicalizing(['User', 'Group'], $order);
     }
 
     public function testSaveGraphPersistsBothSidesAndOnlyChangedMemberships(): void
@@ -47,27 +45,27 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
         self::assertSame($user->id, $user->Phonenumber[0]->entity_id);
         self::assertSame('ada@example.org', $this->conn->fetchOne(
             'SELECT e.address FROM email e JOIN entity u ON u.email_id = e.id JOIN phonenumber p ON p.entity_id = u.id WHERE p.phonenumber = ?',
-            array('123')
+            ['123'],
         ));
 
         $memberships = 'SELECT g.name FROM entity g JOIN groupuser m ON g.id = m.group_id WHERE m.user_id = ? ORDER BY g.name';
-        self::assertSame(array('Original', 'Retained'), $this->conn->fetchColumn($memberships, array($user->id)));
+        self::assertSame(['Original', 'Retained'], $this->conn->fetchColumn($memberships, [$user->id]));
         unset($user->Group[0]);
-        $user->Group[] = $this->conn->getTable('Group')->create(array('name' => 'Added'));
+        $user->Group[] = $this->conn->getTable('Group')->create(['name' => 'Added']);
         $user->save();
         $user->save();
 
-        self::assertSame(array('Added', 'Retained'), $this->conn->fetchColumn($memberships, array($user->id)));
+        self::assertSame(['Added', 'Retained'], $this->conn->fetchColumn($memberships, [$user->id]));
         self::assertSame(3, $this->conn->fetchOne('SELECT COUNT(*) FROM entity WHERE type = 1'));
-        self::assertSame(array(), $user->Group->getDeleteDiff());
-        self::assertSame(array(), $user->Group->getInsertDiff());
+        self::assertSame([], $user->Group->getDeleteDiff());
+        self::assertSame([], $user->Group->getInsertDiff());
     }
 
     public static function accountUnlinkTargets(): iterable
     {
-        yield 'no ID supplied' => array(null, true);
-        yield 'matching ID' => array(0, true);
-        yield 'unrelated ID' => array(1, false);
+        yield 'no ID supplied' => [null, true];
+        yield 'matching ID' => [0, true];
+        yield 'unrelated ID' => [1, false];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('accountUnlinkTargets')]
@@ -89,10 +87,10 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
         }
 
         self::assertSame(!$detach, $user->hasReference('Account'));
-        self::assertSame($userId, $this->conn->fetchOne($sql, array($accountId)));
+        self::assertSame($userId, $this->conn->fetchOne($sql, [$accountId]));
         $user->save();
-        self::assertSame(array(), $user->getPendingUnlinks());
-        self::assertSame(array($detach ? null : $userId), $this->conn->fetchColumn($sql, array($accountId)));
+        self::assertSame([], $user->getPendingUnlinks());
+        self::assertSame([$detach ? null : $userId], $this->conn->fetchColumn($sql, [$accountId]));
     }
 
     public function testUnlinkingAnUnsavedAccountDoesNotQueueAnEmptyIdentifier(): void
@@ -102,12 +100,12 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
         $user->unlink('Account');
 
         self::assertFalse($user->hasReference('Account'));
-        self::assertSame(array(), $user->getPendingUnlinks());
+        self::assertSame([], $user->getPendingUnlinks());
     }
 
     public function testLockedRecordsAreSkippedWithoutWriting(): void
     {
-        foreach (array(Doctrine_Record::STATE_TLOCKED, Doctrine_Record::STATE_LOCKED) as $state) {
+        foreach ([Doctrine_Record::STATE_TLOCKED, Doctrine_Record::STATE_LOCKED] as $state) {
             $record          = new Email();
             $record->address = 'locked@example.org';
             $record->state($state);
@@ -120,7 +118,7 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
     public function testCascadeRefetchesChildrenAndLeavesUnrelatedRowsAlone(): void
     {
         $table  = $this->conn->getTable('ForeignKeyTest');
-        $parent = $table->create(array('name' => 'parent'));
+        $parent = $table->create(['name' => 'parent']);
         self::assertInstanceOf(ForeignKeyTest::class, $parent);
         $parent->Children[0]->name              = 'child';
         $parent->Children[0]->Children[0]->name = 'grandchild';
@@ -128,12 +126,12 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
         self::assertCount(1, $parent->Children);
 
         // This child is absent from the collection already loaded on the parent.
-        $table->create(array('name' => 'late child', 'parent_id' => $parent->id))->save();
-        $table->create(array('name' => 'unrelated'))->save();
+        $table->create(['name' => 'late child', 'parent_id' => $parent->id])->save();
+        $table->create(['name' => 'unrelated'])->save();
         self::assertSame(5, $table->count());
 
         $parent->delete();
         self::assertSame(Doctrine_Record::STATE_TCLEAN, $parent->state());
-        self::assertSame(array('unrelated'), $this->conn->fetchColumn('SELECT name FROM foreign_key_test'));
+        self::assertSame(['unrelated'], $this->conn->fetchColumn('SELECT name FROM foreign_key_test'));
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -57,20 +58,20 @@ class Ticket_DC276_Post extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('content', 'string', 1000, array(
-             'type'   => 'string',
-             'length' => '1000',
-             ));
-        $this->hasColumn('max_comments', 'integer', null, array(
-             'type' => 'integer',
-             ));
+        $this->hasColumn('content', 'string', 1000, [
+            'type'   => 'string',
+            'length' => '1000',
+        ]);
+        $this->hasColumn('max_comments', 'integer', null, [
+            'type' => 'integer',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC276_Comment as Comments', array(
-             'local'   => 'id',
-             'foreign' => 'post_id'));
+        $this->hasOne('Ticket_DC276_Comment as Comments', [
+            'local'   => 'id',
+            'foreign' => 'post_id']);
     }
 }
 
@@ -78,19 +79,19 @@ class Ticket_DC276_Comment extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('post_id', 'integer', null, array(
-             'type' => 'integer',
-             ));
-        $this->hasColumn('content', 'string', 100, array(
-             'type'   => 'string',
-             'length' => '100',
-             ));
+        $this->hasColumn('post_id', 'integer', null, [
+            'type' => 'integer',
+        ]);
+        $this->hasColumn('content', 'string', 100, [
+            'type'   => 'string',
+            'length' => '100',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC276_Post', array(
-             'local'   => 'post_id',
-             'foreign' => 'id'));
+        $this->hasMany('Ticket_DC276_Post', [
+            'local'   => 'post_id',
+            'foreign' => 'id']);
     }
 }

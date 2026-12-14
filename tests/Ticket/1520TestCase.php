@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,13 +37,11 @@ class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1520_Product');
+        $this->tables = ['Ticket_1520_Product'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testReassigningTheSameDecimalDoesNotMarkItModified(): void
     {
@@ -56,7 +55,7 @@ class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
         self::assertInstanceOf(Ticket_1520_Product::class, $loaded);
         $this->assertEquals(200, $loaded->price);
         $loaded->price = 200;
-        $this->assertSame(array(), $loaded->getModified());
+        $this->assertSame([], $loaded->getModified());
 
         $loaded->price = '200.01';
         $this->assertArrayHasKey('price', $loaded->getModified());

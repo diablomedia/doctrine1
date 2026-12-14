@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mssql.php 7660 2010-06-08 18:30:22Z jwage $
  *
@@ -63,7 +64,7 @@ class Doctrine_DataDict_Mssql extends Doctrine_DataDict
         }
         switch ($field['type']) {
             case 'enum':
-                $field['length'] = isset($field['length']) && $field['length'] ? $field['length']:255;
+                $field['length'] = isset($field['length']) && $field['length'] ? $field['length'] : 255;
                 // no break
             case 'array':
             case 'object':
@@ -114,7 +115,7 @@ class Doctrine_DataDict_Mssql extends Doctrine_DataDict
                 $scale  = !empty($field['scale']) ? $field['scale'] : $this->conn->getAttribute(Doctrine_Core::ATTR_DECIMAL_PLACES);
                 return 'DECIMAL(' . $length . ',' . $scale . ')';
         }
-        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')':null);
+        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')' : null);
     }
 
     /**
@@ -128,7 +129,7 @@ class Doctrine_DataDict_Mssql extends Doctrine_DataDict
         $db_type = preg_replace('/[\d\(\)]/', '', strtolower($field['type']));
         $length  = (isset($field['length']) && $field['length'] > 0) ? $field['length'] : null;
 
-        $type = array();
+        $type = [];
         // todo: unsigned handling seems to be missing
         $unsigned = $fixed = null;
 
@@ -208,10 +209,10 @@ class Doctrine_DataDict_Mssql extends Doctrine_DataDict
                 $length = $field['length'] ?? null;
         }
 
-        return array('type'     => $type,
-                     'length'   => $length,
-                     'unsigned' => $unsigned,
-                     'fixed'    => $fixed);
+        return ['type'     => $type,
+            'length'   => $length,
+            'unsigned' => $unsigned,
+            'fixed'    => $fixed];
     }
 
     /**

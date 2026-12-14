@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,7 +38,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('SearchTest', 'SearchTestIndex');
+        $this->tables = ['SearchTest', 'SearchTestIndex'];
 
         parent::prepareTables();
     }
@@ -76,7 +77,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
     public function testSavingEntriesUpdatesIndex(): void
     {
         $hits = $this->conn->getTable('SearchTest')->search('orm');
-        $this->assertSame(array(1), array_column($hits, 'id'));
+        $this->assertSame([1], array_column($hits, 'id'));
         $this->assertEquals(2, $hits[0]['relevance']);
     }
 
@@ -91,9 +92,9 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         $entry->save();
         $this->conn->clear();
 
-        $this->assertSame(array(), $table->search('orm'));
-        $this->assertSame(array(1), array_column($table->search('revised'), 'id'));
-        $this->assertSame(array(2), array_column($table->search('007'), 'id'));
+        $this->assertSame([], $table->search('orm'));
+        $this->assertSame([1], array_column($table->search('revised'), 'id'));
+        $this->assertSame([2], array_column($table->search('007'), 'id'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -105,8 +106,8 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         $record->save();
 
         $hits = $record->getTable()->search('orm');
-        $this->assertSame(array(1, 3), array_column($hits, 'id'));
-        $this->assertEquals(array(2, 1), array_column($hits, 'relevance'));
+        $this->assertSame([1, 3], array_column($hits, 'id'));
+        $this->assertEquals([2, 1], array_column($hits, 'relevance'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -117,9 +118,9 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         $filtered = $table->search('orm', $query);
 
         $this->assertNotSame($query, $filtered);
-        $this->assertSame(array(), $filtered->fetchArray());
-        $this->assertSame(array('007'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'title'));
-        $this->assertSame(array('007'), Doctrine_TestDatabase::resultColumn($table->search('movie', $query)->fetchArray(), 'title'));
+        $this->assertSame([], $filtered->fetchArray());
+        $this->assertSame(['007'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'title'));
+        $this->assertSame(['007'], Doctrine_TestDatabase::resultColumn($table->search('movie', $query)->fetchArray(), 'title'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -145,7 +146,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
           ->innerJoin('t.SearchTestIndex i')
           ->where('i.keyword = ?');
 
-        $array = $q->execute(array('orm'), Doctrine_Core::HYDRATE_ARRAY);
+        $array = $q->execute(['orm'], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertEquals('Once there was an ORM framework', $array[0]['title']);
 
@@ -156,7 +157,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
           ->innerJoin('t.SearchTestIndex i')
           ->where('i.keyword = ?');
 
-        $array = $q->execute(array('007'), Doctrine_Core::HYDRATE_ARRAY);
+        $array = $q->execute(['007'], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertEquals('007', $array[0]['title']);
     }
@@ -171,7 +172,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
           ->innerJoin('t.SearchTestIndex i')
           ->where('i.keyword = ? OR i.keyword = ?');
 
-        $array = $q->execute(array('orm', 'framework'), Doctrine_Core::HYDRATE_ARRAY);
+        $array = $q->execute(['orm', 'framework'], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertEquals('Once there was an ORM framework', $array[0]['title']);
     }
@@ -186,7 +187,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
           ->innerJoin('t.SearchTestIndex i')
           ->where('i.keyword = ?');
 
-        $array = $q->execute(array('was'), Doctrine_Core::HYDRATE_ARRAY);
+        $array = $q->execute(['was'], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertCount(0, $array);
     }
@@ -201,7 +202,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
           ->innerJoin('t.SearchTestIndex i')
           ->where('i.keyword = ?');
 
-        $array = $q->execute(array('someunknownword'), Doctrine_Core::HYDRATE_ARRAY);
+        $array = $q->execute(['someunknownword'], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertCount(0, $array);
     }
@@ -252,7 +253,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
 
         $this->assertContains('searchable', array_column($coll, 'keyword'));
         $this->assertNotContains(null, array_column($coll, 'keyword'));
-        $this->assertSame(array(3), array_column($e->getTable()->search('searchable'), 'id'));
+        $this->assertSame([3], array_column($e->getTable()->search('searchable'), 'id'));
         $e->batchUpdateIndex();
         $this->assertCount(count($coll), $this->conn->getTable('SearchTestIndex'));
     }
@@ -260,16 +261,16 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLimitedBatchIndexingProcessesRemainingUnindexedDocuments(): void
     {
-        foreach (array('First', 'Second') as $title) {
-            $this->conn->exec('INSERT INTO search_test (title, content) VALUES (?, ?)', array($title, 'pending'));
+        foreach (['First', 'Second'] as $title) {
+            $this->conn->exec('INSERT INTO search_test (title, content) VALUES (?, ?)', [$title, 'pending']);
         }
         $table = $this->conn->getTable('SearchTest');
-        $this->assertSame(array(), $table->search('pending'));
+        $this->assertSame([], $table->search('pending'));
         $table->batchUpdateIndex(1);
         $this->assertCount(1, $table->search('pending'));
         $table->batchUpdateIndex(1);
-        $this->assertEqualsCanonicalizing(array(3, 4), array_column($table->search('pending'), 'id'));
-        $this->assertSame(array(1), array_column($table->search('orm'), 'id'));
+        $this->assertEqualsCanonicalizing([3, 4], array_column($table->search('pending'), 'id'));
+        $this->assertSame([1], array_column($table->search('orm'), 'id'));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -303,7 +304,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
 
     public function testUtf8AnalyzerWorks(): void
     {
-        $analyzer = new Doctrine_Search_Analyzer_Utf8(array('encoding' => 'utf-8'));
+        $analyzer = new Doctrine_Search_Analyzer_Utf8(['encoding' => 'utf-8']);
 
         $words = $analyzer->analyze('un Éléphant ça trompe énormément');
         $this->assertEquals('éléphant', $words[1]);

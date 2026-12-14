@@ -43,7 +43,7 @@ trait ProfilerTests
         $this->assertEquals(Doctrine_Event::CONN_PREPARE, $event->getCode());
         $this->assertTrue(is_numeric($event->getElapsedSecs()));
 
-        $stmt->execute(array(1));
+        $stmt->execute([1]);
 
         $event = $this->lastEvent();
         $this->assertEquals('INSERT INTO test (id) VALUES (?)', $event->getQuery());
@@ -88,8 +88,8 @@ trait ProfilerTests
     {
         $stmt = $this->conn->prepare('INSERT INTO test (id) VALUES (?)');
         self::assertInstanceOf(Doctrine_Connection_Statement::class, $stmt);
-        $stmt->execute(array(1));
-        $stmt->execute(array(1));
+        $stmt->execute([1]);
+        $stmt->execute([1]);
         $event = $this->lastEvent();
         $this->assertEquals('INSERT INTO test (id) VALUES (?)', $event->getQuery());
         $this->assertTrue($event->hasEnded());

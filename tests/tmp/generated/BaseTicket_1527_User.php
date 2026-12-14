@@ -18,17 +18,17 @@ abstract class BaseTicket_1527_User extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('ticket_1527__user');
-        $this->hasColumn('username', 'string', 255, array(
-             'type'  => 'string',
-             'extra' => array(
-              'test' => 123,
-             ),
-             'length' => '255',
-             ));
-        $this->hasColumn('password', 'string', 255, array(
-             'type'   => 'string',
-             'length' => '255',
-             ));
+        $this->hasColumn('username', 'string', 255, [
+            'type'  => 'string',
+            'extra' => [
+                'test' => 123,
+            ],
+            'length' => '255',
+        ]);
+        $this->hasColumn('password', 'string', 255, [
+            'type'   => 'string',
+            'length' => '255',
+        ]);
     }
 
     public function setUp()

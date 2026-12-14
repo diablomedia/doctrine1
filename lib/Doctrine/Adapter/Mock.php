@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mock.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -44,14 +45,14 @@ class Doctrine_Adapter_Mock implements Doctrine_Adapter_Interface, Countable
      *
      * @var array $_queries
      */
-    private $_queries = array();
+    private $_queries = [];
 
     /**
      * Array of exceptions thrown
      *
      * @var array $_exception
      */
-    private $_exception = array();
+    private $_exception = [];
 
     /**
      * Bool true/false variable for whether or not the last insert failed
@@ -105,7 +106,7 @@ class Doctrine_Adapter_Mock implements Doctrine_Adapter_Interface, Countable
      */
     public function forceException($name, $message = '', $code = 0)
     {
-        $this->_exception = array($name, $message, $code);
+        $this->_exception = [$name, $message, $code];
     }
 
     /**
@@ -148,7 +149,7 @@ class Doctrine_Adapter_Mock implements Doctrine_Adapter_Interface, Countable
         if (! empty($e)) {
             $name = $e[0];
 
-            $this->_exception = array();
+            $this->_exception = [];
 
             /** @var Exception $exception */
             $exception = new $name($e[1], $e[2]);
@@ -198,7 +199,7 @@ class Doctrine_Adapter_Mock implements Doctrine_Adapter_Interface, Countable
         if (! empty($e)) {
             $name = $e[0];
 
-            $this->_exception = array();
+            $this->_exception = [];
 
             /** @var Exception $exception */
             $exception = new $name($e[1], $e[2]);
@@ -328,7 +329,5 @@ class Doctrine_Adapter_Mock implements Doctrine_Adapter_Interface, Countable
     /**
      * @return void
      */
-    public function sqliteCreateFunction()
-    {
-    }
+    public function sqliteCreateFunction() {}
 }

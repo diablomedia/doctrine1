@@ -15,7 +15,7 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->cache = new Doctrine_Cache_Db(array('connection' => $this->conn, 'tableName' => 'records'));
+        $this->cache = new Doctrine_Cache_Db(['connection' => $this->conn, 'tableName' => 'records']);
         $this->cache->createTable();
     }
 
@@ -87,11 +87,11 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
 
     public function testSaveStats(): void
     {
-        $stats = array(5 => 1, 6 => 1, 7 => 1);
+        $stats = [5 => 1, 6 => 1, 7 => 1];
         $this->cache->save('stats', $stats);
         $this->assertSame($stats, $this->cache->fetch('stats'));
-        $this->cache->save('stats', array(5 => 3, 6 => 2, 7 => 3));
-        $this->assertSame(array(5 => 3, 6 => 2, 7 => 3), $this->cache->fetch('stats'));
+        $this->cache->save('stats', [5 => 3, 6 => 2, 7 => 3]);
+        $this->assertSame([5 => 3, 6 => 2, 7 => 3], $this->cache->fetch('stats'));
     }
 
     public function testClean(): void

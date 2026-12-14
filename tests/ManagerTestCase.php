@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -107,7 +108,7 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $manager = Doctrine_Manager::getInstance();
 
         $res              = $manager->parseDsn($mysql);
-        $expectedMysqlDsn = array(
+        $expectedMysqlDsn = [
             'scheme'   => 'mysql',
             'host'     => 'localhost',
             'user'     => 'user',
@@ -117,11 +118,11 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'port'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'dbname');
+            'database' => 'dbname'];
         $this->assertEquals($expectedMysqlDsn, $res);
 
         $res              = $manager->parseDsn($mysqlWithCharset);
-        $expectedMysqlDsn = array(
+        $expectedMysqlDsn = [
             'scheme'   => 'mysql',
             'host'     => 'localhost',
             'user'     => 'user',
@@ -131,10 +132,10 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'port'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'dbname');
+            'database' => 'dbname'];
         $this->assertEquals($expectedMysqlDsn, $res);
 
-        $expectedDsn = array(
+        $expectedDsn = [
             'scheme'   => 'sqlite',
             'host'     => null,
             'user'     => null,
@@ -144,12 +145,12 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'port'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => '/full/unix/path/to/file.db');
+            'database' => '/full/unix/path/to/file.db'];
 
         $res = $manager->parseDsn($sqlite);
         $this->assertEquals($expectedDsn, $res);
 
-        $expectedDsn = array(
+        $expectedDsn = [
             'scheme'   => 'sqlite',
             'host'     => null,
             'path'     => 'c:/full/windows/path/to/file.db',
@@ -159,11 +160,11 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'pass'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'c:/full/windows/path/to/file.db');
+            'database' => 'c:/full/windows/path/to/file.db'];
         $res = $manager->parseDsn($sqlitewin);
         $this->assertEquals($expectedDsn, $res);
 
-        $expectedDsn = array(
+        $expectedDsn = [
             'scheme'   => 'sqlite',
             'host'     => null,
             'path'     => 'D:/full/windows/path/to/file.db',
@@ -173,14 +174,14 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'pass'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'D:/full/windows/path/to/file.db');
+            'database' => 'D:/full/windows/path/to/file.db'];
         $res = $manager->parseDsn($sqlitewin2);
         $this->assertEquals($expectedDsn, $res);
     }
 
     public function testDsnParserRejectsMalformedDsns(): void
     {
-        foreach (array('mysql://localhost:65536/dbname', 'localhost/dbname', '') as $dsn) {
+        foreach (['mysql://localhost:65536/dbname', 'localhost/dbname', ''] as $dsn) {
             try {
                 $this->manager->parseDsn($dsn);
                 $this->fail('Expected an exception for invalid DSN: ' . $dsn);
@@ -204,7 +205,7 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
 
     protected function tearDown(): void
     {
-        foreach (array($this->conn1_database, $this->conn2_database) as $file) {
+        foreach ([$this->conn1_database, $this->conn2_database] as $file) {
             if ($file && is_file($file)) {
                 unlink($file);
             }
@@ -239,10 +240,6 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('p@ssword', $options['password']);
         $this->assertEquals('mysql:host=localhost;dbname=db/name', $options['dsn']);
     }
-    public function prepareData(): void
-    {
-    }
-    public function prepareTables(): void
-    {
-    }
+    public function prepareData(): void {}
+    public function prepareTables(): void {}
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_697TestCase
  *
@@ -14,13 +15,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_697TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function prepareTables(): void
     {
-        $this->tables = array('T697_Person', 'T697_User');
+        $this->tables = ['T697_Person', 'T697_User'];
         parent::prepareTables();
     }
 

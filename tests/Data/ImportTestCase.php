@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,16 +39,14 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array(
+        $this->tables = [
             ...self::USER_TABLES, 'Album', 'I18nTestImport', 'I18nNumberLang',
             'ImportNestedSet', 'ImportNestedSetMultipleTree',
-        );
+        ];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testInlineMany(): void
     {
@@ -134,8 +133,8 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('jwage2', $user->name);
         $this->assertEqualsCanonicalizing(
-            array('6155139185', '6153137679'),
-            array_column($user->Phonenumber->toArray(), 'phonenumber')
+            ['6155139185', '6153137679'],
+            array_column($user->Phonenumber->toArray(), 'phonenumber'),
         );
     }
 
@@ -192,7 +191,7 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
         $query = new Doctrine_Query();
         $query->from('ImportNestedSet');
 
-        $i = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $i = $query->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertEquals('Root', $i[0]['name']);
         $this->assertEquals(1, $i[0]['lft']);
@@ -258,7 +257,7 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
             ->from('ImportNestedSetMultipleTree insmt')
             ->orderBy('insmt.root_id ASC, insmt.lft ASC');
 
-        $i = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $i = $query->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertEquals('Item 1', $i[0]['name']);
         $this->assertEquals(1, $i[0]['lft']);
@@ -352,18 +351,18 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
     public function testNormalNonRecursiveFixturesLoading(): void
     {
         $import = $this->twoUserFixtures();
-        $this->assertSame(array('User_2'), array_keys($import->doParsing()['User']));
+        $this->assertSame(['User_2'], array_keys($import->doParsing()['User']));
         $import->doImport(true);
-        $this->assertSame(array('jwage500'), $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->assertSame(['jwage500'], $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
     public function testRecursiveFixturesLoading(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, true);
         $import = $this->twoUserFixtures();
-        $this->assertSame(array('User_1', 'User_2'), array_keys($import->doParsing()['User']));
+        $this->assertSame(['User_1', 'User_2'], array_keys($import->doParsing()['User']));
         $import->doImport(true);
-        $this->assertSame(array('jwage400', 'jwage500'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
+        $this->assertSame(['jwage400', 'jwage500'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
     }
 
     private function twoUserFixtures(): Doctrine_Data_Import
@@ -379,23 +378,23 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
 
     public function testAppendKeepsExistingRows(): void
     {
-        $this->objTable->create(array('name' => 'Existing'))->save();
+        $this->objTable->create(['name' => 'Existing'])->save();
         $file = $this->writeYamlFixture("User:\n  User_1:\n    name: Imported\n");
         Doctrine_Core::loadData($file, true);
 
-        $this->assertSame(array('Existing', 'Imported'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
+        $this->assertSame(['Existing', 'Imported'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
     }
 
     public function testReplaceKeepsOtherModelsInTheSameTable(): void
     {
-        $this->objTable->create(array('name' => 'Existing'))->save();
-        $this->conn->getTable('Group')->create(array('name' => 'Editors'))->save();
+        $this->objTable->create(['name' => 'Existing'])->save();
+        $this->conn->getTable('Group')->create(['name' => 'Editors'])->save();
         $file = $this->writeYamlFixture("User:\n  User_1:\n    name: Imported\n");
         Doctrine_Core::loadData($file);
         $this->conn->clear();
 
-        $this->assertSame(array('Imported'), Doctrine_TestDatabase::resultColumn($this->objTable->findAll(Doctrine_Core::HYDRATE_ARRAY), 'name'));
-        $this->assertSame(array('Editors'), $this->conn->fetchColumn('SELECT name FROM entity WHERE type = 1'));
+        $this->assertSame(['Imported'], Doctrine_TestDatabase::resultColumn($this->objTable->findAll(Doctrine_Core::HYDRATE_ARRAY), 'name'));
+        $this->assertSame(['Editors'], $this->conn->fetchColumn('SELECT name FROM entity WHERE type = 1'));
     }
 
     public function testModelFilterImportsOnlySelectedRows(): void
@@ -410,10 +409,10 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
             YAML);
         $import = new Doctrine_Data_Import($file);
         $import->setFormat('yml');
-        $import->setModels(array('User'));
+        $import->setModels(['User']);
         $import->doImport(true);
 
-        $this->assertSame(array('Alice'), $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->assertSame(['Alice'], $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
     public function testMissingReferenceRejectsTheFixtureBeforeSavingRows(): void
@@ -525,10 +524,10 @@ class ImportNestedSetMultipleTree extends Doctrine_Record
     {
         $this->actAs(
             'NestedSet',
-            array(
+            [
                 'hasManyRoots'   => true,
                 'rootColumnName' => 'root_id',
-            )
+            ],
         );
     }
 }
@@ -548,7 +547,7 @@ class I18nNumberLang extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('I18n', array('fields' => array('title', 'body'), 'type' => 'integer', 'length' => 4));
+        $this->actAs('I18n', ['fields' => ['title', 'body'], 'type' => 'integer', 'length' => 4]);
     }
 }
 
@@ -565,6 +564,6 @@ class I18nTestImport extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('I18n', array('fields' => array('name', 'title')));
+        $this->actAs('I18n', ['fields' => ['name', 'title']]);
     }
 }

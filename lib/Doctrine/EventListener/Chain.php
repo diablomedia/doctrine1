@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Chain.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -37,7 +38,7 @@ class Doctrine_EventListener_Chain extends Doctrine_Access implements Doctrine_E
     /**
      * @var array $_listeners        an array containing all listeners
      */
-    protected $_listeners = array();
+    protected $_listeners = [];
 
     /**
      * add
@@ -49,8 +50,8 @@ class Doctrine_EventListener_Chain extends Doctrine_Access implements Doctrine_E
      */
     public function add($value, $name = null)
     {
-        if (! ($value instanceof Doctrine_EventListener_Interface) &&
-             ! ($value instanceof Doctrine_Overloadable)) {
+        if (! ($value instanceof Doctrine_EventListener_Interface)
+             && ! ($value instanceof Doctrine_Overloadable)) {
             throw new Doctrine_EventListener_Exception("Couldn't add eventlistener. EventListeners should implement either Doctrine_EventListener_Interface or Doctrine_Overloadable");
         }
         if ($name === null) {

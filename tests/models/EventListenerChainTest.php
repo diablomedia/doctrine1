@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property string|null $name
  */
@@ -16,9 +17,5 @@ class EventListenerChainTest extends Doctrine_Record
     }
 }
 
-class Doctrine_EventListener_TestA extends Doctrine_EventListener
-{
-}
-class Doctrine_EventListener_TestB extends Doctrine_EventListener
-{
-}
+class Doctrine_EventListener_TestA extends Doctrine_EventListener {}
+class Doctrine_EventListener_TestB extends Doctrine_EventListener {}

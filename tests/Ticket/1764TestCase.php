@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,13 +36,11 @@ class Doctrine_Ticket_1764TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1764_User');
+        $this->tables = ['Ticket_1764_User'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRequiredDecimalAcceptsWholeNumbers(): void
@@ -60,7 +59,7 @@ class Doctrine_Ticket_1764TestCase extends Doctrine_UnitTestCase
 
     public function testSqliteUsesDefaultPrecisionAndScale(): void
     {
-        $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1764_User'));
+        $sql = Doctrine_Core::generateSqlFromArray(['Ticket_1764_User']);
         $this->assertEquals('CREATE TABLE ticket_1764__user (id INTEGER PRIMARY KEY AUTOINCREMENT, username VARCHAR(255), password VARCHAR(255), rate DECIMAL(18,2) NOT NULL)', $sql[0]);
     }
 }
@@ -76,6 +75,6 @@ class Ticket_1764_User extends Doctrine_Record
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('rate', 'decimal', null, array('notnull' => true));
+        $this->hasColumn('rate', 'decimal', null, ['notnull' => true]);
     }
 }

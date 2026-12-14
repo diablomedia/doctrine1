@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -63,14 +64,14 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $t->someColumn = 'abc';
         $t->someEnum   = 'php';
         $t->someInt    = 1;
-        $t->someArray  = array();
+        $t->someArray  = [];
         $obj           = new StdClass();
         $t->someObject = $obj;
 
         $this->assertEquals('abc', $t->someColumn);
         $this->assertEquals('php', $t->someEnum);
         $this->assertEquals(1, $t->someInt);
-        $this->assertEquals(array(), $t->someArray);
+        $this->assertEquals([], $t->someArray);
         $this->assertEquals($t->someObject, $obj);
 
         $t->save();
@@ -78,7 +79,7 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('abc', $t->someColumn);
         $this->assertEquals('php', $t->someEnum);
         $this->assertEquals(1, $t->someInt);
-        $this->assertEquals(array(), $t->someArray);
+        $this->assertEquals([], $t->someArray);
         $this->assertEquals($t->someObject, $obj);
 
         $t->refresh();
@@ -86,7 +87,7 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('abc', $t->someColumn);
         $this->assertEquals('php', $t->someEnum);
         $this->assertEquals(1, $t->someInt);
-        $this->assertEquals(array(), $t->someArray);
+        $this->assertEquals([], $t->someArray);
         $this->assertEquals($t->someObject, $obj);
 
         $this->connection->clear();
@@ -97,7 +98,7 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('abc', $t->someColumn);
         $this->assertEquals('php', $t->someEnum);
         $this->assertEquals(1, $t->someInt);
-        $this->assertEquals(array(), $t->someArray);
+        $this->assertEquals([], $t->someArray);
         $this->assertEquals($t->someObject, $obj);
 
         $this->dbh->setAttribute(PDO::ATTR_CASE, PDO::CASE_NATURAL);
@@ -144,7 +145,7 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
 
     public function testGetData(): void
     {
-        $this->assertTrue($this->objTable->getData() == array());
+        $this->assertTrue($this->objTable->getData() == []);
     }
 
     public function testSetSequenceName(): void

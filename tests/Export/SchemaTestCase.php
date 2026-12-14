@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,26 +38,26 @@ class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
     protected const MODULE      = 'export';
 
     /** @var array */
-    public $tables = array('Entity',
-                      'EntityReference',
-                      'EntityAddress',
-                      'Email',
-                      'Phonenumber',
-                      'Groupuser',
-                      'Group',
-                      'User',
-                      'Album',
-                      'Song',
-                      'Element',
-                      'TestError',
-                      'Description',
-                      'Address',
-                      'Account',
-                      'Task',
-                      'Resource',
-                      'Assignment',
-                      'ResourceType',
-                      'ResourceReference');
+    public $tables = ['Entity',
+        'EntityReference',
+        'EntityAddress',
+        'Email',
+        'Phonenumber',
+        'Groupuser',
+        'Group',
+        'User',
+        'Album',
+        'Song',
+        'Element',
+        'TestError',
+        'Description',
+        'Address',
+        'Account',
+        'Task',
+        'Resource',
+        'Assignment',
+        'ResourceType',
+        'ResourceReference'];
 
     public function testYmlExport(): void
     {

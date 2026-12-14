@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mssql.php 7690 2010-08-31 17:11:24Z jwage $
  *
@@ -47,23 +48,23 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
     public function __construct(Doctrine_Manager $manager, $adapter)
     {
         // initialize all driver options
-        $this->supported = array(
-                          'sequences'            => 'emulated',
-                          'indexes'              => true,
-                          'affected_rows'        => true,
-                          'transactions'         => true,
-                          'summary_functions'    => true,
-                          'order_by_text'        => true,
-                          'current_id'           => 'emulated',
-                          'limit_queries'        => 'emulated',
-                          'LOBs'                 => true,
-                          'replace'              => 'emulated',
-                          'sub_selects'          => true,
-                          'auto_increment'       => true,
-                          'primary_key'          => true,
-                          'result_introspection' => true,
-                          'prepared_statements'  => 'emulated',
-                          );
+        $this->supported = [
+            'sequences'            => 'emulated',
+            'indexes'              => true,
+            'affected_rows'        => true,
+            'transactions'         => true,
+            'summary_functions'    => true,
+            'order_by_text'        => true,
+            'current_id'           => 'emulated',
+            'limit_queries'        => 'emulated',
+            'LOBs'                 => true,
+            'replace'              => 'emulated',
+            'sub_selects'          => true,
+            'auto_increment'       => true,
+            'primary_key'          => true,
+            'result_introspection' => true,
+            'prepared_statements'  => 'emulated',
+        ];
 
         $this->properties['varchar_max_length'] = 8000;
 
@@ -89,7 +90,7 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
 
         if (strpos($str, '.') !== false) {
             $parts       = explode('.', $str);
-            $quotedParts = array();
+            $quotedParts = [];
             foreach ($parts as $p) {
                 $quotedParts[] = $this->quoteIdentifier($p);
             }
@@ -156,11 +157,11 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
 
         $count   = intval($limit);
         $offset  = intval($offset);
-        $orders  = array();
-        $tables  = array();
-        $columns = array();
-        $aliases = array();
-        $sorts   = array();
+        $orders  = [];
+        $tables  = [];
+        $columns = [];
+        $aliases = [];
+        $sorts   = [];
 
         if ($offset < 0) {
             throw new Doctrine_Connection_Exception("LIMIT argument offset=$offset is not valid");
@@ -176,7 +177,7 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
                 $sorts[$i]  = (stripos($orders[$i], ' desc') !== false) ? 'DESC' : 'ASC';
                 $orders[$i] = trim(preg_replace('/\s+(ASC|DESC)$/i', '', $orders[$i]));
 
-                [$fieldAliases[$i], $fields[$i]] = strstr($orders[$i], '.') ? explode('.', $orders[$i]) : array('', $orders[$i]);
+                [$fieldAliases[$i], $fields[$i]] = strstr($orders[$i], '.') ? explode('.', $orders[$i]) : ['', $orders[$i]];
                 $columnAlias[$i]                 = $queryOrigin->getSqlTableAlias($queryOrigin->getExpressionOwner($orders[$i]));
 
                 $cmp         = $queryOrigin->getQueryComponent($queryOrigin->getExpressionOwner($orders[$i]));
@@ -253,9 +254,9 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
      */
     private function parseOrderBy(string $orderby): array
     {
-        $matches = array();
-        $chunks  = array();
-        $tokens  = array();
+        $matches = [];
+        $chunks  = [];
+        $tokens  = [];
         $parsed  = str_ireplace('ORDER BY', '', $orderby);
 
         preg_match_all('/(\w+\(.+?\)\s+(ASC|DESC)),?/', $orderby, $matches);
@@ -270,7 +271,7 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
         $tokens = preg_split('/,/', $parsed);
 
         if ($tokens === false) {
-            return array();
+            return [];
         }
 
         for ($i = 0, $iMax = count($tokens); $i < $iMax; $i++) {
@@ -284,8 +285,8 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
                     function ($m) use ($chunks) {
                         return $chunks[(int) $m[1]];
                     },
-                    $tokens[$i]
-                )
+                    $tokens[$i],
+                ),
             );
         }
 
@@ -346,21 +347,21 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
         $this->serverInfo = $serverInfo;
         if (! $native) {
             if (preg_match('/([0-9]+)\.([0-9]+)\.([0-9]+)/', $serverInfo, $tmp)) {
-                $serverInfo = array(
+                $serverInfo = [
                     'major'  => $tmp[1],
                     'minor'  => $tmp[2],
                     'patch'  => $tmp[3],
                     'extra'  => null,
                     'native' => $serverInfo,
-                );
+                ];
             } else {
-                $serverInfo = array(
+                $serverInfo = [
                     'major'  => null,
                     'minor'  => null,
                     'patch'  => null,
                     'extra'  => null,
                     'native' => $serverInfo,
-                );
+                ];
             }
         }
         return $serverInfo;
@@ -394,13 +395,13 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
      *
      * @return PDOStatement|Doctrine_Adapter_Statement_Interface
      */
-    public function execute($query, array $params = array())
+    public function execute($query, array $params = [])
     {
         if (! empty($params)) {
             $query = $this->replaceBoundParamsWithInlineValuesInQuery($query, $params);
         }
 
-        return parent::execute($query, array());
+        return parent::execute($query, []);
     }
 
     /**
@@ -410,13 +411,13 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
      *
      * @return int
      */
-    public function exec($query, array $params = array())
+    public function exec($query, array $params = [])
     {
         if (! empty($params)) {
             $query = $this->replaceBoundParamsWithInlineValuesInQuery($query, $params);
         }
 
-        return parent::exec($query, array());
+        return parent::exec($query, []);
     }
 
     /**
@@ -449,7 +450,7 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
             function ($m) use ($value, $params) {
                 return is_null($value) ? 'NULL' : (string) $this->quote($params[$m[1]]);
             },
-            $query
+            $query,
         );
 
         return $query;
@@ -490,7 +491,7 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
 
             $id = $this->lastInsertId($table->getTableName());
 
-            return $this->update($table, $fields, array($id));
+            return $this->update($table, $fields, [$id]);
         }
 
         return parent::insert($table, $fields);

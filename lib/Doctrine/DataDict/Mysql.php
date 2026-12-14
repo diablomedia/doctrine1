@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mysql.php 7635 2010-06-08 13:56:17Z jwage $
  *
@@ -34,82 +35,82 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
     /**
      * @var array
      */
-    protected $keywords = array(
-                          'ADD', 'ALL', 'ALTER',
-                          'ANALYZE', 'AND', 'AS',
-                          'ASC', 'ASENSITIVE', 'BEFORE',
-                          'BETWEEN', 'BIGINT', 'BINARY',
-                          'BLOB', 'BOTH', 'BY', 'BIT',
-                          'CALL', 'CASCADE', 'CASE',
-                          'CHANGE', 'CHAR', 'CHARACTER',
-                          'CHECK', 'COLLATE', 'COLUMN',
-                          'CONDITION', 'CONNECTION', 'CONSTRAINT',
-                          'CONTINUE', 'CONVERT', 'CREATE',
-                          'CROSS', 'CURRENT_DATE', 'CURRENT_TIME',
-                          'CURRENT_TIMESTAMP', 'CURRENT_USER', 'CURSOR',
-                          'DATABASE', 'DATABASES', 'DAY_HOUR',
-                          'DAY_MICROSECOND', 'DAY_MINUTE', 'DAY_SECOND',
-                          'DEC', 'DECIMAL', 'DECLARE',
-                          'DEFAULT', 'DELAYED', 'DELETE',
-                          'DESC', 'DESCRIBE', 'DETERMINISTIC',
-                          'DISTINCT', 'DISTINCTROW', 'DIV',
-                          'DOUBLE', 'DROP', 'DUAL',
-                          'EACH', 'ELSE', 'ELSEIF',
-                          'ENCLOSED', 'ESCAPED', 'EXISTS',
-                          'EXIT', 'EXPLAIN', 'FALSE',
-                          'FETCH', 'FLOAT', 'FLOAT4',
-                          'FLOAT8', 'FOR', 'FORCE',
-                          'FOREIGN', 'FROM', 'FULLTEXT',
-                          'GRANT', 'GROUP', 'HAVING',
-                          'HIGH_PRIORITY', 'HOUR_MICROSECOND', 'HOUR_MINUTE',
-                          'HOUR_SECOND', 'IF', 'IGNORE',
-                          'IN', 'INDEX', 'INFILE',
-                          'INNER', 'INOUT', 'INSENSITIVE',
-                          'INSERT', 'INT', 'INT1',
-                          'INT2', 'INT3', 'INT4',
-                          'INT8', 'INTEGER', 'INTERVAL',
-                          'INTO', 'IS', 'ITERATE',
-                          'JOIN', 'KEY', 'KEYS',
-                          'KILL', 'LEADING', 'LEAVE',
-                          'LEFT', 'LIKE', 'LIMIT',
-                          'LINES', 'LOAD', 'LOCALTIME',
-                          'LOCALTIMESTAMP', 'LOCK', 'LONG',
-                          'LONGBLOB', 'LONGTEXT', 'LOOP',
-                          'LOW_PRIORITY', 'MATCH', 'MEDIUMBLOB',
-                          'MEDIUMINT', 'MEDIUMTEXT', 'MIDDLEINT',
-                          'MINUTE_MICROSECOND', 'MINUTE_SECOND', 'MOD',
-                          'MODIFIES', 'NATURAL', 'NOT',
-                          'NO_WRITE_TO_BINLOG', 'NULL', 'NUMERIC',
-                          'ON', 'OPTIMIZE', 'OPTION',
-                          'OPTIONALLY', 'OR', 'ORDER',
-                          'OUT', 'OUTER', 'OUTFILE',
-                          'PRECISION', 'PRIMARY', 'PROCEDURE',
-                          'PURGE', 'RAID0', 'READ',
-                          'READS', 'REAL', 'REFERENCES',
-                          'REGEXP', 'RELEASE', 'RENAME',
-                          'REPEAT', 'REPLACE', 'REQUIRE',
-                          'RESTRICT', 'RETURN', 'REVOKE',
-                          'RIGHT', 'RLIKE', 'SCHEMA',
-                          'SCHEMAS', 'SECOND_MICROSECOND', 'SELECT',
-                          'SENSITIVE', 'SEPARATOR', 'SET',
-                          'SHOW', 'SMALLINT', 'SONAME',
-                          'SPATIAL', 'SPECIFIC', 'SQL',
-                          'SQLEXCEPTION', 'SQLSTATE', 'SQLWARNING',
-                          'SQL_BIG_RESULT', 'SQL_CALC_FOUND_ROWS', 'SQL_SMALL_RESULT',
-                          'SSL', 'STARTING', 'STRAIGHT_JOIN',
-                          'TABLE', 'TERMINATED', 'THEN',
-                          'TINYBLOB', 'TINYINT', 'TINYTEXT',
-                          'TO', 'TRAILING', 'TRIGGER',
-                          'TRUE', 'UNDO', 'UNION',
-                          'UNIQUE', 'UNLOCK', 'UNSIGNED',
-                          'UPDATE', 'USAGE', 'USE',
-                          'USING', 'UTC_DATE', 'UTC_TIME',
-                          'UTC_TIMESTAMP', 'VALUES', 'VARBINARY',
-                          'VARCHAR', 'VARCHARACTER', 'VARYING',
-                          'WHEN', 'WHERE', 'WHILE',
-                          'WITH', 'WRITE', 'X509',
-                          'XOR', 'YEAR_MONTH', 'ZEROFILL',
-                          );
+    protected $keywords = [
+        'ADD', 'ALL', 'ALTER',
+        'ANALYZE', 'AND', 'AS',
+        'ASC', 'ASENSITIVE', 'BEFORE',
+        'BETWEEN', 'BIGINT', 'BINARY',
+        'BLOB', 'BOTH', 'BY', 'BIT',
+        'CALL', 'CASCADE', 'CASE',
+        'CHANGE', 'CHAR', 'CHARACTER',
+        'CHECK', 'COLLATE', 'COLUMN',
+        'CONDITION', 'CONNECTION', 'CONSTRAINT',
+        'CONTINUE', 'CONVERT', 'CREATE',
+        'CROSS', 'CURRENT_DATE', 'CURRENT_TIME',
+        'CURRENT_TIMESTAMP', 'CURRENT_USER', 'CURSOR',
+        'DATABASE', 'DATABASES', 'DAY_HOUR',
+        'DAY_MICROSECOND', 'DAY_MINUTE', 'DAY_SECOND',
+        'DEC', 'DECIMAL', 'DECLARE',
+        'DEFAULT', 'DELAYED', 'DELETE',
+        'DESC', 'DESCRIBE', 'DETERMINISTIC',
+        'DISTINCT', 'DISTINCTROW', 'DIV',
+        'DOUBLE', 'DROP', 'DUAL',
+        'EACH', 'ELSE', 'ELSEIF',
+        'ENCLOSED', 'ESCAPED', 'EXISTS',
+        'EXIT', 'EXPLAIN', 'FALSE',
+        'FETCH', 'FLOAT', 'FLOAT4',
+        'FLOAT8', 'FOR', 'FORCE',
+        'FOREIGN', 'FROM', 'FULLTEXT',
+        'GRANT', 'GROUP', 'HAVING',
+        'HIGH_PRIORITY', 'HOUR_MICROSECOND', 'HOUR_MINUTE',
+        'HOUR_SECOND', 'IF', 'IGNORE',
+        'IN', 'INDEX', 'INFILE',
+        'INNER', 'INOUT', 'INSENSITIVE',
+        'INSERT', 'INT', 'INT1',
+        'INT2', 'INT3', 'INT4',
+        'INT8', 'INTEGER', 'INTERVAL',
+        'INTO', 'IS', 'ITERATE',
+        'JOIN', 'KEY', 'KEYS',
+        'KILL', 'LEADING', 'LEAVE',
+        'LEFT', 'LIKE', 'LIMIT',
+        'LINES', 'LOAD', 'LOCALTIME',
+        'LOCALTIMESTAMP', 'LOCK', 'LONG',
+        'LONGBLOB', 'LONGTEXT', 'LOOP',
+        'LOW_PRIORITY', 'MATCH', 'MEDIUMBLOB',
+        'MEDIUMINT', 'MEDIUMTEXT', 'MIDDLEINT',
+        'MINUTE_MICROSECOND', 'MINUTE_SECOND', 'MOD',
+        'MODIFIES', 'NATURAL', 'NOT',
+        'NO_WRITE_TO_BINLOG', 'NULL', 'NUMERIC',
+        'ON', 'OPTIMIZE', 'OPTION',
+        'OPTIONALLY', 'OR', 'ORDER',
+        'OUT', 'OUTER', 'OUTFILE',
+        'PRECISION', 'PRIMARY', 'PROCEDURE',
+        'PURGE', 'RAID0', 'READ',
+        'READS', 'REAL', 'REFERENCES',
+        'REGEXP', 'RELEASE', 'RENAME',
+        'REPEAT', 'REPLACE', 'REQUIRE',
+        'RESTRICT', 'RETURN', 'REVOKE',
+        'RIGHT', 'RLIKE', 'SCHEMA',
+        'SCHEMAS', 'SECOND_MICROSECOND', 'SELECT',
+        'SENSITIVE', 'SEPARATOR', 'SET',
+        'SHOW', 'SMALLINT', 'SONAME',
+        'SPATIAL', 'SPECIFIC', 'SQL',
+        'SQLEXCEPTION', 'SQLSTATE', 'SQLWARNING',
+        'SQL_BIG_RESULT', 'SQL_CALC_FOUND_ROWS', 'SQL_SMALL_RESULT',
+        'SSL', 'STARTING', 'STRAIGHT_JOIN',
+        'TABLE', 'TERMINATED', 'THEN',
+        'TINYBLOB', 'TINYINT', 'TINYTEXT',
+        'TO', 'TRAILING', 'TRIGGER',
+        'TRUE', 'UNDO', 'UNION',
+        'UNIQUE', 'UNLOCK', 'UNSIGNED',
+        'UPDATE', 'USAGE', 'USE',
+        'USING', 'UTC_DATE', 'UTC_TIME',
+        'UTC_TIMESTAMP', 'VALUES', 'VARBINARY',
+        'VARCHAR', 'VARCHARACTER', 'VARYING',
+        'WHEN', 'WHERE', 'WHILE',
+        'WITH', 'WRITE', 'X509',
+        'XOR', 'YEAR_MONTH', 'ZEROFILL',
+    ];
 
     /**
      * Obtain DBMS specific SQL code portion needed to declare an text type
@@ -147,10 +148,10 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                 return $length ? 'CHAR(' . $length . ')' : 'CHAR(255)';
             case 'enum':
             case 'set':
-                if (($this->conn->getAttribute(Doctrine_Core::ATTR_USE_NATIVE_SET) && $field['type'] === 'set') ||
-                    ($this->conn->getAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM) && $field['type'] === 'enum')
+                if (($this->conn->getAttribute(Doctrine_Core::ATTR_USE_NATIVE_SET) && $field['type'] === 'set')
+                    || ($this->conn->getAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM) && $field['type'] === 'enum')
                 ) {
-                    $values = array();
+                    $values = [];
                     foreach ($field['values'] as $value) {
                         $values[] = $this->conn->quote($value, 'varchar');
                     }
@@ -161,7 +162,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                     } elseif ($field['type'] === 'set' && !empty($field['values'])) {
                         $length = strlen(implode(',', $field['values']));
                     } else {
-                        $length = isset($field['length']) && $field['length'] ? $field['length']:255;
+                        $length = isset($field['length']) && $field['length'] ? $field['length'] : 255;
                     }
 
                     $field['length'] = $length;
@@ -251,7 +252,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
             case 'bit':
                 return 'BIT';
         }
-        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')':null);
+        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')' : null);
     }
 
     /**
@@ -277,7 +278,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                 $decimal = null;
             }
         }
-        $type     = array();
+        $type     = [];
         $unsigned = $fixed = null;
 
         if (! isset($field['name'])) {
@@ -438,7 +439,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
         }
 
         $length = ((int) $length == 0) ? null : (int) $length;
-        $def    = array('type' => $type, 'length' => $length, 'unsigned' => $unsigned, 'fixed' => $fixed);
+        $def    = ['type' => $type, 'length' => $length, 'unsigned' => $unsigned, 'fixed' => $fixed];
         if ($values !== null) {
             $def['values'] = $values;
         }
@@ -515,7 +516,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                 : $this->conn->quote($field['default']));
         }
 
-        $notnull  = (isset($field['notnull'])  && $field['notnull'])  ? ' NOT NULL' : '';
+        $notnull  = (isset($field['notnull'])  && $field['notnull']) ? ' NOT NULL' : '';
         $unsigned = (isset($field['unsigned']) && $field['unsigned']) ? ' UNSIGNED' : '';
         $comment  = (isset($field['comment']) && $field['comment'])
             ? ' COMMENT ' . $this->conn->quote($field['comment'], 'text') : '';

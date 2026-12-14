@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Interface.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -55,7 +56,7 @@ interface Doctrine_Tree_Interface
      * @param integer $hydrationMode            One of the Doctrine_Core::HYDRATE_* constants.
      * @return Traversable|false|array          instance of Doctrine_Node_<Implementation>_PreOrderIterator
      */
-    public function fetchTree($options = array(), $hydrationMode = null);
+    public function fetchTree($options = [], $hydrationMode = null);
 
     /**
      * optimised method that returns iterator for traversal of the tree from the given record primary key
@@ -65,5 +66,5 @@ interface Doctrine_Tree_Interface
      * @param integer $hydrationMode            One of the Doctrine_Core::HYDRATE_* constants.
      * @return Traversable|false|array          instance of Doctrine_Node_<Implementation>_PreOrderIterator
      */
-    public function fetchBranch($pk, $options = array(), $hydrationMode = null);
+    public function fetchBranch($pk, $options = [], $hydrationMode = null);
 }

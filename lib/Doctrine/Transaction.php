@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Transaction.php 7651 2010-06-08 15:47:06Z jwage $
  *
@@ -70,17 +71,17 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
      * @var array $invalid                  an array containing all invalid records within this transaction
      * @todo What about a more verbose name? $invalidRecords?
      */
-    protected $invalid = array();
+    protected $invalid = [];
 
     /**
      * @var array $savePoints               an array containing all savepoints
      */
-    protected $savePoints = array();
+    protected $savePoints = [];
 
     /**
      * @var array $_collections             an array of Doctrine_Collection objects that were affected during the Transaction
      */
-    protected $_collections = array();
+    protected $_collections = [];
 
     /**
      * addCollection
@@ -278,7 +279,7 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                 if (! empty($this->invalid)) {
                     if ($this->_internalNestingLevel == 1) {
                         $tmp           = $this->invalid;
-                        $this->invalid = array();
+                        $this->invalid = [];
                         throw new Doctrine_Validator_Exception($tmp);
                     }
                 }
@@ -287,7 +288,7 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                     foreach ($this->_collections as $coll) {
                         $coll->takeSnapshot();
                     }
-                    $this->_collections = array();
+                    $this->_collections = [];
 
                     $event = new Doctrine_Event($this, Doctrine_Event::TX_COMMIT);
 
@@ -374,7 +375,7 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                 } catch (Exception $e) {
                     throw new Doctrine_Transaction_Exception($e->getMessage());
                 }
-                $this->_collections = array();
+                $this->_collections = [];
             }
 
             $listener->postTransactionRollback($event);

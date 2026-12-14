@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property string|null $deleted_at
  * @property string|null $name
@@ -8,8 +9,8 @@ class SoftDeleteTest extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string', 100, array('primary' => true));
-        $this->hasColumn('something', 'string', '25', array('notnull' => true, 'unique' => true));
+        $this->hasColumn('name', 'string', 100, ['primary' => true]);
+        $this->hasColumn('something', 'string', '25', ['notnull' => true, 'unique' => true]);
     }
 
     public function setUp()

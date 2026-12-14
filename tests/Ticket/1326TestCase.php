@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
@@ -71,7 +72,7 @@ class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
         $this->createTestData();
         $this->assertEquals(2, Doctrine_Query::create()->from('User')->count());
 
-        $nbDeleted = Doctrine_Query::create()->delete()->from('User')->where('loginname = ?', array('foo2'))->execute();
+        $nbDeleted = Doctrine_Query::create()->delete()->from('User')->where('loginname = ?', ['foo2'])->execute();
         $this->assertEquals(1, $nbDeleted);
     }
 }

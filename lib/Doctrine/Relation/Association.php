@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Association.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -138,7 +139,7 @@ class Doctrine_Relation_Association extends Doctrine_Relation
         if (empty($id) || ! $this->definition['table']->getAttribute(Doctrine_Core::ATTR_LOAD_REFERENCES)) {
             $coll = Doctrine_Collection::create($this->getTable());
         } else {
-            $coll = $this->getTable()->getConnection()->query($this->getRelationDql(1), array($id));
+            $coll = $this->getTable()->getConnection()->query($this->getRelationDql(1), [$id]);
         }
         $coll->setReference($record, $this);
         return $coll;

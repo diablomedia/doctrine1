@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,24 +36,22 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_255_User');
+        $this->tables = ['Ticket_255_User'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testValidationRejectsOnlyTheDuplicatePair(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $table = $this->conn->getTable('Ticket_255_User');
-        $table->create(array('username' => 'ada', 'email_address' => 'a@example.com'))->save();
-        $table->create(array('username' => 'ada', 'email_address' => 'b@example.com'))->save();
-        $table->create(array('username' => 'bob', 'email_address' => 'a@example.com'))->save();
+        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
+        $table->create(['username' => 'ada', 'email_address' => 'b@example.com'])->save();
+        $table->create(['username' => 'bob', 'email_address' => 'a@example.com'])->save();
 
-        $duplicate = $table->create(array('username' => 'ada', 'email_address' => 'a@example.com'));
+        $duplicate = $table->create(['username' => 'ada', 'email_address' => 'a@example.com']);
         try {
             $duplicate->save();
             $this->fail('The username and email pair should be unique.');
@@ -67,8 +66,8 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
         $table = $this->conn->getTable('Ticket_255_User');
-        $table->create(array('username' => 'ada', 'email_address' => 'a@example.com'))->save();
-        $user = $table->create(array('username' => 'ada', 'email_address' => 'b@example.com'));
+        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
+        $user = $table->create(['username' => 'ada', 'email_address' => 'b@example.com']);
         self::assertInstanceOf(Ticket_255_User::class, $user);
         $user->save();
         $user->email_address = 'a@example.com';
@@ -88,7 +87,7 @@ class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
     {
         $dbh  = new Doctrine_Adapter_Mock('mysql');
         $conn = Doctrine_Manager::connection($dbh);
-        $sql  = $conn->export->exportClassesSql(array('Ticket_255_User'));
+        $sql  = $conn->export->exportClassesSql(['Ticket_255_User']);
 
         $this->assertEquals('CREATE TABLE ticket_255__user (id BIGINT AUTO_INCREMENT, username VARCHAR(255), email_address VARCHAR(255), password VARCHAR(255), UNIQUE INDEX username_email_address_unqidx_idx (username, email_address), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
     }
@@ -106,6 +105,6 @@ class Ticket_255_User extends Doctrine_Record
         $this->hasColumn('email_address', 'string', 255);
         $this->hasColumn('password', 'string', 255);
 
-        $this->unique(array('username', 'email_address'));
+        $this->unique(['username', 'email_address']);
     }
 }

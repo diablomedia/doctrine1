@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: DropDb.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_DropDb extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array();
+    public $requiredArguments = [];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('force' => 'Whether or not to force the drop database task');
+    public $optionalArguments = ['force' => 'Whether or not to force the drop database task'];
 
     public function execute()
     {

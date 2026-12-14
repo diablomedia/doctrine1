@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -50,21 +51,21 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
     {
         $builder = new Doctrine_Import_Builder();
         $builder->generateBaseClasses(false);
-        $definition = array(
+        $definition = [
             'className' => 'ImportedInvoice',
             'tableName' => 'billing_invoices',
-            'columns'   => array(
-                'id'                   => array('type' => 'integer', 'length' => 8, 'primary' => true),
-                'user_id'              => array('type' => 'integer', 'length' => 8, 'notnull' => true),
-                'invoice_no as number' => array('type' => 'string', 'length' => 32, 'notnull' => true),
-                'balance'              => array('type' => 'decimal', 'length' => 10, 'scale' => 2, 'default' => 0),
-            ),
-            'indexes'   => array('invoice_number' => array('fields' => array('number'), 'type' => 'unique')),
-            'relations' => array(
-                'Owner' => array('class' => 'User', 'alias' => 'Owner', 'local' => 'user_id', 'foreign' => 'id'),
-            ),
+            'columns'   => [
+                'id'                   => ['type' => 'integer', 'length' => 8, 'primary' => true],
+                'user_id'              => ['type' => 'integer', 'length' => 8, 'notnull' => true],
+                'invoice_no as number' => ['type' => 'string', 'length' => 32, 'notnull' => true],
+                'balance'              => ['type' => 'decimal', 'length' => 10, 'scale' => 2, 'default' => 0],
+            ],
+            'indexes'   => ['invoice_number' => ['fields' => ['number'], 'type' => 'unique']],
+            'relations' => [
+                'Owner' => ['class' => 'User', 'alias' => 'Owner', 'local' => 'user_id', 'foreign' => 'id'],
+            ],
             'toString' => 'number',
-        );
+        ];
 
         $file = $this->fixtureDirectory() . '/ImportedInvoice.php';
         file_put_contents($file, "<?php\n" . $builder->buildDefinition($definition));
@@ -72,17 +73,17 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
 
         $table = $this->conn->getTable('ImportedInvoice');
         self::assertSame('billing_invoices', $table->getTableName());
-        self::assertSame(array('id'), $table->getIdentifierColumnNames());
+        self::assertSame(['id'], $table->getIdentifierColumnNames());
         self::assertSame('invoice_no', $table->getColumnName('number'));
         self::assertSame(32, $table->getDefinitionOf('number')['length']);
         self::assertSame(2, $table->getDefinitionOf('balance')['scale']);
         self::assertSame(0, $table->getDefinitionOf('balance')['default']);
-        self::assertSame(array('invoice_no'), $table->getIndex('invoice_number')['fields']);
+        self::assertSame(['invoice_no'], $table->getIndex('invoice_number')['fields']);
         self::assertSame('unique', $table->getIndex('invoice_number')['type']);
         self::assertSame('User', $table->getRelation('Owner')->getClass());
         self::assertSame('user_id', $table->getRelation('Owner')->getLocal());
         self::assertSame('id', $table->getRelation('Owner')->getForeign());
-        self::assertSame('INV-42', (string) $table->create(array('number' => 'INV-42')));
+        self::assertSame('INV-42', (string) $table->create(['number' => 'INV-42']));
 
         $docs = $this->generatedClass('ImportedInvoice')->getDocComment();
         self::assertIsString($docs);
@@ -97,36 +98,36 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
     {
         $builder = new Doctrine_Import_Builder();
         $builder->generateBaseClasses(false);
-        $definition = array(
+        $definition = [
             'className' => 'ImportedDirectory',
             'tableName' => 'directories',
-            'columns'   => array(
-                'id'       => array('type' => 'integer', 'length' => 8, 'primary' => true),
-                'capacity' => array('type' => 'integer', 'length' => 4, 'notnull' => true),
-            ),
-            'checks'    => array('capacity > 0'),
-            'options'   => array('charset' => 'utf8mb4'),
-            'relations' => array(
-                'Numbers' => array(
+            'columns'   => [
+                'id'       => ['type' => 'integer', 'length' => 8, 'primary' => true],
+                'capacity' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+            ],
+            'checks'    => ['capacity > 0'],
+            'options'   => ['charset' => 'utf8mb4'],
+            'relations' => [
+                'Numbers' => [
                     'class'    => 'Phonenumber', 'alias' => 'Numbers', 'type' => Doctrine_Relation::MANY,
                     'local'    => 'id', 'foreign' => 'entity_id', 'foreignKeyName' => 'directory_fk',
-                    'onDelete' => 'CASCADE', 'onUpdate' => 'RESTRICT', 'cascade' => array('delete'),
+                    'onDelete' => 'CASCADE', 'onUpdate' => 'RESTRICT', 'cascade' => ['delete'],
                     'orderBy'  => 'phonenumber DESC',
-                ),
-            ),
-            'listeners' => array(
-                'audit' => array('class' => ImportOptionsListener::class, 'useOptions' => true),
-                'plain' => array('class' => ImportOptionsListener::class, 'useOptions' => false),
+                ],
+            ],
+            'listeners' => [
+                'audit' => ['class' => ImportOptionsListener::class, 'useOptions' => true],
+                'plain' => ['class' => ImportOptionsListener::class, 'useOptions' => false],
                 Doctrine_Record_Listener::class,
-            ),
-        );
+            ],
+        ];
 
         $file = $this->fixtureDirectory() . '/ImportedDirectory.php';
         file_put_contents($file, "<?php\n" . $builder->buildDefinition($definition));
         require $file;
 
         $table = $this->conn->getTable('ImportedDirectory');
-        self::assertSame(array('capacity > 0'), $table->getOption('checks'));
+        self::assertSame(['capacity > 0'], $table->getOption('checks'));
         $numbers = $table->getRelation('Numbers');
         self::assertSame(Doctrine_Relation::MANY, $numbers->getType());
         self::assertSame('directory_fk', $numbers->getForeignKeyName());
@@ -148,20 +149,20 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
     {
         $builder = new Doctrine_Import_Builder();
         $builder->setOption('classPrefix', 'Domain_');
-        $definition = array(
+        $definition = [
             'className'     => 'Item',
             'is_base_class' => true,
-            'columns'       => array(
-                'item_id AS itemId' => array('type' => 'integer', 'primary' => true),
-                'tags'              => array('type' => 'set', 'notnull' => false),
-                'enabled'           => array('type' => 'BOOLEAN', 'notnull' => true),
-                'payload'           => array('type' => 'json', 'notnull' => true),
-            ),
-            'relations' => array('Owner' => array('class' => 'User', 'alias' => 'Owner')),
-        );
-        $stringTypes = array('blob', 'clob', 'timestamp', 'time', 'date', 'datetime', 'enum', 'gzip');
+            'columns'       => [
+                'item_id AS itemId' => ['type' => 'integer', 'primary' => true],
+                'tags'              => ['type' => 'set', 'notnull' => false],
+                'enabled'           => ['type' => 'BOOLEAN', 'notnull' => true],
+                'payload'           => ['type' => 'json', 'notnull' => true],
+            ],
+            'relations' => ['Owner' => ['class' => 'User', 'alias' => 'Owner']],
+        ];
+        $stringTypes = ['blob', 'clob', 'timestamp', 'time', 'date', 'datetime', 'enum', 'gzip'];
         foreach ($stringTypes as $type) {
-            $definition['columns'][$type . '_value'] = array('type' => $type);
+            $definition['columns'][$type . '_value'] = ['type' => $type];
         }
 
         $docs = $builder->buildPhpDocs($definition);
@@ -183,9 +184,9 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
     {
         $this->expectException(Doctrine_Import_Exception::class);
         $this->expectExceptionMessage('column: item_id as itemId');
-        (new Doctrine_Import_Builder())->buildColumns(array(
-            array('name' => 'item_id as itemId', 'alias' => 'otherId', 'type' => 'integer'),
-        ));
+        (new Doctrine_Import_Builder())->buildColumns([
+            ['name' => 'item_id as itemId', 'alias' => 'otherId', 'type' => 'integer'],
+        ]);
     }
 
     public function testRegeneratingAPackageUpdatesOnlyItsBaseModel(): void
@@ -194,12 +195,12 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
         $builder = new Doctrine_Import_Builder();
         $builder->setTargetPath($path);
         $builder->setOption('classPrefix', 'Billing');
-        $definition = array(
+        $definition = [
             'className' => 'Receipt',
             'package'   => 'Sales.Orders',
             'tableName' => 'receipts',
-            'columns'   => array('id' => array('type' => 'integer', 'length' => 8, 'primary' => true)),
-        );
+            'columns'   => ['id' => ['type' => 'integer', 'length' => 8, 'primary' => true]],
+        ];
         $builder->buildRecord($definition);
 
         $model   = $path . '/Sales/BillingReceipt.php';
@@ -209,10 +210,10 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
         self::assertStringContainsString('abstract class BillingPackageReceipt extends BillingBaseReceipt', $this->readFixture($package));
         self::assertStringNotContainsString('reference', $this->readFixture($base));
 
-        foreach (array($model, $package) as $file) {
+        foreach ([$model, $package] as $file) {
             file_put_contents($file, "\n// Local customization\n", FILE_APPEND);
         }
-        $definition['columns']['reference'] = array('type' => 'string', 'length' => 32);
+        $definition['columns']['reference'] = ['type' => 'string', 'length' => 32];
         $builder->buildRecord($definition);
 
         self::assertStringContainsString("hasColumn('reference', 'string', 32", $this->readFixture($base));
@@ -281,21 +282,21 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
         $schemaTestColumnAggregationInheritanceParent = $this->generatedClass('SchemaTestColumnAggregationInheritanceParent');
         $schemaTestColumnAggregationInheritanceChild  = $this->generatedClass('SchemaTestColumnAggregationInheritanceChild');
 
-        $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestSimpleInheritanceParent', 'SchemaTestSimpleInheritanceChild'));
+        $sql = Doctrine_Core::generateSqlFromArray(['SchemaTestSimpleInheritanceParent', 'SchemaTestSimpleInheritanceChild']);
         $this->assertCount(1, $sql);
         $this->assertEquals('CREATE TABLE schema_test_simple_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), description VARCHAR(255))', $sql[0]);
 
-        $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestClassTableInheritanceParent', 'SchemaTestClassTableInheritanceChild'));
+        $sql = Doctrine_Core::generateSqlFromArray(['SchemaTestClassTableInheritanceParent', 'SchemaTestClassTableInheritanceChild']);
         $this->assertCount(2, $sql);
         $this->assertEquals('CREATE TABLE schema_test_class_table_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255))', $sql[0]);
         $this->assertEquals('CREATE TABLE schema_test_class_table_inheritance_child (id INTEGER, title VARCHAR(255), description VARCHAR(255), PRIMARY KEY(id))', $sql[1]);
 
-        $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestConcreteInheritanceParent', 'SchemaTestConcreteInheritanceChild'));
+        $sql = Doctrine_Core::generateSqlFromArray(['SchemaTestConcreteInheritanceParent', 'SchemaTestConcreteInheritanceChild']);
         $this->assertCount(2, $sql);
         $this->assertEquals('CREATE TABLE schema_test_concrete_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255))', $sql[0]);
         $this->assertEquals('CREATE TABLE schema_test_concrete_inheritance_child (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), title VARCHAR(255), description VARCHAR(255))', $sql[1]);
 
-        $sql = Doctrine_Core::generateSqlFromArray(array('SchemaTestColumnAggregationInheritanceParent', 'SchemaTestColumnAggregationInheritanceChild'));
+        $sql = Doctrine_Core::generateSqlFromArray(['SchemaTestColumnAggregationInheritanceParent', 'SchemaTestColumnAggregationInheritanceChild']);
         $this->assertCount(2, $sql);
         $this->assertEquals('CREATE TABLE schema_test_column_aggregation_inheritance_parent (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(255), type VARCHAR(255), title VARCHAR(255), description VARCHAR(255))', $sql[0]);
         $this->assertEquals('CREATE INDEX schema_test_column_aggregation_inheritance_parent_type_idx ON schema_test_column_aggregation_inheritance_parent (type)', $sql[1]);
@@ -305,7 +306,7 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
     {
         $builder = new Doctrine_Import_Builder();
         $builder->setOption('baseTableClassName', 'MyBaseTable');
-        $class = $builder->buildTableClassDefinition('MyTestTable', array('className' => 'MyTest'));
+        $class = $builder->buildTableClassDefinition('MyTestTable', ['className' => 'MyTest']);
         $this->assertStringContainsString('class MyTestTable extends MyBaseTable', $class);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -56,7 +57,7 @@ class Doctrine_Ticket_DC136TestCase extends Doctrine_UnitTestCase
 
         $user2 = $table->find($id);
         self::assertInstanceOf(Ticket_DC136_User::class, $user2);
-        $this->assertEquals(array(), $user2->getModified());
+        $this->assertEquals([], $user2->getModified());
     }
 }
 

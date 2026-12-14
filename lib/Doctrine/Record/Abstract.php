@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,16 +41,12 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
     /**
      * @return void
      */
-    public function setTableDefinition()
-    {
-    }
+    public function setTableDefinition() {}
 
     /**
      * @return void
      */
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 
     /**
      * getTable
@@ -109,7 +106,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
      * @param array $definition         the definition array
      * @return mixed
      */
-    public function index($name, array $definition = array())
+    public function index($name, array $definition = [])
     {
         if (! $definition) {
             return $this->_table->getIndex($name);
@@ -130,7 +127,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
      * @param bool $createUniqueIndex  Whether or not to create a unique index in the database
      * @return void
      */
-    public function unique($fields, $options = array(), $createUniqueIndex = true)
+    public function unique($fields, $options = [], $createUniqueIndex = true)
     {
         $this->_table->unique($fields, $options, $createUniqueIndex);
     }
@@ -174,7 +171,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
         if (isset($map[$class])) {
             // fix for #1621
             $mapFieldNames  = $map[$class];
-            $mapColumnNames = array();
+            $mapColumnNames = [];
 
             foreach ($mapFieldNames as $fieldName => $val) {
                 $mapColumnNames[$this->getTable()->getColumnName($fieldName)] = $val;
@@ -185,7 +182,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
         } else {
             // Put an index on the key column
             $mapFieldName = array_keys(end($map));
-            $this->index($this->getTable()->getTableName() . '_' . $mapFieldName[0], array('fields' => array($mapFieldName[0])));
+            $this->index($this->getTable()->getTableName() . '_' . $mapFieldName[0], ['fields' => [$mapFieldName[0]]]);
         }
 
         // Set the subclasses array for the parent class
@@ -279,7 +276,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
      * @param mixed $options
      * @return void
      */
-    public function hasColumn($name, $type = null, $length = null, $options = array())
+    public function hasColumn($name, $type = null, $length = null, $options = [])
     {
         $this->_table->setColumn($name, $type, $length, $options);
     }
@@ -371,7 +368,7 @@ abstract class Doctrine_Record_Abstract extends Doctrine_Access
      * @throws Doctrine_Record_Exception    if $tpl is neither an instance of Doctrine_Template subclass or a valid class name, that could be instantiated.
      * @return $this  this object; provides a fluent interface.
      */
-    public function actAs($tpl, array $options = array())
+    public function actAs($tpl, array $options = [])
     {
         if (! is_object($tpl)) {
             $className = 'Doctrine_Template_' . $tpl;

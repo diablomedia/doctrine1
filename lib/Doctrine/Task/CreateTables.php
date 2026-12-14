@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: CreateTables.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_CreateTables extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('models_path' => 'Specify path to your models directory.');
+    public $requiredArguments = ['models_path' => 'Specify path to your models directory.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     public function execute()
     {

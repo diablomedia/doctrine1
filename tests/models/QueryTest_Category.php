@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property int|string|null $id
  * @property string|null $name
@@ -19,28 +20,28 @@ class QueryTest_Category extends Doctrine_Record
      */
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary', 'autoincrement', 'notnull'));
+        $this->hasColumn('id', 'integer', 4, ['primary', 'autoincrement', 'notnull']);
         $this->hasColumn(
             'rootCategoryId as rootCategoryId',
             'integer',
-            4
+            4,
         );
         $this->hasColumn(
             'parentCategoryId as parentCategoryId',
             'integer',
-            4
+            4,
         );
         $this->hasColumn(
             'name as name',
             'string',
             50,
-            array('notnull', 'unique')
+            ['notnull', 'unique'],
         );
         $this->hasColumn(
             'position as position',
             'integer',
             4,
-            array('default' => 0, 'notnull')
+            ['default' => 0, 'notnull'],
         );
     }
 
@@ -49,14 +50,14 @@ class QueryTest_Category extends Doctrine_Record
      */
     public function setUp()
     {
-        $this->hasMany('QueryTest_Category as subCategories', array(
+        $this->hasMany('QueryTest_Category as subCategories', [
             'local' => 'id', 'foreign' => 'parentCategoryId',
-        ));
-        $this->hasOne('QueryTest_Category as rootCategory', array(
+        ]);
+        $this->hasOne('QueryTest_Category as rootCategory', [
             'local' => 'rootCategoryId', 'foreign' => 'id',
-        ));
-        $this->hasMany('QueryTest_Board as boards', array(
+        ]);
+        $this->hasMany('QueryTest_Board as boards', [
             'local' => 'id', 'foreign' => 'categoryId', 'onDelete' => 'CASCADE',
-        ));
+        ]);
     }
 }

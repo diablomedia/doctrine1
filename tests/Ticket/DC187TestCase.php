@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,19 +37,17 @@ class Doctrine_Ticket_DC187TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('Ticket_DC187_User');
+        $this->tables = ['Ticket_DC187_User'];
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testOnlyLiveRecordsParticipateInTheUniqueCheck(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $table      = $this->conn->getTable('Ticket_DC187_User');
-        $attributes = array('username' => 'ada', 'email' => 'ada@example.com');
+        $attributes = ['username' => 'ada', 'email' => 'ada@example.com'];
         $original   = $table->create($attributes);
         self::assertInstanceOf(Ticket_DC187_User::class, $original);
         $original->save();
@@ -86,9 +85,9 @@ class Ticket_DC187_User extends Doctrine_Record
         $this->hasColumn('password', 'string', 255);
 
         $this->unique(
-            array('username', 'email'),
-            array('where' => 'deleted_at IS NULL'),
-            false
+            ['username', 'email'],
+            ['where' => 'deleted_at IS NULL'],
+            false,
         );
     }
 

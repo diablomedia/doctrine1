@@ -1,14 +1,11 @@
 <?php
+
 abstract class BaseAggressiveModelLoadingUser extends Doctrine_Record
 {
-    public function setTableDefinition()
-    {
-    }
+    public function setTableDefinition() {}
 }
 
 class AggressiveModelLoadingUser extends BaseAggressiveModelLoadingUser
 {
-    public function setTableDefinition()
-    {
-    }
+    public function setTableDefinition() {}
 }

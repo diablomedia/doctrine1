@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: CreateDb.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,7 +41,7 @@ class Doctrine_Task_CreateDb extends Doctrine_Task
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     public function execute()
     {

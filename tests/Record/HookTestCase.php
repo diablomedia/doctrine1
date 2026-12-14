@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,12 +35,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables = array('RecordHookTest', 'SoftDeleteTest');
+        $this->tables = ['RecordHookTest', 'SoftDeleteTest'];
 
         parent::prepareTables();
     }

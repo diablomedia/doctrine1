@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,9 +41,7 @@ class Doctrine_NestedSet_MultiRootTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSavingNewRecordAsRootWithoutRootIdThrowsException(): void
     {

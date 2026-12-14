@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,7 +39,7 @@ class Doctrine_Ticket_DC141TestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine::getTable('User')
             ->createQuery('u')
-            ->where('u.name LIKE :name OR u.email_id = :email_id', array(':email_id' => 2, ':name' => '%zYne%'));
+            ->where('u.name LIKE :name OR u.email_id = :email_id', [':email_id' => 2, ':name' => '%zYne%']);
         $users = $q->fetchArray();
         $this->assertCount(2, $users);
     }

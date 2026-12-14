@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -59,9 +60,9 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 
     public static function groupedCounts(): iterable
     {
-        yield 'no groups' => array(3, 0);
-        yield 'one group with two rows' => array(2, 1);
-        yield 'two groups' => array(1, 2);
+        yield 'no groups' => [3, 0];
+        yield 'one group with two rows' => [2, 1];
+        yield 'two groups' => [1, 2];
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -95,10 +96,10 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
         $bound   = (clone $groups)->having('COUNT(t.id) > ?', 0);
 
         $expectedIds = Doctrine_TestDatabase::resultColumn($literal->fetchArray(), 'user_id');
-        self::assertSame(array(1, 2), $expectedIds);
+        self::assertSame([1, 2], $expectedIds);
         self::assertSame(
-            array('count' => $literal->count(), 'user_ids' => $expectedIds),
-            array('count' => $bound->count(), 'user_ids' => Doctrine_TestDatabase::resultColumn($bound->fetchArray(), 'user_id'))
+            ['count' => $literal->count(), 'user_ids' => $expectedIds],
+            ['count' => $bound->count(), 'user_ids' => Doctrine_TestDatabase::resultColumn($bound->fetchArray(), 'user_id')],
         );
     }
 
@@ -125,8 +126,8 @@ class Ticket_1192_CPK extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('user_id', 'integer', 4, array('primary' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('user_id', 'integer', 4, ['primary' => true]);
         $this->hasColumn('name', 'string', 255);
     }
 }

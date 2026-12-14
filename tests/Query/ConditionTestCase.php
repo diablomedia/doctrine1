@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,21 +35,17 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_ConditionTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
-    public function prepareTables(): void
-    {
-    }
+    public function prepareData(): void {}
+    public function prepareTables(): void {}
 
     /** @todo belongs in TokenizerTestCase? */
     public function testBracktExplode(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
         $str       = 'item OR item OR item';
-        $parts     = $tokenizer->bracketExplode($str, array(' OR '), '(', ')');
+        $parts     = $tokenizer->bracketExplode($str, [' OR '], '(', ')');
 
-        $this->assertEquals(array('item','item','item'), $parts);
+        $this->assertEquals(['item','item','item'], $parts);
     }
     public function testConditionParser(): void
     {

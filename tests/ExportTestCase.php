@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -39,12 +40,12 @@ class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
     public function testCreateTableThrowsExceptionWithoutValidTableName(): void
     {
         $this->expectException(Doctrine_Export_Exception::class);
-        $this->export->createTable(0, array(), array());
+        $this->export->createTable(0, [], []);
     }
     public function testCreateTableThrowsExceptionWithEmptyFieldsArray(): void
     {
         $this->expectException(Doctrine_Export_Exception::class);
-        $this->export->createTable('sometable', array(), array());
+        $this->export->createTable('sometable', [], []);
     }
     public function testDropConstraintExecutesSql(): void
     {
@@ -54,7 +55,7 @@ class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
     }
     public function testCreateIndexExecutesSql(): void
     {
-        $this->export->createIndex('sometable', 'relevancy', array('fields' => array('title' => array(), 'content' => array())));
+        $this->export->createIndex('sometable', 'relevancy', ['fields' => ['title' => [], 'content' => []]]);
 
         $this->assertEquals('CREATE INDEX relevancy_idx ON sometable (title, content)', $this->adapter->pop());
     }
@@ -73,12 +74,12 @@ class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
     }
     public function testRecordIsExportedProperly(): void
     {
-        $sql = $this->export->exportClassesSql(array('Email'));
+        $sql = $this->export->exportClassesSql(['Email']);
         $this->assertStringContainsString('CREATE TABLE email', implode("\n", $sql));
     }
     public function testExport(): void
     {
-        $this->export->exportClasses(array('Email'));
+        $this->export->exportClasses(['Email']);
         $this->assertStringContainsString('CREATE TABLE email', implode("\n", $this->adapter->getAll()));
     }
     public function testDropDottedForeignKey(): void

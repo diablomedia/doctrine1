@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 1344 2007-05-12 23:27:16Z zYne $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 1344 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Relation_Exception extends Doctrine_Exception
-{
-}
+class Doctrine_Relation_Exception extends Doctrine_Exception {}

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -52,7 +53,7 @@ class Doctrine_Ticket_1208TestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
             ->from('Ticket_1208_User u');
-        $user = $q->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $user = $q->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertTrue(isset($user['pre_hydrate']));
         $this->assertTrue(isset($user['post_hydrate']));

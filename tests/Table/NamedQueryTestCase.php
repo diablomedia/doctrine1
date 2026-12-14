@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,7 +37,7 @@ class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = array('MyFoo');
+        $this->tables = ['MyFoo'];
 
         parent::prepareTables();
     }
@@ -64,12 +65,12 @@ class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
     {
         $this->conn->clear();
         $query = $this->conn->getTable('MyFoo')->createNamedQuery('get.by.id');
-        $first = $query->fetchOne(array(1));
+        $first = $query->fetchOne([1]);
         self::assertInstanceOf(MyFoo::class, $first);
         $this->assertSame('jwage', $first->name);
         $this->assertSame(0, $first->value0);
-        $this->assertSame('jonwage', $query->fetchOne(array(2))->name);
-        $this->assertFalse($query->fetchOne(array(0)));
+        $this->assertSame('jonwage', $query->fetchOne([2])->name);
+        $this->assertFalse($query->fetchOne([0]));
     }
 
     public function testNamedQuerySupport(): void
@@ -78,17 +79,17 @@ class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(
             'SELECT m.id AS m__id, m.name AS m__name, m.value0 AS m__value0 FROM my_foo m WHERE (m.id = ?)',
-            $table->createNamedQuery('get.by.id')->getSqlQuery()
+            $table->createNamedQuery('get.by.id')->getSqlQuery(),
         );
 
         $this->assertEquals(
             'SELECT m.id AS m__id, m.value0 AS m__value0 FROM my_foo m WHERE (LOWER(m.name) LIKE LOWER(?))',
-            $table->createNamedQuery('get.by.similar.names')->getSqlQuery()
+            $table->createNamedQuery('get.by.similar.names')->getSqlQuery(),
         );
 
-        $this->assertEquals(2, $table->createNamedQuery('get.by.similar.names')->count(array('%jon%wage%')));
+        $this->assertEquals(2, $table->createNamedQuery('get.by.similar.names')->count(['%jon%wage%']));
 
-        $items = $table->find('get.by.similar.names', array('%jon%wage%'));
+        $items = $table->find('get.by.similar.names', ['%jon%wage%']);
 
         $this->assertCount(2, $items);
     }
@@ -119,7 +120,7 @@ class MyFooTable extends Doctrine_Table
             Doctrine_Query::create()
                 ->select('f.id, f.value0')
                 ->from('MyFoo f')
-                ->where('LOWER(f.name) LIKE LOWER(?)')
+                ->where('LOWER(f.name) LIKE LOWER(?)'),
         );
     }
 }

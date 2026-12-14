@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property int|string|null $amount
  * @property int|string|null $entity_id

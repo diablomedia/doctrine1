@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -71,18 +72,18 @@ class Ticket_1280_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('group_id', 'integer', 20, array(
+        $this->hasColumn('group_id', 'integer', 20, [
             'notnull' => false, 'default' => null,
-        ));
+        ]);
         $this->hasColumn('name', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1280_Group as Group', array(
+        $this->hasOne('Ticket_1280_Group as Group', [
             'local'   => 'group_id',
             'foreign' => 'id',
-        ));
+        ]);
     }
 }
 
@@ -100,9 +101,9 @@ class Ticket_1280_Group extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1280_User as Users', array(
+        $this->hasMany('Ticket_1280_User as Users', [
             'local'   => 'id',
             'foreign' => 'group_id',
-        ));
+        ]);
     }
 }

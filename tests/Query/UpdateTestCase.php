@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -44,7 +45,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = array('Email', 'Entity', 'EnumTest');
+        $this->tables = ['Email', 'Entity', 'EnumTest'];
         parent::prepareTables();
     }
 
@@ -62,7 +63,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (type = 0)", $q->getSqlQuery());
         $this->assertSame(2, $q->execute());
-        $this->assertSame(array('group', 'someone', 'someone'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(['group', 'someone', 'someone'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testUpdateWorksWithMultipleColumns(): void
@@ -80,8 +81,8 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("UPDATE entity SET name = 'someone', email_id = 5 WHERE (type = 0)", $q->getSqlQuery());
         $this->conn->exec("INSERT INTO email (id, address) VALUES (5, 'new@example.com')");
         $this->assertSame(2, $q->execute());
-        $this->assertSame(array(null, 5, 5), $this->conn->fetchColumn('SELECT email_id FROM entity ORDER BY id'));
-        $this->assertSame(array('group', 'someone', 'someone'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame([null, 5, 5], $this->conn->fetchColumn('SELECT email_id FROM entity ORDER BY id'));
+        $this->assertSame(['group', 'someone', 'someone'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testUpdateSupportsConditions(): void
@@ -92,7 +93,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals("UPDATE entity SET name = 'someone' WHERE (id = 5 AND (type = 0))", $q->getSqlQuery());
         $this->assertSame(1, $q->execute());
-        $this->assertSame(array('group', 'someone', 'last'), $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+        $this->assertSame(['group', 'someone', 'last'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testUpdateSupportsColumnReferencing(): void
@@ -103,7 +104,7 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('UPDATE entity SET id = id + 1 WHERE (type = 0)', $q->getSqlQuery());
         $this->assertSame(2, $q->execute());
-        $this->assertSame(array(2, 6, 8), $this->conn->fetchColumn('SELECT id FROM entity ORDER BY id'));
+        $this->assertSame([2, 6, 8], $this->conn->fetchColumn('SELECT id FROM entity ORDER BY id'));
     }
 
     public function testBoundUpdateKeepsSetAndWhereParametersSeparate(): void
@@ -115,15 +116,15 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
             ->andWhere('u.id = ?', 5);
 
         $this->assertSame(1, $query->execute());
-        $this->assertSame(array("O'Neil", '007'), $this->conn->fetchArray('SELECT name, loginname FROM entity WHERE id = 5'));
+        $this->assertSame(["O'Neil", '007'], $this->conn->fetchArray('SELECT name, loginname FROM entity WHERE id = 5'));
         $this->assertSame(0, $query->execute());
     }
 
     public function testUpdateSupportsComplexExpressions(): void
     {
         $q = new Doctrine_Query();
-        $q->update('User u')->set('u.name', "CONCAT(?, CONCAT(':', SUBSTRING(u.name, LOCATE(':', u.name)+1, LENGTH(u.name) - LOCATE(':', u.name)+1)))", array('gblanco'))
-              ->where('u.id IN (SELECT u2.id FROM User u2 WHERE u2.name = ?) AND u.email_id = ?', array('guilhermeblanco', 5));
+        $q->update('User u')->set('u.name', "CONCAT(?, CONCAT(':', SUBSTRING(u.name, LOCATE(':', u.name)+1, LENGTH(u.name) - LOCATE(':', u.name)+1)))", ['gblanco'])
+              ->where('u.id IN (SELECT u2.id FROM User u2 WHERE u2.name = ?) AND u.email_id = ?', ['guilhermeblanco', 5]);
         $this->assertEquals("UPDATE entity SET name = CONCAT(?, CONCAT(':', SUBSTRING(name, LOCATE(':', name)+1, LENGTH(name) - LOCATE(':', name)+1))) WHERE (id IN (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.name = ? AND (e2.type = 0))) AND email_id = ?) AND (type = 0)", $q->getSqlQuery());
     }
 

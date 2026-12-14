@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @property int|string|null $id
  * @property string|null $name
@@ -12,10 +13,10 @@ class MysqlUser extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('MysqlGroup', array(
+        $this->hasMany('MysqlGroup', [
             'local'    => 'user_id',
             'foreign'  => 'group_id',
             'refClass' => 'MysqlGroupMember',
-        ));
+        ]);
     }
 }

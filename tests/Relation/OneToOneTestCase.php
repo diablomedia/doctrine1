@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,12 +35,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData(): void
-    {
-    }
+    public function prepareData(): void {}
     public function prepareTables(): void
     {
-        $this->tables = array('gnatUser', 'gnatEmail', 'Email', 'Entity', 'Record_City', 'Record_Country', 'Record_District', 'SelfRefTest');
+        $this->tables = ['gnatUser', 'gnatEmail', 'Email', 'Entity', 'Record_City', 'Record_Country', 'Record_District', 'SelfRefTest'];
 
         parent::prepareTables();
     }

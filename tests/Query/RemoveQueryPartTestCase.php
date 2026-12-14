@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -103,13 +104,13 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
             ->limit(2)->offset(3);
         $query->removeDqlQueryPart('offset');
 
-        $this->assertSame(array(8, 7), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
+        $this->assertSame([8, 7], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
     }
 
     public function testRemovingLimitAfterExecutionRestoresAllMatches(): void
     {
         $query = $this->query->from('User u')->orderBy('u.id')->limit(1);
-        $this->assertSame(array(4), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
+        $this->assertSame([4], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
 
         $query->removeDqlQueryPart('limit');
         $this->assertSame(range(4, 11), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));

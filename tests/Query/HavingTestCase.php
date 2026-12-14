@@ -31,6 +31,7 @@
  * @since       1.0
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -39,7 +40,6 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAggregateFunctionsInHavingReturnValidSql(): void
     {
         $q = new Doctrine_Query();
@@ -51,7 +51,6 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
         $this->assertSame([5, 8, 10], array_column($rows, 'id'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAggregateFunctionsInHavingReturnValidSql2(): void
     {
         $q = new Doctrine_Query();
@@ -63,7 +62,6 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['zYne'], array_column($rows, 'name'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAggregateFunctionsInHavingSupportMultipleParameters(): void
     {
         $q = new Doctrine_Query();

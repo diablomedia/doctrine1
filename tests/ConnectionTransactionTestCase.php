@@ -7,7 +7,7 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
         parent::prepareTables();
     }
 
@@ -49,6 +49,64 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
     {
         $this->insertUsers(['John', 'Jane']);
         $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
+
+    public function testGeneratedIdsLinkRecordsInTheSameTransaction(): void
+    {
+        $this->conn->beginTransaction();
+        $user = new User();
+        $user->name = 'John';
+        $user->save();
+        $this->assertSame((int) $user->id, (int) $this->conn->lastInsertId());
+
+        $phone = new Phonenumber();
+        $phone->entity_id = $user->id;
+        $phone->phonenumber = '123 123';
+        $phone->save();
+        $this->assertSame(1, $this->conn->getTransactionLevel());
+        $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        $this->commitAndCheckEvents();
+
+        $stored = $phone->getTable()->find($phone->id);
+        $this->assertSame('123 123', $stored->phonenumber);
+        $this->assertSame('John', $stored->User->name);
+    }
+
+    public function testRollbackWithoutAnActiveTransactionLeavesConnectionUsable(): void
+    {
+        try {
+            $this->conn->rollback();
+            $this->fail('Rollback should require an active transaction.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            $this->assertSame(0, $this->conn->getTransactionLevel());
+            $this->assertFalse($this->dbh->inTransaction());
+        }
+
+        $this->insertUsers(['Jane']);
+        $this->assertSame(['Jane'], $this->conn->fetchColumn('SELECT name FROM entity'));
+    }
+
+    public function testInternalCommitLeavesOuterTransactionInControl(): void
+    {
+        $this->conn->beginTransaction();
+        $this->conn->beginInternalTransaction();
+        $this->assertSame(1, $this->conn->transaction->getInternalTransactionLevel());
+        $this->conn->exec('INSERT INTO entity (name) VALUES (?)', ['temporary']);
+        $this->conn->commit();
+
+        $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        $this->assertSame(1, $this->conn->getTransactionLevel());
+        $this->assertTrue($this->dbh->inTransaction());
+        $this->assertSame(['temporary'], $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->conn->rollback();
+        $this->assertSame([], $this->conn->fetchColumn('SELECT name FROM entity'));
+    }
+
+    public function testUnknownIsolationLevelIsRejected(): void
+    {
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->expectExceptionMessage('UNKNOWN');
+        $this->conn->transaction->setIsolation('UNKNOWN');
     }
 
     public function testUpdate(): void

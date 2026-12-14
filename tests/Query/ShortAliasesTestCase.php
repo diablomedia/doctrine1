@@ -1,5 +1,6 @@
 <?php
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -8,7 +9,6 @@ class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testShortAliasesWithSingleComponent(): void
     {
         $q = $this->query->select('u.name')->from('User u');
@@ -17,7 +17,6 @@ class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['zYne'], array_column($q->where('u.id = ?', 4)->fetchArray(), 'name'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testShortAliasesWithOneToManyLeftJoin(): void
     {
         $q = new Doctrine_Query();

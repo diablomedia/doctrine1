@@ -24,7 +24,7 @@ class ClientToAddressModel extends Doctrine_Record
     {
         $this->setTableName('clients_to_addresses');
 
-        $this->hasColumn('client_id', 'integer', 11, array('primary' => true));
+        $this->hasColumn('client_id', 'integer', 4, array('primary' => true, 'unsigned' => true));
         $this->hasColumn('address_id', 'integer', 11, array('primary' => true));
     }
 

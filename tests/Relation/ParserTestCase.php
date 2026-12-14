@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ParserTestCase extends Doctrine_UnitTestCase
 {
     public function testPendingRelations(): void

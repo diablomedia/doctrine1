@@ -31,24 +31,30 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1875TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_1875_Account';
+        $this->tables = ['Ticket_1875_Account'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+    }
+
+    public function testDecimalValidationAllowsAllDigitsWithinPrecision(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
         $account         = new Ticket_1875_Account();
         $account->name   = 'Test';
         $account->amount = '25.99';
         $this->assertTrue($account->isValid());
-
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $account->save();
+        $account->refresh();
+        $this->assertSame('25.99', (string) $account->amount);
     }
 }
 

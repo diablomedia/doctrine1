@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_832TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -81,6 +82,11 @@ class Ticket_832_EmailTemplate extends Doctrine_Template
 
 class Ticket_832_User extends Doctrine_Record
 {
+    public function setTableDefinition(): void
+    {
+        $this->setTableName('ticket_832_user');
+    }
+
     public function setUp()
     {
         $this->actAs('Ticket_832_UserTemplate');
@@ -89,6 +95,11 @@ class Ticket_832_User extends Doctrine_Record
 
 class Ticket_832_Email extends Doctrine_Record
 {
+    public function setTableDefinition(): void
+    {
+        $this->setTableName('ticket_832_email');
+    }
+
     public function setUp()
     {
         $this->actAs('Ticket_832_EmailTemplate');

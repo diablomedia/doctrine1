@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -55,7 +56,7 @@ class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
 
     public function testTest(): void
     {
-        $cacheConn   = Doctrine_Manager::getInstance()->openConnection('sqlite::memory:', 'cache', false);
+        $cacheConn   = Doctrine_Manager::getInstance()->openConnection(Doctrine_TestDatabase::connect(), 'cache', false);
         $cacheDriver = new Doctrine_Cache_Db(array('tableName' => 'cache', 'connection' => $cacheConn));
         $cacheDriver->createTable();
 

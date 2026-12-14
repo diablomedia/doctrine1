@@ -31,26 +31,35 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1213TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Doctrine_Ticket_1213_Person';
-        $this->tables[] = 'Doctrine_Ticket_1213_Birthday';
+        $this->tables = ['Doctrine_Ticket_1213_Person', 'Doctrine_Ticket_1213_Birthday'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
     {
-        $guid                          = md5(microtime());
+    }
+
+    public function testRelatedRecordUsesIndexedStringPrimaryKey(): void
+    {
+        $guid                          = '0123456789abcdef0123456789abcdef';
         $person                        = new Doctrine_Ticket_1213_Person();
-        $person->Name                  = 'Frank Zappa ' . time();
+        $person->Name                  = 'Frank Zappa';
         $person->guid                  = $guid;
         $person->Birthday->Bday        = '1940-12-21';
         $person->Birthday->person_guid = $guid;
         $person->save();
-        $this->assertEquals($person->guid, $guid);
-        $this->assertEquals($person->Birthday->person_guid, $guid);
+        $this->assertSame($guid, $person->guid);
+        $this->assertSame($guid, $person->Birthday->person_guid);
+        $this->conn->clear();
+        $loaded = $person->getTable()->find($guid);
+        $this->assertSame('Frank Zappa', $loaded->Name);
+        $this->assertSame($guid, $loaded->Birthday->person_guid);
+        $this->assertSame('1940-12-21', substr($loaded->Birthday->Bday, 0, 10));
     }
 }
 

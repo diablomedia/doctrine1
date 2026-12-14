@@ -1,5 +1,6 @@
 <?php
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1205TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -65,7 +66,7 @@ class Ticket1205TestAddress extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('ticket1205_address');
-        $this->hasColumn('user_id', 'integer', 4, array('notnull' => true));
+        $this->hasColumn('user_id', 'integer', null, array('notnull' => true));
         $this->hasColumn('city', 'string', 31);
     }
 

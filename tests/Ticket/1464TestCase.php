@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1464TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -44,12 +45,17 @@ class Doctrine_Ticket_1464TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $user             = new Ticket_1464_User();
         $user->username   = 'jwage';
-        $user->created_at = '2004-10-14 11:51:17.621832+02';
+        // MySQL requires a complete offset with minutes.
+        $user->created_at = $this->conn instanceof Doctrine_Connection_Mysql
+            ? '2004-10-14 11:51:17.621832+02:00'
+            : '2004-10-14 11:51:17.621832+02';
         $user->save();
         $user->created_at = '2004-10-14 11:51:17';
         $user->save();
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
         $this->assertTrue($user->exists());
+        $user->refresh();
+        $this->assertSame('2004-10-14 11:51:17', $user->created_at);
     }
 }
 

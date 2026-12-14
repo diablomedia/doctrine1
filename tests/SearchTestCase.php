@@ -42,6 +42,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testBuildingOfSearchRecordDefinition(): void
     {
         $e = new SearchTest();
@@ -269,6 +270,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         $this->assertSame([1], array_column($table->search('orm'), 'id'));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testThrowExceptionIfInvalidTable(): void
     {
         try {
@@ -279,6 +281,7 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         }
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGenerateSearchQueryForWeightedSearch(): void
     {
         $oQuery = new Doctrine_Search_Query('SearchTest');

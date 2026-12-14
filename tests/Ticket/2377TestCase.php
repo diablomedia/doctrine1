@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2377TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -95,7 +96,7 @@ class Ticket_2377_Article extends Doctrine_Record
             'author_id',
             'integer',
             2,
-            array('type' => 'integer', 'unsigned' => true, 'length' => '2')
+            array('type' => 'integer', 'length' => '2')
         );
         $this->hasColumn(
             'content',

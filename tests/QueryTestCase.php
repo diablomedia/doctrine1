@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -39,7 +40,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testDqlUpdateWithRecordCallbacks(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
@@ -51,7 +51,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertSame('Updated', $this->objTable->find(4)->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCachedAggregatesUseTheBoundConnection(): void
     {
         $this->manager->bindComponent('User', 'main');
@@ -66,7 +65,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         }
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testWhereInSupportInDql(): void
     {
         $q = Doctrine_Query::create()
@@ -83,7 +81,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testWhereInSupportInDql2(): void
     {
         $q = Doctrine_Query::create()
@@ -98,7 +95,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetQueryHookResetsTheManuallyAddedDqlParts(): void
     {
         $q = new MyQuery();
@@ -169,7 +165,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("CONCAT('u.name', e.name)", $q->parseClause("CONCAT('u.name', u.name)"));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCountMaintainsParams(): void
     {
         $q = new Doctrine_Query();
@@ -186,13 +181,12 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->from('User u');
         $q->leftJoin('u.Phonenumber p');
-        $q->groupBy('p.entity_id');
+        $q->select('u.id')->groupBy('p.entity_id, u.id');
 
         $this->assertEquals($q->count(), $q->execute()->count());
     }
 
     // ticket #821
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQueryCopyClone(): void
     {
         $query = new Doctrine_Query();
@@ -228,11 +222,13 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
                     ->select('u.*, p.*, SUM(p.phonenumber) summ')
                     ->from('User u')
                     ->leftJoin('u.Phonenumber p')
+                    ->groupBy('u.id, p.id')
                     ->where('u.id = ?', $id);
 
         $users = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $this->assertTrue(array_key_exists('summ', $users[0]));
+        $this->assertArrayHasKey('summ', $users[0]);
+        $this->assertNull($users[0]['summ']);
     }
 
     public function testQueryWithNoSelectFromRootTableThrowsException(): void
@@ -246,7 +242,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGroupedOrKeepsOtherEntityTypesOutOfUserResults(): void
     {
         // 'Drama Actors' is a Group in the same table as User.
@@ -257,7 +252,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['zYne'], array_column($rows, 'name'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGroupedOrOnlyUpdatesMatchingUsers(): void
     {
         $updated = $this->query->update('User u')->set('u.name', '?', 'Changed')
@@ -271,7 +265,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         );
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGroupedOrOnlyDeletesMatchingUsers(): void
     {
         $deleted = $this->query->delete('User u')
@@ -282,7 +275,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['Drama Actors'], $this->conn->fetchColumn('SELECT name FROM entity WHERE id IN (1, 4)'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOrQuerySupport(): void
     {
         $q1 = Doctrine_Query::create()
@@ -315,7 +307,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOrQuerySupport2(): void
     {
         $q1 = Doctrine_Query::create()
@@ -349,7 +340,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOrQuerySupport3(): void
     {
         $q1 = Doctrine_Query::create()
@@ -419,7 +409,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("SELECT e.id AS e__id FROM entity e WHERE (e.name = 'Total Kjeldahl Nitrogen (TKN) as N' AND (e.type = 0))", $q->getSqlQuery());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSetQueryClassManagerAttribute(): void
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'MyQuery');
@@ -431,7 +420,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSetQueryClassConnectionAttribute(): void
     {
         $userTable = Doctrine_Core::getTable('User');
@@ -444,7 +432,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $userTable->getConnection()->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSetQueryClassTableAttribute(): void
     {
         $userTable = Doctrine_Core::getTable('User');
@@ -457,7 +444,6 @@ class Doctrine_QueryTestCase extends Doctrine_UnitTestCase
         $userTable->setAttribute(Doctrine_Core::ATTR_QUERY_CLASS, 'Doctrine_Query');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNoLimitSubqueryIfXToOneSelected(): void
     {
         $q = Doctrine_Query::create()

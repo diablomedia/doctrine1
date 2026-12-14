@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1253TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -84,7 +85,7 @@ class Ticket_1253_UserType extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string');
+        $this->hasColumn('name', 'string', 9, ['unique' => true]);
     }
 
     public function setUp()

@@ -128,32 +128,10 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         $this->manager = Doctrine_Manager::getInstance();
         $this->manager->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
 
-        $this->tables = array_merge(
-            $this->tables,
-            array(
-                'entity',
-                'entityReference',
-                'email',
-                'phonenumber',
-                'groupuser',
-                'album',
-                'song',
-                'element',
-                'testerror',
-                'description',
-                'address',
-                'account',
-                'task',
-                'resource',
-                'assignment',
-                'resourceType',
-                'resourceReference',
-            )
-        );
+        $this->tables = array_merge($this->tables, self::USER_TABLES);
 
         if (static::MOCK_DRIVER === null) {
-            $driver = getenv('DOCTRINE_TEST_DRIVER');
-            $this->dbh = Doctrine_TestDatabase::connect($driver && $this->isDatabaseTest() ? $driver : 'sqlite');
+            $this->dbh = Doctrine_TestDatabase::connect($this->isDatabaseTest() ? Doctrine_TestDatabase::driver() : 'sqlite');
         } else {
             $this->dbh = $this->adapter = new Doctrine_Adapter_Mock(static::MOCK_DRIVER);
             $exception = 'Doctrine_Connection_' . static::MOCK_DRIVER . '_Exception';

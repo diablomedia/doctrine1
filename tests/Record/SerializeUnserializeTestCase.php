@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -44,9 +45,9 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
     {
     }
 
-    // MySQL currently exports gzip columns as text, which rejects compressed bytes under utf8mb4.
     public function testSerializeUnserialize(): void
     {
+        Doctrine_TestDatabase::prepareGzipColumn($this->conn->getTable('SerializeTest'), 'gziptest');
         $object                = new SerializeTest();
         $object->booltest      = true;
         $object->integertest   = 13;
@@ -83,7 +84,6 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $this->assertSame($object_before->datetest, $object_after->datetest);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testReloadPreservesBinaryDataAndSerializedValues(): void
     {
         $record = new SerializeTest();
@@ -101,7 +101,6 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $this->assertSame('java', $loaded->enumtest);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNullGzipFieldSurvivesRecordSerialization(): void
     {
         $record             = new SerializeTest();
@@ -119,7 +118,6 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $this->assertSame(null, $restored->gziptest);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSerializeUnserializeRecord(): void
     {
         $test = new TestRecord();

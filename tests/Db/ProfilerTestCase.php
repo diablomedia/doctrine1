@@ -31,12 +31,13 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Db_ProfilerTestCase extends Doctrine_UnitTestCase
 {
     use ProfilerTests;
 
     private function openProfiledConnection(): Doctrine_Connection
     {
-        return Doctrine_Manager::connection('sqlite::memory:');
+        return Doctrine_Manager::connection(Doctrine_TestDatabase::dsn(Doctrine_TestDatabase::driver()));
     }
 }

@@ -31,18 +31,9 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('mysql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
-
-        $this->conn->setCharset('utf8');
-        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, true);
-    }
-
     public function testInit(): void
     {
         $this->assertSame($this->dbh, $this->conn->getDbh());
@@ -54,6 +45,7 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, true);
         $this->tables   = array();
         $this->tables[] = 'T1365_Person';
         $this->tables[] = 'T1365_Skill';
@@ -64,6 +56,15 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
 
     public function testTicket(): void
     {
+        $skill = new T1365_Skill();
+        $skill->name = 'sql';
+        $skill->save();
+        foreach ([['2', '1'], ['1', '2']] as [$first, $second]) {
+            $this->conn->getTable('T1365_PersonHasSkill')->create([
+                'fk_skill_id' => $skill->id, 'value0' => $first, 'value1' => $second,
+            ])->save();
+        }
+
         $q = Doctrine_Query::create()
             ->select('s.*, phs.*')
             ->from('T1365_Skill s')
@@ -77,6 +78,7 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
             'WHERE (l2.value0 > l2.value1)',
             $q->getSqlQuery()
         );
+        $this->assertCount(1, $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 }
 

@@ -4,6 +4,7 @@
  * @author Donald Ball
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -62,7 +63,8 @@ class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
     public function testTicket(): void
     {
         $query = new Doctrine_Query();
-        $query = $query->from('Site s LEFT JOIN s.Variables v LEFT JOIN v.Values vv WITH vv.site_id = s.site_id');
+        $query = $query->from('Site s LEFT JOIN s.Variables v LEFT JOIN v.Values vv WITH vv.site_id = s.site_id')
+            ->orderBy('s.site_id, v.variable_id');
 
         $sites = $query->execute();
 

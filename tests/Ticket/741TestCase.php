@@ -2,6 +2,7 @@
 
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_741TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -56,7 +57,7 @@ class Child741 extends Doctrine_Record
       'notnull'       => true,
     ));
 
-        $this->hasColumn('moo_id', 'integer');
+        $this->hasColumn('moo_id', 'integer', 4);
     }
 
     public function setUp()

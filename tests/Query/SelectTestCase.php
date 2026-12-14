@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @version     $Revision$
  */
 #[Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -47,7 +48,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($this->query->hasSqlAggregateAlias('unknown'));
     }
 
-    #[Group('database')]
     public function testPortableHydrationHandlesNullColumns(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_RTRIM);
@@ -56,7 +56,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertNull($rows[0]['loginname']);
     }
 
-    #[Group('database')]
     public function testParseSelect(): void
     {
         $q = new Doctrine_Query();
@@ -66,7 +65,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertSame('zYne', $q->execute()[0]->name);
     }
 
-    #[Group('database')]
     public function testAggregateFunctionParsingSupportsMultipleComponentReferences(): void
     {
         $q = new Doctrine_Query();
@@ -79,7 +77,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('zYne zYne@example.com', $users[0]->value);
     }
 
-    #[Group('database')]
     public function testSelectDistinctIsSupported(): void
     {
         $q = new Doctrine_Query();
@@ -90,7 +87,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertCount(8, $q->fetchArray());
     }
 
-    #[Group('database')]
     public function testSelectDistinctIsSupported2(): void
     {
         $q = new Doctrine_Query();
@@ -101,7 +97,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertCount(8, $q->fetchArray());
     }
 
-    #[Group('database')]
     public function testAggregateFunctionWithDistinctKeyword(): void
     {
         $q = new Doctrine_Query();
@@ -113,7 +108,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(8, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
-    #[Group('database')]
     public function testAggregateFunction(): void
     {
         $q = new Doctrine_Query();
@@ -124,7 +118,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(8, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
-    #[Group('database')]
     public function testSelectPartSupportsMultipleAggregateFunctions(): void
     {
         $q = new Doctrine_Query();
@@ -135,7 +128,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals([[11, 'Arnold Schwarzenegger']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
-    #[Group('database')]
     public function testMultipleAggregateFunctionsWithMultipleComponents(): void
     {
         $q = new Doctrine_Query();
@@ -173,7 +165,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $q->getSqlQuery();
     }
 
-    #[Group('database')]
     public function testAggregateFunctionValueHydration(): void
     {
         $q = new Doctrine_Query();
@@ -190,7 +181,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(3, $users[4]['COUNT']);
     }
 
-    #[Group('database')]
     public function testSingleComponentWithAsterisk(): void
     {
         $q = new Doctrine_Query();
@@ -203,7 +193,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertSame([0], array_values(array_unique(array_column($rows, 'type'))));
     }
 
-    #[Group('database')]
     public function testSingleComponentWithMultipleColumns(): void
     {
         $q = new Doctrine_Query();
@@ -216,7 +205,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertSame([0], array_values(array_unique(array_column($rows, 'type'))));
     }
 
-    #[Group('database')]
     public function testMultipleComponentsWithAsterisk(): void
     {
         $q = new Doctrine_Query();
@@ -229,7 +217,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertSame(14, array_sum(array_map('count', array_column($rows, 'Phonenumber'))));
     }
 
-    #[Group('database')]
     public function testMultipleComponentsWithMultipleColumns(): void
     {
         $q = new Doctrine_Query();
@@ -242,7 +229,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertSame(14, array_sum(array_map('count', array_column($rows, 'Phonenumber'))));
     }
 
-    #[Group('database')]
     public function testAggregateFunctionValueHydrationWithAliases(): void
     {
         $q = new Doctrine_Query();
@@ -258,7 +244,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(3, $users[4]->count);
     }
 
-    #[Group('database')]
     public function testMultipleAggregateFunctionValueHydrationWithAliases(): void
     {
         $q = new Doctrine_Query();
@@ -279,7 +264,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('444 555', $users[4]->max);
     }
 
-    #[Group('database')]
     public function testMultipleAggregateFunctionValueHydrationWithAliasesAndCleanRecords(): void
     {
         $this->connection->clear();
@@ -305,7 +289,6 @@ class Doctrine_Query_SelectTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('444 555', $users[4]->max);
     }
 
-    #[Group('database')]
     public function testWhereInSupportInDql(): void
     {
         $q = Doctrine_Query::create()

@@ -31,12 +31,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC56TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_DC56_Location';
+        $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
         parent::prepareTables();
+        $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
 
     public function testTest(): void

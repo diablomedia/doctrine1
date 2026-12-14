@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC63TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -42,7 +43,10 @@ class Doctrine_Ticket_DC63TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_DC63_User'));
-        $this->assertEquals('CREATE TABLE ticket__d_c63__user (id INTEGER, email_address VARCHAR(255) UNIQUE, username VARCHAR(255) NOT NULL UNIQUE, password VARCHAR(255), PRIMARY KEY(id, username))', $sql[0]);
+        $mysql = $this->conn instanceof Doctrine_Connection_Mysql;
+        $idType = $mysql ? 'BIGINT' : 'INTEGER';
+        $expected = "CREATE TABLE ticket__d_c63__user (id $idType, email_address VARCHAR(255) UNIQUE, username VARCHAR(255) NOT NULL UNIQUE, password VARCHAR(255), PRIMARY KEY(id, username))";
+        $this->assertSame($expected . ($mysql ? ' ENGINE = INNODB' : ''), $sql[0]);
     }
 }
 

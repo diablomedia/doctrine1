@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mysql: ["8.4", "9"]
+        mysql: ["8.0", "8.4", "9"]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

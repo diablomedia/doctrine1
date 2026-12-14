@@ -15,6 +15,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
     {
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAggregatePreservesClauseAndBindingOrder(): void
     {
         $query = $this->query->select('u.id')->addSelect('COUNT(p.id) AS total')
@@ -50,6 +51,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         self::assertSame([10, 25], $this->conn->fetchColumn('SELECT amount FROM account ORDER BY amount'));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQueryCacheUsesParameterShapeAndResultCacheUsesValues(): void
     {
         $query = $this->query->select('a.amount')->from('Account a')->where('a.id IN (?)');
@@ -77,6 +79,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('invalidQueries')]
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInvalidQueriesIdentifyTheOffendingFieldOrAlias(string $dql, string $message): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EXPR);
@@ -85,6 +88,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         $this->query->parseDqlQuery($dql)->getSqlQuery();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIndependentSourcesUseSeparateAliases(): void
     {
         $query = $this->query->select('a.amount, p.phonenumber')->from('Account a, Phonenumber p')
@@ -96,6 +100,7 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         );
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRemovingPaginationDoesNotRemoveOrdering(): void
     {
         $query = $this->query->select('a.amount')->from('Account a')->orderBy('a.amount DESC')->limit(4)->offset(2);

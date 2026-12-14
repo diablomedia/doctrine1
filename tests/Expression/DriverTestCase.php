@@ -160,6 +160,7 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     }
 
     // SQLite does not register LOCATE on the connection.
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLocateReturnsValidSql(): void
     {
         $this->assertEquals('LOCATE(id, 3)', $this->expr->locate('id', 3));
@@ -180,6 +181,30 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SUBSTRING(id FROM 3 FOR 2)', $mock->substring('id', 3, 2));
         $this->assertValue('ctrine', $this->expr->substring("'Doctrine'", 3));
         $this->assertValue('ct', $this->expr->substring("'Doctrine'", 3, 2));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testSubstringCountsCharactersInBoundUnicodeText(): void
+    {
+        $this->assertValue('é🐬', $this->expr->substring('?', 2, 2), ['Aé🐬Z']);
+        $this->assertValue('🐬Z', $this->expr->substring('?', -2, 2), ['Aé🐬Z']);
+        $this->assertValue('', $this->expr->substring('?', 5, 2), ['Aé🐬Z']);
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testCoalescePreservesZeroAndEmptyStrings(): void
+    {
+        $this->assertValue('', $this->expr->coalesce('NULL', '?', '?'), ['', 'fallback']);
+        $this->assertSame(0, $this->conn->fetchOne('SELECT ' . $this->expr->coalesce('NULL', '0', '42')));
+        $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->coalesce('NULL', 'NULL')));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testCoalesceSuppliesFallbackOnlyForMissingColumnValues(): void
+    {
+        $value = $this->expr->coalesce('created', '11');
+        $this->assertMatchingIds([1, 2], $this->expr->eq($value, '11'));
+        $this->assertMatchingIds([3, 4, 5], $this->expr->gt($value, '11'));
     }
 
     /**

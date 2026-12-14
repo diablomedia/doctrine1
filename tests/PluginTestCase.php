@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
@@ -41,13 +42,28 @@ class Doctrine_PluginTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
-        $this->conn->export->exportClasses(['Wiki']);
+        $this->tables = ['Wiki'];
+        // #469: nested I18n plugins export incomplete foreign keys on MySQL.
+        if ($this->conn instanceof Doctrine_Connection_Mysql) {
+            $this->conn->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL & ~Doctrine_Core::EXPORT_CONSTRAINTS);
+        }
+        parent::prepareTables();
     }
 
     public function testNestedPluginsGetExportedRecursively(): void
     {
         $sql = $this->conn->export->exportSortedClassesSql(array('Wiki'));
         $sql = current($sql);
+
+        if ($this->conn instanceof Doctrine_Connection_Mysql) {
+            $tables = ['wiki_translation_version', 'wiki_translation_index', 'wiki_translation', 'wiki'];
+            $this->assertCount(count($tables), $sql);
+            foreach ($tables as $index => $table) {
+                $this->assertStringStartsWith("CREATE TABLE $table (", $sql[$index]);
+                $this->assertTrue($this->conn->import->tableExists($table));
+            }
+            return;
+        }
 
         $this->assertEquals('CREATE TABLE wiki_translation_version (id INTEGER, lang CHAR(2), title VARCHAR(255), content TEXT, version INTEGER, PRIMARY KEY(id, lang, version))', $sql[0]);
         $this->assertEquals('CREATE TABLE wiki_translation_index (keyword VARCHAR(200), field VARCHAR(50), position INTEGER, id INTEGER, lang CHAR(2), PRIMARY KEY(keyword, field, position, id, lang))', $sql[1]);

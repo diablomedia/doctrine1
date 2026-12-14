@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1636TestCase extends Doctrine_UnitTestCase
 {
     private $resultCacheLifeSpan = 5;
@@ -152,6 +153,7 @@ class Ticket_1636_File extends Doctrine_Record
                 'autoinc'  => true
             ),
             'type_id' => array(
+                'unsigned' => true,
                 'type'    => 'integer',
                 'length'  => 4,
                 'notnull' => true

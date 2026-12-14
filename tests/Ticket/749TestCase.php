@@ -23,11 +23,12 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Parent749', 'Record749', 'RelatedRecord749');
+        $this->tables = ['Parent749', 'RelatedRecord749'];
         parent::prepareTables();
     }
 
@@ -126,7 +127,7 @@ class RelatedRecord749 extends Doctrine_Record
     ));
 
         $this->hasColumn('content', 'string', 255, array());
-        $this->hasColumn('record_id', 'integer', null, array('unique' => true,));
+        $this->hasColumn('record_id', 'integer', 4, array('unique' => true,));
     }
 
     public function setUp()

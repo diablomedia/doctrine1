@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ExtensionTestCase extends Doctrine_UnitTestCase
 {
     protected $tables = array('ExtensionBehaviorTest');

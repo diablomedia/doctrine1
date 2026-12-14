@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('event_listener')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_EventListener_ChainTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()

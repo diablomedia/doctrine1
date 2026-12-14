@@ -64,15 +64,17 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
         yield 'two groups' => [1, 2];
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     #[\PHPUnit\Framework\Attributes\DataProvider('groupedCounts')]
     public function testGroupedCountReturnsTheNumberOfGroups(int $minimumUserId, int $expected): void
     {
-        $query = $this->query->from('Ticket_1192_CPK t')
+        $query = $this->query->select('t.user_id')->from('Ticket_1192_CPK t')
+            ->setHydrationMode(Doctrine_Core::HYDRATE_NONE)
             ->where('t.user_id >= ?', $minimumUserId)
             ->groupBy('t.user_id');
 
         self::assertSame($expected, $query->count());
-        self::assertCount($expected, $query->fetchArray());
+        self::assertCount($expected, $query->execute());
     }
 
     public function testGroupedCountWithHavingUsesTheOuterCount(): void
@@ -100,16 +102,18 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
         );
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testTest(): void
     {
         $q = Doctrine_Query::create()
+                ->select('t.user_id')->setHydrationMode(Doctrine_Core::HYDRATE_NONE)
                 ->from('Ticket_1192_CPK t')
                 ->groupBy('t.user_id');
 
         $this->assertEquals('SELECT COUNT(*) AS num_results FROM ticket_1192__c_p_k t GROUP BY t.user_id', $q->getCountSqlQuery());
         $count = $q->count();
         $this->assertEquals(2, $count);
-        $this->assertEquals($count, $q->execute()->count());
+        $this->assertCount($count, $q->execute());
     }
 }
 

@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @version     $Revision$
  */
 #[Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -42,7 +43,6 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    #[Group('database')]
     public function testSubqueryWithWherePartAndInExpression(): void
     {
         $q = new Doctrine_Query();
@@ -59,7 +59,6 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Arnold Schwarzenegger', $users[0]->name);
     }
 
-    #[Group('database')]
     public function testSubqueryAllowsSelectingOfAnyField(): void
     {
         $q = new Doctrine_Query();
@@ -69,7 +68,6 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $this->assertEqualsCanonicalizing([4, 6, 7, 8, 9, 10, 11], array_column($q->fetchArray(), 'id'));
     }
 
-    #[Group('database')]
     public function testSubqueryInSelectPart(): void
     {
         // ticket #307
@@ -89,7 +87,6 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $users[0]->pcount);
     }
 
-    #[Group('database')]
     public function testSubqueryInSelectPartWithRawSql(): void
     {
         // ticket DC-706
@@ -109,7 +106,6 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $users[0]->pcount);
     }
 
-    #[Group('database')]
     public function testSubqueryInSelectPart2(): void
     {
         // ticket #307
@@ -128,20 +124,39 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->select('u.name, COUNT(DISTINCT a.id) num_albums');
         $q->from('User u, u.Album a');
-        $q->orderby('num_albums');
+        $q->orderBy('num_albums')->addOrderBy('u.id');
         $q->groupby('u.id');
 
-        // this causes getLimitSubquery() to be used, and it fails
         $q->limit(5);
 
         $users = $q->execute();
 
-        $count = $users->count();
+        $this->assertCount(5, $users);
 
-        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, COUNT(DISTINCT a.id) AS a__0 FROM entity e LEFT JOIN album a ON e.id = a.user_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY COUNT(DISTINCT a2.id) LIMIT 5) AND (e.type = 0) GROUP BY e.id ORDER BY a__0', $q->getSqlQuery());
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (4, 5, 6, 7, 8)'
+            : 'e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY COUNT(DISTINCT a2.id), e2.id LIMIT 5)';
+        $this->assertSame(
+            'SELECT e.id AS e__id, e.name AS e__name, COUNT(DISTINCT a.id) AS a__0 FROM entity e LEFT JOIN album a ON e.id = a.user_id WHERE ' . $page . ' AND (e.type = 0) GROUP BY e.id ORDER BY a__0, e.id',
+            $q->getSqlQuery()
+        );
     }
 
-    #[Group('database')]
+    public function testLimitOrdersByDescendingAggregateBeforeApplyingThePageSize(): void
+    {
+        $albums = $this->conn->getTable('Album');
+        foreach ([4, 5, 5, 6, 6, 6] as $id) {
+            $albums->create(['name' => 'album', 'user_id' => $id])->save();
+        }
+
+        $rows = $this->query->select('u.id, COUNT(DISTINCT a.id) num_albums')
+            ->from('User u')->leftJoin('u.Album a')
+            ->groupBy('u.id')->having('num_albums > 0')
+            ->orderBy('COUNT(DISTINCT a.id) DESC')->limit(2)->fetchArray();
+        $this->assertSame([6, 5], array_column($rows, 'id'));
+        $this->assertEquals([3, 2], array_column($rows, 'num_albums'));
+    }
+
     public function testAggregateFunctionsInOrderByAndHavingWithCount(): void
     {
         $q = new Doctrine_Query();

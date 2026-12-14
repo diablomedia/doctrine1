@@ -1,6 +1,7 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2298TestCase extends Doctrine_UnitTestCase
 {
     public function testTokenizerIgnoresQuotes(): void

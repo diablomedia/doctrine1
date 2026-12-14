@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @version     $Revision$
  */
 #[Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -47,7 +48,6 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
         $this->conn->exec("INSERT INTO entity (id, name, type) VALUES (1, 'first', 0), (2, 'group', 1), (3, 'last', 0)");
     }
 
-    #[Group('database')]
     public function testDeleteAllWithColumnAggregationInheritance(): void
     {
         $q = new Doctrine_Query();
@@ -65,7 +65,6 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['group'], $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
-    #[Group('database')]
     public function testDeleteAll(): void
     {
         $q = new Doctrine_Query();
@@ -83,7 +82,6 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
         $this->assertCount(0, $this->conn->query('FROM Entity'));
     }
 
-    #[Group('database')]
     public function testDeleteWithCondition(): void
     {
         $q = new Doctrine_Query();
@@ -101,7 +99,6 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['first', 'group'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    #[Group('database')]
     public function testDeleteWithBoundIdsRespectsInheritance(): void
     {
         $query = Doctrine_Query::create()->delete('User u')->whereIn('u.id', [2, 3]);
@@ -139,7 +136,6 @@ class Doctrine_Query_DeleteTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('DELETE FROM entity LIMIT 10 OFFSET 20', $q->getSqlQuery());
     }
 
-    #[Group('database')]
     public function testDeleteWithFromInDeleteFunction(): void
     {
         $q = Doctrine_Core::getTable('Entity')->createQuery()->delete();

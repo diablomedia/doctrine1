@@ -42,6 +42,7 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
     {
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testClassTableInheritanceIsTheDefaultInheritanceType(): void
     {
         $class = new CTITest();
@@ -51,17 +52,28 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(array('CTITestParent2', 'CTITestParent3'), $table->getOption('joinedParents'));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testExportGeneratesAllInheritedTables(): void
     {
         $sql = $this->conn->export->exportClassesSql(array('CTITest', 'CTITestOneToManyRelated', 'NoIdTestParent', 'NoIdTestChild'));
 
-        $this->assertEquals('CREATE TABLE no_id_test_parent (myid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)', $sql[0]);
-        $this->assertEquals('CREATE TABLE no_id_test_child (myid INTEGER, child_column TEXT, PRIMARY KEY(myid))', $sql[1]);
-        $this->assertEquals('CREATE TABLE c_t_i_test_parent4 (id INTEGER, age INTEGER, PRIMARY KEY(id))', $sql[2]);
-        $this->assertEquals('CREATE TABLE c_t_i_test_parent3 (id INTEGER, added INTEGER, PRIMARY KEY(id))', $sql[3]);
-        $this->assertEquals('CREATE TABLE c_t_i_test_parent2 (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(200), verified INTEGER)', $sql[4]);
+        $expected = $this->conn instanceof Doctrine_Connection_Mysql ? [
+            'CREATE TABLE no_id_test_parent (myid BIGINT AUTO_INCREMENT, name TEXT, PRIMARY KEY(myid)) ENGINE = INNODB',
+            'CREATE TABLE no_id_test_child (myid BIGINT, child_column TEXT, PRIMARY KEY(myid)) ENGINE = INNODB',
+            'CREATE TABLE c_t_i_test_parent4 (id BIGINT, age INT, PRIMARY KEY(id)) ENGINE = INNODB',
+            'CREATE TABLE c_t_i_test_parent3 (id BIGINT, added BIGINT, PRIMARY KEY(id)) ENGINE = INNODB',
+            'CREATE TABLE c_t_i_test_parent2 (id BIGINT AUTO_INCREMENT, name VARCHAR(200), verified TINYINT(1), PRIMARY KEY(id)) ENGINE = INNODB',
+        ] : [
+            'CREATE TABLE no_id_test_parent (myid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)',
+            'CREATE TABLE no_id_test_child (myid INTEGER, child_column TEXT, PRIMARY KEY(myid))',
+            'CREATE TABLE c_t_i_test_parent4 (id INTEGER, age INTEGER, PRIMARY KEY(id))',
+            'CREATE TABLE c_t_i_test_parent3 (id INTEGER, added INTEGER, PRIMARY KEY(id))',
+            'CREATE TABLE c_t_i_test_parent2 (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(200), verified INTEGER)',
+        ];
+        $this->assertSame($expected, array_slice($sql, 0, count($expected)));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInheritedPropertiesGetOwnerFlags(): void
     {
         $class = new CTITest();

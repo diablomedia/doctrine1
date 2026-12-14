@@ -33,6 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('data_fixtures')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -48,7 +49,6 @@ class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
     {
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInlineMany(): void
     {
         $yml = <<<END
@@ -77,7 +77,6 @@ END;
         $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInlineOne(): void
     {
         $yml = <<<END
@@ -105,7 +104,6 @@ END;
         $this->assertEquals('zYne- Winter Album', $user->Album[0]->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNormalMany(): void
     {
         $yml = <<<END
@@ -138,7 +136,6 @@ END;
         );
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testI18nImport(): void
     {
         $yml = <<<END
@@ -290,7 +287,6 @@ END;
         $this->assertEquals($i[5]['root_id'], $i[3]['root_id']);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testMany2ManyManualDataFixtures(): void
     {
         $yml = <<<END
@@ -319,7 +315,6 @@ END;
         $this->assertSame('jwage400', $testRef->User->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInvalidElementThrowsException(): void
     {
         $yml = <<<END
@@ -349,7 +344,6 @@ END;
         $this->assertCount(0, $this->conn->getTable('Groupuser'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNormalNonRecursiveFixturesLoading(): void
     {
         $import = $this->twoUserFixtures();
@@ -358,7 +352,6 @@ END;
         $this->assertSame(['jwage500'], $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRecursiveFixturesLoading(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, true);
@@ -379,7 +372,6 @@ END;
         return $import;
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAppendKeepsExistingRows(): void
     {
         $this->objTable->create(['name' => 'Existing'])->save();
@@ -389,7 +381,6 @@ END;
         $this->assertSame(['Existing', 'Imported'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testReplaceKeepsOtherModelsInTheSameTable(): void
     {
         $this->objTable->create(['name' => 'Existing'])->save();
@@ -402,7 +393,6 @@ END;
         $this->assertSame(['Editors'], $this->conn->fetchColumn('SELECT name FROM entity WHERE type = 1'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testModelFilterImportsOnlySelectedRows(): void
     {
         $file = $this->writeYamlFixture(<<<YAML
@@ -421,7 +411,6 @@ YAML);
         $this->assertSame(['Alice'], $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testMissingReferenceRejectsTheFixtureBeforeSavingRows(): void
     {
         $file = $this->writeYamlFixture(<<<YAML
@@ -445,7 +434,6 @@ YAML);
         $this->assertCount(0, $this->conn->getTable('Album'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIncorrectYamlRelationThrowsException(): void
     {
         $yml = <<<END
@@ -475,7 +463,6 @@ END;
         $this->assertCount(0, $this->conn->getTable('Entity'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testI18nImportWithInteger(): void
     {
         $yml = <<<END

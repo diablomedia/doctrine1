@@ -33,15 +33,31 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_1923TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_1923_User';
-        $this->tables[] = 'Ticket_1923_User2';
-
+        $this->tables = ['Ticket_1923_User', 'Ticket_1923_User2'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
+    {
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testIndexesUseTheColumnBehindTheFieldAlias(): void
+    {
+        foreach (['Ticket_1923_User' => 'username', 'Ticket_1923_User2' => 'username2'] as $model => $index) {
+            $table = $this->conn->getTable($model);
+            $table->create(['username' => 'ada'])->save();
+            $name = $table->getTableName();
+            $this->assertSame('ada', $this->conn->fetchOne('SELECT login FROM ' . $name));
+            $this->assertCount(1, $this->conn->import->listTableIndexes($name));
+            $this->conn->export->dropIndex($name, $index);
+            $this->assertSame([], $this->conn->import->listTableIndexes($name));
+        }
+    }
+
+    public function testSqliteIndexDeclarationsUsePhysicalColumnNames(): void
     {
         $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1923_User'));
         $this->assertEquals('CREATE INDEX username_idx ON ticket_1923__user (login)', $sql[1]);

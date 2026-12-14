@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('search')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -43,7 +44,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
     {
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInitData(): void
     {
         $e = new SearchTest();
@@ -100,7 +100,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertEqualsCanonicalizing($ids, $matches);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsAndOperator(): void
     {
         $clause = 'doctrine AND orm';
@@ -111,7 +110,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [1, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperatorsAndParenthesis(): void
     {
         $clause = '((doctrine OR orm) AND dbal) OR database';
@@ -121,7 +119,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [1, 3, 4, 5, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperators3(): void
     {
         $clause = 'doctrine OR orm AND dbal';
@@ -131,7 +128,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [1, 2, 4, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperators(): void
     {
         $clause = '(doctrine OR orm) AND dbal';
@@ -141,7 +137,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [1, 4]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperators2(): void
     {
         $clause = '(doctrine OR orm) dbal';
@@ -151,7 +146,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [1, 4]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperatorsAndDeeplyNestedParenthesis(): void
     {
         $clause = '(((doctrine OR orm) AND dbal) OR database) AND rdbms';
@@ -161,7 +155,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [4, 5]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperatorsAndParenthesis2(): void
     {
         $clause = 'rdbms (dbal OR database)';
@@ -171,7 +164,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [4, 5]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsMixingOfOperatorsAndDeeplyNestedParenthesis2(): void
     {
         $clause = 'rdbms (((doctrine OR orm) AND dbal) OR database)';
@@ -181,7 +173,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [4, 5]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsNegationOperator(): void
     {
         $clause = 'rdbms -doctrine';
@@ -192,7 +183,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [4, 5]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseOrOperator2(): void
     {
         $clause = 'rdbms doctrine OR database';
@@ -204,7 +194,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [2, 3, 5, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testParseClauseSupportsNegationOperatorWithOrOperator(): void
     {
         $clause = 'rdbms -doctrine OR database';
@@ -216,7 +205,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertClauseMatches($clause, $sql, [3, 4, 5, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSearchSupportsAndOperator(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -233,7 +221,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSearchSupportsOrOperator(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -249,7 +236,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuerySupportsSingleWordquery(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -263,7 +249,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertMatches($q, [1, 2, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSearchSupportsMixingOfOperators(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -280,7 +265,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertMatches($q, [1, 4]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSearchSupportsSingleTermWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -296,7 +280,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertMatches($q, [1, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSearchSupportsSingleLongTermWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -313,7 +296,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertMatches($q, [1]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuerySupportsMultiWordquery(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -345,7 +327,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($sql, $q->getSqlQuery());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuerySupportsMultiWordSearchAndMultiLetterWildcards(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');
@@ -362,7 +343,6 @@ class Doctrine_Search_QueryTestCase extends Doctrine_UnitTestCase
         $this->assertMatches($q, [1, 6]);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSearchSupportsMultipleTermsWithQuotes(): void
     {
         $q = new Doctrine_Search_Query('SearchTestIndex');

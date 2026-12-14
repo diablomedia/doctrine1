@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -53,14 +54,9 @@ class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(mkPlant::class, $plant);
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array(
-            'mkNode',
-            'mkOrganism',
-            'mkAnimal'
-        );
-
+        $this->tables = ['mkNode'];
         parent::prepareTables();
     }
 }

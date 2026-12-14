@@ -31,40 +31,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC437TestCase extends Doctrine_UnitTestCase
 {
-    private function prepareConnections()
+    public function prepareTables(): void
     {
-        // Establish two new individual connections
-        $dsn = 'sqlite::memory:';
-        $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
-        $dbh = new $pdoClass($dsn);
-        $this->manager->openConnection($dbh, 'conn1', false);
-
-        $dsn = 'sqlite::memory:';
-        $dbh = new $pdoClass($dsn);
-        $this->manager->openConnection($dbh, 'conn2', false);
-    }
-
-    public function prepareTables()
-    {
-        // Don't see any better place to perform connection preparation
-        $this->prepareConnections();
-
-        $this->tables   = array();
-        $this->tables[] = 'Doctrine_Ticket_DC437_Record';
-
-        /* Export classes for each of the existing connections.
-         *
-         * To trick Doctrine_Export::exportClasses() implementation to use
-         * a proper connection, we need to manually re-bind all the components.
-         */
-        foreach (array('conn1', 'conn2') as $dbConnName) {
-            $dbConn = $this->manager->getConnection($dbConnName);
-            foreach ($this->tables as $componentName) {
-                $this->manager->bindComponent($componentName, $dbConn->getName());
-            }
-            $dbConn->export->exportClasses($this->tables);
+        $this->tables = ['Doctrine_Ticket_DC437_Record'];
+        foreach (['conn1', 'conn2'] as $name) {
+            $conn = $this->manager->openConnection(Doctrine_TestDatabase::connect(), $name, false);
+            $this->manager->bindComponent('Doctrine_Ticket_DC437_Record', $name);
+            Doctrine_TestDatabase::createSessionTable($conn, 'Doctrine_Ticket_DC437_Record');
         }
     }
 
@@ -102,7 +78,8 @@ class Doctrine_Ticket_DC437TestCase extends Doctrine_UnitTestCase
         $rs1 = $conn1->query($dql);
         $rs2 = $conn2->query($dql);
 
-        $this->assertNotEquals(count($rs1), count($rs2));
+        $this->assertCount(1, $rs1);
+        $this->assertCount(2, $rs2);
     }
 }
 

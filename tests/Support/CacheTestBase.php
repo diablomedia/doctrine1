@@ -37,7 +37,7 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
-        $this->tables = array('User');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
@@ -48,6 +48,7 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAsResultCache(): void
     {
         $this->_clearCache();

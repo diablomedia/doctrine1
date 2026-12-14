@@ -66,14 +66,17 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame([null, '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    public function testSqlitePreservesIntegerAndStringTypesForNamedParameters(): void
+    #[Group('database')]
+    public function testNamedParametersPreserveLeadingZeroesAndNulls(): void
     {
         $row = $this->conn->fetchRow(
             'SELECT :number AS number, :code AS code, :missing AS missing',
             [':number' => 7, ':code' => '007', ':missing' => null]
         );
 
-        $this->assertSame(['number' => 7, 'code' => '007', 'missing' => null], $row);
+        // PDO MySQL returns a numeric placeholder without a column type as text.
+        $number = $this->conn instanceof Doctrine_Connection_Mysql ? '7' : 7;
+        $this->assertSame(['number' => $number, 'code' => '007', 'missing' => null], $row);
     }
 
     #[Group('database')]
@@ -96,6 +99,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->conn->execute('SELECT * FROM missing_table');
     }
 
+    #[Group('database')]
     public function testUnknownModule(): void
     {
         $this->expectException(Doctrine_Connection_Exception::class);
@@ -203,11 +207,13 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame([1 => 'zYne', 2 => 'John'], array_column($rows, 'name', 'id'));
     }
 
+    #[Group('database')]
     public function testGetManager(): void
     {
         $this->assertTrue($this->connection->getManager() === $this->manager);
     }
 
+    #[Group('database')]
     public function testDeleteOnTransientRecordIsIgnored(): void
     {
         $user = $this->connection->create('User');
@@ -215,6 +221,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($user->exists());
     }
 
+    #[Group('database')]
     public function testGetTable(): void
     {
         $table = $this->connection->getTable('Group');
@@ -231,6 +238,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(UserTable::class, $table);
     }
 
+    #[Group('database')]
     public function testCreate(): void
     {
         $email = $this->connection->create('Email');
@@ -252,11 +260,13 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame($expected, $this->dbh->getAttribute(PDO::ATTR_DRIVER_NAME));
     }
 
+    #[Group('database')]
     public function testCount(): void
     {
         $this->assertTrue(is_int(count($this->connection)));
     }
 
+    #[Group('database')]
     public function testGetIterator(): void
     {
         $this->assertInstanceOf(ArrayIterator::class, $this->connection->getIterator());
@@ -269,6 +279,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('open', Doctrine_Lib::getConnectionStateAsString($this->connection->transaction->getState()));
     }
 
+    #[Group('database')]
     public function testGetTables(): void
     {
         $this->assertTrue(is_array($this->connection->getTables()));

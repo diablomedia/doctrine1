@@ -30,6 +30,7 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CtiColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function testParentTableListsBothSubclasses(): void

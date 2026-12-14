@@ -31,8 +31,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testCreateView(): void
     {
         $query = new Doctrine_Query($this->connection);
@@ -46,30 +53,34 @@ class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
         $this->assertTrue($view === $query->getView());
         $this->assertInstanceOf(Doctrine_Connection::class, $view->getConnection());
 
-        $success = true;
-
+        $view->create();
         try {
-            $view->create();
-        } catch (Exception $e) {
-            $success = false;
-        }
-        $this->assertTrue($success);
-
-        $users = $view->execute();
-        $count = $this->conn->count();
-        $this->assertInstanceOf(Doctrine_Collection::class, $users);
-        $this->assertCount(8, $users);
-        $this->assertEquals('zYne', $users[0]->name);
-        $this->assertEquals(Doctrine_Record::STATE_CLEAN, $users[0]->state());
-        $this->assertEquals($count, $this->conn->count());
-
-        $success = true;
-        try {
+            $this->assertTrue($this->conn->import->viewExists($view->getName()));
+            $users = $view->execute();
+            $count = $this->conn->count();
+            $this->assertInstanceOf(Doctrine_Collection::class, $users);
+            $this->assertCount(8, $users);
+            $this->assertSame('zYne', $users->toKeyValueArray('id', 'name')[4]);
+            $this->assertEquals(Doctrine_Record::STATE_CLEAN, $users[0]->state());
+            $this->assertEquals($count, $this->conn->count());
+        } finally {
             $view->drop();
-        } catch (Exception $e) {
-            $success = false;
         }
-        $this->assertTrue($success);
+        $this->assertFalse($this->conn->import->viewExists($view->getName()));
+    }
+
+    public function testViewReflectsChangesToMatchingRows(): void
+    {
+        $query = $this->query->select('u.name')->from('User u')->where('u.id = 4');
+        $view = new Doctrine_View($query, 'filtered_users');
+        $view->create();
+        try {
+            $this->assertSame(['zYne'], array_column($query->fetchArray(), 'name'));
+            $this->conn->execute('UPDATE entity SET name = ? WHERE id = ?', ['Ada', 4]);
+            $this->assertSame(['Ada'], array_column($query->fetchArray(), 'name'));
+        } finally {
+            $view->drop();
+        }
     }
 
     public function testConstructor(): void
@@ -78,5 +89,8 @@ class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
         $view = new Doctrine_View($query, 'users_view');
         $this->assertSame($query, $view->getQuery());
         $this->assertSame('users_view', $view->getName());
+        $this->assertFalse($this->conn->import->viewExists('users_view'));
+        $this->assertSame($query->getDql(), $view->getViewDql());
+        $this->assertSame($query->getSqlQuery(), $view->getViewSql());
     }
 }

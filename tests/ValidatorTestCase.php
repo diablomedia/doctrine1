@@ -433,6 +433,34 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testValidationFailureLeavesEarlierWritesForTheCallerToRollBack(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $this->conn->beginTransaction();
+        $client = new ValidatorTest_ClientModel();
+        $client->short_name = 'first';
+        $client->save();
+        $invalid = new ValidatorTest_ClientModel();
+        $invalid->short_name = '';
+        try {
+            $invalid->save();
+            $this->fail('An empty client name should fail validation.');
+        } catch (Doctrine_Validator_Exception $e) {
+            $this->assertContains($invalid, $e->getInvalidRecords());
+            $this->assertContains('notblank', $invalid->getErrorStack()['short_name']);
+            $this->assertSame(1, $this->conn->getTransactionLevel());
+            $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+            $this->assertTrue($this->dbh->inTransaction());
+            $this->assertCount(1, $client->getTable());
+        }
+
+        $this->conn->rollback();
+        $this->assertCount(0, $client->getTable());
+        $this->assertFalse($this->dbh->inTransaction());
+    }
+
+    // MySQL attempts to insert the invalid address into the join table first (#417).
     public function testSaveInTransactionThrowsValidatorException(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -442,11 +470,13 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $client->short_name                           = 'test';
             $client->ValidatorTest_AddressModel[0]->state = 'az';
             $client->save();
-            $this->fail();
-            $this->conn->commit();
+            $this->fail('The invalid address should prevent saving the client.');
         } catch (Doctrine_Validator_Exception $dve) {
+            $this->assertSame(1, $this->conn->getTransactionLevel());
+            $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
             $this->conn->rollback();
-            $s = $dve->getInvalidRecords();
+            $this->assertFalse($this->dbh->inTransaction());
+            $this->assertCount(0, $client->getTable());
             $this->assertCount(1, $dve->getInvalidRecords());
             $stack = $client->ValidatorTest_AddressModel[0]->getErrorStack();
 

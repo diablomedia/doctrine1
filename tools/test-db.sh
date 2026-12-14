@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 php="${PHP_BINARY:-php}"
 export DOCTRINE_TEST_DRIVER="${1:-sqlite}"
 if (( $# )); then shift; fi
-suite=(--group database --test-suffix TestCase.php tests)
+suite=(--group database --test-suffix TestCase.php tests tests/Property/*Test.php)
 
 case "$DOCTRINE_TEST_DRIVER" in
     sqlite) ;;

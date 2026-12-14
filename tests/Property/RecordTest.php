@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../models/SerializeTest.php';
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class RecordTest extends TestCase
 {
     use TestTrait;
@@ -16,10 +17,12 @@ final class RecordTest extends TestCase
 
     protected function setUp(): void
     {
-        $connection = Doctrine_Manager::connection('sqlite::memory:');
+        $connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
+        Doctrine_TestDatabase::prepareTables($connection, []);
         $this->table = $connection->getTable(SerializeTest::class);
         $this->table->setColumn('payload', 'json');
         $this->table->export();
+        Doctrine_TestDatabase::prepareGzipColumn($this->table, 'gziptest');
     }
 
     protected function tearDown(): void
@@ -42,7 +45,10 @@ final class RecordTest extends TestCase
             $restored = unserialize(serialize($loaded));
             foreach ([$record, $loaded, $restored] as $version) {
                 self::assertInstanceOf(stdClass::class, $version->payload);
-                self::assertSame($payload, (array) $version->payload);
+                // JSON objects have no member order. Keep list order and scalar types strict.
+                $actual = (array) $version->payload;
+                ksort($actual);
+                self::assertSame(['items' => $items, 'label' => $label], $actual);
                 self::assertSame($label, $version->gziptest);
             }
         });

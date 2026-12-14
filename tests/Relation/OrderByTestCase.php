@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 {
     protected $profiler;
@@ -66,7 +67,6 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT o.id AS o__id FROM order_by_test__user o LEFT JOIN order_by_test__article o2 ON o.id = o2.user_id LEFT JOIN order_by_test__user_group o4 ON (o.id = o4.user_id) LEFT JOIN order_by_test__group o3 ON o3.id = o4.group_id LEFT JOIN order_by_test__friend o6 ON (o.id = o6.user_id1 OR o.id = o6.user_id2) LEFT JOIN order_by_test__user o5 ON (o5.id = o6.user_id2 OR o5.id = o6.user_id1) AND o5.id != o.id LEFT JOIN order_by_test__user o7 ON o.id = o7.parent_user_id LEFT JOIN order_by_test__user o8 ON o.parent_user_id = o8.id ORDER BY o2.title ASC, o3.name ASC, o4.name ASC, o5.login ASC, o6.login ASC, o7.login ASC, o8.id ASC', $q->getSqlQuery());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLazyLoadingQueries(): void
     {
         $userTable = Doctrine::getTable('OrderByTest_User');
@@ -106,7 +106,6 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->assertSame((int) $user2->id, $parentUser->id);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testLazyCollectionsUseRelatedFieldsForOrdering(): void
     {
         $user = new OrderByTest_User();
@@ -145,7 +144,6 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testMasterOrderBy(): void
     {
         $q = Doctrine::getTable('OrderByTest_Category')
@@ -168,7 +166,6 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->assertSame(array_column($rows[0]['Posts'], 'id'), $posts->getPrimaryKeys());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOrderByFromQueryComesFirst(): void
     {
         $q = Doctrine::getTable('OrderByTest_Category')

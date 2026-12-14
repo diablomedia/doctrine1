@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1567TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -63,7 +64,7 @@ class Ticket_1567_Project extends Doctrine_Record
     {
         $this->hasColumn('name', 'string', 255, array('notnull' => true));
         $this->hasColumn('user_id', 'integer');
-        $this->hasColumn('deleted', 'boolean', 1, array('notnull' => true, 'default' => 'false'));
+        $this->hasColumn('deleted', 'boolean', 1, array('notnull' => true, 'default' => false));
     }
 
     public function setUp()

@@ -31,18 +31,19 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
-        $d        = new T1();
-        $d->t1_id = 1;
-        $d->t2_id = 1;
-        $d->save();
-
         $d           = new T2();
         $d->t2_id    = 1;
         $d->hello_id = 10;
+        $d->save();
+
+        $d        = new T1();
+        $d->t1_id = 1;
+        $d->t2_id = 1;
         $d->save();
 
         for ($i = 0; $i < 10; $i++) {
@@ -97,7 +98,7 @@ class T1 extends Doctrine_Record
     {
         $this->setTableName('t1');
         $this->hasColumn('t1_id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
-        $this->hasColumn('t2_id', 'integer', 3);
+        $this->hasColumn('t2_id', 'integer', 3, ['unsigned' => true]);
     }
 
     public function setUp()

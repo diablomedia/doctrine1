@@ -1,8 +1,20 @@
 <?php
 
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Cache_QuerySqliteTestCase extends Doctrine_UnitTestCase
 {
     private Doctrine_Cache_Db $cache;
+
+    public function prepareTables(): void
+    {
+        $this->tables = [];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+    }
 
     protected function setUp(): void
     {
@@ -29,6 +41,8 @@ class Doctrine_Cache_QuerySqliteTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
 
         $this->cache->delete($md5);
+        $this->assertFalse($this->cache->fetch($md5));
+        $this->assertSame([['name' => 'Jack Daniels']], $this->cache->fetch(md5('SELECT * FROM user')));
         $this->assertEquals(1, $this->conn->fetchOne('SELECT COUNT(*) FROM queries'));
 
         $this->cache->deleteAll();

@@ -34,6 +34,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
@@ -65,7 +66,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertSame($expected, $actual);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuerySupportsIdentifierQuoting(): void
     {
         $q = new Doctrine_Query();
@@ -78,7 +78,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertSame([[1, 1, 'Ada'], [2, 2, 'Ben'], [3, 3, 'Clara']], $rows);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuerySupportsIdentifierQuotingInWherePart(): void
     {
         $q = new Doctrine_Query();
@@ -90,7 +89,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertSame([['id' => 3, 'name' => 'Clara']], $q->fetchArray());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIdentifiersAreQuotedWithinFunctions(): void
     {
         $q = $this->query->select('u.name')->from('User u')->where('LOWER(u.name) = ?', 'ada');
@@ -98,7 +96,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['Ada'], array_column($q->fetchArray(), 'name'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuerySupportsIdentifierQuotingWithJoins(): void
     {
         $q = new Doctrine_Query();
@@ -109,7 +106,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertEqualsCanonicalizing(['Ada', 'Ben', 'Clara'], array_column($q->fetchArray(), 'name'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuotedJoinLimitsUsersAndLoadsAllTheirPhoneNumbers(): void
     {
         $q = $this->query->from('User u INNER JOIN u.Phonenumber p')
@@ -126,10 +122,15 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
 
         $q->parseDqlQuery('SELECT u.name FROM User u INNER JOIN u.Phonenumber p')->limit(5);
 
-        $this->assertEquals('SELECT "e"."id" AS "e__id", "e"."name" AS "e__name" FROM "entity" "e" INNER JOIN "phonenumber" "p" ON "e"."id" = "p"."entity_id" WHERE "e"."id" IN (SELECT DISTINCT "e2"."id" FROM "entity" "e2" INNER JOIN "phonenumber" "p2" ON "e2"."id" = "p2"."entity_id" WHERE ("e2"."type" = 0) LIMIT 5) AND ("e"."type" = 0)', $q->getSqlQuery());
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? '"e"."id" IN (1, 2)'
+            : '"e"."id" IN (SELECT DISTINCT "e2"."id" FROM "entity" "e2" INNER JOIN "phonenumber" "p2" ON "e2"."id" = "p2"."entity_id" WHERE ("e2"."type" = 0) LIMIT 5)';
+        $this->assertQuotedSql(
+            'SELECT "e"."id" AS "e__id", "e"."name" AS "e__name" FROM "entity" "e" INNER JOIN "phonenumber" "p" ON "e"."id" = "p"."entity_id" WHERE ' . $page . ' AND ("e"."type" = 0)',
+            $q->getSqlQuery()
+        );
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCountQuerySupportsIdentifierQuoting(): void
     {
         $q = new Doctrine_Query();
@@ -140,7 +141,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertSame(2, $q->count());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testQuotedUpdateWithNamedParametersBindsByName(): void
     {
         $query = $this->query->update('User u')->set('u.name', ':newName')->where('u.id = :userId');
@@ -153,7 +153,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['Ada', $expected, 'Clara'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting(): void
     {
         $q = new Doctrine_Query();
@@ -164,7 +163,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertNameUpdate($q, ["O'Neil", 2], "O'Neil");
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting2(): void
     {
         $q = new Doctrine_Query();
@@ -175,7 +173,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertNameUpdate($q, [], 'guilhermeblanco');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting3(): void
     {
         $q = new Doctrine_Query();
@@ -186,7 +183,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertNameUpdate($q, [2], 'ben');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting4(): void
     {
         $q = new Doctrine_Query();
@@ -197,7 +193,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertNameUpdate($q, [2], 'ben');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting5(): void
     {
         $q = new Doctrine_Query();
@@ -208,7 +203,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertNameUpdate($q, [2], 'BEN');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting6(): void
     {
         $q = new Doctrine_Query();
@@ -219,7 +213,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertNameUpdate($q, [2], '2');
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting7(): void
     {
         $q = new Doctrine_Query();
@@ -232,7 +225,6 @@ class Doctrine_Query_IdentifierQuotingTestCase extends Doctrine_UnitTestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdateQuerySupportsIdentifierQuoting8(): void
     {
         $q = new Doctrine_Query();

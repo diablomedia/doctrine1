@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_TableTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -48,8 +49,13 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
 
     public function testFieldConversion(): void
     {
-        // MySQL rejects the serialized defaults on this fixture's TEXT columns.
-        $this->connection->export->exportClasses(['FieldNameTest']);
+        $table = $this->conn->getTable('FieldNameTest');
+        if ($this->conn instanceof Doctrine_Connection_Mysql) {
+            // This test assigns both fields explicitly. MySQL rejects the serialized TEXT defaults.
+            $table->setColumnOption('someArray', 'default', null);
+            $table->setColumnOption('someObject', 'default', null);
+        }
+        $table->export();
         $this->dbh->setAttribute(PDO::ATTR_CASE, PDO::CASE_UPPER);
 
         $t = new FieldNameTest();
@@ -154,7 +160,6 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertTrue($record->state() == Doctrine_Record::STATE_TCLEAN);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFind(): void
     {
         $record = $this->objTable->find(4);
@@ -172,7 +177,6 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($this->objTable->find(false));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFindAll(): void
     {
         $users = $this->objTable->findAll();
@@ -184,7 +188,6 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEqualsCanonicalizing(range(4, 11), array_column($users, 'id'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFindByDql(): void
     {
         $users = $this->objTable->findByDql("name LIKE '%Arnold%'");
@@ -193,7 +196,6 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Arnold Schwarzenegger', $users[0]->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFindByXXX(): void
     {
         $users = $this->objTable->findByName('zYne');
@@ -202,7 +204,6 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(4, $users[0]->id);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetProxy(): void
     {
         $user = $this->objTable->getProxy(4);

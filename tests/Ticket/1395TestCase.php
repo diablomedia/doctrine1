@@ -31,16 +31,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
-        $this->tables[] = 'T1395_MyModel';
+        $this->tables = ['T1395_MyModel'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $myModel             = new T1395_MyModel();
         $myModel->dt_created = '2005-10-01';
@@ -48,12 +48,12 @@ class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
         $myModel->save();
     }
 
-    public function testTicket(): void
+    public function testHydrationListenerAddsFieldsToRecordWithZeroId(): void
     {
         $myModel = $this->conn->getTable('T1395_MyModel')->find(0);
-        $this->assertTrue(isset($myModel->dt_created));
+        $this->assertSame('2005-10-01', $myModel->dt_created);
+        $this->assertSame('Oct 01, 2005', $myModel->dt_created_tx);
         $this->assertTrue(isset($myModel->days_old)); // This is a calculated field from within the T1395_Listener::preHydrate
-        $this->assertTrue(isset($myModel->dt_created_tx)); // This is a calculated field from within the T1395_Listener::preHydrate
     }
 }
 

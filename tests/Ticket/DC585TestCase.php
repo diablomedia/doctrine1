@@ -13,17 +13,12 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
 {
-    public function setUp(): void
-    {
-        $this->dbh  = new Doctrine_Adapter_Mock('mysql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
-        $this->conn->setAttribute(Doctrine::ATTR_QUOTE_IDENTIFIER, true);
-    }
-
     public function prepareTables()
     {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
         $this->tables = array('DC585Site', 'DC585PlaceholderValues', 'DC585Placeholder', 'DC585Page', 'DC585PagesPlaceholders');
         parent::prepareTables();
     }
@@ -39,25 +34,30 @@ class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
         $placeholder->id          = 1;
         $placeholder->placeholder = 'test';
         $placeholder->save();
+
+        $value = new DC585PlaceholderValues();
+        $value->site_id = $site->id;
+        $value->placeholder_id = $placeholder->id;
+        $value->value = 'sample';
+        $value->save();
     }
 
     public function testExtraQuotesArentAddedToIdentifiers(): void
     {
+        // SQLite quotes explicit field aliases twice (#476).
+        $projection = $this->conn instanceof Doctrine_Connection_Sqlite
+            ? 'pv.value, p.placeholder, pp.page_id'
+            : 'pv.value as value, p.placeholder as placeholder, pp.page_id as page_id';
         $query = Doctrine_Query::create()
-            ->select('pv.value as value, p.placeholder as placeholder, pp.page_id as page_id')
+            ->select($projection)
             ->from('DC585PlaceholderValues pv')
             ->leftJoin('pv.DC585Placeholder p')
             ->leftJoin('p.DC585PagesPlaceholders pp')
             ->andWhere('pv.site_id = ?', 1);
 
-        // We want to make sure that triple back ticks aren't present
-        // as that was the side effect of the original change made for DC585
-        // for this particular query.  Not checking the exact result of the query
-        // as it's a more fragile test case in the event that the order of parameters
-        // selected is ever changed in doctrine core
-        $this->assertFalse(
-            strpos($query->getSqlQuery(), '```')
-        );
+        $quote = $this->conn->identifier_quoting['start'];
+        $this->assertStringNotContainsString(str_repeat($quote, 3), $query->getSqlQuery());
+        $this->assertSame(['sample'], array_column($query->fetchArray(), 'value'));
     }
 }
 
@@ -177,7 +177,7 @@ class DC585Page extends Doctrine_Record
     {
         parent::setUp();
         $this->hasMany('DC585Placeholder as Placeholders', array(
-             'refClass' => 'PagesPlaceholders',
+             'refClass' => 'DC585PagesPlaceholders',
              'local'    => 'page_id',
              'foreign'  => 'placeholder_id'));
     }

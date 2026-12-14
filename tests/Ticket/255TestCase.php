@@ -33,33 +33,52 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_255_User';
+        $this->tables = ['Ticket_255_User'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, true);
-        $user                = new Ticket_255_User();
-        $user->username      = 'jwage';
-        $user->email_address = 'jonwage@gmail.com';
-        $user->password      = 'changeme';
-        $user->save();
+    }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testValidationRejectsOnlyTheDuplicatePair(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $table = $this->conn->getTable('Ticket_255_User');
+        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
+        $table->create(['username' => 'ada', 'email_address' => 'b@example.com'])->save();
+        $table->create(['username' => 'bob', 'email_address' => 'a@example.com'])->save();
+
+        $duplicate = $table->create(['username' => 'ada', 'email_address' => 'a@example.com']);
         try {
-            $user                = new Ticket_255_User();
-            $user->username      = 'jwage';
-            $user->email_address = 'jonwage@gmail.com';
-            $user->password      = 'changeme';
-            $user->save();
-            $this->fail();
-        } catch (Exception $e) {
-            $this->assertInstanceOf(Exception::class, $e);
+            $duplicate->save();
+            $this->fail('The username and email pair should be unique.');
+        } catch (Doctrine_Validator_Exception $e) {
+            $this->assertContains($duplicate, $e->getInvalidRecords());
         }
+        $this->assertCount(3, $table);
+    }
 
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, false);
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testDatabaseEnforcesUniquePairOnUpdateWithoutValidation(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $table = $this->conn->getTable('Ticket_255_User');
+        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
+        $user = $table->create(['username' => 'ada', 'email_address' => 'b@example.com']);
+        $user->save();
+        $user->email_address = 'a@example.com';
+        try {
+            $user->save();
+            $this->fail('Updating the second user should violate the composite unique index.');
+        } catch (Doctrine_Connection_Exception $e) {
+            $this->assertSame(23000, $e->getCode(), $e->getMessage());
+        }
+        $this->conn->clear();
+        $this->assertSame('b@example.com', $table->find($user->id)->email_address);
     }
 
     public function testTest2(): void

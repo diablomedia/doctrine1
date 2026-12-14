@@ -1,5 +1,6 @@
 <?php
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_LockTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()

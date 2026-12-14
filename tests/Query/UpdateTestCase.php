@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @version     $Revision$
  */
 #[Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData(): void
@@ -47,7 +48,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    #[Group('database')]
     public function testUpdateAllWithColumnAggregationInheritance(): void
     {
         $q = new Doctrine_Query();
@@ -65,7 +65,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['group', 'someone', 'someone'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    #[Group('database')]
     public function testUpdateWorksWithMultipleColumns(): void
     {
         $q = new Doctrine_Query();
@@ -85,7 +84,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['group', 'someone', 'someone'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    #[Group('database')]
     public function testUpdateSupportsConditions(): void
     {
         $q = new Doctrine_Query();
@@ -97,7 +95,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['group', 'someone', 'last'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
-    #[Group('database')]
     public function testUpdateSupportsColumnReferencing(): void
     {
         $q = new Doctrine_Query();
@@ -109,7 +106,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertSame([2, 6, 8], $this->conn->fetchColumn('SELECT id FROM entity ORDER BY id'));
     }
 
-    #[Group('database')]
     public function testBoundUpdateKeepsSetAndWhereParametersSeparate(): void
     {
         $query = Doctrine_Query::create()->update('User u')
@@ -131,7 +127,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("UPDATE entity SET name = CONCAT(?, CONCAT(':', SUBSTRING(name, LOCATE(':', name)+1, LENGTH(name) - LOCATE(':', name)+1))) WHERE (id IN (SELECT e2.id AS e2__id FROM entity e2 WHERE (e2.name = ? AND (e2.type = 0))) AND email_id = ?) AND (type = 0)", $q->getSqlQuery());
     }
 
-    #[Group('database')]
     public function testUpdateSupportsNullSetting(): void
     {
         $user            = new User();
@@ -161,7 +156,6 @@ class Doctrine_Query_UpdateTestCase extends Doctrine_UnitTestCase
         $this->assertSame('jwage', $user->loginname);
     }
 
-    #[Group('database')]
     public function testEnumAndAnotherColumnUpdate(): void
     {
         $enumTest         = new EnumTest();

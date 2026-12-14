@@ -66,6 +66,7 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
         $this->assertCount(4, $this->conn->query('FROM User'));
     }
 
+    #[Group('database')]
     public function testRecordSupportsValueMapping(): void
     {
         $record = new User();
@@ -155,13 +156,14 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $users[3]['count']);
     }
 
+    #[Group('database')]
     public function testAggregateValueMappingSupportsLeftJoins2(): void
     {
         $q = new Doctrine_Query();
 
-        $q->select('MAX(u.name), u.*, p.*')->from('User u')->leftJoin('u.Phonenumber p')->groupby('u.id');
+        $q->select('MAX(u.name), u.*, p.*')->from('User u')->leftJoin('u.Phonenumber p')->groupby('u.id, p.id');
 
-        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id, MAX(e.name) AS e__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) GROUP BY e.id', $q->getSqlQuery());
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id, MAX(e.name) AS e__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) GROUP BY e.id, p.id', $q->getSqlQuery());
         $users = $q->execute();
 
         $this->assertCount(4, $users);
@@ -253,19 +255,27 @@ class Doctrine_Query_AggregateValueTestCase extends Doctrine_UnitTestCase
         $this->insertItems();
         $this->assertEquals(10, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
+
+    #[Group('database')]
     public function testAggregateFunctionParser3(): void
     {
         $q = new Doctrine_Query();
         $q->select('MOD(i.price, i.quantity)')->from('QueryTest_Item i');
 
         $this->assertEquals('SELECT MOD(q.price, q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
+        $this->conn->getTable('QueryTest_Item')->create(['price' => '17.00', 'quantity' => 5])->save();
+        $this->assertEquals(2, $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
+
+    #[Group('database')]
     public function testAggregateFunctionParser4(): void
     {
         $q = new Doctrine_Query();
         $q->select('CONCAT(i.price, i.quantity)')->from('QueryTest_Item i');
 
         $this->assertEquals('SELECT CONCAT(q.price, q.quantity) AS q__0 FROM query_test__item q', $q->getSqlQuery());
+        $this->conn->getTable('QueryTest_Item')->create(['price' => '1.25', 'quantity' => 2])->save();
+        $this->assertSame('1.252', $q->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
     #[Group('database')]

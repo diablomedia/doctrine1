@@ -31,15 +31,26 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1494TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest(): void
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
+    public function testIndexByUsesTheComputedAlias(): void
     {
         $q = Doctrine_Query::create()
             ->select('u.*, CONCAT(u.id, u.name) as custom')
             ->from('User u INDEXBY custom');
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, CONCAT(e.id, e.name) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
         $results = $q->fetchArray();
-        $this->assertEquals('zYne', $results['4zYne']['name']);
+        $this->assertCount(8, $results);
+        $this->assertSame('zYne', $results['4zYne']['name']);
+        foreach ($results as $key => $user) {
+            $this->assertSame($user['id'] . $user['name'], $key);
+        }
     }
 }

@@ -31,22 +31,29 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1461TestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testFetchArraySupportsTwoAggregates(): void
     {
         $q = new Doctrine_Query();
 
         $q->select("u.*, p.*, CONCAT(u.name, '_1') concat1, CONCAT(u.name, '_2') concat2")
-        ->from('User u')
-        ->innerJoin('u.Phonenumber p')
-        ->where("u.name = 'zYne'");
+            ->from('User u')
+            ->innerJoin('u.Phonenumber p')
+            ->where('u.name = ?', 'zYne');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->fetchArray();
+        $this->assertCount(1, $users);
 
-        $this->assertEquals('zYne_1', $users[0]['concat1']);
-
-        $this->assertEquals('zYne_2', $users[0]['concat2']);
+        $this->assertSame('zYne_1', $users[0]['concat1']);
+        $this->assertSame('zYne_2', $users[0]['concat2']);
     }
 
     public function testFetchArraySupportsTwoAggregatesInRelation(): void
@@ -54,15 +61,15 @@ class Doctrine_Ticket_1461TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
 
         $q->select("u.*, p.*, CONCAT(p.phonenumber, '_1') concat1, CONCAT(p.phonenumber, '_2') concat2")
-        ->from('User u')
-        ->innerJoin('u.Phonenumber p')
-        ->where("u.name = 'zYne'");
+            ->from('User u')
+            ->innerJoin('u.Phonenumber p')
+            ->where('u.name = ?', 'zYne');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->fetchArray();
+        $this->assertCount(1, $users);
 
-        $this->assertEquals('123 123_2', $users[0]['concat2']);
-
-        $this->assertEquals('123 123_1', $users[0]['concat1']);
+        $this->assertSame('123 123_2', $users[0]['concat2']);
+        $this->assertSame('123 123_1', $users[0]['concat1']);
     }
 
     public function testFetchArraySupportsTwoAggregatesInRelationAndRoot(): void
@@ -70,18 +77,16 @@ class Doctrine_Ticket_1461TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
 
         $q->select("u.*, p.*, CONCAT(u.name, '_1') concat1, CONCAT(u.name, '_2') concat2, CONCAT(p.phonenumber, '_3') concat3, CONCAT(p.phonenumber, '_3') concat4")
-        ->from('User u')
-        ->innerJoin('u.Phonenumber p')
-        ->where("u.name = 'zYne'");
+            ->from('User u')
+            ->innerJoin('u.Phonenumber p')
+            ->where('u.name = ?', 'zYne');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->fetchArray();
+        $this->assertCount(1, $users);
 
-        $this->assertEquals('zYne_1', $users[0]['concat1']);
-
-        $this->assertEquals('zYne_2', $users[0]['concat2']);
-
-        $this->assertEquals('123 123_3', $users[0]['concat3']);
-
-        $this->assertTrue(isset($users[0]['concat4']));
+        $this->assertSame('zYne_1', $users[0]['concat1']);
+        $this->assertSame('zYne_2', $users[0]['concat2']);
+        $this->assertSame('123 123_3', $users[0]['concat3']);
+        $this->assertSame('123 123_3', $users[0]['concat4']);
     }
 }

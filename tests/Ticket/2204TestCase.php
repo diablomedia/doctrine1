@@ -31,22 +31,28 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2204TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_2204_Model';
+        $this->tables = ['Ticket_2204_Model'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+    }
+
+    public function testNegativeDecimalPreservesSixFractionalDigits(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $model               = new Ticket_2204_Model();
         $model->test_decimal = '-123.456789';
         $model->save();
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
         $this->assertTrue($model->exists());
+        $model->refresh();
+        $this->assertSame('-123.456789', (string) $model->test_decimal);
     }
 }
 

@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
 {
     const LANG = 'deu';
@@ -39,9 +40,6 @@ class Doctrine_Ticket_1621bTestCase extends Doctrine_UnitTestCase
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1621b_Term';
-        $this->tables[] = 'Ticket_1621b_AltTerm';
-        $this->tables[] = 'Ticket_1621b_PrefTerm';
-        $this->tables[] = 'Ticket_1621b_CurrentLanguagePrefTerm';
         $this->tables[] = 'Ticket_1621b_Language';
         $this->tables[] = 'Ticket_1621b_Concept';
         $this->tables[] = 'Ticket_1621b_ConceptHierarchicalRelation';

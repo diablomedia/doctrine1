@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -43,7 +44,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOne2OneForeign(): void
     {
         $this->conn->clear();
@@ -118,7 +118,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertTrue($user->contains('id'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNotNullConstraint(): void
     {
         $record = new NotNullTest();
@@ -135,7 +134,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertCount(0, $record->getTable());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNotNullConstraintOnUpdate(): void
     {
         $record = new NotNullTest();
@@ -156,7 +154,8 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testGzipType(): void
     {
-        $gzip       = new GzipTest();
+        Doctrine_TestDatabase::prepareGzipColumn($this->conn->getTable('GzipTest'), 'gzip');
+        $gzip = new GzipTest();
         $gzip->gzip = 'compressed';
 
         $this->assertEquals('compressed', $gzip->gzip);
@@ -190,7 +189,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     }
 
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testToArray(): void
     {
         $query = Doctrine_Query::create()
@@ -255,7 +253,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($ref->getOid(), $user->getOid());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdatingWithNullValue(): void
     {
         $user       = $this->connection->getTable('User')->find(5);
@@ -293,7 +290,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('z', $user->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCompositePK(): void
     {
         $record = new EntityReference();
@@ -586,7 +582,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('2nd changed description', $e->Description[1]->description);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testInsert(): void
     {
         $user       = new User();
@@ -602,7 +597,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $user->state());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUpdate(): void
     {
         $user = $this->connection->getTable('User')->find(4);
@@ -616,7 +610,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Jack Daniels', $user->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCopy(): void
     {
         $user = $this->connection->getTable('User')->find(4);
@@ -634,7 +627,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(is_numeric($new->id) && $new->id > 0);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCopyAndModify(): void
     {
         $user = $this->connection->getTable('User')->find(4);
@@ -903,7 +895,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(ArrayIterator::class, $user->getIterator());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRefreshRelated(): void
     {
         $user                      = $this->connection->getTable('User')->find(4);
@@ -919,7 +910,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertCount(0, $user->Address);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRefreshDeep(): void
     {
         $user                      = $this->connection->getTable('User')->find(4);
@@ -952,7 +942,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.user_id AS e__user_id, e.address_id AS e__address_id FROM entity_address e GROUP BY COALESCE(e.user_id, e.address_id)', $query->getSqlQuery());
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testFirstCharUnderscoreInColumnNameAndTableName(): void
     {
         $record               = new UnderscoreColumn();
@@ -969,7 +958,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('test', $result->_underscore_);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testRecordReplaceNoException(): void
     {
         $user            = new User();
@@ -979,7 +967,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(1, $this->conn->fetchOne("SELECT COUNT(*) FROM entity WHERE loginname = 'jwage'"));
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testReplaceReplacesAndNotInsertsNewRecord(): void
     {
         $users = Doctrine_Query::create()->from('User u');
@@ -1019,7 +1006,6 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('jon wage changed2', $user->name);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testDeleteReturnBooleanAndThrowsException(): void
     {
         $user            = new User();

@@ -67,6 +67,83 @@ final class DriverTest extends TestCase
         self::assertSame(2, (int) $rows[0]['total']);
     }
 
+    public function testImportedEnumAndSetPreserveMemberOrderAndQuotes(): void
+    {
+        $this->conn->exec("CREATE TEMPORARY TABLE mysql_choices (
+            status_code ENUM('new', 'in progress', 'won''t fix') NOT NULL DEFAULT 'new',
+            labels SET('red', 'blue', 'green')
+        )");
+        $columns = $this->conn->import->listTableColumns('mysql_choices');
+        self::assertSame('enum', $columns['status_code']['type']);
+        self::assertSame(['new', 'in progress', "won't fix"], $columns['status_code']['values']);
+        self::assertSame('new', $columns['status_code']['default']);
+        self::assertSame(11, $columns['status_code']['length']);
+        self::assertSame('set', $columns['labels']['type']);
+        self::assertSame(['red', 'blue', 'green'], $columns['labels']['values']);
+        self::assertSame(strlen('red,blue,green'), $columns['labels']['length']);
+    }
+
+    public function testImportedSingleCharacterFlagsUseColumnNameHints(): void
+    {
+        $this->conn->exec("CREATE TEMPORARY TABLE mysql_flags (
+            is_active CHAR(1), tag CHAR(1), has_stock ENUM('y', 'n'), status_code ENUM('y', 'n')
+        )");
+        $columns = $this->conn->import->listTableColumns('mysql_flags');
+        self::assertSame('boolean', $columns['is_active']['type']);
+        self::assertSame('string', $columns['tag']['type']);
+        self::assertTrue($columns['tag']['fixed']);
+        self::assertSame('boolean', $columns['has_stock']['type']);
+        self::assertSame('enum', $columns['status_code']['type']);
+    }
+
+    public function testImportedNumericColumnsKeepPrecisionAndSignedness(): void
+    {
+        $this->conn->exec('CREATE TEMPORARY TABLE mysql_amounts (
+            quantity MEDIUMINT UNSIGNED, balance DECIMAL(12, 4), flags BIT(6)
+        )');
+        $columns = $this->conn->import->listTableColumns('mysql_amounts');
+        self::assertTrue($columns['quantity']['unsigned']);
+        self::assertSame(3, $columns['quantity']['length']);
+        self::assertFalse($columns['balance']['unsigned']);
+        self::assertSame(12, $columns['balance']['length']);
+        self::assertSame(4, (int) $columns['balance']['scale']);
+        self::assertSame('bit', $columns['flags']['type']);
+        self::assertSame(6, $columns['flags']['length']);
+    }
+
+    public function testImportedBinaryAndSpatialColumnsMapToBlobs(): void
+    {
+        $this->conn->exec('CREATE TEMPORARY TABLE mysql_binary (
+            digest BINARY(16), payload VARBINARY(255), location POINT, shape GEOMETRY
+        )');
+        $columns = $this->conn->import->listTableColumns('mysql_binary');
+        foreach (['digest', 'payload', 'location', 'shape'] as $name) {
+            self::assertSame('blob', $columns[$name]['type']);
+            self::assertNull($columns[$name]['length']);
+        }
+    }
+
+    public function testIsolationLevelChangesAreVisibleOnTheSession(): void
+    {
+        $transaction = $this->conn->transaction;
+        foreach (['READ UNCOMMITTED', 'READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE'] as $level) {
+            $transaction->setIsolation($level);
+            self::assertSame($level, str_replace('-', ' ', $transaction->getIsolation()));
+        }
+    }
+
+    public function testCommittingAnOutermostSavepointEndsTheTransaction(): void
+    {
+        $this->conn->beginTransaction('checkpoint');
+        self::assertTrue($this->conn->getDbh()->inTransaction());
+        $this->conn->exec('INSERT INTO mysql_user (name) VALUES (?)', ['Ada']);
+        $this->conn->commit('checkpoint');
+
+        self::assertSame(0, $this->conn->getTransactionLevel());
+        self::assertFalse($this->conn->getDbh()->inTransaction());
+        self::assertSame(['Ada'], $this->conn->fetchColumn('SELECT name FROM mysql_user'));
+    }
+
     public function testReleasingASavepointDoesNotCommitTheOuterTransaction(): void
     {
         $this->conn->beginTransaction();

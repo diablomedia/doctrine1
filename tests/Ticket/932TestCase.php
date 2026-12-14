@@ -20,6 +20,7 @@ class Doctrine_Ticket_932TestCase extends Doctrine_UnitTestCase
         $this->assertEquals(Doctrine_Core::IDENTIFIER_NATURAL, $this->conn->getTable('UserNoAutoIncrement')->getIdentifierType());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCreateNewUserNoAutoIncrement(): void
     {
         $newUser               = new UserNoAutoIncrement();
@@ -28,6 +29,8 @@ class Doctrine_Ticket_932TestCase extends Doctrine_UnitTestCase
         $newUser->save();
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $newUser->state());
         $this->assertEquals(1, $newUser->id);
+        $this->conn->clear();
+        $this->assertSame('Mah Name', $this->conn->getTable('UserNoAutoIncrement')->find(1)->display_name);
     }
 }
 

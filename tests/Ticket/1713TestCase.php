@@ -4,11 +4,12 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1713TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Parent1713', 'Child1713A');
+        $this->tables = ['Parent1713'];
         parent::prepareTables();
     }
 

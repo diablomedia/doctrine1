@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('event_listener')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
 {
     private $logger;

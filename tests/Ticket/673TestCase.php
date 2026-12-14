@@ -13,6 +13,7 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_673TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -40,7 +41,7 @@ class Doctrine_Ticket_673TestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()
         ->delete()
         ->from('T673_Student s')
-        ->where('s.name = ? AND s.foo < ?', 'foo', 3);
+        ->where('s.name = ? AND s.foo < ?', ['foo', 3]);
 
         $this->assertTrue(preg_match_all('/(s_name)/', $q->getSqlQuery(), $m) === 1);
         $this->assertTrue(preg_match_all('/(s_foo)/', $q->getSqlQuery(), $m) === 1);

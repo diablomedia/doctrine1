@@ -49,6 +49,15 @@ MYSQL_VERSION=9 composer test-mysql
 
 `composer test-mysql` is an alias for `composer test-db -- mysql`. Enable `pdo_mysql` in PHP CLI and start Docker with Linux containers and Docker Compose v2. Each run starts MySQL (8.4 by default) on a random port on `127.0.0.1` with a fresh password and a RAM-backed `tmpfs` capped at 2 GiB. The runner waits for a successful query and removes the container and its data on exit. The Build workflow runs both MySQL 8.4 and 9 on PHP 8.5 using the same Compose file.
 
+In Codecov, filter by `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. The GitHub Actions summary also shows line and branch counts for each MySQL driver file. To reproduce a MySQL coverage run locally with Xdebug, set `MYSQL_VERSION` to `8.4` or `9` and run the following commands.
+
+```sh
+export MYSQL_VERSION=8.4
+report="tests/coverage/mysql-${MYSQL_VERSION}.xml"
+XDEBUG_MODE=coverage composer test-mysql -- --path-coverage --coverage-clover "$report"
+php tools/mysql/coverage-summary.php "$report"
+```
+
 To share an existing `Doctrine_UnitTestCase`, add `#[\PHPUnit\Framework\Attributes\Group('database')]` to the class or to individual methods if the class also contains SQLite-specific tests. Include all referenced models in `prepareTables()`, specify ordering when asserting row positions, and run both drivers. Use `self::USER_TABLES` for the default user fixture. Keep MySQL-specific checks in `tests/Integration/Mysql/*Test.php` with the same group. Driver startup lives in `tools/test-db.sh` and connection and schema setup live in `tests/Support/TestDatabase.php`.
 
 ## Mutation testing

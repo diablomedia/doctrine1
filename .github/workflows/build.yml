@@ -29,7 +29,7 @@ jobs:
       matrix:
         mysql: ["8.4", "9"]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,13 +40,26 @@ jobs:
         with:
           php-version: "8.5"
           extensions: mbstring, apcu, pdo_mysql
-          coverage: none
+          coverage: xdebug
       - name: Install Dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
-      - name: Test with MySQL on tmpfs
+      - name: Test with MySQL on tmpfs and collect coverage
         env:
           MYSQL_VERSION: ${{ matrix.mysql }}
-        run: composer test-mysql
+          XDEBUG_MODE: coverage
+        run: |
+          report="tests/coverage/mysql-${MYSQL_VERSION}.xml"
+          composer test-mysql -- --path-coverage --coverage-clover "$report"
+          echo "### MySQL ${MYSQL_VERSION} driver coverage" >> "$GITHUB_STEP_SUMMARY"
+          php tools/mysql/coverage-summary.php "$report" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload MySQL coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: ./tests/coverage/mysql-${{ matrix.mysql }}.xml
+          disable_search: true
+          flags: mysql-${{ matrix.mysql }}
   build:
     name: PHP ${{ matrix.php-versions }} ${{ matrix.composer-args }}
     strategy:
@@ -86,4 +99,6 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
           files: ./tests/coverage/clover.xml
+          disable_search: true
+          flags: sqlite
           verbose: true

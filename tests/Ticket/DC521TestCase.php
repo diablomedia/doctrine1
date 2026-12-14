@@ -19,6 +19,10 @@
  * <http://www.doctrine-project.org>.
  */
 
+/**
+ * @property int|string|null $id
+ * @property string|null $data
+ */
 class DC521TestModel extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -40,6 +44,9 @@ class DC521TestModel extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ */
 class DC521IdOnlyTestModel extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -72,7 +79,7 @@ class DC521IdOnlyTestModel extends Doctrine_Record
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_DC521TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -95,7 +102,7 @@ class Doctrine_Ticket_DC521TestCase extends Doctrine_UnitTestCase
                 };
             }
         };
-        $this->conn = $this->manager->openConnection($adapter, 'Pgsql');
+        $this->conn    = $this->manager->openConnection($adapter, 'Pgsql');
         $this->adapter = $adapter;
     }
 

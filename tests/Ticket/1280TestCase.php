@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1280TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         //$this->tables = array();
         $this->tables[] = 'Ticket_1280_User';
@@ -62,12 +62,17 @@ class Doctrine_Ticket_1280TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Ticket_1280_Group|null $Group
+ * @property int|string|null $group_id
+ * @property string|null $name
+ */
 class Ticket_1280_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('group_id', 'integer', 20, array(
-            'notnull' => false, 'default' => null
+            'notnull' => false, 'default' => null,
         ));
         $this->hasColumn('name', 'string', 255);
     }
@@ -76,12 +81,16 @@ class Ticket_1280_User extends Doctrine_Record
     {
         $this->hasOne('Ticket_1280_Group as Group', array(
             'local'   => 'group_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Ticket_1280_Group extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -93,7 +102,7 @@ class Ticket_1280_Group extends Doctrine_Record
     {
         $this->hasMany('Ticket_1280_User as Users', array(
             'local'   => 'id',
-            'foreign' => 'group_id'
+            'foreign' => 'group_id',
         ));
     }
 }

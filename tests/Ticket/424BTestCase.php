@@ -36,18 +36,18 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_424BTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('mmrUser_B', 'mmrGroup_B', 'mmrGroupUser_B');
 
         parent::prepareTables();
     }
 
-    protected function newGroup($code, $name)
+    protected function newGroup(int $code, string $name): mmrGroup_B
     {
         $group       = new mmrGroup_B();
         $group->id   = $code;
@@ -56,7 +56,7 @@ class Doctrine_Ticket_424BTestCase extends Doctrine_UnitTestCase
         return $group;
     }
 
-    protected function newUser($code, $name, $groups)
+    protected function newUser(int $code, string $name, array $groups): mmrUser_B
     {
         $u       = new mmrUser_B();
         $u->id   = $code;

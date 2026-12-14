@@ -45,12 +45,12 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->from('User u');
         $q->orderBy('u.id DESC');
-        $this->assertSame(range(11, 4), array_column($q->fetchArray(), 'id'));
+        $this->assertSame(range(11, 4), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
 
         $q->removeDqlQueryPart('orderby');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(range(4, 11), array_column($q->fetchArray(), 'id'));
+        $this->assertEqualsCanonicalizing(range(4, 11), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testQueryRemoveLimitPart(): void
@@ -61,7 +61,7 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
         $q->removeDqlQueryPart('limit');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(range(4, 11), array_column($q->fetchArray(), 'id'));
+        $this->assertEqualsCanonicalizing(range(4, 11), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testQueryRemoveOffsetPart(): void
@@ -72,7 +72,7 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
         $q->removeDqlQueryPart('offset');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(range(4, 11), array_column($q->fetchArray(), 'id'));
+        $this->assertEqualsCanonicalizing(range(4, 11), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testQuerySetLimitToZero(): void
@@ -83,7 +83,7 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
         $q->limit(0);
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(range(4, 11), array_column($q->fetchArray(), 'id'));
+        $this->assertEqualsCanonicalizing(range(4, 11), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testQuerySetOffsetToZero(): void
@@ -94,7 +94,7 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
         $q->offset(0);
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing(range(4, 11), array_column($q->fetchArray(), 'id'));
+        $this->assertEqualsCanonicalizing(range(4, 11), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testRemovingOffsetPreservesTheLimitAndFilter(): void
@@ -103,15 +103,15 @@ class Doctrine_Query_RemoveQueryPartTestCase extends Doctrine_UnitTestCase
             ->limit(2)->offset(3);
         $query->removeDqlQueryPart('offset');
 
-        $this->assertSame([8, 7], array_column($query->fetchArray(), 'id'));
+        $this->assertSame(array(8, 7), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
     }
 
     public function testRemovingLimitAfterExecutionRestoresAllMatches(): void
     {
         $query = $this->query->from('User u')->orderBy('u.id')->limit(1);
-        $this->assertSame([4], array_column($query->fetchArray(), 'id'));
+        $this->assertSame(array(4), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
 
         $query->removeDqlQueryPart('limit');
-        $this->assertSame(range(4, 11), array_column($query->fetchArray(), 'id'));
+        $this->assertSame(range(4, 11), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
     }
 }

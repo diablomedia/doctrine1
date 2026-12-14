@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property string|null $birthday
+ * @property string|null $death
+ */
 class ValidatorTest_DateModel extends Doctrine_Record
 {
     public function setTableDefinition()

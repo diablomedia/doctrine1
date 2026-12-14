@@ -1,6 +1,10 @@
 <?php
+/**
+ * @property string|null $name
+ */
 class RecordHookTest extends Doctrine_Record
 {
+    /** @var array */
     protected $_messages = array();
 
     public function setTableDefinition()
@@ -39,7 +43,7 @@ class RecordHookTest extends Doctrine_Record
     {
         $this->_messages[] = __FUNCTION__;
     }
-    public function pop()
+    public function pop(): mixed
     {
         return array_pop($this->_messages);
     }

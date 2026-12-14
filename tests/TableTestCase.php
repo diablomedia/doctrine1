@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_TableTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = self::USER_TABLES;
         parent::prepareTables();
@@ -92,6 +92,7 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $t = $this->connection->getTable('FieldNameTest')->find(1);
+        self::assertInstanceOf(FieldNameTest::class, $t);
 
         $this->assertEquals('abc', $t->someColumn);
         $this->assertEquals('php', $t->someEnum);

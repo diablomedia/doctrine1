@@ -36,18 +36,18 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [
+        $this->tables = array(
             'QueryTest_Category', 'QueryTest_Board', 'QueryTest_Entry', 'QueryTest_User',
             'QueryTest_Rank', 'QueryTest_Subscription',
-        ];
+        );
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
-        $cat = new QueryTest_Category();
-        $cat->name             = 'Cat1';
-        $cat->position         = 0;
+        $cat           = new QueryTest_Category();
+        $cat->name     = 'Cat1';
+        $cat->position = 0;
         $cat->save();
 
         $board             = new QueryTest_Board();
@@ -67,10 +67,10 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
         $board->lastEntry = $lastEntry;
         $board->save();
 
-        $empty = new QueryTest_Board();
-        $empty->name = 'B2';
+        $empty             = new QueryTest_Board();
+        $empty->name       = 'B2';
         $empty->categoryId = $cat->id;
-        $empty->position = 1;
+        $empty->position   = 1;
         $empty->save();
     }
 
@@ -91,7 +91,7 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
 
     private function assertDeepJoins(int $hydration): void
     {
-        $before = $this->conn->count();
+        $before     = $this->conn->count();
         $categories = $this->query->select('c.*, subCats.*, b.*, le.*, a.*')
             ->from('QueryTest_Category c')
             ->leftJoin('c.subCategories subCats')
@@ -100,12 +100,17 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
             ->leftJoin('le.author a')
             ->where('c.parentCategoryId IS NULL')
             ->orderBy('c.position ASC, subCats.position ASC, b.position ASC')
-            ->execute([], $hydration);
+            ->execute(array(), $hydration);
 
         $this->assertCount(1, $categories);
         $this->assertSame('Cat1', $categories[0]['name']);
         $this->assertCount(0, $categories[0]['subCategories']);
         $boards = $categories[0]['boards'];
+        if ($hydration === Doctrine_Core::HYDRATE_ARRAY) {
+            self::assertIsArray($boards);
+        } else {
+            self::assertInstanceOf(Doctrine_Collection::class, $boards);
+        }
         $this->assertCount(2, $boards);
         $this->assertSame('B1', $boards[0]['name']);
         $this->assertSame('romanb', $boards[0]['lastEntry']['author']['username']);

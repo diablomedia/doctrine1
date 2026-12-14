@@ -37,6 +37,7 @@ class Doctrine_Ticket_2123TestCase extends Doctrine_UnitTestCase
     public function testCheckingRelatedExistsOnCollectionThrowsException(): void
     {
         $user = Doctrine_Core::getTable('User')->createQuery('u')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $this->expectException(Doctrine_Record_Exception::class);
         $user->relatedExists('Phonenumber');
     }

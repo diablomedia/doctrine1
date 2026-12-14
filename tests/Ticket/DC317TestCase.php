@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC317_Page';
         parent::prepareTables();
@@ -48,6 +48,7 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
         $page->save();
 
         $tree = Doctrine::getTable('Ticket_DC317_Page')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
         $tree->createRoot($page);
 
         $this->assertEquals('my-topic', $page->topic);
@@ -85,6 +86,10 @@ class Doctrine_Ticket_DC317TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $title
+ * @property string|null $topic
+ */
 class Ticket_DC317_Page extends Doctrine_Record
 {
     public function setTableDefinition()

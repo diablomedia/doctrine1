@@ -10,7 +10,7 @@ class CPK_Test extends Doctrine_Record
         $this->hasMany('CPK_Test2 as Test', array(
             'local'    => 'test1_id',
             'foreign'  => 'test2_id',
-            'refClass' => 'CPK_Association'
+            'refClass' => 'CPK_Association',
         ));
     }
 }

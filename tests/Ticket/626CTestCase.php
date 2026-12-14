@@ -16,17 +16,18 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_626CTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('T626C_Student1', 'T626C_Student2');
         parent::prepareTables();
     }
 
-    protected function newStudent($cls, $id, $name)
+    /** @param class-string<T626C_Student1|T626C_Student2> $cls */
+    protected function newStudent(string $cls, int|string $id, string $name): Doctrine_Record
     {
         $u       = new $cls;
         $u->id   = $id;
@@ -57,6 +58,10 @@ class Doctrine_Ticket_626CTestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T626C_Student1 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -68,6 +73,10 @@ class T626C_Student1 extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T626C_Student2 extends Doctrine_Record
 {
     public function setTableDefinition()

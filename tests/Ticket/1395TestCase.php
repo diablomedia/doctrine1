@@ -36,7 +36,7 @@ class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['T1395_MyModel'];
+        $this->tables = array('T1395_MyModel');
         parent::prepareTables();
     }
 
@@ -51,12 +51,18 @@ class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
     public function testHydrationListenerAddsFieldsToRecordWithZeroId(): void
     {
         $myModel = $this->conn->getTable('T1395_MyModel')->find(0);
+        self::assertInstanceOf(T1395_MyModel::class, $myModel);
         $this->assertSame('2005-10-01', $myModel->dt_created);
         $this->assertSame('Oct 01, 2005', $myModel->dt_created_tx);
         $this->assertTrue(isset($myModel->days_old)); // This is a calculated field from within the T1395_Listener::preHydrate
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $dt_created
+ * @property string|null $dt_created_tx
+ */
 class T1395_MyModel extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -86,7 +92,7 @@ class T1395_Listener extends Doctrine_Record_Listener
         $event->data = $data;
     }
 
-    public static function addSomeData(&$data)
+    public static function addSomeData(array &$data): void
     {
         $data['dt_created_tx'] = date('M d, Y', strtotime($data['dt_created']));
     }

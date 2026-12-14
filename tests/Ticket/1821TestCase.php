@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array(
             'Doctrine_Ticket_1821_Record',
@@ -45,16 +45,17 @@ class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function execTest($klass)
+    /** @param class-string<Doctrine_Ticket_1821_Record|Doctrine_Ticket_1821_Record_ID_Aliased|Doctrine_Ticket_1821_Record_Column_Aliased|Doctrine_Ticket_1821_Record_Full_Aliased> $klass */
+    public function execTest(string $klass): void
     {
         $validation = $this->manager->getAttribute(Doctrine_Core::ATTR_VALIDATE);
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         try {
-            $record = new $klass();
+            $record       = new $klass();
             $record->name = 'test';
             $record->save();
             $this->assertTrue($record->exists());
@@ -89,6 +90,10 @@ class Doctrine_Ticket_1821TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Doctrine_Ticket_1821_Record_Full_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -96,15 +101,19 @@ class Doctrine_Ticket_1821_Record_Full_Aliased extends Doctrine_Record
         $this->hasColumn('user_id as id', 'integer', 4, array(
                 'autoincrement' => true,
                 'notnull'       => true,
-                'primary'       => true
+                'primary'       => true,
                 ));
         $this->hasColumn('user_name as name', 'string', 255, array(
                 'notnull' => true,
-                'unique'  => true
+                'unique'  => true,
                 ));
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Doctrine_Ticket_1821_Record_ID_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -112,15 +121,19 @@ class Doctrine_Ticket_1821_Record_ID_Aliased extends Doctrine_Record
         $this->hasColumn('user_id as id', 'integer', 4, array(
                 'autoincrement' => true,
                 'notnull'       => true,
-                'primary'       => true
+                'primary'       => true,
                 ));
         $this->hasColumn('name', 'string', 255, array(
                 'notnull' => true,
-                'unique'  => true
+                'unique'  => true,
                 ));
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Doctrine_Ticket_1821_Record_Column_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -128,15 +141,19 @@ class Doctrine_Ticket_1821_Record_Column_Aliased extends Doctrine_Record
         $this->hasColumn('id', 'integer', 4, array(
                 'autoincrement' => true,
                 'notnull'       => true,
-                'primary'       => true
+                'primary'       => true,
                 ));
         $this->hasColumn('user_name as name', 'string', 255, array(
                 'notnull' => true,
-                'unique'  => true
+                'unique'  => true,
                 ));
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Doctrine_Ticket_1821_Record extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -144,11 +161,11 @@ class Doctrine_Ticket_1821_Record extends Doctrine_Record
         $this->hasColumn('id', 'integer', 4, array(
                 'autoincrement' => true,
                 'notnull'       => true,
-                'primary'       => true
+                'primary'       => true,
                 ));
         $this->hasColumn('name', 'string', 255, array(
                 'notnull' => true,
-                'unique'  => true
+                'unique'  => true,
                 ));
     }
 }

@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $username
+ */
 class InheritanceUser extends Doctrine_Record
 {
     public function setTableDefinition()

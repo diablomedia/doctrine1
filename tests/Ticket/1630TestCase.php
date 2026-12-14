@@ -34,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1630_BlogPost';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $test                           = new Ticket_1630_BlogPost();
         $test->Translation['en']->title = 'en test';
@@ -74,6 +74,10 @@ class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ * @property string|null $body
+ */
 class Ticket_1630_BlogPost extends Doctrine_Record
 {
     public function setTableDefinition()

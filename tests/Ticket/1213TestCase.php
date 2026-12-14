@@ -36,7 +36,7 @@ class Doctrine_Ticket_1213TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Doctrine_Ticket_1213_Person', 'Doctrine_Ticket_1213_Birthday'];
+        $this->tables = array('Doctrine_Ticket_1213_Person', 'Doctrine_Ticket_1213_Birthday');
         parent::prepareTables();
     }
 
@@ -57,12 +57,17 @@ class Doctrine_Ticket_1213TestCase extends Doctrine_UnitTestCase
         $this->assertSame($guid, $person->Birthday->person_guid);
         $this->conn->clear();
         $loaded = $person->getTable()->find($guid);
+        self::assertInstanceOf(Doctrine_Ticket_1213_Person::class, $loaded);
         $this->assertSame('Frank Zappa', $loaded->Name);
         $this->assertSame($guid, $loaded->Birthday->person_guid);
         $this->assertSame('1940-12-21', substr($loaded->Birthday->Bday, 0, 10));
     }
 }
 
+/**
+ * @property string|null $Bday
+ * @property string|null $person_guid
+ */
 class Doctrine_Ticket_1213_Birthday extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -74,6 +79,11 @@ class Doctrine_Ticket_1213_Birthday extends Doctrine_Record
     }
 }
 
+/**
+ * @property Doctrine_Ticket_1213_Birthday $Birthday
+ * @property string|null $Name
+ * @property string|null $guid
+ */
 class Doctrine_Ticket_1213_Person extends Doctrine_Record
 {
     public function setTableDefinition()

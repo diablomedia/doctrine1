@@ -38,14 +38,14 @@ class Doctrine_Search_FileTestCase extends Doctrine_UnitTestCase
 {
     private Doctrine_Search_File $search;
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
     public function prepareTables(): void
     {
         $this->search = new Doctrine_Search_File();
-        $this->tables = ['FileIndex'];
+        $this->tables = array('FileIndex');
         parent::prepareTables();
     }
 
@@ -59,7 +59,8 @@ class Doctrine_Search_FileTestCase extends Doctrine_UnitTestCase
         $this->search->indexDirectory(__DIR__ . '/_files');
 
         $resultSet = $this->search->search('dbms');
+        self::assertIsArray($resultSet);
 
-        $this->assertSame([__DIR__ . '/_files/content.txt'], array_column($resultSet, 'url'));
+        $this->assertSame(array(__DIR__ . '/_files/content.txt'), array_column($resultSet, 'url'));
     }
 }

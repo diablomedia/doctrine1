@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Doctrine_Collection $PolicyAssets
+ * @property int|string|null $policy_number
+ */
 class Policy extends Doctrine_Record
 {
     public function setTableDefinition()

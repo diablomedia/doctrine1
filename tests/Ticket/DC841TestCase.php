@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC841_Model';
         parent::prepareTables();
@@ -42,13 +42,13 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('mssql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC841');
+        $this->adapter = new Doctrine_Adapter_Mock('mssql');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter, 'DC841');
     }
 
     public function testInit(): void
     {
-        $this->assertSame($this->dbh, $this->conn->getDbh());
+        $this->assertSame($this->adapter, $this->conn->getDbh());
     }
 
     public function testSelect(): void
@@ -62,7 +62,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] <> 'foo' AND [t].[foo] = 't.foo = ?' AND [t].[foo] <> 'bar' AND [t].[foo] LIKE 'foo')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testSelectJoinWith(): void
@@ -74,7 +74,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo], [t2].[id] AS [t2__id], [t2].[username] AS [t2__username], [t2].[password] AS [t2__password], [t2].[foo] AS [t2__foo] FROM [ticket__d_c841__model] [t] LEFT JOIN [ticket__d_c841__model] [t2] ON [t].[id] = [t2].[id] AND ([t].[id] = 30) WHERE ([t].[username] = 'foo')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testSelectWithStaticParameter(): void
@@ -88,7 +88,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] = ? AND [t].[foo] = 't.foo = ?' AND [t].[password] = ?)";
         // The mock's SQL interpolator also replaces question marks inside literals.
         $this->assertSame($expected, $query->getSqlQuery());
-        $this->assertSame(['foo', 'test'], $query->getParams()['where']);
+        $this->assertSame(array('foo', 'test'), $query->getParams()['where']);
     }
 
     public function testSelectWithIn(): void
@@ -99,7 +99,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
             ->execute();
 
         $expected = "SELECT [t].[id] AS [t__id], [t].[username] AS [t__username], [t].[password] AS [t__password], [t].[foo] AS [t__foo] FROM [ticket__d_c841__model] [t] WHERE ([t].[username] IN ('foo', 'bar'))";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testInsert(): void
@@ -115,7 +115,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
         }
 
         $expected = "INSERT INTO [ticket__d_c841__model] ([username], [password], [foo]) VALUES ('abc', 'abc', 'abc')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testUpdate(): void
@@ -131,7 +131,7 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
         $o->save();
 
         $expected = "UPDATE [ticket__d_c841__model] SET [password] = 'foobar' WHERE id = 33";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testDelete(): void
@@ -146,10 +146,15 @@ class Doctrine_Ticket_DC841TestCase extends Doctrine_UnitTestCase
         $o->delete();
 
         $expected = 'DELETE FROM [ticket__d_c841__model] WHERE [id] = 33';
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 }
 
+/**
+ * @property string|null $foo
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_DC841_Model extends Doctrine_Record
 {
     public function setTableDefinition()

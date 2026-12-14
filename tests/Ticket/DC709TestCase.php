@@ -37,10 +37,10 @@ class Doctrine_Ticket_DC709TestCase extends Doctrine_UnitTestCase
     {
         $dbh = new Doctrine_Adapter_Mock('mysql');
 
-        $conn = Doctrine_Manager::getInstance()->connection($dbh, 'mysql', false);
+        $conn = Doctrine_Manager::getInstance()->connection($dbh, 'mysql');
 
         $sql = $conn->export->createTableSql('mytable', array(
-            'name' => array('type' => 'string', 'length' => 255, 'comment' => "This comment isn't breaking")
+            'name' => array('type' => 'string', 'length' => 255, 'comment' => "This comment isn't breaking"),
         ));
 
         $this->assertEquals("CREATE TABLE mytable (name VARCHAR(255) COMMENT 'This comment isn''t breaking') ENGINE = INNODB", $sql[0]);

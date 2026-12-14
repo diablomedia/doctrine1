@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1206TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         Doctrine_Manager::connection()->setAttribute(Doctrine_Core::ATTR_TBLNAME_FORMAT, 'prefix_%s');
         $this->tables[] = 'Ticket_1206_BlogPost';

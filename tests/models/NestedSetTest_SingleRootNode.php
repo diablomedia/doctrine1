@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $name
+ */
 class NestedSetTest_SingleRootNode extends Doctrine_Record
 {
     public function setTableDefinition()

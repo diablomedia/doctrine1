@@ -34,35 +34,36 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_HydrateTestCase extends Doctrine_UnitTestCase
 {
+    /** @var array */
     protected $testData1 = array(
                               array(
                                   'e' => array('id' => 1, 'name' => 'zYne'),
-                                  'p' => array('id' => 1, 'phonenumber' => '123 123', 'user_id' => 1)
+                                  'p' => array('id' => 1, 'phonenumber' => '123 123', 'user_id' => 1),
                                   ),
                               array(
                                   'e' => array('id' => 2, 'name' => 'John'),
-                                  'p' => array('id' => 2, 'phonenumber' => '222 222', 'user_id' => 2)
+                                  'p' => array('id' => 2, 'phonenumber' => '222 222', 'user_id' => 2),
                                   ),
                               array(
                                   'e' => array('id' => 2, 'name' => 'John'),
-                                  'p' => array('id' => 3, 'phonenumber' => '343 343', 'user_id' => 2)
+                                  'p' => array('id' => 3, 'phonenumber' => '343 343', 'user_id' => 2),
                                   ),
                               array(
                                   'e' => array('id' => 3, 'name' => 'Arnold'),
-                                  'p' => array('id' => 4, 'phonenumber' => '333 333', 'user_id' => 3)
+                                  'p' => array('id' => 4, 'phonenumber' => '333 333', 'user_id' => 3),
                                   ),
                               array(
                                   'e' => array('id' => 4, 'name' => 'Arnold'),
-                                  'p' => array('id' => null, 'phonenumber' => null, 'user_id' => null)
-                                  )
+                                  'p' => array('id' => null, 'phonenumber' => null, 'user_id' => null),
+                                  ),
                               );
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -77,10 +78,11 @@ class Doctrine_HydrateTestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
 
         $user = Doctrine_Query::create()->from('User u')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals('ZYNE', $user->name);
         $this->assertEquals('DEFAULT PASS', $user->password);
-        $this->assertSame(['zYne', null], $this->conn->fetchArray('SELECT name, password FROM entity'));
+        $this->assertSame(array('zYne', null), $this->conn->fetchArray('SELECT name, password FROM entity'));
     }
 }
 
@@ -103,9 +105,10 @@ class HydrationListener extends Doctrine_Record_Listener
 
 class Doctrine_Hydrate_Mock extends Doctrine_Hydrator_Abstract
 {
+    /** @var mixed */
     protected $data;
 
-    public function setData($data)
+    public function setData(mixed $data): void
     {
         $this->data = $data;
     }

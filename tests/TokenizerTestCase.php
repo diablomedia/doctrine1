@@ -34,17 +34,17 @@
 #[\PHPUnit\Framework\Attributes\Group('core')]
 class Doctrine_TokenizerTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
 
     public function testOrderAliasDoesNotStartAnOrderByClause(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();
-        $parts = $tokenizer->tokenizeQuery('SELECT order.id FROM Purchase AS order WHERE order.id = ?');
+        $parts     = $tokenizer->tokenizeQuery('SELECT order.id FROM Purchase AS order WHERE order.id = ?');
 
         self::assertSame('Purchase AS order', trim($parts['FROM']));
     }

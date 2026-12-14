@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1381TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T1381_Comment';
         $this->tables[] = 'T1381_Article';
@@ -43,7 +43,7 @@ class Doctrine_Ticket_1381TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $a        = new T1381_Article();
         $a->title = 'When cleanData worked as expected!';
@@ -115,6 +115,10 @@ class Doctrine_Ticket_1381TestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $title
+ */
 class T1381_Article extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -129,13 +133,17 @@ class T1381_Article extends Doctrine_Record
             'T1381_Comment',
             array(
                 'local'   => 'id',
-                'foreign' => 'article_id'
+                'foreign' => 'article_id',
             )
         );
     }
 }
 
 
+/**
+ * @property int|string|null $article_id
+ * @property string|null $body
+ */
 class T1381_Comment extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -151,7 +159,7 @@ class T1381_Comment extends Doctrine_Record
             'T1381_Article',
             array(
                 'local'   => 'article_id',
-                'foreign' => 'id'
+                'foreign' => 'id',
             )
         );
     }

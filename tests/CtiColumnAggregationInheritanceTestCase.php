@@ -36,7 +36,7 @@ class Doctrine_CtiColumnAggregationInheritanceTestCase extends Doctrine_UnitTest
     public function testParentTableListsBothSubclasses(): void
     {
         $table = $this->conn->getTable('CTICATestParent2');
-        $this->assertSame(['CTICATest', 'CTICATest2'], $table->getOption('subclasses'));
+        $this->assertSame(array('CTICATest', 'CTICATest2'), $table->getOption('subclasses'));
     }
 
 }
@@ -61,7 +61,7 @@ class CTICATestParent2 extends CTICATestParent1
 
         $this->setSubclasses(array(
             'CTICATest'  => array('type' => 1),
-            'CTICATest2' => array('type' => 2)
+            'CTICATest2' => array('type' => 2),
             ));
     }
 }

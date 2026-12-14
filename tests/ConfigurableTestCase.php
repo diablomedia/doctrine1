@@ -3,11 +3,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConfigurableTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 

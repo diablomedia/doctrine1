@@ -33,13 +33,13 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1192_CPK';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $test1          = new Ticket_1192_CPK();
         $test1->user_id = 1;
@@ -59,9 +59,9 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 
     public static function groupedCounts(): iterable
     {
-        yield 'no groups' => [3, 0];
-        yield 'one group with two rows' => [2, 1];
-        yield 'two groups' => [1, 2];
+        yield 'no groups' => array(3, 0);
+        yield 'one group with two rows' => array(2, 1);
+        yield 'two groups' => array(1, 2);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
@@ -92,13 +92,13 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
             ->groupBy('t.user_id')
             ->orderBy('t.user_id');
         $literal = (clone $groups)->having('COUNT(t.id) > 0');
-        $bound = (clone $groups)->having('COUNT(t.id) > ?', 0);
+        $bound   = (clone $groups)->having('COUNT(t.id) > ?', 0);
 
-        $expectedIds = array_column($literal->fetchArray(), 'user_id');
-        self::assertSame([1, 2], $expectedIds);
+        $expectedIds = Doctrine_TestDatabase::resultColumn($literal->fetchArray(), 'user_id');
+        self::assertSame(array(1, 2), $expectedIds);
         self::assertSame(
-            ['count' => $literal->count(), 'user_ids' => $expectedIds],
-            ['count' => $bound->count(), 'user_ids' => array_column($bound->fetchArray(), 'user_id')]
+            array('count' => $literal->count(), 'user_ids' => $expectedIds),
+            array('count' => $bound->count(), 'user_ids' => Doctrine_TestDatabase::resultColumn($bound->fetchArray(), 'user_id'))
         );
     }
 
@@ -117,6 +117,10 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $user_id
+ */
 class Ticket_1192_CPK extends Doctrine_Record
 {
     public function setTableDefinition()

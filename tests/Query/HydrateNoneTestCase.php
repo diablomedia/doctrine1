@@ -45,7 +45,7 @@ class Doctrine_Query_HydrateNoneTestCase extends Doctrine_UnitTestCase
         $q   = Doctrine_Query::create();
         $res = $q->select('u.name')->from('User u')->orderBy('u.id')->execute(array(), Doctrine_Core::HYDRATE_NONE);
         $this->assertCount(8, $res);
-        $this->assertSame(['zYne'], $res[0]);
+        $this->assertSame(array('zYne'), $res[0]);
         foreach ($res as $row) {
             $this->assertCount(1, $row); // just 1 column, the name
         }

@@ -37,7 +37,7 @@ class Doctrine_Ticket_DC238TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $conn = Doctrine_Manager::connection(Doctrine_TestDatabase::connect(), 'test');
-        Doctrine_TestDatabase::prepareTables($conn, ['Ticket_DC238_User']);
+        Doctrine_TestDatabase::prepareTables($conn, array('Ticket_DC238_User'));
 
         $user           = new Ticket_DC238_User();
         $user->username = 'jwage';
@@ -66,6 +66,10 @@ class Doctrine_Ticket_DC238TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_DC238_User extends Doctrine_Record
 {
     public function setTableDefinition()

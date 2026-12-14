@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_TreeStructureTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         // we don't need the standard tables here
         $this->tables = array('TreeLeaf');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 

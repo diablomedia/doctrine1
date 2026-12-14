@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC828_Model';
         parent::prepareTables();
@@ -42,13 +42,13 @@ class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('mssql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC828');
+        $this->adapter = new Doctrine_Adapter_Mock('mssql');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter, 'DC828');
     }
 
     public function testInit(): void
     {
-        $this->assertSame($this->dbh, $this->conn->getDbh());
+        $this->assertSame($this->adapter, $this->conn->getDbh());
     }
 
     public function testLimit(): void
@@ -56,7 +56,7 @@ class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->limit(10)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 10 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t]) AS [inner_tbl]) AS [outer_tbl]';
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testLimitOffsetWithoutOrderBy(): void
@@ -78,7 +78,7 @@ class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username')->execute();
 
         $expected = 'SELECT [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username]';
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testOrderByLimit(): void
@@ -86,7 +86,7 @@ class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username')->limit(10)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 10 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username]) AS [inner_tbl] ORDER BY [inner_tbl].[t__username] DESC) AS [outer_tbl] ORDER BY [outer_tbl].[t__username] ASC';
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testOrderByLimitOffset(): void
@@ -94,7 +94,7 @@ class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username')->limit(10)->offset(5)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 15 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username]) AS [inner_tbl] ORDER BY [inner_tbl].[t__username] DESC) AS [outer_tbl] ORDER BY [outer_tbl].[t__username] ASC';
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 
     public function testMultipleOrderByFields(): void
@@ -102,7 +102,7 @@ class Doctrine_Ticket_DC828TestCase extends Doctrine_UnitTestCase
         Doctrine_Query::create()->select()->from('Ticket_DC828_Model')->orderBy('username, password')->limit(10)->offset(5)->execute();
 
         $expected = 'SELECT * FROM (SELECT TOP 10 * FROM (SELECT TOP 15 [t].[model_id] AS [t__model_id], [t].[username] AS [t__username], [t].[password] AS [t__password] FROM [ticket__d_c828__model] [t] ORDER BY [t].[username], [t].[password]) AS [inner_tbl] ORDER BY [inner_tbl].[t__username] DESC, [inner_tbl].[t__password] DESC) AS [outer_tbl] ORDER BY [outer_tbl].[t__username] ASC, [outer_tbl].[t__password] ASC';
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 }
 

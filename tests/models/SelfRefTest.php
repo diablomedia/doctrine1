@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property SelfRefTest $createdBy
+ * @property string|null $name
+ */
 class SelfRefTest extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -34,11 +34,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_CircularSavingTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('NestTest', 'NestReference');
 
@@ -47,8 +47,8 @@ class Doctrine_Relation_CircularSavingTestCase extends Doctrine_UnitTestCase
 
     public function testMultiplePrimaryKeys(): void
     {
-        foreach (['first', 'second', 'third'] as $name) {
-            $this->conn->getTable('NestTest')->create(['name' => $name])->save();
+        foreach (array('first', 'second', 'third') as $name) {
+            $this->conn->getTable('NestTest')->create(array('name' => $name))->save();
         }
 
         $r               = new Doctrine_Collection('NestReference');
@@ -82,10 +82,11 @@ class Doctrine_Relation_CircularSavingTestCase extends Doctrine_UnitTestCase
 
         $q    = new Doctrine_Query();
         $coll = $q->from('NestReference')->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $coll);
 
         $this->assertCount(2, $coll);
         $this->assertEquals(
-            [$n1->id => $n2->id, $n2->id => $n1->id],
+            array($n1->id => $n2->id, $n2->id => $n1->id),
             $coll->toKeyValueArray('parent_id', 'child_id')
         );
 
@@ -120,13 +121,15 @@ class Doctrine_Relation_CircularSavingTestCase extends Doctrine_UnitTestCase
     public function testOneSymmetricLinkCanBeLoadedFromEitherSide(): void
     {
         $table = $this->conn->getTable('NestTest');
-        $first = $table->create(['name' => 'first']);
-        $second = $table->create(['name' => 'second']);
+        $first = $table->create(array('name' => 'first'));
+        self::assertInstanceOf(NestTest::class, $first);
+        $second = $table->create(array('name' => 'second'));
+        self::assertInstanceOf(NestTest::class, $second);
         $first->Relatives[] = $second;
         $first->save();
         $this->conn->clear();
 
-        $this->assertSame([(int) $second->id], $table->find($first->id)->Relatives->getPrimaryKeys());
-        $this->assertSame([(int) $first->id], $table->find($second->id)->Relatives->getPrimaryKeys());
+        $this->assertSame(array((int) $second->id), $table->find($first->id)->Relatives->getPrimaryKeys());
+        $this->assertSame(array((int) $first->id), $table->find($second->id)->Relatives->getPrimaryKeys());
     }
 }

@@ -35,27 +35,27 @@
 class Doctrine_Import_PluginHierarchyTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'import';
+    protected const MODULE      = 'import';
 
     public function testImportOfHieriarchyOfPluginGeneration(): void
     {
         $yml = <<<END
----
-WikiTest:
-  actAs:
-    I18n:
-      fields: [title, content]
-      actAs:
-        Versionable:
-          fields: [title, content]
-        Searchable:
-          fields: [title, content]
-        Sluggable:
-          fields: [title]
-  columns:
-    title: string(255)
-    content: string
-END;
+            ---
+            WikiTest:
+              actAs:
+                I18n:
+                  fields: [title, content]
+                  actAs:
+                    Versionable:
+                      fields: [title, content]
+                    Searchable:
+                      fields: [title, content]
+                    Sluggable:
+                      fields: [title]
+              columns:
+                title: string(255)
+                content: string
+            END;
 
         $path = $this->fixtureDirectory() . '/models';
 

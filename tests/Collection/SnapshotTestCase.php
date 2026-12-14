@@ -40,7 +40,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Email', 'Entity', 'Phonenumber', 'Groupuser', 'Account');
 
@@ -49,23 +49,23 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
 
     public function testLaterCommitDoesNotSnapshotRolledBackCollections(): void
     {
-        $rolledBack = new Doctrine_Collection('Account');
+        $rolledBack            = new Doctrine_Collection('Account');
         $rolledBack[0]->amount = 21;
         $this->conn->beginTransaction();
         $rolledBack->save($this->conn);
-        self::assertSame([21], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertSame(array(21), $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertTrue($this->conn->rollback());
-        self::assertSame([], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertSame(array(), $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertCount(1, $rolledBack->getInsertDiff());
 
-        $committed = new Doctrine_Collection('Account');
+        $committed            = new Doctrine_Collection('Account');
         $committed[0]->amount = 42;
         $this->conn->beginTransaction();
         $committed->save($this->conn);
         self::assertCount(1, $committed->getInsertDiff());
         $this->conn->commit();
 
-        self::assertSame([42], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertSame(array(42), $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertCount(0, $committed->getInsertDiff());
         self::assertCount(0, $rolledBack->getSnapshot());
         self::assertCount(1, $rolledBack->getInsertDiff());
@@ -76,13 +76,14 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()->from('User u')->orderby('u.id');
 
         $coll = $q->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $coll);
         $this->assertCount(8, $coll);
 
         // Keep the second user, who is still referenced by a group membership.
         unset($coll[0]);
         unset($coll[2]);
 
-        $coll[]->name = 'new user';
+        $coll->offsetGet(null)->name = 'new user';
 
         $this->assertCount(7, $coll);
         $this->assertCount(8, $coll->getSnapshot());

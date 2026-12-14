@@ -36,7 +36,7 @@ class Doctrine_Ticket_1125TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [];
+        $this->tables = array();
         parent::prepareTables();
     }
 

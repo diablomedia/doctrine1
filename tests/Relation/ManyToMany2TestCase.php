@@ -34,11 +34,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('TestUser', 'TestMovie', 'TestMovieUserBookmark', 'TestMovieUserVote');
         parent::prepareTables();
@@ -86,6 +86,7 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
                       ->from('TestMovie m')
                       ->execute()
                       ->getFirst();
+        self::assertInstanceOf(TestMovie::class, $newdata);
         $newdata['name'] = 'movie2';
         $newdata->save();
         $this->assertSame('movie2', $newdata->name);
@@ -100,6 +101,7 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
                        ->from('TestMovie d, d.MovieBookmarks i, i.UserVotes u, u.User c')
                        ->execute()
                        ->getFirst();
+        self::assertInstanceOf(TestMovie::class, $newdata);
         $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name'] = 'user2';
         $newdata->save();
         $this->assertSame('user2', $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name']);
@@ -117,6 +119,7 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
     {
         $this->insertBookmarkedMovie();
         $user = $this->conn->queryOne('FROM TestUser');
+        self::assertInstanceOf(TestUser::class, $user);
         $this->assertCount(1, $user->UserBookmarks);
         $this->assertSame($user->UserBookmarks[0], $user->UserVotes[0]);
 
@@ -125,6 +128,7 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
         $this->conn->clear();
 
         $reloaded = $this->conn->queryOne('FROM TestUser');
+        self::assertInstanceOf(TestUser::class, $reloaded);
         $this->assertCount(0, $reloaded->UserBookmarks);
         $this->assertCount(1, $reloaded->UserVotes);
         $this->assertSame('movie', $reloaded->UserVotes[0]->name);

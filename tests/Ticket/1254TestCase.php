@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1254TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'RelX';
         $this->tables[] = 'RelY';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         Doctrine_Manager::getInstance()->getCurrentConnection()->beginTransaction();
 
@@ -86,6 +86,11 @@ class Doctrine_Ticket_1254TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $category
+ * @property string|null $name
+ */
 class RelX extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -102,6 +107,10 @@ class RelX extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $rel_x_id
+ */
 class RelY extends Doctrine_Record
 {
     public function setTableDefinition()

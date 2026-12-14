@@ -7,7 +7,7 @@ class ForeignKeyTest2 extends Doctrine_Record
         $this->hasColumn('foreignkey', 'integer');
 
         $this->hasOne('ForeignKeyTest', array(
-            'local' => 'foreignKey', 'foreign' => 'id'
+            'local' => 'foreignKey', 'foreign' => 'id',
         ));
     }
 }

@@ -34,17 +34,18 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC236TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC236_File';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $node       = new Ticket_DC236_File();
         $node->name = 'root';
         $treeMngr   = $this->conn->getTable('Ticket_DC236_File')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
         $treeMngr->createRoot($node);
 
         $node2       = new Ticket_DC236_File();
@@ -62,13 +63,17 @@ class Doctrine_Ticket_DC236TestCase extends Doctrine_UnitTestCase
 
     public function testTest(): void
     {
-        $treeMngr    = $this->conn->getTable('Ticket_DC236_File')->getTree();
+        $treeMngr = $this->conn->getTable('Ticket_DC236_File')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
         $root        = $treeMngr->fetchRoot();
         $descendants = $root->getNode()->getDescendants()->toHierarchy();
         $this->assertCount(2, $descendants[0]['__children']);
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_DC236_File extends Doctrine_Record
 {
     public function setTableDefinition()

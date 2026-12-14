@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Children
+ * @property string|null $name
+ */
 class ForeignKeyTest extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -1,4 +1,21 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property array|null $arraytest
+ * @property string|null $blobtest
+ * @property int|bool|null $booltest
+ * @property string|null $clobtest
+ * @property string|null $datetest
+ * @property string|null $enumtest
+ * @property float|null $floattest
+ * @property string|null $gziptest
+ * @property int|string|null $integertest
+ * @property object|null $objecttest
+ * @property string|null $stringtest
+ * @property string|null $timestamptest
+ * @property string|null $timetest
+ * @property array|null $payload
+ */
 class SerializeTest extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -24,8 +41,8 @@ class SerializeTest extends Doctrine_Record
                             'values' => array(
                                         'php',
                                         'java',
-                                        'python'
-                                        )
+                                        'python',
+                                        ),
                                )
         );
         $this->hasColumn('gziptest', 'gzip');

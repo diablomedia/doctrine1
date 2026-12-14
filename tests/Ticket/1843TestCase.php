@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1843TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1843_User';
         parent::prepareTables();
@@ -73,8 +73,13 @@ class Doctrine_Ticket_1843TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1843_User extends Doctrine_Record
 {
+    /** @var array */
     public $hooks = array();
 
     public function setTableDefinition()
@@ -85,42 +90,42 @@ class Ticket_1843_User extends Doctrine_Record
 
     public function preSave($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function postSave($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function preInsert($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function postInsert($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function preUpdate($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function postUpdate($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function preDelete($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
     public function postDelete($event)
     {
-        $num                       = isset($this->hooks[__FUNCTION__]) ? $this->hooks[__FUNCTION__]:0;
+        $num                       = $this->hooks[__FUNCTION__] ?? 0;
         $this->hooks[__FUNCTION__] = $num + 1;
     }
 

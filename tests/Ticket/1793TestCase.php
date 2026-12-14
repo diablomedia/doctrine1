@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $order1         = new Ticket_1793_Order;
         $order1->status = 'new';
@@ -57,7 +57,7 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1793_Order'];
+        $this->tables = array('Ticket_1793_Order');
         parent::prepareTables();
     }
 
@@ -65,6 +65,7 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
     {
         // Doesn't work:
         $order1 = Doctrine_Core::getTable('Ticket_1793_Order')->find(1);
+        self::assertInstanceOf(Ticket_1793_Order::class, $order1);
         //echo $order1->status; // 'new'
         $order1->status = 'completed';
         $order1->save();
@@ -72,6 +73,7 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 
         // Works because previous status was not one of the column aggregation's keyValue's
         $order2 = Doctrine_Core::getTable('Ticket_1793_Order')->find(2);
+        self::assertInstanceOf(Ticket_1793_Order::class, $order2);
         //echo $order2->status; // 'shipping'
         $order2->status = 'new';
         $order2->save();
@@ -85,6 +87,7 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 
         // Works because previous status was not one of the column aggregation's keyValue's
         $order3 = Doctrine_Core::getTable('Ticket_1793_Order')->find(3);
+        self::assertInstanceOf(Ticket_1793_Order::class, $order3);
         //echo $order2->status; // 'shipping'
         $order3->status = 'new';
         $order3->save();
@@ -92,6 +95,7 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 
         // Now this doesn't work because it's re-finding order #3 instead of re-using $order3.
         $order3 = Doctrine_Core::getTable('Ticket_1793_Order')->find(3);
+        self::assertInstanceOf(Ticket_1793_Order::class, $order3);
         //echo $order3->status; // 'new'
         $order3->status = 'completed';
         $order3->save();
@@ -99,6 +103,7 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 
         /* Changing the table name to Ticket_1793_OrdersNew still fails. */
         $order4 = Doctrine_Core::getTable('Ticket_1793_OrdersNew')->find(4);
+        self::assertInstanceOf(Ticket_1793_OrdersNew::class, $order4);
         //echo $order4->status; // 'new'
         $order4->status = 'completed';
         $order4->save();
@@ -111,10 +116,14 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
             ->where('o.id = ?', 1)
             ->execute();
         $order1 = Doctrine_Core::getTable('Ticket_1793_Order')->find(1);
+        self::assertInstanceOf(Ticket_1793_Order::class, $order1);
         $this->assertEquals('completed', $order1->status);
     }
 }
 
+/**
+ * @property string|null $status
+ */
 class Ticket_1793_Order extends Doctrine_Record
 {
     public function setTableDefinition()

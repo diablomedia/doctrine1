@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property int|string|null $identifier
+ */
 class ValidatorTest_Person extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -10,7 +13,7 @@ class ValidatorTest_Person extends Doctrine_Record
     public function setUp()
     {
         $this->hasOne('ValidatorTest_FootballPlayer', array(
-          'local' => 'id', 'foreign' => 'person_id', 'onDelete' => 'CASCADE'
+          'local' => 'id', 'foreign' => 'person_id', 'onDelete' => 'CASCADE',
       ));
     }
 }

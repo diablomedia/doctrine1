@@ -3,10 +3,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1113TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('VIH_Model_Course', 'VIH_Model_Course_Period', 'VIH_Model_Course_SubjectGroup', 'VIH_Model_Subject', 'VIH_Model_Course_SubjectGroup_Subject', 'VIH_Model_Course_Registration', 'VIH_Model_Course_Registration_Subject');
 
@@ -64,6 +64,9 @@ class Doctrine_Ticket_1113TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $identifier
+ */
 class VIH_Model_Subject extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -80,7 +83,7 @@ class VIH_Model_Subject extends Doctrine_Record
             array(
                 'refClass' => 'VIH_Model_Course_SubjectGroup_Subject',
                 'local'    => 'subject_id',
-                'foreign'  => 'subject_group_id'
+                'foreign'  => 'subject_group_id',
             )
         );
 
@@ -89,12 +92,16 @@ class VIH_Model_Subject extends Doctrine_Record
             array(
                 'refClass' => 'VIH_Model_Course_Registration_Subject',
                 'local'    => 'subject_id',
-                'foreign'  => 'registration_id'
+                'foreign'  => 'registration_id',
             )
         );
     }
 }
 
+/**
+ * @property Doctrine_Collection $SubjectGroups
+ * @property string|null $navn
+ */
 class VIH_Model_Course extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -112,6 +119,10 @@ class VIH_Model_Course extends Doctrine_Record
     }
 }
 
+/**
+ * @property VIH_Model_Course $Course
+ * @property string|null $name
+ */
 class VIH_Model_Course_Period extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -128,6 +139,10 @@ class VIH_Model_Course_Period extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property VIH_Model_Course $Course
+ */
 class VIH_Model_Course_Registration extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -150,6 +165,11 @@ class VIH_Model_Course_Registration extends Doctrine_Record
     }
 }
 
+/**
+ * @property VIH_Model_Course_Period $Period
+ * @property Doctrine_Collection $Subjects
+ * @property string|null $name
+ */
 class VIH_Model_Course_SubjectGroup extends Doctrine_Record
 {
     public function setTableDefinition()

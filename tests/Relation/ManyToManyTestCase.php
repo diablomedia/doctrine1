@@ -4,10 +4,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('JC1', 'JC2', 'JC3', 'RTC1', 'RTC2', 'M2MTest', 'M2MTest2');
         parent::prepareTables();
@@ -32,8 +32,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
         try {
             $rel = $component->getTable()->getRelation('M2MTest2');
         } catch (Doctrine_Exception $e) {
-            echo $e->getMessage();
-            $this->fail();
+            $this->fail($e->getMessage());
         }
         $this->assertEquals('oid', $rel->getForeign());
     }
@@ -100,6 +99,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $component->RTC1->count());
 
         $component = $component->getTable()->find($component->id);
+        self::assertInstanceOf(M2MTest::class, $component);
 
         $this->assertEquals(2, $component->RTC1->count());
 
@@ -117,6 +117,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $component->RTC2->count());
 
         $component = $component->getTable()->find($component->id);
+        self::assertInstanceOf(M2MTest::class, $component);
 
         $this->assertEquals(2, $component->RTC2->count());
     }
@@ -153,6 +154,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $component->RTC2->count());
 
         $component = $component->getTable()->find($component->id);
+        self::assertInstanceOf(M2MTest::class, $component);
 
         $this->assertEquals(2, $component->RTC2->count());
 
@@ -170,6 +172,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $component->RTC1->count());
 
         $component = $component->getTable()->find($component->id);
+        self::assertInstanceOf(M2MTest::class, $component);
 
         $this->assertEquals(2, $component->RTC1->count());
     }
@@ -178,6 +181,7 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
     {
         $this->insertComponent();
         $component = $this->connection->getTable('M2MTest')->find(1);
+        self::assertInstanceOf(M2MTest::class, $component);
 
         $this->assertEquals(2, $component->name);
 
@@ -187,6 +191,8 @@ class Doctrine_Relation_ManyToManyTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('changed name', $component->name);
         $this->conn->clear();
-        $this->assertSame('changed name', $this->conn->getTable('M2MTest')->find(1)->name);
+        $reloaded = $this->conn->getTable('M2MTest')->find(1);
+        self::assertInstanceOf(M2MTest::class, $reloaded);
+        $this->assertSame('changed name', $reloaded->name);
     }
 }

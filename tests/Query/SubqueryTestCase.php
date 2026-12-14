@@ -39,7 +39,7 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [...self::USER_TABLES, 'Album'];
+        $this->tables = array(...self::USER_TABLES, 'Album');
         parent::prepareTables();
     }
 
@@ -65,7 +65,7 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $q->from('User u')->where('u.id NOT IN (SELECT g.user_id FROM Groupuser g)');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id NOT IN (SELECT g.user_id AS g__user_id FROM groupuser g) AND (e.type = 0))', $q->getSqlQuery());
-        $this->assertEqualsCanonicalizing([4, 6, 7, 8, 9, 10, 11], array_column($q->fetchArray(), 'id'));
+        $this->assertEqualsCanonicalizing(array(4, 6, 7, 8, 9, 10, 11), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testSubqueryInSelectPart(): void
@@ -115,6 +115,7 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
 
         $this->assertNotEquals("SELECT e.id AS e__id, e.name AS e__name, (SELECT COUNT(e.id) AS e__0 FROM entity e WHERE e.id = e.id AND (e.type = 0)) AS e__0 FROM entity e WHERE e.name = 'zYne' AND (e.type = 0) LIMIT 1", $q->getSqlQuery());
         $row = $q->fetchOne();
+        self::assertInstanceOf(User::class, $row);
         $this->assertSame('zYne', $row->name);
         $this->assertEquals(1, $row->pcount);
     }
@@ -145,16 +146,17 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
     public function testLimitOrdersByDescendingAggregateBeforeApplyingThePageSize(): void
     {
         $albums = $this->conn->getTable('Album');
-        foreach ([4, 5, 5, 6, 6, 6] as $id) {
-            $albums->create(['name' => 'album', 'user_id' => $id])->save();
+        foreach (array(4, 5, 5, 6, 6, 6) as $id) {
+            $albums->create(array('name' => 'album', 'user_id' => $id))->save();
         }
 
         $rows = $this->query->select('u.id, COUNT(DISTINCT a.id) num_albums')
             ->from('User u')->leftJoin('u.Album a')
             ->groupBy('u.id')->having('num_albums > 0')
             ->orderBy('COUNT(DISTINCT a.id) DESC')->limit(2)->fetchArray();
-        $this->assertSame([6, 5], array_column($rows, 'id'));
-        $this->assertEquals([3, 2], array_column($rows, 'num_albums'));
+        self::assertIsArray($rows);
+        $this->assertSame(array(6, 5), array_column($rows, 'id'));
+        $this->assertEquals(array(3, 2), array_column($rows, 'num_albums'));
     }
 
     public function testAggregateFunctionsInOrderByAndHavingWithCount(): void
@@ -172,10 +174,10 @@ class Doctrine_Query_SubqueryTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT COUNT(*) AS num_results FROM (SELECT e.id, COUNT(a.id) AS a__0 FROM entity e LEFT JOIN album a ON e.id = a.user_id WHERE (e.type = 0) GROUP BY e.id HAVING a__0 > 0) dctrn_count_query', $q->getCountSqlQuery());
         $this->assertSame(0, $q->count());
         $albums = $this->conn->getTable('Album');
-        $albums->create(['name' => 'first', 'user_id' => 4])->save();
-        $albums->create(['name' => 'second', 'user_id' => 4])->save();
-        $albums->create(['name' => 'third', 'user_id' => 5])->save();
+        $albums->create(array('name' => 'first', 'user_id' => 4))->save();
+        $albums->create(array('name' => 'second', 'user_id' => 4))->save();
+        $albums->create(array('name' => 'third', 'user_id' => 5))->save();
         $this->assertSame(2, $q->count());
-        $this->assertEquals([2, 1], array_column($q->fetchArray(), 'num_albums'));
+        $this->assertEquals(array(2, 1), Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'num_albums'));
     }
 }

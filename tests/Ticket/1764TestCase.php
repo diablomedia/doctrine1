@@ -35,7 +35,7 @@ class Doctrine_Ticket_1764TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1764_User'];
+        $this->tables = array('Ticket_1764_User');
         parent::prepareTables();
     }
 
@@ -65,6 +65,11 @@ class Doctrine_Ticket_1764TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|float|int|null $rate
+ * @property string|null $username
+ */
 class Ticket_1764_User extends Doctrine_Record
 {
     public function setTableDefinition()

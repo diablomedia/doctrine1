@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property bool $deleted
+ * @property string|null $name
+ * @property string|null $something
+ */
 class SoftDeleteBCTest extends Doctrine_Record
 {
     public function setTableDefinition()

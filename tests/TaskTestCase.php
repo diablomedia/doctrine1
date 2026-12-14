@@ -80,7 +80,7 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
      * @ignore
      * @param string $basename
      */
-    protected function loadPhpFixture($basename)
+    protected function loadPhpFixture($basename): void
     {
         require_once(dirname(__FILE__) . '/TaskTestCase/' . $basename);
     }

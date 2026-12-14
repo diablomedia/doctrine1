@@ -1,4 +1,10 @@
 <?php
+/**
+ * @property Doctrine_Collection $Description
+ * @property int|string|null $code
+ * @property string|null $file_md5
+ * @property string|null $message
+ */
 class TestError extends Doctrine_Record
 {
     public function setUp()

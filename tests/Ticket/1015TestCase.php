@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1015TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T1015_Person';
@@ -42,7 +42,7 @@ class Doctrine_Ticket_1015TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $person                          = new T1015_Person();
         $person['name']                  = 'James';
@@ -94,7 +94,7 @@ class T1015_Person extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
         $this->hasOne('T1015_Points', array('local' => 'id', 'foreign' => 'person_id'));
     }
 }
@@ -110,7 +110,7 @@ class T1015_Points extends Doctrine_Record
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
         $this->hasOne('T1015_Person', array('local' => 'person_id', 'foreign' => 'id'));
     }
 }

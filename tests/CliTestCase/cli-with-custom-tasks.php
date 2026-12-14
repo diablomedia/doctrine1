@@ -17,4 +17,4 @@ $cli->registerTaskClass('Doctrine_Cli_TestCase_TestTask02');
 //...Or:
 $cli->registerIncludedTaskClasses();
 
-$cli->run($_SERVER['argv']);
+$cli->run($_SERVER['argv'] ?? array());

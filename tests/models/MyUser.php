@@ -1,4 +1,10 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $MyOneThing
+ * @property Doctrine_Collection $MyOtherThing
+ * @property string|null $name
+ */
 class MyUser extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -9,11 +15,11 @@ class MyUser extends Doctrine_Record
     public function setUp()
     {
         $this->hasMany('MyOneThing', array(
-            'local' => 'id', 'foreign' => 'user_id'
+            'local' => 'id', 'foreign' => 'user_id',
           ));
 
         $this->hasMany('MyOtherThing', array(
-            'local' => 'id', 'foreign' => 'user_id'
+            'local' => 'id', 'foreign' => 'user_id',
           ));
     }
 }

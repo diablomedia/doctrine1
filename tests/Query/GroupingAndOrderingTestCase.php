@@ -11,7 +11,7 @@ final class Doctrine_Query_GroupingAndOrderingTestCase extends Doctrine_UnitTest
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'Book', 'ColumnAliasTest'];
+        $this->tables = array('Email', 'Entity', 'Book', 'ColumnAliasTest');
         parent::prepareTables();
     }
 
@@ -26,20 +26,20 @@ final class Doctrine_Query_GroupingAndOrderingTestCase extends Doctrine_UnitTest
 
     public static function expressions(): iterable
     {
-        yield 'qualified and bare aliases' => ['alias1, m.alias2, anotherField', 'c.column1, c.column2, c.another_column'];
-        yield 'arithmetic' => ['alias2 + 2.5 * m.bookId', 'c.column2 + 2.5 * c.book_id'];
-        yield 'integer constant' => ['alias2 + 10', 'c.column2 + 10'];
-        yield 'named parameter' => ['alias2 + :offset', 'c.column2 + :offset', ['offset' => 3]];
-        yield 'positional parameter' => ['m.alias2 + ?', 'c.column2 + ?', [3, 3]];
-        yield 'quoted and unquoted field names' => ["'m.alias2', m.alias2", "'m.alias2', c.column2"];
-        yield 'function with a literal' => ["COALESCE(m.alias1, 'unknown')", "COALESCE(c.column1, 'unknown')"];
+        yield 'qualified and bare aliases' => array('alias1, m.alias2, anotherField', 'c.column1, c.column2, c.another_column');
+        yield 'arithmetic' => array('alias2 + 2.5 * m.bookId', 'c.column2 + 2.5 * c.book_id');
+        yield 'integer constant' => array('alias2 + 10', 'c.column2 + 10');
+        yield 'named parameter' => array('alias2 + :offset', 'c.column2 + :offset', array('offset' => 3));
+        yield 'positional parameter' => array('m.alias2 + ?', 'c.column2 + ?', array(3, 3));
+        yield 'quoted and unquoted field names' => array("'m.alias2', m.alias2", "'m.alias2', c.column2");
+        yield 'function with a literal' => array("COALESCE(m.alias1, 'unknown')", "COALESCE(c.column1, 'unknown')");
     }
 
     #[DataProvider('expressions')]
     public function testGroupAndOrderByResolveTheSameExpressions(
         string $expression,
         string $sql,
-        array $params = [],
+        array $params = array(),
     ): void {
         // Strict expression checking rejects placeholders mistaken for field names.
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EXPR);
@@ -47,7 +47,7 @@ final class Doctrine_Query_GroupingAndOrderingTestCase extends Doctrine_UnitTest
             ->groupBy($expression)->orderBy($expression);
 
         self::assertStringEndsWith(" GROUP BY $sql ORDER BY $sql", $query->getSqlQuery());
-        self::assertSame([1, 2], $this->conn->fetchColumn($query->getSqlQuery(), $params));
+        self::assertSame(array(1, 2), $this->conn->fetchColumn($query->getSqlQuery(), $params));
     }
 
     public function testOrderingKeepsDirectionsSeparateFromAggregateAliases(): void
@@ -57,7 +57,7 @@ final class Doctrine_Query_GroupingAndOrderingTestCase extends Doctrine_UnitTest
             ->groupBy('alias1')->orderBy('total desc, alias1 asc');
 
         self::assertStringEndsWith(' GROUP BY c.column1 ORDER BY c__0 desc, c.column1 asc', $query->getSqlQuery());
-        self::assertSame([2, 1], $this->conn->fetchColumn($query->getSqlQuery()));
+        self::assertSame(array(2, 1), $this->conn->fetchColumn($query->getSqlQuery()));
     }
 
     public function testGroupingByARelationAddsTheRequiredJoin(): void
@@ -67,6 +67,6 @@ final class Doctrine_Query_GroupingAndOrderingTestCase extends Doctrine_UnitTest
         $sql = $query->getSqlQuery();
         self::assertStringContainsString('LEFT JOIN email e2 ON e.email_id = e2.id', $sql);
         self::assertStringEndsWith(' GROUP BY e2.address', $sql);
-        self::assertEqualsCanonicalizing([1, 2], $this->conn->fetchColumn($sql));
+        self::assertEqualsCanonicalizing(array(1, 2), $this->conn->fetchColumn($sql));
     }
 }

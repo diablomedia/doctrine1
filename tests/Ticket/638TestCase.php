@@ -16,17 +16,17 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_638TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('T638_Student', 'T638_Course', 'T638_StudentCourse');
         parent::prepareTables();
     }
 
-    protected function newCourse($id, $name)
+    protected function newCourse(int|string $id, string $name): T638_Course
     {
         $course       = new T638_Course();
         $course->id   = $id;
@@ -35,7 +35,7 @@ class Doctrine_Ticket_638TestCase extends Doctrine_UnitTestCase
         return $course;
     }
 
-    protected function newStudent($id, $name)
+    protected function newStudent(int|string $id, string $name): T638_Student
     {
         $u           = new T638_Student();
         $u->id       = $id;
@@ -45,7 +45,7 @@ class Doctrine_Ticket_638TestCase extends Doctrine_UnitTestCase
         return $u;
     }
 
-    protected function newStudentCourse($student, $course)
+    protected function newStudentCourse(T638_Student $student, T638_Course $course): T638_StudentCourse
     {
         $sc             = new T638_StudentCourse;
         $sc->student_id = $student->id;
@@ -74,6 +74,11 @@ class Doctrine_Ticket_638TestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property int|string|null $group_id
+ * @property string|null $name
+ */
 class T638_Student extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -90,6 +95,10 @@ class T638_Student extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T638_Course extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -104,12 +113,16 @@ class T638_Course extends Doctrine_Record
     {
     }
 
-    public function set($fieldName, $value, $load = true)
+    public function set($offset, $value, $load = true)
     {
-        parent::set($fieldName, $value, $load);
+        return parent::set($offset, $value, $load);
     }
 }
 
+/**
+ * @property int|string|null $course_id
+ * @property int|string|null $student_id
+ */
 class T638_StudentCourse extends Doctrine_Record
 {
     public function setTableDefinition()

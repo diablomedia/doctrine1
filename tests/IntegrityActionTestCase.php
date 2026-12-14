@@ -33,10 +33,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('CascadeDeleteTest', 'CascadeDeleteRelatedTest', 'CascadeDeleteRelatedTest2');
 
@@ -50,24 +50,25 @@ class Doctrine_IntegrityActionTestCase extends Doctrine_UnitTestCase
     }
     public function testOnDeleteCascadeEmulation(): void
     {
-        $c                              = new CascadeDeleteTest;
-        $c->name                        = 'c 1';
-        $c->Related[]->name             = 'r 1';
-        $c->Related[]->name             = 'r 2';
-        $c->Related[0]->Related[]->name = 'r r 1';
-        $c->Related[1]->Related[]->name = 'r r 2';
+        $c                                             = new CascadeDeleteTest;
+        $c->name                                       = 'c 1';
+        $c->Related->offsetGet(null)->name             = 'r 1';
+        $c->Related->offsetGet(null)->name             = 'r 2';
+        $c->Related[0]->Related->offsetGet(null)->name = 'r r 1';
+        $c->Related[1]->Related->offsetGet(null)->name = 'r r 2';
 
         $c->save();
 
         $this->connection->clear();
 
         $c = $this->conn->queryOne('FROM CascadeDeleteTest c WHERE c.id = 1');
+        self::assertInstanceOf(CascadeDeleteTest::class, $c);
 
         $c->delete();
         $this->assertFalse($c->exists());
         $this->conn->clear();
         $this->assertCount(0, $this->conn->query('FROM CascadeDeleteTest'));
         $survivors = $this->conn->query('FROM CascadeDeleteRelatedTest2');
-        $this->assertEqualsCanonicalizing(['r r 1', 'r r 2'], array_column($survivors->getData(), 'name'));
+        $this->assertEqualsCanonicalizing(array('r r 1', 'r r 2'), array_column($survivors->getData(), 'name'));
     }
 }

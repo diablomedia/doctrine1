@@ -36,7 +36,7 @@ class Doctrine_Ticket_1875TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1875_Account'];
+        $this->tables = array('Ticket_1875_Account');
         parent::prepareTables();
     }
 
@@ -58,6 +58,10 @@ class Doctrine_Ticket_1875TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|float|int|null $amount
+ * @property string|null $name
+ */
 class Ticket_1875_Account extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_PerformanceTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         // Generate 10,000 rows in one statement on both SQLite and MySQL.
         $digits = '(SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4'
@@ -44,7 +44,7 @@ class Doctrine_Hydrate_PerformanceTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        $this->tables = ['HydratePerformance'];
+        $this->tables = array('HydratePerformance');
         parent::prepareTables();
     }
 

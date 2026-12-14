@@ -38,7 +38,7 @@ class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
     {
         $bound = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'test_tmp_conn', false);
         Doctrine_Manager::getInstance()->bindComponent('I18nGeneratorComponentBinding', 'test_tmp_conn');
-        Doctrine_TestDatabase::prepareTables($bound, ['I18nGeneratorComponentBinding']);
+        Doctrine_TestDatabase::prepareTables($bound, array('I18nGeneratorComponentBinding'));
 
         $i                           = new I18nGeneratorComponentBinding();
         $i->name                     = 'test';
@@ -55,6 +55,11 @@ class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Translation
+ * @property string|null $name
+ */
 class I18nGeneratorComponentBinding extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1991TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'NewTag';
@@ -41,7 +41,7 @@ class Doctrine_Ticket_1991TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $tag       = new NewTag();
         $tag->name = 'name';
@@ -62,6 +62,9 @@ class Doctrine_Ticket_1991TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class NewTag extends Doctrine_Record
 {
     public function setTableDefinition()

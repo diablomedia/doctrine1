@@ -1,4 +1,11 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property Entity $Entity
+ * @property int|string|null $entity_id
+ * @property string|null $phonenumber
+ * @property User $User
+ */
 class Phonenumber extends Doctrine_Record
 {
     public function setTableDefinition()

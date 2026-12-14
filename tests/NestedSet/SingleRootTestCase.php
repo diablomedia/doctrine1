@@ -34,17 +34,18 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'NestedSetTest_SingleRootNode';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $node       = new NestedSetTest_SingleRootNode();
         $node->name = 'root';
         $treeMngr   = $this->conn->getTable('NestedSetTest_SingleRootNode')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
         $treeMngr->createRoot($node);
 
         $node2       = new NestedSetTest_SingleRootNode();
@@ -59,7 +60,8 @@ class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
     public function testLftRgtValues(): void
     {
         $treeMngr = $this->conn->getTable('NestedSetTest_SingleRootNode')->getTree();
-        $root     = $treeMngr->fetchRoot();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
+        $root = $treeMngr->fetchRoot();
         $this->assertEquals(1, $root['lft']);
         $this->assertEquals(6, $root['rgt']);
     }
@@ -67,8 +69,9 @@ class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
     public function testGetDescendants(): void
     {
         $treeMngr = $this->conn->getTable('NestedSetTest_SingleRootNode')->getTree();
-        $root     = $treeMngr->fetchRoot();
-        $desc     = $root->getNode()->getDescendants();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
+        $root = $treeMngr->fetchRoot();
+        $desc = $root->getNode()->getDescendants();
         $this->assertTrue($desc !== false);
         $this->assertCount(2, $desc);
         $this->assertEquals('node2', $desc[0]['name']);
@@ -78,7 +81,8 @@ class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
     public function testGetNumberChildren(): void
     {
         $treeMngr = $this->conn->getTable('NestedSetTest_SingleRootNode')->getTree();
-        $root     = $treeMngr->fetchRoot();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
+        $root = $treeMngr->fetchRoot();
         $this->assertEquals(1, $root->getNode()->getNumberChildren());
         $this->assertFalse($root->getNode()->hasParent());
     }
@@ -89,6 +93,7 @@ class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
             'SELECT n.* FROM NestedSetTest_SingleRootNode n WHERE n.name = ?',
             array('node2')
         )->getFirst();
+        self::assertInstanceOf(NestedSetTest_SingleRootNode::class, $node);
         $anc = $node->getNode()->getAncestors();
         $this->assertTrue($anc !== false);
         $this->assertCount(1, $anc);

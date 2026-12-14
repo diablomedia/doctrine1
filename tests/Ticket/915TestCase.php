@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_915TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Account';
         parent::prepareTables();
@@ -46,23 +46,23 @@ class Doctrine_Ticket_915TestCase extends Doctrine_UnitTestCase
     public function testBug(): void
     {
         $yml = <<<END
----
-Account:
-  A1:
-    Amount: 100
-  A2:
-    amount: 200
-  A3:
-    Amount: 300
-  A4:
-    Entity_id: -100
-  A5:
-    entity_id: -200
-  A6:
-    Entity_id: -300
-END;
+            ---
+            Account:
+              A1:
+                Amount: 100
+              A2:
+                amount: 200
+              A3:
+                Amount: 300
+              A4:
+                Entity_id: -100
+              A5:
+                entity_id: -200
+              A6:
+                Entity_id: -300
+            END;
 
-        $file = $this->writeYamlFixture($yml);
+        $file   = $this->writeYamlFixture($yml);
         $import = new Doctrine_Data_Import($file);
         $import->setFormat('yml');
 

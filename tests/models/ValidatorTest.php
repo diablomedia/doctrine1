@@ -1,4 +1,10 @@
 <?php
+/**
+ * @property string|null $mymixed
+ * @property int|string|null $myrange
+ * @property string|null $myregexp
+ * @property string|null $mystring
+ */
 class ValidatorTest extends Doctrine_Record
 {
     public function setTableDefinition()

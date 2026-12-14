@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1545TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1545_Foo';
         parent::prepareTables();
@@ -50,6 +50,11 @@ class Doctrine_Ticket_1545TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $a
+ * @property string|null $b
+ * @property string|null $custom
+ */
 class Ticket_1545_Foo extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -71,6 +76,7 @@ class Ticket_1545_FooFilter extends Doctrine_Record_Filter
 
     public function filterGet(Doctrine_Record $record, $name)
     {
+        \PHPUnit\Framework\Assert::assertInstanceOf(Ticket_1545_Foo::class, $record);
         if ($name == 'b') {
             return $record->a;
         } elseif ($name == 'custom') {
@@ -80,8 +86,11 @@ class Ticket_1545_FooFilter extends Doctrine_Record_Filter
 
     public function filterSet(Doctrine_Record $record, $name, $value)
     {
+        \PHPUnit\Framework\Assert::assertInstanceOf(Ticket_1545_Foo::class, $record);
         if ($name == 'custom') {
-            return $record->a = $value . '2';
+            $record->a = $value . '2';
         }
+
+        return $record;
     }
 }

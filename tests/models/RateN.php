@@ -1,4 +1,10 @@
 <?php
+/**
+ * @property int|string|null $coverage_code
+ * @property int|string|null $liability_code
+ * @property int|string|null $policy_code
+ * @property float|null $total_rate
+ */
 class RateN extends Doctrine_Record
 {
     public function setTableDefinition()

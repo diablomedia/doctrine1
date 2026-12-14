@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['ZeroValueTest'];
+        $this->tables = array('ZeroValueTest');
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                   = new ZeroValueTest();
         $user['is_super_admin'] = 0; // set it to 0 and it should be 0 when we pull it back from the database

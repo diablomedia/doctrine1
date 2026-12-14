@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_832TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $manager = Doctrine_Manager::getInstance();
         $manager->setImpl('Ticket_832_UserTemplate', 'Ticket_832_User')
@@ -80,6 +80,10 @@ class Ticket_832_EmailTemplate extends Doctrine_Template
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string $name
+ */
 class Ticket_832_User extends Doctrine_Record
 {
     public function setTableDefinition(): void

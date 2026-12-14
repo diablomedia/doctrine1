@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property Doctrine_Collection $Boards
+ * @property string|null $name
+ * @property int|string|null $position
+ */
 class CategoryWithPosition extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -8,6 +13,6 @@ class CategoryWithPosition extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasMany('BoardWithPosition as Boards', array('local' => 'id' , 'foreign' => 'category_id'));
+        $this->hasMany('BoardWithPosition as Boards', array('local' => 'id', 'foreign' => 'category_id'));
     }
 }

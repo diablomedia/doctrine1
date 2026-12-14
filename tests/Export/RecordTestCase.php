@@ -34,12 +34,12 @@ clearstatcache();
 class Doctrine_Export_RecordTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mysql';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
-    public function prepareData()
+    public function prepareData(): void
     {
     }
     public function testExportSupportsForeignKeys(): void

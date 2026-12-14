@@ -34,7 +34,7 @@
 class Doctrine_Export_SqliteTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
     public function testCreateDatabaseDoesNotExecuteSqlAndCreatesSqliteFile(): void
     {
@@ -70,7 +70,7 @@ class Doctrine_Export_SqliteTestCase extends Doctrine_UnitTestCase
     {
         $name   = 'mytable';
         $fields = array('name'  => array('type' => 'char', 'length' => 10, 'default' => 'def'),
-                         'type' => array('type' => 'integer', 'length' => 3, 'default' => 12)
+                         'type' => array('type' => 'integer', 'length' => 3, 'default' => 12),
                          );
 
         $options = array('primary' => array('name', 'type'));
@@ -96,7 +96,7 @@ class Doctrine_Export_SqliteTestCase extends Doctrine_UnitTestCase
                          );
 
         $options = array('primary' => array('id'),
-                         'indexes' => array('myindex' => array('fields' => array('id', 'name')))
+                         'indexes' => array('myindex' => array('fields' => array('id', 'name'))),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
@@ -118,7 +118,7 @@ class Doctrine_Export_SqliteTestCase extends Doctrine_UnitTestCase
                          );
 
         $options = array('primary' => array('id'),
-                         'indexes' => array('myindex' => array('fields' => array('id', 'name')))
+                         'indexes' => array('myindex' => array('fields' => array('id', 'name'))),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
@@ -166,15 +166,15 @@ class Doctrine_Export_SqliteTestCase extends Doctrine_UnitTestCase
                          'indexes' => array('myindex' => array(
                                                     'fields' => array(
                                                             'id'   => array('sorting' => 'ASC'),
-                                                            'name' => array('sorting' => 'DESC')
-                                                                )
-                                                            ))
+                                                            'name' => array('sorting' => 'DESC'),
+                                                                ),
+                                                            )),
                          );
 
         $this->export->createTable('sometable', $fields, $options);
 
         //removed this assertion and inserted the two below
-//        $this->assertEquals($this->adapter->pop(), 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id ASC, name DESC))');
+        //        $this->assertEquals($this->adapter->pop(), 'CREATE TABLE sometable (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(4), INDEX myindex (id ASC, name DESC))');
 
         $this->assertEquals('CREATE INDEX myindex_idx ON sometable (id ASC, name DESC)', $this->adapter->pop());
 

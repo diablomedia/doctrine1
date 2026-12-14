@@ -36,7 +36,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Photo';
         $this->tables[] = 'Tag';
@@ -70,7 +70,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
             : 'p.id IN (SELECT DISTINCT p3.id FROM photo p3 LEFT JOIN phototag p4 ON (p3.id = p4.photo_id) LEFT JOIN tag t2 ON t2.id = p4.tag_id WHERE t2.id = ? ORDER BY p3.id DESC LIMIT 100)';
         $this->assertSame(
             'SELECT p.id AS p__id, p.name AS p__name FROM photo p LEFT JOIN phototag p2 ON (p.id = p2.photo_id) LEFT JOIN tag t ON t.id = p2.tag_id WHERE ' . $page . ' AND (t.id = ?) ORDER BY p.id DESC',
-            $q->getSqlQuery([1])
+            $q->getSqlQuery(array(1))
         );
     }
 
@@ -140,7 +140,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
             ? 'e.id IN (4, 5, 6, 8, 10)'
             : "e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE p2.phonenumber LIKE '%123%' AND (e2.type = 0) ORDER BY e2.id ASC LIMIT 5)";
         $this->assertSame(
-            "SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE " . $page . " AND (p.phonenumber LIKE '%123%' AND (e.type = 0)) ORDER BY e.id ASC",
+            'SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . " AND (p.phonenumber LIKE '%123%' AND (e.type = 0)) ORDER BY e.id ASC",
             $q->getSqlQuery()
         );
     }
@@ -220,8 +220,8 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $q->where('u.name LIKE ? OR u.name LIKE ?');
         $q->orderBy('u.id ASC')->limit(5);
 
-        $params = ['%zYne%', '%Arnold%'];
-        $users = $q->execute($params);
+        $params = array('%zYne%', '%Arnold%');
+        $users  = $q->execute($params);
         $this->assertCount(2, $users);
 
 
@@ -268,12 +268,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $this->assertCount(5, $users);
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $user->Group[1]->name = 'Tough guys inc.';
 
         $user->Group[2]->name = 'Terminators';
 
         $user2 = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $user2);
         //$user2->Group = $user->Group;
         $user2->Group   = new Doctrine_Collection('Group');
         $user2->Group[] = $user->Group[0];
@@ -281,6 +283,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $user2->Group[] = $user->Group[2];
 
         $user3 = $this->objTable->find(6);
+        self::assertInstanceOf(User::class, $user3);
         //$user3->Group = $user->Group;
         $user3->Group   = new Doctrine_Collection('Group');
         $user3->Group[] = $user->Group[0];
@@ -315,12 +318,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     public function testLimitAttribute(): void
     {
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $user->Group[1]->name = 'Tough guys inc.';
 
         $user->Group[2]->name = 'Terminators';
 
         $user2 = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $user2);
         //$user2->Group = $user->Group;
         $user2->Group   = new Doctrine_Collection('Group');
         $user2->Group[] = $user->Group[0];
@@ -328,6 +333,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $user2->Group[] = $user->Group[2];
 
         $user3 = $this->objTable->find(6);
+        self::assertInstanceOf(User::class, $user3);
         //$user3->Group = $user->Group;
         $user3->Group   = new Doctrine_Collection('Group');
         $user3->Group[] = $user->Group[0];

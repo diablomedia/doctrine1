@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['SerializeTest', 'TestRecord'];
+        $this->tables = array('SerializeTest', 'TestRecord');
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -86,15 +86,16 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 
     public function testReloadPreservesBinaryDataAndSerializedValues(): void
     {
-        $record = new SerializeTest();
-        $record->blobtest = "\x00\xff\x80abc\x00";
-        $record->arraytest = ['codes' => ['007', 7], 'enabled' => false, 'missing' => null];
+        $record             = new SerializeTest();
+        $record->blobtest   = "\x00\xff\x80abc\x00";
+        $record->arraytest  = array('codes' => array('007', 7), 'enabled' => false, 'missing' => null);
         $record->objecttest = new TestObject(13);
-        $record->enumtest = 'java';
+        $record->enumtest   = 'java';
         $record->save();
         $this->conn->clear();
 
         $loaded = $record->getTable()->find($record->id);
+        self::assertInstanceOf(SerializeTest::class, $loaded);
         $this->assertSame($record->blobtest, $loaded->blobtest);
         $this->assertSame($record->arraytest, $loaded->arraytest);
         $this->assertEquals($record->objecttest, $loaded->objecttest);
@@ -139,9 +140,10 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 
 class TestObject
 {
+    /** @var mixed */
     private $test_field;
 
-    public function __construct($value)
+    public function __construct(mixed $value)
     {
         $this->test_field = $value;
     }

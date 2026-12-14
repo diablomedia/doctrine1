@@ -210,7 +210,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
         $item1->name = 'test';
         $item1->save();
         $this->assertEquals('test-1', $item1->slug);
-        $this->assertSame(['test', 'test-1'], $this->conn->fetchColumn('SELECT slug FROM my_item9 ORDER BY id'));
+        $this->assertSame(array('test', 'test-1'), $this->conn->fetchColumn('SELECT slug FROM my_item9 ORDER BY id'));
         $this->conn->clear();
         $this->assertSame('test-1', $this->conn->queryOne('FROM SluggableItem9')->slug);
     }
@@ -259,6 +259,10 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 }
 
 // Model with no fields option and no getUniqueSlug, but __toString method
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -280,6 +284,10 @@ class SluggableItem extends Doctrine_Record
 }
 
 // Model with no fields option but getUniqueSlug method
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem1 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -299,13 +307,17 @@ class SluggableItem1 extends Doctrine_Record
         return 'result-of-to-string';
     }
 
-    public function getUniqueSlug()
+    public function getUniqueSlug(): string
     {
         return 'result-of-to-get-unique-slug';
     }
 }
 
 // Model with fields option
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem2 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -323,6 +335,10 @@ class SluggableItem2 extends Doctrine_Record
 }
 
 // Model with fields option and non unique option
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem3 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -340,6 +356,11 @@ class SluggableItem3 extends Doctrine_Record
 }
 
 // Model with multiple fields option
+/**
+ * @property string|null $name
+ * @property string|null $ref
+ * @property string $slug
+ */
 class SluggableItem4 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -358,6 +379,11 @@ class SluggableItem4 extends Doctrine_Record
 }
 
 // Model with fields and  uniqueBy option
+/**
+ * @property string|null $name
+ * @property string $slug
+ * @property int|string|null $user_id
+ */
 class SluggableItem5 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -372,12 +398,18 @@ class SluggableItem5 extends Doctrine_Record
         parent::setUp();
         $this->actAs('Sluggable', array('fields'     => array('name'),
                                           'uniqueBy' => array('user_id'),
-                                          'unique'   => true
+                                          'unique'   => true,
         ));
     }
 }
 
 // Model with fields and multiple uniqueBy option
+/**
+ * @property int|string|null $account_id
+ * @property string|null $name
+ * @property string $slug
+ * @property int|string|null $user_id
+ */
 class SluggableItem6 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -395,7 +427,7 @@ class SluggableItem6 extends Doctrine_Record
         parent::setUp();
         $this->actAs('Sluggable', array('fields'     => array('name'),
                                           'uniqueBy' => array('user_id', 'account_id'),
-                                          'unique'   => true
+                                          'unique'   => true,
         ));
     }
 }
@@ -419,6 +451,10 @@ class SluggableItem7 extends Doctrine_Record
 }
 
 // Model with fields option and canUpdateSlug option
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem8 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -437,6 +473,10 @@ class SluggableItem8 extends Doctrine_Record
 }
 
 // Model usage with mixing of SoftDelete
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem9 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -458,6 +498,9 @@ class SluggableItem9 extends Doctrine_Record
 
 // A fiew models using column aggerigation inheritance
 // That inherits form an abstract class
+/**
+ * @property string|null $name
+ */
 abstract class SluggableItem10Abstract extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -483,6 +526,9 @@ class SluggableItem10 extends SluggableItem10Abstract
 }
 
 // Two classes that extends SluggableItem10 using column aggregation
+/**
+ * @property string $slug
+ */
 class SluggableItem11 extends SluggableItem10
 {
     public function setUp()
@@ -491,6 +537,9 @@ class SluggableItem11 extends SluggableItem10
     }
 }
 
+/**
+ * @property string $slug
+ */
 class SluggableItem12 extends SluggableItem10
 {
     public function setUp()
@@ -500,6 +549,9 @@ class SluggableItem12 extends SluggableItem10
 }
 
 // Two classes extending SluggableItem2 using concrete inheritance
+/**
+ * @property string $slug
+ */
 class SluggableItem13 extends SluggableItem2
 {
     public function setTableDefinition()
@@ -510,6 +562,9 @@ class SluggableItem13 extends SluggableItem2
     }
 }
 
+/**
+ * @property string $slug
+ */
 class SluggableItem14 extends SluggableItem2
 {
     public function setTableDefinition()
@@ -521,6 +576,9 @@ class SluggableItem14 extends SluggableItem2
 }
 
 // A fiew models using column aggerigation inheritance and uniqueBy type
+/**
+ * @property string|null $name
+ */
 class SluggableItem15 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -544,6 +602,9 @@ class SluggableItem15 extends Doctrine_Record
 }
 
 // Two classes that extends SluggableItem15 using column aggregation
+/**
+ * @property string $slug
+ */
 class SluggableItem16 extends SluggableItem15
 {
     public function setUp()
@@ -552,6 +613,9 @@ class SluggableItem16 extends SluggableItem15
     }
 }
 
+/**
+ * @property string $slug
+ */
 class SluggableItem17 extends SluggableItem15
 {
     public function setUp()

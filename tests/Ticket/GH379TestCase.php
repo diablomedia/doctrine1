@@ -33,13 +33,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_GH379TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Group_GH379', 'Character_GH379');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -52,7 +52,7 @@ class Doctrine_Ticket_GH379TestCase extends Doctrine_UnitTestCase
               ->where('g.name = ?', 'test');
 
         $this->assertEquals(
-            "SELECT c.id AS c__id, c.name AS c__name, c.group_id AS c__group_id, g.id AS g__id, g.name AS g__name FROM `Character_379` c LEFT JOIN `Group_379` g ON c.group_id = g.id WHERE (g.name = ?)",
+            'SELECT c.id AS c__id, c.name AS c__name, c.group_id AS c__group_id, g.id AS g__id, g.name AS g__name FROM `Character_379` c LEFT JOIN `Group_379` g ON c.group_id = g.id WHERE (g.name = ?)',
             $query->getSqlQuery()
         );
     }
@@ -95,8 +95,8 @@ class Character_GH379 extends Doctrine_Record
     public function setUp()
     {
         $this->hasOne('Group_GH379 as group', array(
-            'local' => 'group_id',
-            'foreign' => 'id'
+            'local'   => 'group_id',
+            'foreign' => 'id',
         ));
     }
 }

@@ -34,7 +34,7 @@
 class Doctrine_Sequence_PgsqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Pgsql';
-    protected const MODULE = 'sequence';
+    protected const MODULE      = 'sequence';
 
     public function testCurrIdExecutesSql(): void
     {

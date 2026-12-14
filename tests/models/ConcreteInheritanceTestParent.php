@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class ConcreteInheritanceTestParent extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -7,6 +11,9 @@ class ConcreteInheritanceTestParent extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $age
+ */
 class ConcreteInheritanceTestChild extends ConcreteInheritanceTestParent
 {
     public function setTableDefinition()

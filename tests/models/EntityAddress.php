@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property int|string|null $address_id
+ * @property int|string|null $user_id
+ */
 class EntityAddress extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property Role $Role
+ * @property string|null $name
+ */
 class Auth extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -36,7 +36,7 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [...self::USER_TABLES, 'Account', 'RelationTestChild'];
+        $this->tables = array(...self::USER_TABLES, 'Account', 'RelationTestChild');
 
         parent::prepareTables();
     }
@@ -118,45 +118,55 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
 
     public function testDeferredUnlinkPreservesOtherMembershipsOnBothSides(): void
     {
-        $user = $this->objTable->findOneByName('zYne');
-        $ids = $user->Group->getPrimaryKeys();
-        $other = $this->objTable->create(['name' => 'Ada']);
+        $user  = $this->objTable->findOneByName('zYne');
+        $ids   = $user->Group->getPrimaryKeys();
+        $other = $this->objTable->create(array('name' => 'Ada'));
+        self::assertInstanceOf(User::class, $other);
         $other->save();
         $other->link('Group', $ids[1], true);
 
         $user->unlink('Group', $ids[1]);
-        $this->assertSame([$ids[0], $ids[2]], $user->Group->getPrimaryKeys());
+        $this->assertSame(array($ids[0], $ids[2]), $user->Group->getPrimaryKeys());
         $this->assertSame(4, $this->conn->fetchOne('SELECT COUNT(*) FROM groupuser'));
         $user->save();
         $this->conn->clear();
 
-        $this->assertEqualsCanonicalizing([$ids[0], $ids[2]], $this->objTable->find($user->id)->Group->getPrimaryKeys());
-        $this->assertSame([$ids[1]], $this->objTable->find($other->id)->Group->getPrimaryKeys());
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertEqualsCanonicalizing(array($ids[0], $ids[2]), $reloaded->Group->getPrimaryKeys());
+        $reloaded = $this->objTable->find($other->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame(array($ids[1]), $reloaded->Group->getPrimaryKeys());
     }
 
     public function testRelinkingBeforeSaveCancelsPendingUnlink(): void
     {
         $user = $this->objTable->findOneByName('zYne');
-        $ids = $user->Group->getPrimaryKeys();
+        $ids  = $user->Group->getPrimaryKeys();
         $user->unlink('Group', $ids[1]);
         $user->link('Group', $ids[1]);
         $user->save();
         $this->conn->clear();
 
-        $this->assertEqualsCanonicalizing($ids, $this->conn->fetchColumn('SELECT group_id FROM groupuser WHERE user_id = ?', [$user->id]));
+        $this->assertEqualsCanonicalizing($ids, $this->conn->fetchColumn('SELECT group_id FROM groupuser WHERE user_id = ?', array($user->id)));
     }
 
     public function testImmediateLinkMovesOnlySelectedPhoneNumbers(): void
     {
-        $user = $this->objTable->findOneByName('zYne');
-        $ids = $user->Phonenumber->getPrimaryKeys();
-        $other = $this->objTable->create(['name' => 'Ada']);
+        $user  = $this->objTable->findOneByName('zYne');
+        $ids   = $user->Phonenumber->getPrimaryKeys();
+        $other = $this->objTable->create(array('name' => 'Ada'));
+        self::assertInstanceOf(User::class, $other);
         $other->save();
-        $other->link('Phonenumber', [$ids[0], $ids[2]], true);
+        $other->link('Phonenumber', array($ids[0], $ids[2]), true);
         $this->conn->clear();
 
-        $this->assertSame([$ids[1]], $this->objTable->find($user->id)->Phonenumber->getPrimaryKeys());
-        $this->assertEqualsCanonicalizing([$ids[0], $ids[2]], $this->objTable->find($other->id)->Phonenumber->getPrimaryKeys());
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame(array($ids[1]), $reloaded->Phonenumber->getPrimaryKeys());
+        $reloaded = $this->objTable->find($other->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertEqualsCanonicalizing(array($ids[0], $ids[2]), $reloaded->Phonenumber->getPrimaryKeys());
     }
 
     public function testOneToManyTreeRelationWithConcreteInheritance(): void
@@ -168,12 +178,13 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
 
         $this->assertInstanceOf(Doctrine_Collection::class, $component->Children);
         $this->assertInstanceOf(RelationTestChild::class, $component->Children[0]);
-        $component->name = 'parent';
+        $component->name              = 'parent';
         $component->Children[0]->name = 'child';
         $component->save();
         $this->conn->clear();
 
         $parent = $component->getTable()->find($component->id);
+        self::assertInstanceOf(RelationTestChild::class, $parent);
         $this->assertCount(1, $parent->Children);
         $this->assertSame('child', $parent->Children[0]->name);
     }
@@ -184,12 +195,13 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
 
         $rel = $component->getTable()->getRelation('Parent');
         $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $rel);
-        $component->name = 'child';
+        $component->name         = 'child';
         $component->Parent->name = 'parent';
         $component->save();
         $this->conn->clear();
 
         $child = $component->getTable()->find($component->id);
+        self::assertInstanceOf(RelationTestChild::class, $child);
         $this->assertSame('parent', $child->Parent->name);
     }
 
@@ -221,7 +233,9 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
         $user->Account->amount = 25;
         $user->save();
         $this->conn->clear();
-        $account = $this->objTable->find($user->id)->Account;
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $account = $reloaded->Account;
         $this->assertSame($user->id, $account->entity_id);
         $this->assertSame(25, $account->amount);
     }
@@ -232,7 +246,7 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
 
         $this->assertInstanceOf(Doctrine_Relation_ForeignKey::class, $user->getTable()->getRelation('Phonenumber'));
         $this->assertEqualsCanonicalizing(
-            ['123 123', '234 234', '456 456'],
+            array('123 123', '234 234', '456 456'),
             array_column($user->Phonenumber->toArray(false), 'phonenumber')
         );
     }

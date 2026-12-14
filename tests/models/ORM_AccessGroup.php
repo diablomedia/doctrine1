@@ -8,7 +8,7 @@ class ORM_AccessGroup extends Doctrine_Record
     public function setUp()
     {
         $this->hasMany('ORM_AccessControl as accessControls', array(
-            'local' => 'accessGroupID', 'foreign' => 'accessControlID', 'refClass' => 'ORM_AccessControlsGroups'
+            'local' => 'accessGroupID', 'foreign' => 'accessControlID', 'refClass' => 'ORM_AccessControlsGroups',
         ));
     }
 }

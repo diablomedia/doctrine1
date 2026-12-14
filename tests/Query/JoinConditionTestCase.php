@@ -79,7 +79,7 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         $users = $q->fetchArray();
         $this->assertCount(8, $users);
         foreach ($users as $user) {
-            $this->assertSame([3], array_column($user['Group'], 'id'));
+            $this->assertSame(array(3), array_column($user['Group'], 'id'));
         }
     }
 
@@ -91,13 +91,15 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
         $users = $q->fetchArray();
-        $this->assertSame(['Arnold Schwarzenegger'], array_column($users, 'name'));
-        $this->assertSame([3], array_column($users[0]['Group'], 'id'));
+        self::assertIsArray($users);
+        $this->assertSame(array('Arnold Schwarzenegger'), array_column($users, 'name'));
+        $this->assertSame(array(3), array_column($users[0]['Group'], 'id'));
     }
 
     public function testJoinConditionsWithClauseAndAliases(): void
     {
         $user = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $user);
         $user->name = '789 789';
         $user->save();
 
@@ -108,7 +110,7 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         $users = $q->fetchArray();
         $this->assertCount(8, $users);
         $matches = array_filter($users, static fn ($user) => count($user['Phonenumber']) > 0);
-        $this->assertSame(['789 789'], array_column($matches, 'name'));
+        $this->assertSame(array('789 789'), array_column($matches, 'name'));
         $this->assertCount(1, array_values($matches)[0]['Phonenumber']);
     }
 
@@ -121,6 +123,7 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id AND (e.id NOT IN (4, 5, 6)) WHERE (e.type = 0)', $q->getSqlQuery());
         $users = $q->orderBy('a.id')->fetchArray();
-        $this->assertSame([0, 0, 0, 1, 3, 1, 3, 1], array_map('count', array_column($users, 'Phonenumber')));
+        self::assertIsArray($users);
+        $this->assertSame(array(0, 0, 0, 1, 3, 1, 3, 1), array_map('count', array_column($users, 'Phonenumber')));
     }
 }

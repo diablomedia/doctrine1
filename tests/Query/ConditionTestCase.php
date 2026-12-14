@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_ConditionTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
     }
 

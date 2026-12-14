@@ -1,4 +1,9 @@
 <?php
+/**
+ * @property Doctrine_Collection $ResourceAlias
+ * @property Doctrine_Collection $Subtask
+ * @property string|null $name
+ */
 class Task extends Doctrine_Record
 {
     public function setUp()

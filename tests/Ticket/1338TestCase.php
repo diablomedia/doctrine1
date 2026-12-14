@@ -39,6 +39,7 @@ class Doctrine_Ticket_1338TestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()
             ->from('User u');
         $users = $q->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
 
         $array = $users->toKeyValueArray('id', 'name');
         $this->assertEquals(array(

@@ -36,7 +36,7 @@ class Doctrine_Ticket_DC57TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_DC57_Article'];
+        $this->tables = array('Ticket_DC57_Article');
         parent::prepareTables();
     }
 
@@ -73,6 +73,10 @@ class Doctrine_Ticket_DC57TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $date
+ * @property string|null $timestamp
+ */
 class Ticket_DC57_Article extends Doctrine_Record
 {
     public function setTableDefinition()

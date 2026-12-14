@@ -72,12 +72,12 @@ class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
     public function testViewReflectsChangesToMatchingRows(): void
     {
         $query = $this->query->select('u.name')->from('User u')->where('u.id = 4');
-        $view = new Doctrine_View($query, 'filtered_users');
+        $view  = new Doctrine_View($query, 'filtered_users');
         $view->create();
         try {
-            $this->assertSame(['zYne'], array_column($query->fetchArray(), 'name'));
-            $this->conn->execute('UPDATE entity SET name = ? WHERE id = ?', ['Ada', 4]);
-            $this->assertSame(['Ada'], array_column($query->fetchArray(), 'name'));
+            $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
+            $this->conn->execute('UPDATE entity SET name = ? WHERE id = ?', array('Ada', 4));
+            $this->assertSame(array('Ada'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
         } finally {
             $view->drop();
         }
@@ -86,7 +86,7 @@ class Doctrine_ViewTestCase extends Doctrine_UnitTestCase
     public function testConstructor(): void
     {
         $query = Doctrine_Query::create()->from('User');
-        $view = new Doctrine_View($query, 'users_view');
+        $view  = new Doctrine_View($query, 'users_view');
         $this->assertSame($query, $view->getQuery());
         $this->assertSame('users_view', $view->getName());
         $this->assertFalse($this->conn->import->viewExists('users_view'));

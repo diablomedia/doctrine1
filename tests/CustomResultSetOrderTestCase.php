@@ -43,7 +43,7 @@ class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
      * 3rd category: 0 boards
      *
      */
-    public function prepareData()
+    public function prepareData(): void
     {
         $this->connection->clear();
         $cat1           = new CategoryWithPosition();
@@ -84,9 +84,9 @@ class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
     /**
      * Prepares the tables.
      */
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['CategoryWithPosition', 'BoardWithPosition'];
+        $this->tables = array('CategoryWithPosition', 'BoardWithPosition');
         parent::prepareTables();
     }
 
@@ -103,24 +103,24 @@ class Doctrine_CustomResultSetOrderTestCase extends Doctrine_UnitTestCase
     private function assertBoardOrder(int $hydration): void
     {
         // Break ties by category so the first category's rows straddle the second.
-        $before = $this->conn->count();
+        $before     = $this->conn->count();
         $categories = $this->query->select('c.*, b.*')
             ->from('CategoryWithPosition c')
             ->leftJoin('c.Boards b')
             ->orderBy('c.position, b.position, c.name')
-            ->execute([], $hydration);
+            ->execute(array(), $hydration);
 
-        $actual = [];
+        $actual = array();
         foreach ($categories as $category) {
-            $positions = [];
+            $positions = array();
             foreach ($category['Boards'] as $board) {
                 $this->assertSame($category['id'], $board['category_id']);
                 $positions[] = $board['position'];
             }
-            $actual[] = [$category['name'], $positions];
+            $actual[] = array($category['name'], $positions);
         }
 
-        $this->assertSame([['First', [0, 1, 2]], ['Second', [0]], ['Third', []]], $actual);
+        $this->assertSame(array(array('First', array(0, 1, 2)), array('Second', array(0)), array('Third', array())), $actual);
         $this->assertSame($before + 1, $this->conn->count());
     }
 }

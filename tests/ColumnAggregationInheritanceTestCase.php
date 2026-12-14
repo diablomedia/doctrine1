@@ -35,6 +35,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCase
 {
+    /** @var ?Entity */
     protected $otherEntity = null;
 
     public function prepareTables(): void
@@ -43,7 +44,7 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         parent::prepareData();
         //we create a test entity that is not a user and not a group
@@ -78,8 +79,8 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
         $q->select('g.name')->from('Group g');
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 1)', $q->getSqlQuery());
         $this->assertEqualsCanonicalizing(
-            ['Drama Actors', 'Quality Actors', 'Action Actors'],
-            array_column($q->fetchArray(), 'name')
+            array('Drama Actors', 'Quality Actors', 'Action Actors'),
+            Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name')
         );
     }
 

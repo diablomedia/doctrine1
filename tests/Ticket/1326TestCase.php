@@ -36,7 +36,7 @@ class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
@@ -45,7 +45,7 @@ class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
         // The bulk delete targets all users. Start without unrelated foreign key references.
     }
 
-    public function createTestData()
+    public function createTestData(): void
     {
         $user1 = new User();
         $user1->set('loginname', 'foo2');

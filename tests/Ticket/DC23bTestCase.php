@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC23bTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_Product';
         $this->tables[] = 'Ticket_Site';
@@ -46,13 +46,13 @@ class Doctrine_Ticket_DC23bTestCase extends Doctrine_UnitTestCase
     public function testInlineSite(): void
     {
         $yml = <<<END
----
-Ticket_Product: 
-  Product_1: 
-    name: book
-    Site:
-      name: test
-END;
+            ---
+            Ticket_Product:
+              Product_1:
+                name: book
+                Site:
+                  name: test
+            END;
         Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
@@ -62,6 +62,7 @@ END;
             ->where('p.name = ?', 'book');
 
         $product = $query->execute()->getFirst();
+        self::assertInstanceOf(Ticket_Product::class, $product);
 
         $this->assertEquals('book', $product->name);
         $this->assertEquals(true, is_object($product->Site));
@@ -71,21 +72,21 @@ END;
     public function testMultiple(): void
     {
         $yml = <<<END
----
-Ticket_Multiple:
-  ISBN:
-    name: isbn
+            ---
+            Ticket_Multiple:
+              ISBN:
+                name: isbn
 
-Ticket_Product: 
-  Product_1: 
-    name: book2
+            Ticket_Product:
+              Product_1:
+                name: book2
 
-Ticket_MultipleValue:
-  Val_1:
-    value: 123345678
-    Multiple: ISBN
-    Product: Product_1
-END;
+            Ticket_MultipleValue:
+              Val_1:
+                value: 123345678
+                Multiple: ISBN
+                Product: Product_1
+            END;
         try {
             Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
@@ -96,6 +97,7 @@ END;
                 ->where('p.name = ?', 'book2');
 
             $product = $query->fetchOne();
+            self::assertInstanceOf(Ticket_Product::class, $product);
 
             $this->assertEquals('book2', $product->name);
             $this->assertEquals(1, $product->MultipleValues->count());
@@ -104,27 +106,26 @@ END;
             $this->assertEquals('isbn', $product->MultipleValues[0]->Multiple->name);
 
         } catch (Exception $e) {
-            echo $e->getMessage();
-            $this->fail();
+            $this->fail($e->getMessage());
         }
     }
 
     public function testInlineMultiple(): void
     {
         $yml = <<<END
----
-Ticket_Multiple:
-  ISBN2:
-    name: isbn2
+            ---
+            Ticket_Multiple:
+              ISBN2:
+                name: isbn2
 
-Ticket_Product: 
-  Product_1: 
-    name: book3
-    MultipleValues:
-      Multi_1:
-        value: 123345678
-        Multiple: ISBN2
-END;
+            Ticket_Product:
+              Product_1:
+                name: book3
+                MultipleValues:
+                  Multi_1:
+                    value: 123345678
+                    Multiple: ISBN2
+            END;
         Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
@@ -134,6 +135,7 @@ END;
             ->where('p.name = ?', 'book3');
 
         $product = $query->fetchOne();
+        self::assertInstanceOf(Ticket_Product::class, $product);
 
         $this->assertEquals('book3', $product->name);
         $this->assertEquals(1, $product->MultipleValues->count());
@@ -143,6 +145,11 @@ END;
     }
 }
 
+/**
+ * @property Doctrine_Collection $MultipleValues
+ * @property Ticket_Site $Site
+ * @property string|null $name
+ */
 class Ticket_Product extends Doctrine_Record
 {
     public function setTableDefinition()

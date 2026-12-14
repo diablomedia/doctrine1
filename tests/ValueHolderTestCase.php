@@ -6,7 +6,7 @@ class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
 {
     public function testGetSet(): void
     {
-        $user = new User();
+        $user         = new User();
         $user['name'] = 'first';
         $this->assertSame('first', $user->name);
         $user->name = 'second';
@@ -40,16 +40,19 @@ class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
 
     public function testDelete(): void
     {
-        $row = Doctrine_Query::create()->from('User')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        $row = Doctrine_Query::create()->from('User')->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
         $this->assertIsArray($row);
-        $this->assertFalse(is_callable([$row, 'delete']));
+        $this->assertFalse(is_callable(array($row, 'delete')));
     }
 
     public function testSave(): void
     {
-        $row = Doctrine_Query::create()->from('User')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        $row = Doctrine_Query::create()->from('User')->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($row);
         $row['name'] = 'changed';
-        $this->assertFalse(is_callable([$row, 'save']));
-        $this->assertSame('zYne', $this->objTable->find($row['id'])->name);
+        $this->assertFalse(is_callable(array($row, 'save')));
+        $reloaded = $this->objTable->find($row['id']);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('zYne', $reloaded->name);
     }
 }

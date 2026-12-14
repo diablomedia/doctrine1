@@ -28,11 +28,11 @@ class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Parent749', 'RelatedRecord749'];
+        $this->tables = array('Parent749', 'RelatedRecord749');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $record                       = new Record749();
         $record['title']              = 'Test Record 1';
@@ -62,7 +62,7 @@ class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
      * This method is used by both tests, as the collection of records should
      * be identical for both of them if things are working properly.
      */
-    private function verifyRecords($records)
+    private function verifyRecords(Doctrine_Collection $records): void
     {
         $expected_values = array(
             array('title' => 'Test Record 1', 'content' => 'Test Content 1'),

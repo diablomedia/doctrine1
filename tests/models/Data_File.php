@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $filename
+ */
 class Data_File extends Doctrine_Record
 {
     public function setTableDefinition()

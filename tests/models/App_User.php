@@ -15,7 +15,7 @@ class App_User extends Doctrine_Record
     {
         $this->hasMany('App', array(
             'local'   => 'id',
-            'foreign' => 'user_id'
+            'foreign' => 'user_id',
         ));
     }
 }

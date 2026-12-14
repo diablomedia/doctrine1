@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC147TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'DC147_Product';
         $this->tables[] = 'DC147_Site';
@@ -46,32 +46,32 @@ class Doctrine_Ticket_DC147TestCase extends Doctrine_UnitTestCase
     public function testInlineMultiple(): void
     {
         $yml = <<<END
----
-DC147_Multiple:
-  ISBN2:
-    name: isbn2
-  ISBN3:
-    name: isbn3
-DC147_Product: 
-  Product_1: 
-    name: book3
-    MultipleValues:
-      Multi_1:
-        value: 123345678
-        Multiple: ISBN2
-      Multi_2:
-        value: 232323233
-        Multiple: ISBN3
-  Product_2: 
-    name: book4
-    MultipleValues:
-      Multi_3:
-        value: 444455555
-        Multiple: ISBN2
-      Multi_4:
-        value: 232323233
-        Multiple: ISBN3
-END;
+            ---
+            DC147_Multiple:
+              ISBN2:
+                name: isbn2
+              ISBN3:
+                name: isbn3
+            DC147_Product:
+              Product_1:
+                name: book3
+                MultipleValues:
+                  Multi_1:
+                    value: 123345678
+                    Multiple: ISBN2
+                  Multi_2:
+                    value: 232323233
+                    Multiple: ISBN3
+              Product_2:
+                name: book4
+                MultipleValues:
+                  Multi_3:
+                    value: 444455555
+                    Multiple: ISBN2
+                  Multi_4:
+                    value: 232323233
+                    Multiple: ISBN3
+            END;
         Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
 
         $this->conn->clear();
@@ -81,6 +81,7 @@ END;
             ->where('p.name = ?', 'book3');
 
         $product = $query->fetchOne();
+        self::assertInstanceOf(DC147_Product::class, $product);
 
         $this->assertEquals('book3', $product->name);
         $this->assertEquals(2, $product->MultipleValues->count());
@@ -93,6 +94,7 @@ END;
             ->where('p.name = ?', 'book4');
 
         $product = $query->fetchOne();
+        self::assertInstanceOf(DC147_Product::class, $product);
 
         $this->assertEquals('book4', $product->name);
         $this->assertEquals(2, $product->MultipleValues->count());
@@ -105,6 +107,10 @@ END;
     }
 }
 
+/**
+ * @property Doctrine_Collection $MultipleValues
+ * @property string|null $name
+ */
 class DC147_Product extends Doctrine_Record
 {
     public function setTableDefinition()

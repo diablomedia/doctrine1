@@ -47,19 +47,19 @@ class Doctrine_Ticket_480TestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('oracle');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
+        $this->adapter = new Doctrine_Adapter_Mock('oracle');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter);
     }
 
     public function testInit(): void
     {
-        $this->assertSame($this->dbh, $this->conn->getDbh());
+        $this->assertSame($this->adapter, $this->conn->getDbh());
     }
 
     public function testTicket(): void
     {
         $this->conn->export->exportClasses(array('stComment'));
-        $queries = $this->dbh->getAll();
+        $queries = $this->adapter->getAll();
 
         // (2nd|1st except transaction init.) executed query must be CREATE TABLE or CREATE SEQUENCE, not CREATE TRIGGER
         // Trigger can be created after both CREATE TABLE and CREATE SEQUENCE

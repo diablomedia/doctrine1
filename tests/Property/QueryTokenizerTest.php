@@ -20,10 +20,10 @@ final class QueryTokenizerTest extends TestCase
             Generators::choose(1, 5)
         )->then(static function (string $delimiter, string $quote, int $depth) use ($tokenizer): void {
             $literal = "{$quote}left{$delimiter}(right{$quote}";
-            $group = str_repeat('(', $depth)
-                . implode($delimiter, ['before', $literal, 'after'])
+            $group   = str_repeat('(', $depth)
+                . implode($delimiter, array('before', $literal, 'after'))
                 . str_repeat(')', $depth);
-            $terms = ['first', $literal, $group, 'last'];
+            $terms = array('first', $literal, $group, 'last');
 
             self::assertSame($terms, $tokenizer->sqlExplode(implode($delimiter, $terms), $delimiter));
         });

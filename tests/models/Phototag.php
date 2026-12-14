@@ -1,4 +1,8 @@
 <?php
+/**
+ * @property int|string|null $photo_id
+ * @property int|string|null $tag_id
+ */
 class Phototag extends Doctrine_Record
 {
     public function setTableDefinition()

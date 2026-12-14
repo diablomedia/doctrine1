@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OneToManyTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Entity', 'Phonenumber', 'Email', 'Policy', 'PolicyAsset', 'Role', 'Auth');
 
@@ -86,7 +86,9 @@ class Doctrine_Relation_OneToManyTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('123', $a->policy_number);
         $this->conn->clear();
-        $this->assertSame(123, $this->conn->getTable('PolicyAsset')->find($a->id)->policy_number);
+        $reloaded = $this->conn->getTable('PolicyAsset')->find($a->id);
+        self::assertInstanceOf(PolicyAsset::class, $reloaded);
+        $this->assertSame(123, $reloaded->policy_number);
     }
     public function testRelationSaving2(): void
     {
@@ -101,7 +103,9 @@ class Doctrine_Relation_OneToManyTestCase extends Doctrine_UnitTestCase
         $this->assertSame($e, $nr->Entity);
         $nr->save();
         $this->conn->clear();
-        $this->assertSame('test', $this->conn->getTable('Phonenumber')->find($nr->id)->Entity->name);
+        $reloaded = $this->conn->getTable('Phonenumber')->find($nr->id);
+        self::assertInstanceOf(Phonenumber::class, $reloaded);
+        $this->assertSame('test', $reloaded->Entity->name);
     }
     public function testRelationSaving3(): void
     {

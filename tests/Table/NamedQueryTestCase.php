@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('MyFoo');
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $f1         = new MyFoo();
         $f1->name   = 'jwage';
@@ -64,11 +64,12 @@ class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
     {
         $this->conn->clear();
         $query = $this->conn->getTable('MyFoo')->createNamedQuery('get.by.id');
-        $first = $query->fetchOne([1]);
+        $first = $query->fetchOne(array(1));
+        self::assertInstanceOf(MyFoo::class, $first);
         $this->assertSame('jwage', $first->name);
         $this->assertSame(0, $first->value0);
-        $this->assertSame('jonwage', $query->fetchOne([2])->name);
-        $this->assertFalse($query->fetchOne([0]));
+        $this->assertSame('jonwage', $query->fetchOne(array(2))->name);
+        $this->assertFalse($query->fetchOne(array(0)));
     }
 
     public function testNamedQuerySupport(): void
@@ -94,6 +95,10 @@ class Doctrine_Table_NamedQueryTestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property string|null $name
+ * @property int|string|null $value0
+ */
 class MyFoo extends Doctrine_Record
 {
     public function setTableDefinition()

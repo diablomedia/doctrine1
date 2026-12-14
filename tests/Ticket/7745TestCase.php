@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_7745TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'RecordTest1';
         $this->tables[] = 'RecordTest2';
@@ -64,6 +64,7 @@ class Doctrine_Ticket_7745TestCase extends Doctrine_UnitTestCase
             ->select('a.id')
             ->where('a.id = ?', $id)
             ->fetchOne();
+        self::assertInstanceOf(RecordTest2::class, $test2);
 
         $test2->load();
 
@@ -73,6 +74,10 @@ class Doctrine_Ticket_7745TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property RecordTest2 $RecordTest2
+ * @property string|null $name
+ */
 class RecordTest1 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -85,11 +90,16 @@ class RecordTest1 extends Doctrine_Record
     {
         $this->hasOne('RecordTest2', array(
             'local'   => 'record_test2_id',
-            'foreign' => 'id'
+            'foreign' => 'id',
         ));
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ * @property Doctrine_Collection $RecordTest1
+ */
 class RecordTest2 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -101,7 +111,7 @@ class RecordTest2 extends Doctrine_Record
     {
         $this->hasMany('RecordTest1', array(
             'local'   => 'id',
-            'foreign' => 'record_test2_id'
+            'foreign' => 'record_test2_id',
         ));
     }
 }

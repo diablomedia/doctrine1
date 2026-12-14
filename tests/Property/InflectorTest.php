@@ -30,7 +30,7 @@ final class InflectorTest extends TestCase
         $this->forAll(
             Generators::seq(Generators::elements('account', 'api', 'token', 'log', 'entry', 'v2'))
         )->then(static function (array $suffixes): void {
-            $words = ['model', ...$suffixes];
+            $words     = array('model', ...$suffixes);
             $tableName = implode('_', $words);
             $className = Doctrine_Inflector::classify($tableName);
 

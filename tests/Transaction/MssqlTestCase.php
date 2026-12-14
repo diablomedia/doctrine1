@@ -34,7 +34,7 @@
 class Doctrine_Transaction_MssqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mssql';
-    protected const MODULE = 'transaction';
+    protected const MODULE      = 'transaction';
 
     public function testSetIsolationThrowsExceptionOnUnknownIsolationMode(): void
     {

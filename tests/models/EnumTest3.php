@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $text
+ */
 class EnumTest3 extends Doctrine_Record
 {
     public function setTableDefinition()

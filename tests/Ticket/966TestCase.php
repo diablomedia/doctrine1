@@ -7,13 +7,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Semester', 'Course', 'Weekday', 'CourseWeekday');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $semester         = new Semester();
         $semester['name'] = 'Semester';
@@ -60,6 +60,7 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
       ->leftJoin('c.Weekdays cw');
 
         $semester = $query->execute()->getFirst();
+        self::assertInstanceOf(Semester::class, $semester);
 
         $weekdayOids = array();
         foreach ($semester->Courses as $course) {
@@ -95,7 +96,7 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
         $this->assertEquals($queryCountBefore + 4, $this->conn->count());
     }
 
-    private function assertAllWeekdaysArePopulated($semester)
+    private function assertAllWeekdaysArePopulated(Semester|array $semester): void
     {
         foreach ($semester['Courses'] as $course) {
             foreach ($course['Weekdays'] as $weekday) {
@@ -106,6 +107,9 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Courses
+ */
 class Semester extends Doctrine_Record
 {
     public function setTableDefinition()

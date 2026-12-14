@@ -36,18 +36,18 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [
+        $this->tables = array(
             'QueryTest_Category', 'QueryTest_Board', 'QueryTest_Entry', 'QueryTest_User',
             'QueryTest_Rank', 'QueryTest_Subscription',
-        ];
+        );
         parent::prepareTables();
     }
 
     public function prepareData(): void
     {
-        $cat = new QueryTest_Category();
-        $cat->name             = 'Testcat';
-        $cat->position         = 0;
+        $cat           = new QueryTest_Category();
+        $cat->name     = 'Testcat';
+        $cat->position = 0;
         $cat->save();
 
         $board             = new QueryTest_Board();
@@ -98,7 +98,7 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
     private function assertEntryAndAuthor(int $hydration, string $entryFields): void
     {
         $before = $this->conn->count();
-        $board = $this->fetchBoard($hydration, $entryFields);
+        $board  = $this->fetchBoard($hydration, $entryFields);
         $this->assertTrue(isset($board['lastEntry']));
         $this->assertSame(1234, $board['lastEntry']['date']);
         $author = $board['lastEntry']['author'];
@@ -112,6 +112,7 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
     public function testOneToOneArrayFetchingWithEmptyRelations(): void
     {
         $board = $this->conn->query('FROM QueryTest_Board')->getFirst();
+        self::assertInstanceOf(QueryTest_Board::class, $board);
         $board->lastEntryId = null;
         $board->save();
         $this->conn->clear();
@@ -122,8 +123,9 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
     public function testOneToOneRecordFetchingWithEmptyRelations(): void
     {
         $board = $this->conn->query('FROM QueryTest_Board')->getFirst();
+        self::assertInstanceOf(QueryTest_Board::class, $board);
         $board->lastEntryId = null;
-        $board->lastEntry = null;
+        $board->lastEntry   = null;
         $board->save();
         $this->conn->clear();
 
@@ -138,7 +140,7 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
             ->leftJoin('b.lastEntry le')
             ->leftJoin('le.author a')
             ->leftJoin('a.visibleRank vr')
-            ->execute([], $hydration);
+            ->execute(array(), $hydration);
 
         $this->assertCount(1, $categories);
         $this->assertCount(1, $categories[0]['boards']);

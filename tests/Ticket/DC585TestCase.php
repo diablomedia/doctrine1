@@ -16,14 +16,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
         $this->tables = array('DC585Site', 'DC585PlaceholderValues', 'DC585Placeholder', 'DC585Page', 'DC585PagesPlaceholders');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $site       = new DC585Site();
         $site->id   = '1';
@@ -35,10 +35,10 @@ class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
         $placeholder->placeholder = 'test';
         $placeholder->save();
 
-        $value = new DC585PlaceholderValues();
-        $value->site_id = $site->id;
+        $value                 = new DC585PlaceholderValues();
+        $value->site_id        = $site->id;
         $value->placeholder_id = $placeholder->id;
-        $value->value = 'sample';
+        $value->value          = 'sample';
         $value->save();
     }
 
@@ -57,10 +57,14 @@ class Doctrine_Ticket_DC585TestCase extends Doctrine_UnitTestCase
 
         $quote = $this->conn->identifier_quoting['start'];
         $this->assertStringNotContainsString(str_repeat($quote, 3), $query->getSqlQuery());
-        $this->assertSame(['sample'], array_column($query->fetchArray(), 'value'));
+        $this->assertSame(array('sample'), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'value'));
     }
 }
 
+/**
+ * @property string|null $id
+ * @property string|null $name
+ */
 class DC585Site extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -94,6 +98,11 @@ class DC585Site extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $placeholder_id
+ * @property string|null $site_id
+ * @property string|null $value
+ */
 class DC585PlaceholderValues extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -183,6 +192,10 @@ class DC585Page extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $placeholder
+ */
 class DC585Placeholder extends Doctrine_Record
 {
     public function setTableDefinition()

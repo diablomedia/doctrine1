@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('gnatUser', 'gnatEmail', 'Email', 'Entity', 'Record_City', 'Record_Country', 'Record_District', 'SelfRefTest');
 
@@ -68,7 +68,7 @@ class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
     }
     public function testSelfReferentialOneToOneRelationsAreSupported2(): void
     {
-        $ref = new SelfRefTest();
+        $ref                  = new SelfRefTest();
         $ref->name            = 'ref 1';
         $ref->createdBy->name = 'ref 2';
 
@@ -76,6 +76,7 @@ class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $ref = $this->conn->queryOne("FROM SelfRefTest s WHERE s.name = 'ref 1'");
+        self::assertInstanceOf(SelfRefTest::class, $ref);
         $this->assertEquals('ref 1', $ref->name);
         $this->assertEquals('ref 2', $ref->createdBy->name);
     }
@@ -93,7 +94,9 @@ class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
         $user->save();
         $this->assertTrue($user->Email === null);
         $this->conn->clear();
-        $this->assertNull($this->conn->getTable('User')->find($user->id)->email_id);
+        $reloaded = $this->conn->getTable('User')->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertNull($reloaded->email_id);
     }
 
     public function testSavingRelatedObjects(): void

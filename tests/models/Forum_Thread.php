@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property int|string|null $closed
+ */
 class Forum_Thread extends Doctrine_Record
 {
     public function setTableDefinition()

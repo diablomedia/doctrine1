@@ -34,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1351TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1351_Article';
         // #469: nested I18n plugins export incomplete foreign keys on MySQL.
@@ -47,16 +47,16 @@ class Doctrine_Ticket_1351TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $yml = <<<END
-Ticket_1351_Article:
-  Ticket_1351_Article_1:
-    Translation:
-      en:
-        title: Test title english
-        body: Test body english
-      fr:
-        title: Test title french
-        body: Test body french
-END;
+            Ticket_1351_Article:
+              Ticket_1351_Article_1:
+                Translation:
+                  en:
+                    title: Test title english
+                    body: Test body english
+                  fr:
+                    title: Test title french
+                    body: Test body french
+            END;
         Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
         $results = Doctrine_Query::create()
                     ->from('Ticket_1351_Article a, a.Translation t')

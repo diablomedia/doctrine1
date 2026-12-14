@@ -35,7 +35,7 @@ class Doctrine_Ticket_1923TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Ticket_1923_User', 'Ticket_1923_User2'];
+        $this->tables = array('Ticket_1923_User', 'Ticket_1923_User2');
         parent::prepareTables();
     }
 
@@ -46,14 +46,14 @@ class Doctrine_Ticket_1923TestCase extends Doctrine_UnitTestCase
     #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testIndexesUseTheColumnBehindTheFieldAlias(): void
     {
-        foreach (['Ticket_1923_User' => 'username', 'Ticket_1923_User2' => 'username2'] as $model => $index) {
+        foreach (array('Ticket_1923_User' => 'username', 'Ticket_1923_User2' => 'username2') as $model => $index) {
             $table = $this->conn->getTable($model);
-            $table->create(['username' => 'ada'])->save();
+            $table->create(array('username' => 'ada'))->save();
             $name = $table->getTableName();
             $this->assertSame('ada', $this->conn->fetchOne('SELECT login FROM ' . $name));
             $this->assertCount(1, $this->conn->import->listTableIndexes($name));
             $this->conn->export->dropIndex($name, $index);
-            $this->assertSame([], $this->conn->import->listTableIndexes($name));
+            $this->assertSame(array(), $this->conn->import->listTableIndexes($name));
         }
     }
 

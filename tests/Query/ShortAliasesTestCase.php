@@ -14,7 +14,7 @@ class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
         $q = $this->query->select('u.name')->from('User u');
 
         $this->assertSame('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
-        $this->assertSame(['zYne'], array_column($q->where('u.id = ?', 4)->fetchArray(), 'name'));
+        $this->assertSame(array('zYne'), Doctrine_TestDatabase::resultColumn($q->where('u.id = ?', 4)->fetchArray(), 'name'));
     }
 
     public function testShortAliasesWithOneToManyLeftJoin(): void
@@ -26,6 +26,7 @@ class Doctrine_Query_ShortAliasesTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0)', $q->getSqlQuery());
 
         $users = $q->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
 
         $this->assertCount(8, $users);
         $phones = array_column($users->toArray(), 'Phonenumber', 'name');

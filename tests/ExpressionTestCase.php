@@ -36,11 +36,11 @@ class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity'];
+        $this->tables = array('Email', 'Entity');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
@@ -58,12 +58,12 @@ class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
 
     public function testUpdateExpressionsReadStoredColumnValues(): void
     {
-        $user = new User();
-        $user->name = 'Ada';
+        $user          = new User();
+        $user->name    = 'Ada';
         $user->created = 40;
         $user->save();
 
-        $user->name = new Doctrine_Expression("CONCAT(UPPER(name), '!')", $this->conn);
+        $user->name    = new Doctrine_Expression("CONCAT(UPPER(name), '!')", $this->conn);
         $user->created = new Doctrine_Expression('created + 2', $this->conn);
         $user->save();
         $user->refresh();
@@ -80,7 +80,7 @@ class Doctrine_ExpressionTestCase extends Doctrine_UnitTestCase
 
     public function testExpressionParserSupportsFunctionComposition(): void
     {
-        $e = new Doctrine_Expression("SUBSTRING(CONCAT('some', 'one'), 0, 3)");
+        $e        = new Doctrine_Expression("SUBSTRING(CONCAT('some', 'one'), 0, 3)");
         $expected = $this->conn instanceof Doctrine_Connection_Mysql
             ? "SUBSTRING(CONCAT('some', 'one') FROM 0 FOR 3)"
             : "SUBSTR(CONCAT('some', 'one'), 0, 3)";

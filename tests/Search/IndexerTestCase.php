@@ -37,16 +37,24 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
 {
     private Doctrine_Search_File $index;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->index = new Doctrine_Search_File();
-        $this->tables = ['FileIndex'];
+        $this->index  = new Doctrine_Search_File();
+        $this->tables = array('FileIndex');
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $this->index->indexDirectory(__DIR__ . '/_files');
+    }
+
+    private function matchingUrls(string $keyword): array
+    {
+        $results = $this->index->search($keyword);
+        self::assertIsArray($results);
+
+        return array_column($results, 'url');
     }
 
     public function testIndexerCanRecursivelyIndexDirectories(): void
@@ -57,7 +65,7 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
         file_put_contents($path, 'nestedkeyword');
         $this->index->indexDirectory($directory);
 
-        $this->assertSame([$path], array_column($this->index->search('nestedkeyword'), 'url'));
+        $this->assertSame(array($path), $this->matchingUrls('nestedkeyword'));
     }
 
     public function testIndexerAddsFiles(): void
@@ -68,22 +76,22 @@ class Doctrine_Search_IndexerTestCase extends Doctrine_UnitTestCase
     public function testSearchingFiles(): void
     {
         $this->assertEqualsCanonicalizing(
-            [__DIR__ . '/_files/content.html', __DIR__ . '/_files/content.txt'],
-            array_column($this->index->search('database'), 'url')
+            array(__DIR__ . '/_files/content.html', __DIR__ . '/_files/content.txt'),
+            $this->matchingUrls('database')
         );
     }
 
     public function testReindexingAFileRemovesObsoleteTerms(): void
     {
         $directory = $this->fixtureDirectory();
-        $path = $directory . '/guide.txt';
+        $path      = $directory . '/guide.txt';
         file_put_contents($path, 'oldkeyword');
         $this->index->indexDirectory($directory);
-        $this->assertSame([$path], array_column($this->index->search('oldkeyword'), 'url'));
+        $this->assertSame(array($path), $this->matchingUrls('oldkeyword'));
 
         file_put_contents($path, 'newkeyword');
         $this->index->indexDirectory($directory);
-        $this->assertSame([], $this->index->search('oldkeyword'));
-        $this->assertSame([$path], array_column($this->index->search('newkeyword'), 'url'));
+        $this->assertSame(array(), $this->index->search('oldkeyword'));
+        $this->assertSame(array($path), $this->matchingUrls('newkeyword'));
     }
 }

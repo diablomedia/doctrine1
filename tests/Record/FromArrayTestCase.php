@@ -34,15 +34,16 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
 {
+    /** @var int|string */
     protected $previous_group;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = self::USER_TABLES;
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         # Create an existing group
         $group       = new Group();
@@ -53,11 +54,11 @@ class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
 
     private function createUserFromArray(): User
     {
-        $user = new User();
-        $data = $user->toArray();
-        $data['Phonenumber'] = [['phonenumber' => '555 321']];
-        $data['Email'] = ['address' => 'johndow@mail.com'];
-        $data['Group'] = [['name' => 'New Group'], ['_identifier' => $this->previous_group]];
+        $user                = new User();
+        $data                = $user->toArray();
+        $data['Phonenumber'] = array(array('phonenumber' => '555 321'));
+        $data['Email']       = array('address' => 'johndow@mail.com');
+        $data['Group']       = array(array('name' => 'New Group'), array('_identifier' => $this->previous_group));
         $user->fromArray($data);
 
         return $user;
@@ -79,11 +80,12 @@ class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
         $this->createUserFromArray()->save();
         $this->conn->clear();
         $user = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber, u.Group')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('johndow@mail.com', $user->Email->address);
-        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
+        $this->assertEqualsCanonicalizing(array('New Group', 'Group One'), array_column($user->Group->getData(), 'name'));
         $this->assertCount(2, $this->conn->query('FROM Group'));
     }
 }

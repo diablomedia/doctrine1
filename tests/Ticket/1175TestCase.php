@@ -12,7 +12,7 @@ class Doctrine_Ticket_1175TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = [...self::USER_TABLES, 'gImage', 'gFile', 'gUser', 'gBlog'];
+        $this->tables = array(...self::USER_TABLES, 'gImage', 'gFile', 'gUser', 'gBlog');
         parent::prepareTables();
     }
 
@@ -52,6 +52,7 @@ class Doctrine_Ticket_1175TestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT g.id AS g__id, g.first_name AS g__first_name, g.last_name AS g__last_name, g2.id AS g2__id, g2.owner_id AS g2__owner_id, g2.filename AS g2__filename, g2.otype AS g2__otype, g3.id AS g3__id, g3.owner_id AS g3__owner_id, g3.filename AS g3__filename, g3.otype AS g3__otype FROM g_user g LEFT JOIN g_image g2 ON g.id = g2.owner_id AND g2.otype = 1 LEFT JOIN g_file g3 ON g.id = g3.owner_id AND g3.otype = 1 WHERE (g.id = ?)', $q->getSqlQuery());
 
         $u = $q->fetchOne();
+        self::assertInstanceOf(gUser::class, $u);
 
         $this->assertTrue(is_object($u));
         if (is_object($u)) {
@@ -62,6 +63,9 @@ class Doctrine_Ticket_1175TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $filename
+ */
 class gImage extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -94,6 +98,9 @@ class gBlogImage extends gImage
     }
 }
 
+/**
+ * @property string|null $filename
+ */
 class gFile extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -126,6 +133,11 @@ class gBlogFile extends gFile
     }
 }
 
+/**
+ * @property Doctrine_Collection $Files
+ * @property Doctrine_Collection $Images
+ * @property string|null $title
+ */
 class gBlog extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -142,6 +154,10 @@ class gBlog extends Doctrine_Record
     }
 }
 
+/**
+ * @property Doctrine_Collection $Images
+ * @property string|null $first_name
+ */
 class gUser extends Doctrine_Record
 {
     public function setTableDefinition()

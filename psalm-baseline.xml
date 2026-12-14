@@ -471,6 +471,7 @@
       <code><![CDATA[$parent]]></code>
       <code><![CDATA[$parent]]></code>
       <code><![CDATA[$parent]]></code>
+      <code><![CDATA[$parent]]></code>
     </NonInvariantDocblockPropertyType>
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$this->pendingAttributes[$attribute]]]></code>
@@ -3129,5 +3130,812 @@
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_View_Exception]]></code>
     </ClassMustBeFinal>
+  </file>
+  <file src="tests/AuditLogTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+      <code><![CDATA[getAuditLog]]></code>
+      <code><![CDATA[revert]]></code>
+      <code><![CDATA[revert]]></code>
+      <code><![CDATA[revert]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Cache/DbTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$value]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Cache/QuerySqliteTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[array(array('name' => 'Drinkers club'))]]></code>
+      <code><![CDATA[array(array('name' => 'Jack Daniels'))]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/CacheSqliteTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[$record]]></code>
+      <code><![CDATA[$user]]></code>
+    </ImplicitToStringCast>
+    <InvalidArgument>
+      <code><![CDATA[$stats]]></code>
+      <code><![CDATA[$this->objTable->find($id)]]></code>
+      <code><![CDATA[$this->objTable->find(4)]]></code>
+      <code><![CDATA[$this->objTable->find(5)]]></code>
+      <code><![CDATA[$this->objTable->find(5)]]></code>
+      <code><![CDATA[array(5 => 3, 6 => 2, 7 => 3)]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/CliTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$thisClassName]]></code>
+    </InvalidArgument>
+    <InvalidStringClass>
+      <code><![CDATA[new $expectedClassName()]]></code>
+    </InvalidStringClass>
+    <UndefinedClass>
+      <code><![CDATA['anything']]></code>
+    </UndefinedClass>
+  </file>
+  <file src="tests/CollectionOffsetTestCase.php">
+    <InvalidOperand>
+      <code><![CDATA[$i]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="tests/Connection/CustomTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[false]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Connection/PersistenceGraphTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$accountId + $idOffset]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ConnectionTestCase.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[getenv('DOCTRINE_TEST_DRIVER')]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="tests/DataType/RoundTripTestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $record->large_number]]></code>
+      <code><![CDATA[(string) $record->large_number]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Export/MssqlTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[array()]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Export/MysqlTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[array()]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ExportTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Expression/DriverTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[14]]></code>
+      <code><![CDATA[14]]></code>
+      <code><![CDATA[17]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2.3]]></code>
+      <code><![CDATA[2.3]]></code>
+      <code><![CDATA[2.34]]></code>
+      <code><![CDATA[2.34]]></code>
+      <code><![CDATA[3]]></code>
+      <code><![CDATA[3]]></code>
+      <code><![CDATA[5]]></code>
+      <code><![CDATA[array(1, 2)]]></code>
+      <code><![CDATA[array(11, 14)]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ExpressionTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[$e]]></code>
+      <code><![CDATA[$expression]]></code>
+      <code><![CDATA[$expression]]></code>
+      <code><![CDATA[new Doctrine_Expression("CONCAT(UPPER(name), '!')", $this->conn)]]></code>
+      <code><![CDATA[new Doctrine_Expression('created + 2', $this->conn)]]></code>
+    </ImplicitToStringCast>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertSame]]></code>
+      <code><![CDATA[assertSame]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/HookTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA['1']]></code>
+      <code><![CDATA['2']]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Hydrate/DriverTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$hydrationMode]]></code>
+      <code><![CDATA[$hydrator]]></code>
+      <code><![CDATA[$hydrator]]></code>
+      <code><![CDATA[$this->conn->execute($sql . ', 7 AS c__0')]]></code>
+      <code><![CDATA['MyHydrator']]></code>
+      <code><![CDATA['MyHydrator']]></code>
+      <code><![CDATA['MyHydrator']]></code>
+    </InvalidArgument>
+    <InvalidClass>
+      <code><![CDATA[StdClass]]></code>
+    </InvalidClass>
+  </file>
+  <file src="tests/Hydrate/GraphTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[getKeyColumn]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="tests/Hydrate/ScalarTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$stmt]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Import/BuilderTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+    </UndefinedInterfaceMethod>
+    <UndefinedMagicMethod>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Import/PluginHierarchyTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/MigrationTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$index]]></code>
+      <code><![CDATA[$index]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/NestedSet/HydrationTestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/NestedSet/MultiRootTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+    </UndefinedInterfaceMethod>
+    <UndefinedMethod>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/NestedSet/SingleRootTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[$anc]]></code>
+      <code><![CDATA[$anc]]></code>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+    </UndefinedInterfaceMethod>
+    <UndefinedMethod>
+      <code><![CDATA[getAncestors]]></code>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[getNumberChildren]]></code>
+      <code><![CDATA[hasParent]]></code>
+      <code><![CDATA[hasParent]]></code>
+      <code><![CDATA[hasParent]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/NestedSet/TimestampableMultiRootTestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/PagerTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[20]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/PluginTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[$sql]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="tests/Property/QueryTest.php">
+    <InvalidOperand>
+      <code><![CDATA[$index]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="tests/Property/RecordTest.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$version->gziptest]]></code>
+      <code><![CDATA[$version->payload]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Property/ValidatorPropertyTest.php">
+    <InvalidArgument>
+      <code><![CDATA[$value]]></code>
+      <code><![CDATA[$value]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Query/OrderbyTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[random]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Query/ReferenceModelTestCase.php">
+    <InvalidOperand>
+      <code><![CDATA[$i]]></code>
+      <code><![CDATA[$i]]></code>
+      <code><![CDATA[$i + 1]]></code>
+      <code><![CDATA[$i + 1]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="tests/Query/WhereTestCase.php">
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+  </file>
+  <file src="tests/QueryTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$query->fetchOne()->total]]></code>
+      <code><![CDATA[$query2->fetchOne()->nb]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Record/ChangeTrackingTestCase.php">
+    <InvalidStringClass>
+      <code><![CDATA[new $model()]]></code>
+    </InvalidStringClass>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertSame]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/Record/FilterTestCase.php">
+    <UndefinedMagicPropertyAssignment>
+      <code><![CDATA[$u->unknown]]></code>
+    </UndefinedMagicPropertyAssignment>
+  </file>
+  <file src="tests/Record/ListenerChainTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$this]]></code>
+      <code><![CDATA[$this]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/RecordTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[3]]></code>
+    </InvalidArgument>
+    <InvalidMethodCall>
+      <code><![CDATA[getOid]]></code>
+    </InvalidMethodCall>
+    <InvalidScalarArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+    </InvalidScalarArgument>
+    <ReservedWord>
+      <code><![CDATA[$task->ResourceAlias[0]]]></code>
+      <code><![CDATA[$task->ResourceAlias[0]]]></code>
+      <code><![CDATA[Resource]]></code>
+      <code><![CDATA[Resource]]></code>
+    </ReservedWord>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertSame]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/Relation/AccessTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$file->File_Owner]]></code>
+      <code><![CDATA[$owner->Data_File]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Relation/CircularSavingTestCase.php">
+    <InvalidArrayOffset>
+      <code><![CDATA[array($n1->id => $n2->id, $n2->id => $n1->id)]]></code>
+    </InvalidArrayOffset>
+    <InvalidPropertyFetch>
+      <code><![CDATA[$table->find($first->id)->Relatives]]></code>
+      <code><![CDATA[$table->find($second->id)->Relatives]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Relation/ManyToMany2TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$this->conn->queryOne('FROM TestMovie')->name]]></code>
+      <code><![CDATA[$this->conn->queryOne('FROM TestUser')->name]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Relation/OneToOneTestCase.php">
+    <InvalidPropertyAssignmentValue>
+      <code><![CDATA[Email::getNullObject()]]></code>
+    </InvalidPropertyAssignmentValue>
+  </file>
+  <file src="tests/Relation/OrderByTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/RelationTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Search/QueryTestCase.php">
+    <AssignmentToVoid>
+      <code><![CDATA[$result]]></code>
+    </AssignmentToVoid>
+  </file>
+  <file src="tests/SearchTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[new Doctrine_Query()]]></code>
+    </ImplicitToStringCast>
+    <UndefinedMagicMethod>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/SluggableTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$this->conn->queryOne('FROM SluggableItem9')->slug]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/SoftDeleteTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[hardDelete]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Support/DoctrineTestBase.php">
+    <InternalMethod>
+      <code><![CDATA[groups]]></code>
+      <code><![CDATA[name]]></code>
+    </InternalMethod>
+    <InvalidStringClass>
+      <code><![CDATA[new $exception()]]></code>
+    </InvalidStringClass>
+  </file>
+  <file src="tests/Support/TestDatabase.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[!$password]]></code>
+      <code><![CDATA[!$port]]></code>
+      <code><![CDATA[getenv('DOCTRINE_TEST_DRIVER')]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="tests/Table/FieldMappingTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[true]]></code>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Table/NamedQueryTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$query->fetchOne(array(2))->name]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/TableTestCase.php">
+    <InvalidClass>
+      <code><![CDATA[StdClass]]></code>
+    </InvalidClass>
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+    <UndefinedMagicMethod>
+      <code><![CDATA[findByName]]></code>
+    </UndefinedMagicMethod>
+    <UndefinedPropertyAssignment>
+      <code><![CDATA[$this->objTable->sequenceName]]></code>
+      <code><![CDATA[$this->objTable->sequenceName]]></code>
+    </UndefinedPropertyAssignment>
+  </file>
+  <file src="tests/TaskTestCase.php">
+    <InvalidStringClass>
+      <code><![CDATA[new $classWithInvalidTaskName()]]></code>
+    </InvalidStringClass>
+  </file>
+  <file src="tests/TemplateTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[foo]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1099TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[getParent]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/1113TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1116TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$q->fetchOne()->username]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Ticket/1124TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByClassifiedAlias]]></code>
+      <code><![CDATA[findOneByDisjointAlias]]></code>
+      <code><![CDATA[findOneByNoAlias]]></code>
+      <code><![CDATA[findOneByTest]]></code>
+      <code><![CDATA[findOneByanother_Alias]]></code>
+      <code><![CDATA[findOneBydisjoint_alias]]></code>
+      <code><![CDATA[findOneBysomethingElse]]></code>
+      <code><![CDATA[findOneBytableizedAlias]]></code>
+      <code><![CDATA[findOneBytableized_alias]]></code>
+      <code><![CDATA[findOneBytest]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1134TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/1225TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[createRoot]]></code>
+      <code><![CDATA[moveAsFirstChildOf]]></code>
+      <code><![CDATA[moveAsLastChildOf]]></code>
+      <code><![CDATA[moveAsNextSiblingOf]]></code>
+      <code><![CDATA[moveAsPrevSiblingOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/1289TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+      <code><![CDATA[getAuditLog]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1323TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1323b2TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1419TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$user->Phonenumber->getLast()->id]]></code>
+      <code><![CDATA[$user->Phonenumber->getLast()->phonenumber]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Ticket/1452TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1507TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA['bar']]></code>
+      <code><![CDATA['bar']]></code>
+      <code><![CDATA['namespace']]></code>
+      <code><![CDATA['namespace']]></code>
+      <code><![CDATA['namespace']]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/1520TestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $loaded->price]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Ticket/1562TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getTestAccessor]]></code>
+      <code><![CDATA[getTestAccessor]]></code>
+      <code><![CDATA[getTestAccessor2]]></code>
+      <code><![CDATA[invalidMethod]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1621TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1622TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1623TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1652TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1725TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1745TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1762TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$conn]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/1808TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByNameAndLoginnameAndEmailId]]></code>
+      <code><![CDATA[findOneByNameAndLoginnameAndEmailId]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1821TestCase.php">
+    <UnsafeInstantiation>
+      <code><![CDATA[new $klass()]]></code>
+      <code><![CDATA[new $klass()]]></code>
+      <code><![CDATA[new $klass()]]></code>
+      <code><![CDATA[new $klass()]]></code>
+    </UnsafeInstantiation>
+  </file>
+  <file src="tests/Ticket/1875TestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $account->amount]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Ticket/1935TestCase.php">
+    <InvalidCast>
+      <code><![CDATA[$q->fetchOne(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR)]]></code>
+      <code><![CDATA[$q->fetchOne(array(), Doctrine_Core::HYDRATE_SINGLE_SCALAR)]]></code>
+    </InvalidCast>
+  </file>
+  <file src="tests/Ticket/2007TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[batchUpdateIndex]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/2015TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/2204TestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $model->test_decimal]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Ticket/626CTestCase.php">
+    <UnsafeInstantiation>
+      <code><![CDATA[new $cls]]></code>
+      <code><![CDATA[new $cls]]></code>
+    </UnsafeInstantiation>
+  </file>
+  <file src="tests/Ticket/626DTestCase.php">
+    <UnsafeInstantiation>
+      <code><![CDATA[new $cls]]></code>
+    </UnsafeInstantiation>
+  </file>
+  <file src="tests/Ticket/786TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$user1->Phonenumber]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Ticket/838TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[detach]]></code>
+      <code><![CDATA[getChildren]]></code>
+      <code><![CDATA[insertAsFirstChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/AyoubTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC112TestCase.php">
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+  </file>
+  <file src="tests/Ticket/DC171TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[hardDelete]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC236TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/DC399TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC56TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getDistanceQuery]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC600TestCase.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[stristr($event->getQuery(), 'dc600_model')]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="tests/Ticket/DC63TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[array('password')]]></code>
+      <code><![CDATA[array('username')]]></code>
+      <code><![CDATA[array('username', 'email_address')]]></code>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/DC69TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$replacement->id]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/DC825TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC843TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findByUsernameAndFoo]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC848TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[validate]]></code>
+      <code><![CDATA[validate]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/DC95TestCase.php">
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+  </file>
+  <file src="tests/TokenizerTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[array("'test'", 'test2')]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/TransactionTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Validator/RangeTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ValidatorTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[new Doctrine_Expression('NOW()')]]></code>
+    </ImplicitToStringCast>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertFalse]]></code>
+      <code><![CDATA[assertTrue]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/models/Resource.php">
+    <ReservedWord>
+      <code><![CDATA[Resource]]></code>
+    </ReservedWord>
+  </file>
+  <file src="tests/models/SoftDeleteBCTest.php">
+    <InvalidArgument>
+      <code><![CDATA['25']]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/models/SoftDeleteTest.php">
+    <InvalidArgument>
+      <code><![CDATA['25']]></code>
+    </InvalidArgument>
   </file>
 </files>

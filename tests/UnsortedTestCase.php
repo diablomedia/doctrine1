@@ -8,7 +8,8 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_UnsortedTestCase extends Doctrine_UnitTestCase
 {
-    protected $tables = ['Package', 'PackageVersion', 'PackageVersionNotes'];
+    /** @var array */
+    protected $tables = array('Package', 'PackageVersion', 'PackageVersionNotes');
 
     public function testCascadingInsert(): void
     {

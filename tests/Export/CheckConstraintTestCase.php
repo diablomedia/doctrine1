@@ -34,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['CheckConstraintTest'];
+        $this->tables = array('CheckConstraintTest');
         parent::prepareTables();
     }
 
@@ -48,9 +48,9 @@ class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
     {
         if ($this->conn instanceof Doctrine_Connection_Mysql) {
             // MySQL createTableSql() omits checks (#478). Exercise the declarations separately.
-            $schema = $this->conn->getTable('CheckConstraintTest')->getExportableFormat();
+            $schema      = $this->conn->getTable('CheckConstraintTest')->getExportableFormat();
             $definitions = array_merge($schema['columns'], $schema['options']['checks']);
-            $checks = $this->conn->export->getCheckDeclaration($definitions);
+            $checks      = $this->conn->export->getCheckDeclaration($definitions);
             $this->conn->exec('ALTER TABLE check_constraint_test ADD ' . str_replace(', CHECK', ', ADD CHECK', $checks));
         } else {
             $sql = $this->conn->export->exportClassesSql($this->tables);
@@ -58,7 +58,7 @@ class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
         }
 
         $this->conn->exec('INSERT INTO check_constraint_test (price, discounted_price) VALUES (100, 90), (5000, 4999)');
-        foreach ([[99, 90], [5001, 4999], [150, 150]] as $prices) {
+        foreach (array(array(99, 90), array(5001, 4999), array(150, 150)) as $prices) {
             try {
                 $this->conn->exec('INSERT INTO check_constraint_test (price, discounted_price) VALUES (?, ?)', $prices);
                 $this->fail('Expected a CHECK constraint violation for ' . implode(', ', $prices));

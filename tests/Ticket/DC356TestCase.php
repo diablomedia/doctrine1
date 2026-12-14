@@ -37,7 +37,7 @@ class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
     //private $p2;
     //private $p3;
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $p1         = new DC356Page();
         $p1['name'] = 'Test Page 1';
@@ -65,7 +65,7 @@ class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
         $pp2->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('DC356Page', 'DC356Page_Page');
         parent::prepareTables();
@@ -74,11 +74,15 @@ class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
     public function testTicket(): void
     {
         $p1 = $this->conn->queryOne('FROM DC356Page p LEFT JOIN p.Children c WHERE p.id = 1');
+        self::assertInstanceOf(DC356Page::class, $p1);
 
         $this->assertCount(2, $p1->Children);
     }
 }
 
+/**
+ * @property Doctrine_Collection $Children
+ */
 class DC356Page extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -98,12 +102,12 @@ class DC356Page extends Doctrine_Record
         $this->hasMany('DC356Page as Children', array(
             'local'    => 'parent_id',
             'foreign'  => 'child_id',
-            'refClass' => 'DC356Page_Page'
+            'refClass' => 'DC356Page_Page',
         ));
         $this->hasMany('DC356Page as Parents', array(
             'local'    => 'child_id',
             'foreign'  => 'parent_id',
-            'refClass' => 'DC356Page_Page'
+            'refClass' => 'DC356Page_Page',
         ));
     }
 }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * @property string|null $name
+ */
 class Record_District extends Doctrine_Record
 {
     public function setTableDefinition()

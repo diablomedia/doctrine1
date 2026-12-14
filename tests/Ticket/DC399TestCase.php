@@ -32,12 +32,12 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC399TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = ['Email', 'Entity', 'Phonenumber'];
+        $this->tables = array('Email', 'Entity', 'Phonenumber');
         parent::prepareTables();
     }
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                              = new User();
         $user->name                        = 'sacho';
@@ -66,6 +66,8 @@ class Doctrine_Ticket_DC399TestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(Phonenumber::class, $phone);
         $this->assertSame($phone_id, $phone->id);
         $this->assertNull($phone->entity_id);
-        $this->assertCount(2, $this->objTable->find($user->id)->Phonenumber);
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertCount(2, $reloaded->Phonenumber);
     }
 }

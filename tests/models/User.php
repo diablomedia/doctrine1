@@ -8,6 +8,21 @@ class UserTable extends Doctrine_Table
 {
 }
 
+/**
+ * @property Doctrine_Collection $Address
+ * @property Doctrine_Collection $Album
+ * @property Doctrine_Collection $Book
+ * @property Doctrine_Collection $Group
+ * @property Doctrine_Collection $Groupuser
+ * @property Doctrine_Collection $Articles
+ * @property Doctrine_Collection $ChildrenUsers
+ * @property Doctrine_Collection $Friends
+ * @property Doctrine_Collection $Groups
+ * @property User $ParentUser
+ * @property int $num_albums
+ * @property int $num_books
+ * @property int $pcount
+ */
 class User extends Entity
 {
     public function setUp()

@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('BooleanTest');
         parent::prepareTables();
@@ -69,12 +69,13 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $test = $test->getTable()->find($test->id);
+        self::assertInstanceOf(BooleanTest::class, $test);
         $this->assertSame(true, $test->is_working);
     }
     private function insertBooleans(): void
     {
-        foreach ([true, false, null] as $value) {
-            $test = new BooleanTest();
+        foreach (array(true, false, null) as $value) {
+            $test             = new BooleanTest();
             $test->is_working = $value;
             $test->save();
         }
@@ -86,12 +87,14 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = 0');
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = 1');
 
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertTrue($ret[0]->is_working);
     }
@@ -100,11 +103,13 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(false));
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(true));
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertTrue($ret[0]->is_working);
     }
@@ -113,12 +118,14 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $this->insertBooleans();
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = false');
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = true');
 
+        self::assertInstanceOf(Doctrine_Collection::class, $ret);
         $this->assertCount(1, $ret);
         $this->assertTrue($ret[0]->is_working);
     }
@@ -130,9 +137,10 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
             ->from('BooleanTest b')
             ->orderBy('b.id')
             ->fetchArray();
+        self::assertIsArray($rows);
 
-        $this->assertSame([true, false, null], array_column($rows, 'is_working'));
-        $this->assertSame([false, false, false], array_column($rows, 'is_working_notnull'));
+        $this->assertSame(array(true, false, null), array_column($rows, 'is_working'));
+        $this->assertSame(array(false, false, false), array_column($rows, 'is_working_notnull'));
     }
 
     public function testSavingNullValue(): void

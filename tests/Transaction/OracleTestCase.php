@@ -34,7 +34,7 @@
 class Doctrine_Transaction_OracleTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Oracle';
-    protected const MODULE = 'transaction';
+    protected const MODULE      = 'transaction';
 
     public function testCreateSavePointExecutesSql(): void
     {

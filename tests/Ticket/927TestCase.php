@@ -33,19 +33,19 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_927TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $oEmail          = new Email;
         $oEmail->address = 'david.stendardi@adenclassifieds.com';
         $oEmail->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Email';
 
-        parent :: prepareTables();
+        parent::prepareTables();
     }
 
     public function testTicket(): void

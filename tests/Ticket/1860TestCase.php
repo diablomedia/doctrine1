@@ -33,7 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1860TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         // Create 10 users and mark them as deleted.
         for ($i = 0; $i < 10; $i++) {
@@ -45,7 +45,7 @@ class Doctrine_Ticket_1860TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('Ticket_1860_User');
         parent::prepareTables();
@@ -79,6 +79,10 @@ class Doctrine_Ticket_1860TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1860_User extends Doctrine_Record
 {
     public function setTableDefinition()

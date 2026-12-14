@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1652TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'Ticket_1652_User';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user       = new Ticket_1652_User();
         $user->id   = 1;
@@ -80,6 +80,10 @@ class Doctrine_Ticket_1652TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Ticket_1652_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -92,7 +96,6 @@ class Ticket_1652_User extends Doctrine_Record
     {
         if ($this->name == 'test') {
             $this->getErrorStack()->add('badName', 'No testnames allowed!');
-            return false;
         }
     }
 }

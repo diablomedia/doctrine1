@@ -39,11 +39,11 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
         $this->assertSame($this->dbh, $this->conn->getDbh());
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, true);
         $this->tables   = array();
@@ -51,18 +51,18 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
         $this->tables[] = 'T1365_Skill';
         $this->tables[] = 'T1365_PersonHasSkill';
 
-        parent :: prepareTables();
+        parent::prepareTables();
     }
 
     public function testTicket(): void
     {
-        $skill = new T1365_Skill();
+        $skill       = new T1365_Skill();
         $skill->name = 'sql';
         $skill->save();
-        foreach ([['2', '1'], ['1', '2']] as [$first, $second]) {
-            $this->conn->getTable('T1365_PersonHasSkill')->create([
+        foreach (array(array('2', '1'), array('1', '2')) as [$first, $second]) {
+            $this->conn->getTable('T1365_PersonHasSkill')->create(array(
                 'fk_skill_id' => $skill->id, 'value0' => $first, 'value1' => $second,
-            ])->save();
+            ))->save();
         }
 
         $q = Doctrine_Query::create()
@@ -78,7 +78,7 @@ class Doctrine_Ticket_1365TestCase extends Doctrine_UnitTestCase
             'WHERE (l2.value0 > l2.value1)',
             $q->getSqlQuery()
         );
-        $this->assertCount(1, $q->execute([], Doctrine_Core::HYDRATE_NONE));
+        $this->assertCount(1, $q->execute(array(), Doctrine_Core::HYDRATE_NONE));
     }
 }
 
@@ -99,6 +99,10 @@ class T1365_Person extends Doctrine_Record
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T1365_Skill extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -122,23 +126,23 @@ class T1365_PersonHasSkill extends Doctrine_Record
         $this->setTableName('la__person_has_skill');
 
         $this->hasColumn('fk_person_id', 'integer', 8, array(
-            'type' => 'integer', 'length' => '8'
+            'type' => 'integer', 'length' => '8',
         ));
 
         $this->hasColumn('fk_skill_id', 'integer', 8, array(
-            'type' => 'integer', 'length' => '8'
+            'type' => 'integer', 'length' => '8',
         ));
 
         $this->hasColumn('value0', 'enum', 3, array(
             'type' => 'enum', 'values' => array(
-                0 => '0', 1 => '1', 2 => '2', 3 => '3'
-            ), 'default' => 0, 'notnull' => true, 'length' => '3'
+                0 => '0', 1 => '1', 2 => '2', 3 => '3',
+            ), 'default' => 0, 'notnull' => true, 'length' => '3',
         ));
 
         $this->hasColumn('value1', 'enum', 3, array(
             'type' => 'enum', 'values' => array(
-                0 => '0', 1 => '1', 2 => '2', 3 => '3'
-            ), 'default' => 0, 'notnull' => true, 'length' => '3'
+                0 => '0', 1 => '1', 2 => '2', 3 => '3',
+            ), 'default' => 0, 'notnull' => true, 'length' => '3',
         ));
     }
 

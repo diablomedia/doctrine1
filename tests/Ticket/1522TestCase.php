@@ -42,6 +42,9 @@ class Doctrine_Ticket_1522TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property bool|null $use_encrypted_password
+ */
 class Ticket_1522_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -51,7 +54,7 @@ class Ticket_1522_User extends Doctrine_Record
         $this->hasColumn('use_encrypted_password', 'boolean');
     }
 
-    public function setEncryptedPassword($value)
+    public function setEncryptedPassword(string $value): mixed
     {
         $this->use_encrypted_password = true;
         return $this->_set('password', md5($value));

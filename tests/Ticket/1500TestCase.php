@@ -34,14 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1500TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T1500_User';
         $this->tables[] = 'T1500_Group';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $group       = new T1500_Group();
         $group->name = 'admin';
@@ -70,6 +70,10 @@ class Doctrine_Ticket_1500TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $groupId
+ * @property string|null $name
+ */
 class T1500_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -85,6 +89,10 @@ class T1500_User extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T1500_Group extends Doctrine_Record
 {
     public function setTableDefinition()

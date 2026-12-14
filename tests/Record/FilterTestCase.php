@@ -34,10 +34,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('CompositeRecord', 'RelatedCompositeRecord');
 
@@ -72,11 +72,18 @@ class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('something', $u->address);
         $this->assertEquals('something', $u->Related->address);
         $this->conn->clear();
-        $loaded = $this->conn->queryOne('FROM CompositeRecord c INNER JOIN c.Related r WHERE c.id = ?', [$u->id]);
+        $loaded = $this->conn->queryOne('FROM CompositeRecord c INNER JOIN c.Related r WHERE c.id = ?', array($u->id));
+        self::assertInstanceOf(CompositeRecord::class, $loaded);
         $this->assertSame('something', $loaded->address);
         $this->assertSame($loaded->id, $loaded->Related->foreign_id);
     }
 }
+/**
+ * @property int|string|null $id
+ * @property RelatedCompositeRecord $Related
+ * @property string $address
+ * @property string|null $name
+ */
 class CompositeRecord extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -90,6 +97,10 @@ class CompositeRecord extends Doctrine_Record
         $this->unshiftFilter(new Doctrine_Record_Filter_Compound(array('Related')));
     }
 }
+/**
+ * @property string|null $address
+ * @property int|string|null $foreign_id
+ */
 class RelatedCompositeRecord extends Doctrine_Record
 {
     public function setTableDefinition()

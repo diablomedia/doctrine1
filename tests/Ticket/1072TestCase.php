@@ -17,11 +17,11 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1072TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables   = array();
         $this->tables[] = 'T1072BankTransaction';
@@ -88,6 +88,11 @@ class Doctrine_Ticket_1072TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property T1072PaymentDetail $T1072PaymentDetail
+ * @property string|null $name
+ * @property int|string|null $payment_detail_id
+ */
 class T1072BankTransaction extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -106,6 +111,9 @@ class T1072BankTransaction extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class T1072PaymentDetail extends Doctrine_Record
 {
     public function setTableDefinition()

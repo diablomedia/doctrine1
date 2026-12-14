@@ -245,7 +245,7 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
     /**
      * addRecordListener
      *
-     * @param Doctrine_EventListener_Interface|Doctrine_Overloadable $listener
+     * @param Doctrine_Record_Listener_Interface|Doctrine_Overloadable $listener
      * @param string $name
      * @return $this        this object
      */
@@ -261,9 +261,9 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
     }
 
     /**
-     * getListener
+     * getRecordListener
      *
-     * @return Doctrine_EventListener_Interface|Doctrine_Overloadable|null
+     * @return Doctrine_Record_Listener_Interface|Doctrine_Overloadable|null
      */
     public function getRecordListener()
     {
@@ -277,9 +277,9 @@ abstract class Doctrine_Configurable extends Doctrine_Locator_Injectable
     }
 
     /**
-     * setListener
+     * setRecordListener
      *
-     * @param Doctrine_EventListener_Interface|Doctrine_Overloadable $listener
+     * @param Doctrine_Record_Listener_Interface|Doctrine_Overloadable $listener
      * @return $this        this object
      */
     public function setRecordListener($listener)

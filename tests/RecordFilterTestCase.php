@@ -3,10 +3,10 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_RecordFilterTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('RecordFilterTest');
 
@@ -49,6 +49,7 @@ class Doctrine_RecordFilterTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $e = $e->getTable()->find($e->id);
+        self::assertInstanceOf(RecordFilterTest::class, $e);
 
         $this->assertEquals(1, $e->id);
         $this->assertEquals('SOMETHING', $e->name);

@@ -359,10 +359,10 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
     public function testRunThrowsExceptionsIfTheCliWasConstructedWithTheRethrowexceptionsOptionSetToTrue(): void
     {
         //Hide printed output from the CLI
-        $cli = new Doctrine_Cli_TestCase_NoisyCli(['rethrow_exceptions' => true]);
+        $cli = new Doctrine_Cli_TestCase_NoisyCli(array('rethrow_exceptions' => true));
         $this->expectException(Doctrine_Cli_TestCase_Exception::class);
         $this->expectExceptionMessageMatches('/Foo\W+/');
-        $cli->run([]);
+        $cli->run(array());
     }
 
     public function testGettaskinstanceReturnsTheTaskSetWithSettaskinstance(): void

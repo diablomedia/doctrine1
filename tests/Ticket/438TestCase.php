@@ -34,17 +34,17 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = array('T438_Student', 'T438_Course', 'T438_StudentCourse');
         parent::prepareTables();
     }
 
-    protected function newCourse($id, $name)
+    protected function newCourse(int|string $id, string $name): T438_Course
     {
         $course       = new T438_Course();
         $course->id   = $id;
@@ -53,7 +53,7 @@ class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
         return $course;
     }
 
-    protected function newStudent($id, $name)
+    protected function newStudent(int|string $id, string $name): T438_Student
     {
         $u       = new T438_Student();
         $u->id   = $id;
@@ -62,7 +62,7 @@ class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
         return $u;
     }
 
-    protected function newStudentCourse($student, $course)
+    protected function newStudentCourse(T438_Student $student, T438_Course $course): T438_StudentCourse
     {
         $sc             = new T438_StudentCourse;
         $sc->student_id = $student->id;
@@ -87,6 +87,7 @@ class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
         ->where('sc.student_id = ? AND sc.course_id = ?', array('07090002', 'MATH001'));
 
         $record = $q->execute()->getFirst();
+        self::assertInstanceOf(T438_StudentCourse::class, $record);
         $this->assertEquals('07090002', $record->student_id);
         $this->assertEquals('MATH001', $record->course_id);
 
@@ -101,6 +102,7 @@ class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
         ->execute();
 
         $record = $coll->getFirst();
+        self::assertInstanceOf(T438_StudentCourse::class, $record);
         $this->assertEquals('07090002', $record->student_id);
         $this->assertEquals('MATH001', $record->course_id);
 
@@ -110,6 +112,10 @@ class Doctrine_Ticket_438TestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T438_Student extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -127,6 +133,10 @@ class T438_Student extends Doctrine_Record
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T438_Course extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -143,6 +153,10 @@ class T438_Course extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $course_id
+ * @property int|string|null $student_id
+ */
 class T438_StudentCourse extends Doctrine_Record
 {
     public function setTableDefinition()

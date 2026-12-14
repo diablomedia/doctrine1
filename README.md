@@ -34,6 +34,12 @@ PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `
 
 When a test writes files, use `$this->fixtureDirectory()` for a temporary directory or `$this->writeYamlFixture($yaml)` for a YAML file. These helpers on `Doctrine_UnitTestCase` isolate files per test and clean them up automatically. Each worker has its own PHP state, so exercise cache reuse within a single test.
 
+### Static analysis and formatting
+
+Run `composer static-analysis` for PHPStan and Psalm, and `composer style-check` for PHP CS Fixer. All three check the library and tests, including test helpers and fixtures. Coverage reports and temporary files under `tests/DoctrineTest/doctrine_tests` are excluded.
+
+PHPStan tracks existing test findings in `phpstan-tests-baseline.neon`. Psalm tracks them alongside the library findings in `psalm-baseline.xml`. When fixing a finding, remove its baseline entry or reduce its count. For dynamic record fields, document the model with `@property` and assert the expected hydration type before reading fields from a query result.
+
 ### Running the same tests on different drivers
 
 The PHPUnit `database` group exercises connections, transactions, record persistence, table lookups, hydration, inheritance, collections and relationships, including circular links and collection ordering. It also covers boolean and enum conversion, validation and database constraints. Persistence tests check decimals, signed integers, dates, JSON, serialized arrays, text and binary data after a reload. Query tests cover SQL expressions, aliases, identifier quoting, query hooks, prepared statements, filters, conditional joins, self-referencing relationships, pagination, aggregates and subqueries. They also cover bulk updates and deletes, raw SQL, query copies, named queries and caching. The group also checks record hooks, array synchronization, cascading and soft deletes, audit history, translations, slug generation, search indexing and YAML fixture imports and exports. Schema tests cover model generation from live tables, table and index changes, composite keys, uniqueness checks, views and migration version tracking.

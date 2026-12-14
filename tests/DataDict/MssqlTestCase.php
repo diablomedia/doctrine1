@@ -34,13 +34,13 @@
 class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mssql';
-    protected const MODULE = 'dataDict';
+    protected const MODULE      = 'dataDict';
 
     public function testGetPortableDeclarationSupportsNativeBitType(): void
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'bit'));
 
-        $this->assertEquals(array('type'     => array('boolean'),
+        $this->assertEquals(array('type'           => array('boolean'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
@@ -50,21 +50,21 @@ class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'text'));
 
-        $this->assertEquals(array('type'     => array('string', 'clob'),
+        $this->assertEquals(array('type'           => array('string', 'clob'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'char', 'length' => 1));
 
-        $this->assertEquals(array('type'     => array('string', 'boolean'),
+        $this->assertEquals(array('type'           => array('string', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
                                         'fixed'    => true), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'varchar', 'length' => 1));
 
-        $this->assertEquals(array('type'     => array('string', 'boolean'),
+        $this->assertEquals(array('type'           => array('string', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
                                         'fixed'    => false), $type);
@@ -74,14 +74,14 @@ class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'image'));
 
-        $this->assertEquals(array('type'     => array('blob'),
+        $this->assertEquals(array('type'           => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'varbinary'));
 
-        $this->assertEquals(array('type'     => array('blob'),
+        $this->assertEquals(array('type'           => array('blob'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
@@ -91,14 +91,14 @@ class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'int'));
 
-        $this->assertEquals(array('type'     => array('integer'),
+        $this->assertEquals(array('type'           => array('integer'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'int', 'length' => 1));
 
-        $this->assertEquals(array('type'     => array('integer', 'boolean'),
+        $this->assertEquals(array('type'           => array('integer', 'boolean'),
                                         'length'   => 1,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
@@ -108,7 +108,7 @@ class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'datetime'));
 
-        $this->assertEquals(array('type'     => array('timestamp'),
+        $this->assertEquals(array('type'           => array('timestamp'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
@@ -118,14 +118,14 @@ class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'decimal'));
 
-        $this->assertEquals(array('type'     => array('decimal'),
+        $this->assertEquals(array('type'           => array('decimal'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'money'));
 
-        $this->assertEquals(array('type'     => array('decimal'),
+        $this->assertEquals(array('type'           => array('decimal'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
@@ -135,21 +135,21 @@ class Doctrine_DataDict_MssqlTestCase extends Doctrine_UnitTestCase
     {
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'float'));
 
-        $this->assertEquals(array('type'     => array('float'),
+        $this->assertEquals(array('type'           => array('float'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'real'));
 
-        $this->assertEquals(array('type'     => array('float'),
+        $this->assertEquals(array('type'           => array('float'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);
 
         $type = $this->dataDict->getPortableDeclaration(array('type' => 'numeric'));
 
-        $this->assertEquals(array('type'     => array('float'),
+        $this->assertEquals(array('type'           => array('float'),
                                         'length'   => null,
                                         'unsigned' => null,
                                         'fixed'    => null), $type);

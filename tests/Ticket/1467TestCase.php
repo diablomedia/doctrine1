@@ -61,13 +61,13 @@ class T1467_Item extends Doctrine_Record
         $this->hasMany('T1467_Picture as Pictures', array(
             'refClass' => 'T1467_ItemPicture',
             'local'    => 'item_id',
-            'foreign'  => 'picture_id'
+            'foreign'  => 'picture_id',
         ));
 
         $this->hasMany('T1467_Puzzle as Puzzles', array(
             'refClass' => 'T1467_ItemPuzzle',
             'local'    => 'item_id',
-            'foreign'  => 'puzzle_id'
+            'foreign'  => 'puzzle_id',
         ));
     }
 }
@@ -85,7 +85,7 @@ class T1467_Picture extends Doctrine_Record
         $this->hasMany('T1467_Item as Items', array(
             'refClass' => 'T1467_ItemPicture',
             'local'    => 'picture_id',
-            'foreign'  => 'item_id'
+            'foreign'  => 'item_id',
         ));
     }
 }
@@ -103,7 +103,7 @@ class T1467_Puzzle extends Doctrine_Record
         $this->hasMany('T1467_Item as Items', array(
             'refClass' => 'T1467_ItemPicture',
             'local'    => 'puzzle_id',
-            'foreign'  => 'item_id'
+            'foreign'  => 'item_id',
         ));
     }
 }

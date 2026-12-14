@@ -34,7 +34,7 @@
 class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
     public function testCreateTableThrowsExceptionWithoutValidTableName(): void
     {
@@ -73,12 +73,12 @@ class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
     }
     public function testRecordIsExportedProperly(): void
     {
-        $sql = $this->export->exportClassesSql(['Email']);
+        $sql = $this->export->exportClassesSql(array('Email'));
         $this->assertStringContainsString('CREATE TABLE email', implode("\n", $sql));
     }
     public function testExport(): void
     {
-        $this->export->exportClasses(['Email']);
+        $this->export->exportClasses(array('Email'));
         $this->assertStringContainsString('CREATE TABLE email', implode("\n", $this->adapter->getAll()));
     }
     public function testDropDottedForeignKey(): void

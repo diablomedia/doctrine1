@@ -84,7 +84,7 @@ class Doctrine_Ticket_DC112TestCase extends Doctrine_UnitTestCase
     public function testDeleteByRegex(): void
     {
         $cacheDriver = new Doctrine_Cache_Array(array(
-            'prefix' => 'test_'
+            'prefix' => 'test_',
         ));
 
         Doctrine_Query::create()
@@ -106,7 +106,7 @@ class Doctrine_Ticket_DC112TestCase extends Doctrine_UnitTestCase
     public function testDeleteByPrefix(): void
     {
         $cacheDriver = new Doctrine_Cache_Array(array(
-            'prefix' => 'test_'
+            'prefix' => 'test_',
         ));
 
         Doctrine_Query::create()

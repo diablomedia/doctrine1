@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_987TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -42,7 +43,7 @@ class Doctrine_Ticket_987TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $person            = new Ticket_987_Person();
-        $person->gender    = 'male';
+        $person->gender    = 1;
         $person->firstname = 'jon';
         $person->lastname  = 'wage';
         $person->save();
@@ -66,6 +67,8 @@ class Doctrine_Ticket_987TestCase extends Doctrine_UnitTestCase
         $coll = $view->execute();
 
         $this->assertCount(1, $coll);
+        $this->assertSame('jon', $coll[0]->firstname);
+        $view->drop();
     }
 }
 

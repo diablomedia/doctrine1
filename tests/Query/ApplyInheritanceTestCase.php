@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('inheritance')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -46,6 +47,21 @@ class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
 
     public function testApplyInheritance(): void
     {
+        $user = new InheritanceUser();
+        $user->username = 'Alex';
+        $user->save();
+        foreach ([1 => 'Included', 2 => 'Other type'] as $type => $name) {
+            $deal = new InheritanceDeal();
+            $deal->name = $name;
+            $deal->save();
+            $link = new InheritanceEntityUser();
+            $link->type = $type;
+            $link->user_id = $user->id;
+            $link->entity_id = $deal->id;
+            $link->save();
+        }
+        $this->conn->clear();
+
         $query = new Doctrine_Query();
         $query->from('InheritanceDeal d, d.Users u');
         $query->where('u.id = 1');
@@ -53,5 +69,8 @@ class Doctrine_Query_ApplyInheritanceTestCase extends Doctrine_UnitTestCase
         $sql = 'SELECT i.id AS i__id, i.name AS i__name, i2.id AS i2__id, i2.username AS i2__username FROM inheritance_deal i LEFT JOIN inheritance_entity_user i3 ON (i.id = i3.entity_id) AND i3.type = 1 LEFT JOIN inheritance_user i2 ON i2.id = i3.user_id WHERE (i2.id = 1)';
 
         $this->assertEquals($sql, $query->getSqlQuery());
+        $rows = $query->fetchArray();
+        $this->assertSame(['Included'], array_column($rows, 'name'));
+        $this->assertSame(['Alex'], array_column($rows[0]['Users'], 'username'));
     }
 }

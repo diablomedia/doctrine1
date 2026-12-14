@@ -5,6 +5,7 @@
  * test file.  If you are unsure where to put a unit test, place them in here
  * and hopefully someone else will move them.
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_UnsortedTestCase extends Doctrine_UnitTestCase
 {
     protected $tables = ['Package', 'PackageVersion', 'PackageVersionNotes'];

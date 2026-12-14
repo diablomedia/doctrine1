@@ -31,8 +31,15 @@
  * @since       1.0
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testAggregateFunctionsInHavingReturnValidSql(): void
     {
         $q = new Doctrine_Query();
@@ -40,7 +47,10 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT u.name FROM User u LEFT JOIN u.Phonenumber p HAVING COUNT(p.id) > 2');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING COUNT(p.id) > 2', $q->getSqlQuery());
+        $rows = $q->groupBy('u.id, u.name')->orderBy('u.id')->fetchArray();
+        $this->assertSame([5, 8, 10], array_column($rows, 'id'));
     }
+
     public function testAggregateFunctionsInHavingReturnValidSql2(): void
     {
         $q = new Doctrine_Query();
@@ -48,6 +58,8 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.name FROM User u LEFT JOIN u.Phonenumber p HAVING MAX(u.name) = 'zYne'");
 
         $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) HAVING MAX(e.name) = 'zYne'", $q->getSqlQuery());
+        $rows = $q->groupBy('u.id, u.name')->fetchArray();
+        $this->assertSame(['zYne'], array_column($rows, 'name'));
     }
 
     public function testAggregateFunctionsInHavingSupportMultipleParameters(): void
@@ -56,6 +68,10 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
 
         $q->parseDqlQuery("SELECT CONCAT(u.name, u.loginname) name FROM User u LEFT JOIN u.Phonenumber p HAVING name = 'xx'");
         $this->assertStringContainsString('HAVING', $q->getSqlQuery());
+        $user = $this->objTable->create(['name' => 'x', 'loginname' => 'x']);
+        $user->save();
+        $rows = $q->groupBy('u.id, u.name, u.loginname')->fetchArray();
+        $this->assertSame([['name' => 'xx']], $rows);
     }
 
     public function testReturnFuncIfNumeric(): void

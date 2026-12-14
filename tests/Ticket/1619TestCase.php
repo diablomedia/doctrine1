@@ -30,11 +30,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1619TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_1619_Article';
+        // #469: nested I18n plugins export incomplete foreign keys on MySQL.
+        if ($this->conn instanceof Doctrine_Connection_Mysql) {
+            $this->conn->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL & ~Doctrine_Core::EXPORT_CONSTRAINTS);
+        }
         parent::prepareTables();
     }
 

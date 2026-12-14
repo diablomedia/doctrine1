@@ -31,15 +31,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_AccessTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Entity', 'User');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 

@@ -19,6 +19,8 @@
  * <http://www.doctrine-project.org>.
  */
 
+require_once __DIR__ . '/TestDatabase.php';
+
 /**
  * Doctrine_UnitTestCase
  *
@@ -32,6 +34,9 @@
  */
 abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 {
+    // Minimum schema required by the default prepareData() fixture.
+    protected const USER_TABLES = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
+
     protected const MOCK_DRIVER = null;
     protected const MODULE = null;
 
@@ -97,43 +102,36 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         }
     }
 
+    private function isDatabaseTest(): bool
+    {
+        $groups = $this->groups();
+        if ($groups !== []) {
+            return in_array('database', $groups, true);
+        }
+
+        // PHPUnit recreates isolated tests without the groups assigned during discovery.
+        $class = new ReflectionClass($this);
+        foreach ([$class, $class->getMethod($this->name())] as $target) {
+            foreach ($target->getAttributes(PHPUnit\Framework\Attributes\Group::class) as $group) {
+                if ($group->newInstance()->name() === 'database') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->manager = Doctrine_Manager::getInstance();
         $this->manager->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
 
-        $this->tables = array_merge(
-            $this->tables,
-            array(
-                'entity',
-                'entityReference',
-                'email',
-                'phonenumber',
-                'groupuser',
-                'album',
-                'song',
-                'element',
-                'testerror',
-                'description',
-                'address',
-                'account',
-                'task',
-                'resource',
-                'assignment',
-                'resourceType',
-                'resourceReference',
-            )
-        );
+        $this->tables = array_merge($this->tables, self::USER_TABLES);
 
         if (static::MOCK_DRIVER === null) {
-            $pdo = class_exists(Pdo\Sqlite::class) ? Pdo\Sqlite::class : PDO::class;
-            $this->dbh = new $pdo('sqlite::memory:');
-            if (method_exists($this->dbh, 'createFunction')) {
-                $this->dbh->createFunction('trim', 'trim', 1);
-            } else {
-                $this->dbh->sqliteCreateFunction('trim', 'trim', 1);
-            }
+            $this->dbh = Doctrine_TestDatabase::connect($this->isDatabaseTest() ? Doctrine_TestDatabase::driver() : 'sqlite');
         } else {
             $this->dbh = $this->adapter = new Doctrine_Adapter_Mock(static::MOCK_DRIVER);
             $exception = 'Doctrine_Connection_' . static::MOCK_DRIVER . '_Exception';
@@ -166,12 +164,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 
     public function prepareTables()
     {
-        foreach ($this->tables as $name) {
-            $name  = ucwords($name);
-            $table = $this->connection->getTable($name);
-            $this->conn->exec('DROP TABLE IF EXISTS ' . $table->getTableName());
-        }
-        $this->conn->export->exportClasses($this->tables);
+        Doctrine_TestDatabase::prepareTables($this->conn, $this->tables);
         $this->objTable = $this->connection->getTable('User');
     }
 

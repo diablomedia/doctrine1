@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -54,9 +55,9 @@ class Doctrine_Ticket_1793TestCase extends Doctrine_UnitTestCase
         $order4->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1793_Order', 'Ticket_1793_OrdersNew', 'Ticket_1793_OrdersCompleted');
+        $this->tables = ['Ticket_1793_Order'];
         parent::prepareTables();
     }
 

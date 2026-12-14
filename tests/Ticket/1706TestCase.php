@@ -31,16 +31,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1706TestCase extends Doctrine_UnitTestCase
 {
     public function testCachedResultsAreSpecificToDsn(): void
     {
         $cacheDriver = new Doctrine_Cache_Array();
 
-        $conn1 = Doctrine_Manager::connection('sqlite::memory:', 'conn_1');
+        $conn1 = Doctrine_Manager::connection(Doctrine_TestDatabase::connect(), 'conn_1');
         $conn1->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE, $cacheDriver);
 
-        $conn2 = Doctrine_Manager::connection('sqlite::memory:', 'conn_2');
+        $conn2 = Doctrine_Manager::connection(Doctrine_TestDatabase::connect(), 'conn_2');
         $conn2->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE, $cacheDriver);
         $this->assertNotEquals($conn1, $conn2);
 
@@ -48,7 +49,7 @@ class Doctrine_Ticket_1706TestCase extends Doctrine_UnitTestCase
         $manager->setCurrentConnection('conn_1');
         $this->assertEquals($conn1, Doctrine_Manager::connection());
 
-        Doctrine_Core::createTablesFromArray(array('Ticket_1706_User'));
+        Doctrine_TestDatabase::createSessionTable($conn1, 'Ticket_1706_User');
 
         $user       = new Ticket_1706_User();
         $user->name = 'Allen';
@@ -57,7 +58,7 @@ class Doctrine_Ticket_1706TestCase extends Doctrine_UnitTestCase
         $manager->setCurrentConnection('conn_2');
         $this->assertEquals($conn2, Doctrine_Manager::connection());
 
-        Doctrine_Core::createTablesFromArray(array('Ticket_1706_User'));
+        Doctrine_TestDatabase::createSessionTable($conn2, 'Ticket_1706_User');
 
         $user       = new Ticket_1706_User();
         $user->name = 'Bob';

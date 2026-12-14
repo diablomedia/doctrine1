@@ -32,6 +32,7 @@
  */
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Search_QueryWeightTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()

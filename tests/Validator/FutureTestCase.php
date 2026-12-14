@@ -31,11 +31,12 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('validators')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Validator_FutureTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'ValidatorTest_DateModel';
+        $this->tables = ['ValidatorTest_DateModel'];
         parent::prepareTables();
     }
 
@@ -75,7 +76,8 @@ class Doctrine_Validator_FutureTestCase extends Doctrine_UnitTestCase
         $user1->death = date('Y-m-d', time());
         $this->assertFalse($user1->trySave());
 
-        $user1->death = date('Y-m-d', time() + 60);
+        // A date-only field has no time component, even at the end of today.
+        $user1->death = date('Y-m-d', strtotime('today 23:59:59'));
         $this->assertFalse($user1->trySave());
 
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);

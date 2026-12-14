@@ -6,10 +6,13 @@ on:
   pull_request:
     branches:
       - master
+  schedule:
+    - cron: '23 8 * * 0'
 permissions:
   contents: read
 jobs:
   zizmor:
+    if: github.event_name != 'schedule'
     name: GitHub Actions Security
     runs-on: ubuntu-latest
     steps:
@@ -22,7 +25,50 @@ jobs:
         with:
           version: v1.32.0
           advanced-security: false
+  mysql:
+    name: MySQL ${{ matrix.mysql }} integration
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ["8.0", "8.4", "9"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, apcu, pdo_mysql
+          coverage: ${{ github.event_name == 'schedule' && 'xdebug' || 'pcov' }}
+      - name: Install Dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Test with MySQL on tmpfs and collect coverage
+        env:
+          MYSQL_VERSION: ${{ matrix.mysql }}
+        run: |
+          report="tests/coverage/mysql-${MYSQL_VERSION}.xml"
+          echo "### MySQL ${MYSQL_VERSION} driver coverage" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            XDEBUG_MODE=coverage composer test-mysql -- --path-coverage --coverage-clover "$report"
+            php tools/mysql/coverage-summary.php "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            composer test-mysql -- --coverage-clover "$report"
+            php tools/mysql/coverage-summary.php "$report" --lines-only >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload MySQL coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: ./tests/coverage/mysql-${{ matrix.mysql }}.xml
+          disable_search: true
+          flags: mysql-${{ matrix.mysql }}
   build:
+    if: github.event_name != 'schedule'
     name: PHP ${{ matrix.php-versions }} ${{ matrix.composer-args }}
     strategy:
       fail-fast: false
@@ -61,4 +107,6 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
           files: ./tests/coverage/clover.xml
+          disable_search: true
+          flags: sqlite
           verbose: true

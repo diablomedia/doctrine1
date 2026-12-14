@@ -30,8 +30,15 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testFlush(): void
     {
         $user = $this->connection->getTable('User')->find(4);
@@ -194,6 +201,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $user->name = 'Jack Daniels';
         $this->connection->flush();
         $this->connection->commit();
+        $this->connection->clear();
 
         $user = $this->objTable->find(6);
         $this->assertEquals('Jack Daniels', $user->name);

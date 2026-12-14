@@ -1,22 +1,36 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1935TestCase extends Doctrine_UnitTestCase
 {
-    protected const MOCK_DRIVER = 'Mysql';
+    public function prepareTables(): void
+    {
+        $this->tables = ['Ticket_1935_Article'];
+        parent::prepareTables();
+    }
 
-    public function testDuplicatedParamsInSubQuery(): void
+    public function prepareData(): void
+    {
+        $this->conn->exec("INSERT INTO ticket_1935_article (title) VALUES ('one'), ('two')");
+    }
+
+    public function testQuotedAggregateAliasInHaving(): void
     {
         $this->connection->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
 
         $q = Doctrine_Query::create()->select('COUNT(a.id) as num_records')
             ->from('Ticket_1935_Article a')
-            ->having('num_records > 1')
-            ;
-        //$results = $q->execute();
-        $this->assertEquals('SELECT COUNT(`t`.`id`) AS `t__0` FROM `ticket_1935_article` `t` HAVING `t__0` > 1', $q->getSqlQuery());
+            ->having('num_records > 1');
 
-        $this->connection->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
+        $expected = 'SELECT COUNT(`t`.`id`) AS `t__0` FROM `ticket_1935_article` `t` HAVING `t__0` > 1';
+        $this->assertSame(str_replace('`', $this->conn->identifier_quoting['start'], $expected), $q->getSqlQuery());
+        $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+
+        $q->having('num_records > ?', 1);
+        $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        $q->having('num_records > ?', 2);
+        $this->assertSame([], $q->fetchArray());
     }
 }
 

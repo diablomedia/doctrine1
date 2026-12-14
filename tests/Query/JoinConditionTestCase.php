@@ -31,14 +31,13 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareTables(): void
     {
-    }
-
-    public function prepareTables()
-    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
     }
 
     public function testJoinConditionsAreSupportedForOneToManyLeftJoins(): void
@@ -48,6 +47,12 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.name, p.id FROM User u LEFT JOIN u.Phonenumber p ON p.phonenumber = '123 123'");
 
         $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON (p.phonenumber = '123 123') WHERE (e.type = 0)", $q->getSqlQuery());
+        // ON replaces the relation predicate, so all matching numbers join to each user.
+        $users = $q->fetchArray();
+        $this->assertCount(8, $users);
+        foreach ($users as $user) {
+            $this->assertCount(4, $user['Phonenumber']);
+        }
     }
 
     public function testJoinConditionsAreSupportedForOneToManyInnerJoins(): void
@@ -57,6 +62,11 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.name, p.id FROM User u INNER JOIN u.Phonenumber p ON p.phonenumber = '123 123'");
 
         $this->assertEquals("SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e INNER JOIN phonenumber p ON (p.phonenumber = '123 123') WHERE (e.type = 0)", $q->getSqlQuery());
+        $users = $q->fetchArray();
+        $this->assertCount(8, $users);
+        foreach ($users as $user) {
+            $this->assertCount(4, $user['Phonenumber']);
+        }
     }
 
     public function testJoinConditionsAreSupportedForManyToManyLeftJoins(): void
@@ -66,6 +76,11 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT u.name, g.id FROM User u LEFT JOIN u.Group g ON g.id > 2');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
+        $users = $q->fetchArray();
+        $this->assertCount(8, $users);
+        foreach ($users as $user) {
+            $this->assertSame([3], array_column($user['Group'], 'id'));
+        }
     }
 
     public function testJoinConditionsAreSupportedForManyToManyInnerJoins(): void
@@ -75,15 +90,26 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT u.name, g.id FROM User u INNER JOIN u.Group g ON g.id > 2');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e2.id AS e2__id FROM entity e INNER JOIN groupuser g ON (e.id = g.user_id) INNER JOIN entity e2 ON (e2.id > 2) AND e2.type = 1 WHERE (e.type = 0)', $q->getSqlQuery());
+        $users = $q->fetchArray();
+        $this->assertSame(['Arnold Schwarzenegger'], array_column($users, 'name'));
+        $this->assertSame([3], array_column($users[0]['Group'], 'id'));
     }
 
     public function testJoinConditionsWithClauseAndAliases(): void
     {
-        $q = new Doctrine_Query();
+        $user = $this->objTable->find(4);
+        $user->name = '789 789';
+        $user->save();
 
+        $q = new Doctrine_Query();
         $q->parseDqlQuery('SELECT a.name, b.id FROM User a LEFT JOIN a.Phonenumber b ON a.name = b.phonenumber');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON (e.name = p.phonenumber) WHERE (e.type = 0)', $q->getSqlQuery());
+        $users = $q->fetchArray();
+        $this->assertCount(8, $users);
+        $matches = array_filter($users, static fn ($user) => count($user['Phonenumber']) > 0);
+        $this->assertSame(['789 789'], array_column($matches, 'name'));
+        $this->assertCount(1, array_values($matches)[0]['Phonenumber']);
     }
 
     public function testJoinWithConditionAndNotInClause(): void
@@ -91,8 +117,10 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         // Related to ticket #1329
         $q = new Doctrine_Query();
 
-        $q->parseDqlQuery('SELECT a.name, b.id FROM User a LEFT JOIN a.Phonenumber b WITH a.id NOT IN (1, 2, 3)');
+        $q->parseDqlQuery('SELECT a.name, b.id FROM User a LEFT JOIN a.Phonenumber b WITH a.id NOT IN (4, 5, 6)');
 
-        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id AND (e.id NOT IN (1, 2, 3)) WHERE (e.type = 0)', $q->getSqlQuery());
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id AND (e.id NOT IN (4, 5, 6)) WHERE (e.type = 0)', $q->getSqlQuery());
+        $users = $q->orderBy('a.id')->fetchArray();
+        $this->assertSame([0, 0, 0, 1, 3, 1, 3, 1], array_map('count', array_column($users, 'Phonenumber')));
     }
 }

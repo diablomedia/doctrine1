@@ -31,14 +31,13 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1818TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
         $this->tables[] = 'Ticket_1818_Foo';
         $this->tables[] = 'Ticket_1818_Bar';
-        $this->tables[] = 'Ticket_1818_BarB';
-        $this->tables[] = 'Ticket_1818_BarA';
         parent::prepareTables();
     }
 
@@ -80,7 +79,7 @@ class Ticket_1818_Bar extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('type', 'string', null, array('type' => 'string'));
+        $this->hasColumn('type', 'string', 16, array('type' => 'string'));
 
         $this->setSubClasses(array('Ticket_1818_BarA' => array('type' => 'A'), 'Ticket_1818_BarB' => array('type' => 'B')));
     }

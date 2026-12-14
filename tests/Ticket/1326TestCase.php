@@ -31,8 +31,20 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        // The bulk delete targets all users. Start without unrelated foreign key references.
+    }
+
     public function createTestData()
     {
         $user1 = new User();

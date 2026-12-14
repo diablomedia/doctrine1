@@ -32,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -42,12 +43,11 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $user       = new User();
         $user->name = 'someone.2';
         $user->save();
-
     }
 
     public function prepareTables()
     {
-        $this->tables = array('Entity', 'EnumTest', 'GroupUser', 'Account', 'Book');
+        $this->tables = ['Email', 'Entity', 'Groupuser', 'Account'];
         parent::prepareTables();
     }
 
@@ -84,6 +84,7 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $account         = new Account();
         $account->amount = 1000;
         $account->save();
+        $this->conn->getTable('Account')->create(['amount' => 2000])->save();
 
         $q = new Doctrine_Query();
 
@@ -101,7 +102,7 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
 
         $q = new Doctrine_Query();
 
-        $q->from('User')->addWhere('User.id IN (?, ?)', array(1, 2));
+        $q->from('User')->addWhere('User.id IN (?, ?)', array(1, 2))->orderBy('User.id');
 
         $users = $q->execute();
 
@@ -120,24 +121,21 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
             ->from('User')
-            ->where('User.id IN (?, ?)', array(1, 2));
+            ->where('User.id IN (?, ?)', array(1, 2))
+            ->orderBy('User.id');
 
-        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?) AND (e.type = 0))', $q->getSqlQuery());
-
-        $users = $q->execute();
-
-        $this->assertCount(2, $users);
-        $this->assertEquals('someone', $users[0]->name);
-        $this->assertEquals('someone.2', $users[1]->name);
-
-        // the parameters and where part should be reseted
-        $q->where('User.id IN (?, ?)', array(1, 2));
+        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.id IN (?, ?) AND (e.type = 0)) ORDER BY e.id', $q->getSqlQuery());
 
         $users = $q->execute();
 
         $this->assertCount(2, $users);
         $this->assertEquals('someone', $users[0]->name);
         $this->assertEquals('someone.2', $users[1]->name);
+
+        // Replacing the predicate must also discard the original bindings.
+        $q->where('User.id = ?', 2);
+        $this->assertSame([2], $q->getFlattenedParams());
+        $this->assertSame(['someone.2'], array_column($q->fetchArray(), 'name'));
     }
 
     public function testNotInExpression(): void
@@ -151,14 +149,20 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('someone.2', $users[0]->name);
     }
 
-    public function testExistsExpression(): void
+    private function createGroupMember(): User
     {
-        $q = new Doctrine_Query();
-
-        $user                 = new User();
-        $user->name           = 'someone with a group';
+        $user = new User();
+        $user->name = 'someone with a group';
         $user->Group[0]->name = 'some group';
         $user->save();
+
+        return $user;
+    }
+
+    public function testExistsExpression(): void
+    {
+        $this->createGroupMember();
+        $q = new Doctrine_Query();
 
         // find all users which have groups
         $q->from('User u')->where('EXISTS (SELECT g.id FROM Groupuser g WHERE g.user_id = u.id)');
@@ -172,8 +176,8 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
 
-        // find all users which don't have groups
-        $q->from('User u')->where('NOT EXISTS (SELECT Groupuser.id FROM Groupuser WHERE Groupuser.user_id = u.id)');
+        $this->createGroupMember();
+        $q->from('User u')->where('NOT EXISTS (SELECT Groupuser.id FROM Groupuser WHERE Groupuser.user_id = u.id)')->orderBy('u.id');
         $users = $q->execute();
         $this->assertCount(2, $users);
         $this->assertEquals('someone', $users[0]->name);
@@ -184,7 +188,7 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
 
-        $q->from('User u')->addWhere('u.id IN (?, ?)', array(1,2));
+        $q->from('User u')->addWhere('u.id IN (?, ?)', array(1,2))->orderBy('u.id');
 
         $users = $q->execute();
 
@@ -260,6 +264,8 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $q->select('u.id')->from('User u')->where("u.Group.name ='some group'");
 
         $this->assertEquals("SELECT e.id AS e__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e2.name = 'some group' AND (e.type = 0))", $q->getSqlQuery());
+        $member = $this->createGroupMember();
+        $this->assertSame([(int) $member->id], array_column($q->fetchArray(), 'id'));
     }
 
     public function testDeepComponentReferencingIsSupported2(): void
@@ -269,6 +275,8 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $q->select('u.id')->from('User u')->addWhere("u.Group.name ='some group'");
 
         $this->assertEquals("SELECT e.id AS e__id FROM entity e LEFT JOIN groupuser g ON (e.id = g.user_id) LEFT JOIN entity e2 ON e2.id = g.group_id AND e2.type = 1 WHERE (e2.name = 'some group' AND (e.type = 0))", $q->getSqlQuery());
+        $member = $this->createGroupMember();
+        $this->assertSame([(int) $member->id], array_column($q->fetchArray(), 'id'));
     }
 
     public function testLiteralValueAsInOperatorOperandIsSupported(): void
@@ -278,6 +286,7 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $q->select('u.id')->from('User u')->where('1 IN (1, 2)');
 
         $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (1 IN (1, 2) AND (e.type = 0))', $q->getSqlQuery());
+        $this->assertEqualsCanonicalizing([1, 2], array_column($q->fetchArray(), 'id'));
     }
 
     public function testCorrelatedSubqueryWithInOperatorIsSupported(): void
@@ -287,5 +296,6 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $q->select('u.id')->from('User u')->where('u.name IN (SELECT u2.name FROM User u2 WHERE u2.id = u.id)');
 
         $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (e.name IN (SELECT e2.name AS e2__name FROM entity e2 WHERE (e2.id = e.id AND (e2.type = 0))) AND (e.type = 0))', $q->getSqlQuery());
+        $this->assertEqualsCanonicalizing([1, 2], array_column($q->fetchArray(), 'id'));
     }
 }

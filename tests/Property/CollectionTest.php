@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../models/Account.php';
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class CollectionTest extends TestCase
 {
     use TestTrait;
@@ -17,11 +18,13 @@ final class CollectionTest extends TestCase
 
     protected function setUp(): void
     {
-        $connection = Doctrine_Manager::connection('sqlite::memory:');
+        $connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
+        Doctrine_TestDatabase::prepareTables($connection, [Account::class]);
         $this->table = $connection->getTable(Account::class);
         for ($i = 0; $i < 8; ++$i) {
-            $this->records[] = $this->table->create();
+            $connection->insert($this->table, ['amount' => $i]);
         }
+        $this->records = $this->table->createQuery('a')->orderBy('a.amount')->execute()->getData();
     }
 
     protected function tearDown(): void

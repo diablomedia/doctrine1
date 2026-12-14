@@ -38,6 +38,7 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
     protected $conn1_database;
     protected $conn2_database;
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUnknownConnectionThrows(): void
     {
         $this->expectException(Doctrine_Manager_Exception::class);
@@ -45,35 +46,42 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $this->manager->getConnection('missing');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testReopeningANamedConnectionMakesItCurrent(): void
     {
-        $other = $this->manager->openConnection('sqlite::memory:', 'other');
+        $other = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'other');
         $this->assertSame($other, $this->manager->getCurrentConnection());
-        $reopened = $this->manager->openConnection('sqlite::memory:', 'main');
+        $reopened = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'main');
         $this->assertSame($this->conn, $reopened);
         $this->assertSame($reopened, $this->manager->getCurrentConnection());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetInstance(): void
     {
         $this->assertInstanceOf(Doctrine_Manager::class, Doctrine_Manager::getInstance());
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOpenConnection(): void
     {
         $this->assertInstanceOf(Doctrine_Connection::class, $this->connection);
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetIterator(): void
     {
         $this->assertInstanceOf(ArrayIterator::class, $this->manager->getIterator());
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCount(): void
     {
         $this->assertTrue(is_int(count($this->manager)));
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetCurrentConnection(): void
     {
         $this->assertTrue($this->manager->getCurrentConnection() === $this->connection);
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetConnections(): void
     {
         $this->assertTrue(is_int(count($this->manager->getConnections())));

@@ -31,20 +31,26 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC57TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_DC57_Article';
+        $this->tables = ['Ticket_DC57_Article'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
+    {
+    }
+
+    public function testMidnightAndDateOnlyRepresentTheSameTimestamp(): void
     {
         $test            = new Ticket_DC57_Article();
         $test->date      = '1985-09-01';
         $test->timestamp = '1985-09-01 00:00:00';
         $test->save();
+        $test->refresh();
 
         $test->date      = '1985-09-01';
         $test->timestamp = '1985-09-01';
@@ -56,9 +62,14 @@ class Doctrine_Ticket_DC57TestCase extends Doctrine_UnitTestCase
         $test            = new Ticket_DC57_Article();
         $test->timestamp = '1776-07-04';
         $test->save();
+        $test->refresh();
 
+        $this->assertSame('1776-07-04', substr($test->timestamp, 0, 10));
         $test->timestamp = '1492-09-01';
         $this->assertTrue($test->isModified());
+        $test->save();
+        $test->refresh();
+        $this->assertSame('1492-09-01', substr($test->timestamp, 0, 10));
     }
 }
 

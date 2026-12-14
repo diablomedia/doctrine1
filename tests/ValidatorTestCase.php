@@ -38,15 +38,11 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'ValidatorTest';
-        $this->tables[] = 'ValidatorTest_Person';
-        $this->tables[] = 'ValidatorTest_FootballPlayer';
-        $this->tables[] = 'ValidatorTest_ClientModel';
-        $this->tables[] = 'ValidatorTest_ClientToAddressModel';
-        $this->tables[] = 'ValidatorTest_AddressModel';
-        $this->tables[] = 'BooleanTest';
-        $this->tables[] = 'Log_Entry';
-        $this->tables[] = 'Log_Status';
+        $this->tables = [
+            ...self::USER_TABLES, 'ValidatorTest', 'ValidatorTest_Person', 'ValidatorTest_ClientModel',
+            'ValidatorTest_ClientToAddressModel', 'ValidatorTest_AddressModel', 'BooleanTest',
+            'Log_Entry', 'Log_Status',
+        ];
         parent::prepareTables();
     }
 
@@ -122,6 +118,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->assertFalse(Doctrine_Validator::validateLength('123.45', 'decimal', 4));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testValidate2(): void
     {
         $test           = new ValidatorTest();
@@ -145,6 +142,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $test->save();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testValidate(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -204,6 +202,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
     /**
      * Tests saving records with invalid attributes.
      */
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSave(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -211,6 +210,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         try {
             $user->name = 'this is an example of too long name not very good example but an example nevertheless';
             $user->save();
+            $this->fail('Expected validation to reject the user.');
         } catch (Doctrine_Validator_Exception $e) {
             $this->assertEquals(1, $e->count());
             $invalidRecords = $e->getInvalidRecords();
@@ -226,17 +226,17 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $user->save();
             $this->fail();
         } catch (Doctrine_Validator_Exception $e) {
-            $this->assertInstanceOf(Doctrine_Validator_Exception::class, $e);
-            $a = $e->getInvalidRecords();
-            //var_dump($a[1]->getErrorStack());
-            $this->assertTrue(is_array($a));
-            //var_dump(array_search($user, $a));
+            $this->assertContains($user, $e->getInvalidRecords());
+            $this->assertContains($user->Email, $e->getInvalidRecords());
             $emailStack = $user->Email->errorStack();
             $userStack  = $user->errorStack();
             $this->assertTrue(in_array('email', $emailStack['address']));
             $this->assertTrue(in_array('length', $userStack['name']));
         }
 
+        $this->conn->clear();
+        $this->assertSame('zYne', $this->objTable->find(4)->name);
+        $this->assertCount(8, $this->objTable);
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
@@ -244,6 +244,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
      * Tests whether the validate() callback works correctly
      * in descendants of Doctrine_Record.
      */
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testValidationHooks(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -254,6 +255,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $user->name     = "I'm not The Saint";
             $user->password = '1234';
             $user->save();
+            $this->fail('Expected validation to reject the user.');
         } catch (Doctrine_Validator_Exception $e) {
             $this->assertEquals(1, $e->count());
             $invalidRecords = $e->getInvalidRecords();
@@ -291,6 +293,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
      * Tests whether the validateOnInsert() callback works correctly
      * in descendants of Doctrine_Record.
      */
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testHookValidateOnInsert(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -336,6 +339,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
 
     // @todo move to a separate test file (tests/Validator/UniqueTestCase) .
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSetSameUniqueValueOnSameRecordThrowsNoException(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -354,6 +358,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($r->exists());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSetSameUniqueValueOnDifferentRecordThrowsException(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -368,12 +373,35 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $r->save();
             $this->fail('No validator exception thrown on unique validation.');
         } catch (Doctrine_Validator_Exception $e) {
-            $this->assertInstanceOf(Doctrine_Validator_Exception::class, $e);
+            $this->assertContains('unique', $r->errorStack()['identifier']);
+            $this->assertCount(1, $r->getTable());
         }
 
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testValidManyToManyRelationPersists(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $client = new ValidatorTest_ClientModel();
+        $client->short_name = 'test';
+        $address = $client->ValidatorTest_AddressModel[0];
+        $address->address1 = '123 Main St';
+        $address->address2 = 'Suite 1';
+        $address->city = 'Phoenix';
+        $address->state = 'AZ';
+        $address->zip = '85001';
+        $client->save();
+
+        $this->conn->clear();
+        $stored = $client->getTable()->find($client->id);
+        $this->assertCount(1, $stored->ValidatorTest_AddressModel);
+        $this->assertEquals($address->id, $stored->ValidatorTest_AddressModel[0]->id);
+        $this->assertSame('85001', $stored->ValidatorTest_AddressModel[0]->zip);
+    }
+
+    // On MySQL, inserting the link with a null address_id masks the validation error.
     public function testValidationOnManyToManyRelations(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -405,6 +433,34 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testValidationFailureLeavesEarlierWritesForTheCallerToRollBack(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $this->conn->beginTransaction();
+        $client = new ValidatorTest_ClientModel();
+        $client->short_name = 'first';
+        $client->save();
+        $invalid = new ValidatorTest_ClientModel();
+        $invalid->short_name = '';
+        try {
+            $invalid->save();
+            $this->fail('An empty client name should fail validation.');
+        } catch (Doctrine_Validator_Exception $e) {
+            $this->assertContains($invalid, $e->getInvalidRecords());
+            $this->assertContains('notblank', $invalid->getErrorStack()['short_name']);
+            $this->assertSame(1, $this->conn->getTransactionLevel());
+            $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+            $this->assertTrue($this->dbh->inTransaction());
+            $this->assertCount(1, $client->getTable());
+        }
+
+        $this->conn->rollback();
+        $this->assertCount(0, $client->getTable());
+        $this->assertFalse($this->dbh->inTransaction());
+    }
+
+    // MySQL attempts to insert the invalid address into the join table first (#417).
     public function testSaveInTransactionThrowsValidatorException(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -414,11 +470,13 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $client->short_name                           = 'test';
             $client->ValidatorTest_AddressModel[0]->state = 'az';
             $client->save();
-            $this->fail();
-            $this->conn->commit();
+            $this->fail('The invalid address should prevent saving the client.');
         } catch (Doctrine_Validator_Exception $dve) {
+            $this->assertSame(1, $this->conn->getTransactionLevel());
+            $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
             $this->conn->rollback();
-            $s = $dve->getInvalidRecords();
+            $this->assertFalse($this->dbh->inTransaction());
+            $this->assertCount(0, $client->getTable());
             $this->assertCount(1, $dve->getInvalidRecords());
             $stack = $client->ValidatorTest_AddressModel[0]->getErrorStack();
 
@@ -434,6 +492,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSetBooleanWithNumericZeroOrOne(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -441,6 +500,8 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $test             = new BooleanTest();
         $test->is_working = '1';
         $test->save();
+        $test->refresh();
+        $this->assertTrue($test->is_working);
 
         $test             = new BooleanTest();
         $test->is_working = '0';
@@ -451,6 +512,7 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($test->is_working);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testNoValidationOnExpressions(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -461,8 +523,11 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
 
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
         $this->assertTrue($entry->exists());
+        $entry->refresh();
+        $this->assertNotEmpty($entry->stamp);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testValidationIsTriggeredOnFlush(): void
     {
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
@@ -478,7 +543,8 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             $this->conn->flush();
             $this->fail('No validator exception thrown on unique validation, triggered by flush().');
         } catch (Doctrine_Validator_Exception $e) {
-            $this->assertInstanceOf(Doctrine_Validator_Exception::class, $e);
+            $this->assertContains('unique', $r->errorStack()['identifier']);
+            $this->assertCount(1, $r->getTable());
         }
         $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }

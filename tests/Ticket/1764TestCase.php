@@ -33,26 +33,35 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_1764TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_1764_User';
+        $this->tables = ['Ticket_1764_User'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testRequiredDecimalAcceptsWholeNumbers(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
 
         $user           = new Ticket_1764_User();
         $user->username = 'jwage';
         $user->password = 'changeme';
         $user->rate     = 1;
-        $this->assertEquals(true, $user->isValid());
+        $this->assertTrue($user->isValid());
+        $user->save();
+        $user->refresh();
+        $this->assertEquals(1, $user->rate);
+    }
 
+    public function testSqliteUsesDefaultPrecisionAndScale(): void
+    {
         $sql = Doctrine_Core::generateSqlFromArray(array('Ticket_1764_User'));
         $this->assertEquals('CREATE TABLE ticket_1764__user (id INTEGER PRIMARY KEY AUTOINCREMENT, username VARCHAR(255), password VARCHAR(255), rate DECIMAL(18,2) NOT NULL)', $sql[0]);
-
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 }
 

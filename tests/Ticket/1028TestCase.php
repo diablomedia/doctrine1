@@ -33,6 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1028TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()

@@ -31,17 +31,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2355TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'News';
-        $this->tables[] = 'Episode';
-        $this->tables[] = 'Writer';
-        $this->tables[] = 'WriterEpisode';
-        $this->tables[] = 'Director';
-        $this->tables[] = 'DirectorEpisode';
+        $this->tables = ['News', 'Episode', 'Writer', 'WriterEpisode', 'Director', 'DirectorEpisode'];
         parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
     }
 
     public function testImport(): void
@@ -93,11 +93,13 @@ END;
         $this->assertEquals(1, $e[0]->Directors->count());
         $this->assertEquals('David Nutter', $e[0]->Directors[0]->name);
         $this->assertEquals(2, $e[0]->Writers->count());
-        $this->assertEquals('Alfred Gough', $e[0]->Writers[0]->name);
-        $this->assertEquals('Miles Millar', $e[0]->Writers[1]->name);
+        $this->assertEqualsCanonicalizing(
+            ['Alfred Gough', 'Miles Millar'],
+            array_column($e[0]->Writers->getData(), 'name')
+        );
 
         $query = new Doctrine_Query();
-        $query->from('News n');
+        $query->from('News n')->orderBy('n.id');
 
         $n = $query->execute();
 

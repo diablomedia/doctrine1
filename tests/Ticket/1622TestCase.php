@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1622TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -67,8 +68,11 @@ class Doctrine_Ticket_1622TestCase extends Doctrine_UnitTestCase
         $user->save();
 
         $user->refresh();
+        $this->conn->clear();
         $user = Doctrine_Core::getTable('Ticket_1622_User')->findOneByName('floriank');
         $this->assertCount(0, $user->children);
+        $this->assertCount(0, $child->getTable()->find($child->id)->parents);
+        $this->assertCount(2, $child->getTable()->findAll());
     }
 }
 

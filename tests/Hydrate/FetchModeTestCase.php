@@ -31,8 +31,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
+        parent::prepareTables();
+    }
+
     public function testFetchArraySupportsOneToManyRelations(): void
     {
         $q = new Doctrine_Query();
@@ -75,7 +82,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
 
-        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e');
+        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e')->orderBy('u.id');
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
@@ -98,7 +105,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
 
-        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e');
+        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e')->orderBy('u.id');
 
         $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
         $count = count($this->conn);

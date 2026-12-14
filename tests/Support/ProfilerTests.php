@@ -7,14 +7,15 @@ trait ProfilerTests
     protected function setUp(): void
     {
         $this->conn = $this->openProfiledConnection();
+        $this->assertSame(Doctrine_TestDatabase::driver(), $this->conn->getDbh()->getAttribute(PDO::ATTR_DRIVER_NAME));
         $this->profiler = new Doctrine_Connection_Profiler();
         $this->conn->setListener($this->profiler);
-        $this->conn->exec('CREATE TABLE test (id INT)');
+        $this->conn->exec('CREATE TEMPORARY TABLE test (id INT)');
     }
 
     public function testQuery(): void
     {
-        $this->assertEquals('CREATE TABLE test (id INT)', $this->profiler->lastEvent()->getQuery());
+        $this->assertEquals('CREATE TEMPORARY TABLE test (id INT)', $this->profiler->lastEvent()->getQuery());
         $this->assertTrue($this->profiler->lastEvent()->hasEnded());
         $this->assertEquals(Doctrine_Event::CONN_EXEC, $this->profiler->lastEvent()->getCode());
         $this->assertTrue(is_numeric($this->profiler->lastEvent()->getElapsedSecs()));
@@ -40,6 +41,7 @@ trait ProfilerTests
         $this->assertTrue(is_numeric($this->profiler->lastEvent()->getElapsedSecs()));
 
         $this->assertEquals(2, $this->conn->count());
+        $this->assertSame(1, $this->conn->fetchOne('SELECT id FROM test'));
     }
 
     public function testMultiplePrepareAndExecute(): void

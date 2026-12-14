@@ -33,23 +33,20 @@
 #[\PHPUnit\Framework\Attributes\Group('search')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Search_FileTestCase extends Doctrine_UnitTestCase
 {
-    protected $_search;
+    private Doctrine_Search_File $search;
 
     public function prepareData()
     {
     }
-    public function prepareTables()
-    {
-    }
 
-    protected function setUp(): void
+    public function prepareTables(): void
     {
-        parent::setUp();
-        $this->_search = new Doctrine_Search_File();
-
-        $this->conn->export->exportClasses(array('FileIndex'));
+        $this->search = new Doctrine_Search_File();
+        $this->tables = ['FileIndex'];
+        parent::prepareTables();
     }
 
     public function testSearchFileAutoCreatesFileTable(): void
@@ -59,10 +56,10 @@ class Doctrine_Search_FileTestCase extends Doctrine_UnitTestCase
 
     public function testIndexDirectoryIndexesAllFiles(): void
     {
-        $this->_search->indexDirectory(dirname(__FILE__) . DIRECTORY_SEPARATOR . '_files');
+        $this->search->indexDirectory(__DIR__ . '/_files');
 
-        $resultSet = $this->_search->search('dbms');
+        $resultSet = $this->search->search('dbms');
 
-        $this->assertCount(1, $resultSet);
+        $this->assertSame([__DIR__ . '/_files/content.txt'], array_column($resultSet, 'url'));
     }
 }

@@ -31,28 +31,41 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('export')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Export_CheckConstraintTestCase extends Doctrine_UnitTestCase
 {
-    protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'export';
-
     public function prepareData()
     {
     }
+
     public function prepareTables()
     {
+        $this->tables = ['CheckConstraintTest'];
+        parent::prepareTables();
     }
 
     public function testCheckConstraints(): void
     {
-        $e = $this->conn->export;
+        if ($this->conn instanceof Doctrine_Connection_Mysql) {
+            // MySQL createTableSql() omits checks (#478). Exercise the declarations separately.
+            $schema = $this->conn->getTable('CheckConstraintTest')->getExportableFormat();
+            $definitions = array_merge($schema['columns'], $schema['options']['checks']);
+            $checks = $this->conn->export->getCheckDeclaration($definitions);
+            $this->conn->exec('ALTER TABLE check_constraint_test ADD ' . str_replace(', CHECK', ', ADD CHECK', $checks));
+        } else {
+            $sql = $this->conn->export->exportClassesSql($this->tables);
+            $this->assertEquals('CREATE TABLE check_constraint_test (id INTEGER PRIMARY KEY AUTOINCREMENT, price DECIMAL(6,2), discounted_price DECIMAL(6,2), CHECK (price >= 100), CHECK (price <= 5000), CHECK (price > discounted_price))', $sql[0]);
+        }
 
-        $sql = $e->exportClassesSql(array('CheckConstraintTest'));
-
-        $this->assertEquals('CREATE TABLE check_constraint_test (id INTEGER PRIMARY KEY AUTOINCREMENT, price DECIMAL(2,2), discounted_price DECIMAL(2,2), CHECK (price >= 100), CHECK (price <= 5000), CHECK (price > discounted_price))', $sql[0]);
-
-        $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
-        $dbh = new $pdoClass('sqlite::memory:');
-        $dbh->exec($sql[0]);
+        $this->conn->exec('INSERT INTO check_constraint_test (price, discounted_price) VALUES (100, 90), (5000, 4999)');
+        foreach ([[99, 90], [5001, 4999], [150, 150]] as $prices) {
+            try {
+                $this->conn->exec('INSERT INTO check_constraint_test (price, discounted_price) VALUES (?, ?)', $prices);
+                $this->fail('Expected a CHECK constraint violation for ' . implode(', ', $prices));
+            } catch (Doctrine_Connection_Exception $e) {
+                $this->assertStringContainsStringIgnoringCase('check constraint', $e->getMessage());
+            }
+        }
+        $this->assertSame(2, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM check_constraint_test'));
     }
 }

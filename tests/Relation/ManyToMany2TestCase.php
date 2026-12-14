@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -88,6 +89,8 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
         $newdata['name'] = 'movie2';
         $newdata->save();
         $this->assertSame('movie2', $newdata->name);
+        $this->conn->clear();
+        $this->assertSame('movie2', $this->conn->queryOne('FROM TestMovie')->name);
     }
     public function testManyToManyJoinsandSave(): void
     {
@@ -100,12 +103,31 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
         $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name'] = 'user2';
         $newdata->save();
         $this->assertSame('user2', $newdata['MovieBookmarks'][0]['UserVotes'][0]['User']['name']);
+        $this->conn->clear();
+        $this->assertSame('user2', $this->conn->queryOne('FROM TestUser')->name);
     }
 
     public function testInitMoreData(): void
     {
         $this->insertMovies();
         $this->assertCount(2, $this->conn->query('FROM TestMovie'));
+    }
+
+    public function testRemovingABookmarkPreservesTheVoteForTheSameMovie(): void
+    {
+        $this->insertBookmarkedMovie();
+        $user = $this->conn->queryOne('FROM TestUser');
+        $this->assertCount(1, $user->UserBookmarks);
+        $this->assertSame($user->UserBookmarks[0], $user->UserVotes[0]);
+
+        unset($user->UserBookmarks[0]);
+        $user->save();
+        $this->conn->clear();
+
+        $reloaded = $this->conn->queryOne('FROM TestUser');
+        $this->assertCount(0, $reloaded->UserBookmarks);
+        $this->assertCount(1, $reloaded->UserVotes);
+        $this->assertSame('movie', $reloaded->UserVotes[0]->name);
     }
 
     public function testManyToManyDirectLinksUpdating(): void
@@ -119,10 +141,6 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
 
         $this->assertCount(2, $movies);
 
-        $profiler = new Doctrine_Connection_Profiler();
-
-        $this->conn->addListener($profiler);
-
         $this->assertEquals(0, $users[0]->UserBookmarks->count());
         $users[0]->UserBookmarks = $movies;
         $this->assertEquals(2, $users[0]->UserBookmarks->count());
@@ -130,10 +148,5 @@ class Doctrine_Relation_ManyToMany2TestCase extends Doctrine_UnitTestCase
         $users[0]->save();
 
         $this->assertEquals(2, $users[0]->UserBookmarks->count());
-        /**
-        foreach ($profiler->getAll() as $event) {
-            print $event->getQuery() . "<br>";
-        }
-        */
     }
 }

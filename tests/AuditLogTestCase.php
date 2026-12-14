@@ -33,6 +33,7 @@
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_AuditLogTestCase extends Doctrine_UnitTestCase
 {
     protected $profiler;
@@ -73,7 +74,33 @@ class Doctrine_AuditLogTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('zYne', $entity->name);
         $this->assertEquals(1, $entity->version);
-        $entity->save(); // new Version 3 should be created
+        $entity->save();
+        $this->conn->clear();
+
+        $restored = $this->conn->getTable('VersioningTest')->find(1);
+        $this->assertSame('zYne', $restored->name);
+        $this->assertSame(3, $restored->version);
+        $versions = $this->conn->query('FROM VersioningTestVersion v ORDER BY v.version');
+        $this->assertSame(['zYne', 'zYne 2', 'zYne'], array_column($versions->getData(), 'name'));
+    }
+
+    public function testDeletingOneRecordKeepsTheOtherRecordsHistory(): void
+    {
+        $table = $this->conn->getTable('VersioningTest');
+        $first = $table->create(['name' => 'original']);
+        $first->save();
+        $first->name = 'updated';
+        $first->save();
+        $second = $table->create(['name' => 'unrelated']);
+        $second->save();
+        $this->assertCount(3, $this->conn->query('FROM VersioningTestVersion'));
+
+        $first->delete();
+        $this->conn->clear();
+        $versions = $this->conn->query('FROM VersioningTestVersion');
+        $this->assertCount(1, $versions);
+        $this->assertSame((int) $second->id, $versions[0]->id);
+        $this->assertSame('unrelated', $versions[0]->name);
     }
 
     public function testRevertThrowsExceptionForTransientRecords(): void

@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('data_types')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -72,7 +73,7 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
     }
     private function insertBooleans(): void
     {
-        foreach ([true, false] as $value) {
+        foreach ([true, false, null] as $value) {
             $test = new BooleanTest();
             $test->is_working = $value;
             $test->save();
@@ -86,11 +87,13 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = 0');
         $this->assertCount(1, $ret);
+        $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = 1');
 
         $this->assertCount(1, $ret);
+        $this->assertTrue($ret[0]->is_working);
     }
     public function testPreparedQueries(): void
     {
@@ -98,10 +101,12 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(false));
         $this->assertCount(1, $ret);
+        $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = ?', array(true));
         $this->assertCount(1, $ret);
+        $this->assertTrue($ret[0]->is_working);
     }
     public function testFetchingWithSmartConversion(): void
     {
@@ -109,11 +114,25 @@ class Doctrine_DataType_BooleanTestCase extends Doctrine_UnitTestCase
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = false');
         $this->assertCount(1, $ret);
+        $this->assertFalse($ret[0]->is_working);
 
         $query = new Doctrine_Query($this->connection);
         $ret   = $query->query('FROM BooleanTest WHERE BooleanTest.is_working = true');
 
         $this->assertCount(1, $ret);
+        $this->assertTrue($ret[0]->is_working);
+    }
+
+    public function testNullableBooleansInArrayHydration(): void
+    {
+        $this->insertBooleans();
+        $rows = Doctrine_Query::create($this->conn)
+            ->from('BooleanTest b')
+            ->orderBy('b.id')
+            ->fetchArray();
+
+        $this->assertSame([true, false, null], array_column($rows, 'is_working'));
+        $this->assertSame([false, false, false], array_column($rows, 'is_working_notnull'));
     }
 
     public function testSavingNullValue(): void

@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class Doctrine_Table_FieldMappingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Account', 'ColumnAliasTest'];
+        $this->tables = ['Account', 'Email', 'Entity', 'Book', 'ColumnAliasTest'];
         parent::prepareTables();
     }
 

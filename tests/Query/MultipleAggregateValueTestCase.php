@@ -32,9 +32,14 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCase
 {
-    protected $tables = ['Book'];
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity', 'Album', 'Book'];
+        parent::prepareTables();
+    }
 
     public function prepareData()
     {
@@ -66,16 +71,14 @@ class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCas
         $query->from('User u');
         $query->leftJoin('u.Album a, u.Book b');
         $query->where("u.name = 'jon'");
+        $query->groupBy('u.id');
         $query->limit(1);
 
         $user = $query->execute()->getFirst();
 
-        $name       = $user->name;
-        $num_albums = $user->num_albums;
-        $num_books  = $user->num_books;
-
-        $this->assertEquals(3, $num_albums);
-        $this->assertEquals(2, $num_books);
+        $this->assertSame('jon', $user->name);
+        $this->assertEquals(3, $user->num_albums);
+        $this->assertEquals(2, $user->num_books);
     }
     public function testMultipleAggregateValuesWithArrayFetching(): void
     {
@@ -84,15 +87,13 @@ class Doctrine_Query_MultipleAggregateValueTestCase extends Doctrine_UnitTestCas
         $query->from('User u');
         $query->leftJoin('u.Album a, u.Book b');
         $query->where("u.name = 'jon'");
+        $query->groupBy('u.id');
         $query->limit(1);
 
         $users = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
 
-        $name       = $users[0]['name'];
-        $num_albums = $users[0]['num_albums'];
-        $num_books  = $users[0]['num_books'];
-
-        $this->assertEquals(3, $num_albums);
-        $this->assertEquals(2, $num_books);
+        $this->assertSame('jon', $users[0]['name']);
+        $this->assertEquals(3, $users[0]['num_albums']);
+        $this->assertEquals(2, $users[0]['num_books']);
     }
 }

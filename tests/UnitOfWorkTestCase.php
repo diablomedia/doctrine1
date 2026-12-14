@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 {
     private const FORUM_ORDER = ['Forum_Category', 'Forum_Board', 'Forum_Thread', 'Forum_Entry'];

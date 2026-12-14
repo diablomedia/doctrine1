@@ -31,12 +31,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1125TestCase extends Doctrine_UnitTestCase
 {
-    public function setUp(): void
+    public function prepareTables(): void
     {
-        $this->dbh  = new Doctrine_Adapter_Mock('mysql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
+        $this->tables = [];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
     }
 
     public function testTest(): void
@@ -46,7 +51,14 @@ class Doctrine_Ticket_1125TestCase extends Doctrine_UnitTestCase
                                          'type'          => 'integer',
                                          'length'        => 4),
                         'name' => array('type' => 'string'));
+        $profiler = new Doctrine_Connection_Profiler();
+        $this->conn->setListener($profiler);
         $this->conn->export->createTable('test', $fields);
-        $this->assertEquals('CREATE TABLE test (id INT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB', $this->dbh->pop());
+        $expected = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'CREATE TABLE test (id INT AUTO_INCREMENT, name TEXT, PRIMARY KEY(id)) ENGINE = INNODB'
+            : 'CREATE TABLE test (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)';
+        $this->assertSame($expected, $profiler->lastEvent()->getQuery());
+        $this->conn->exec("INSERT INTO test (name) VALUES ('first')");
+        $this->assertSame(1, $this->conn->fetchOne('SELECT id FROM test'));
     }
 }

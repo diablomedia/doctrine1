@@ -1,5 +1,6 @@
 <?php
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -24,6 +25,8 @@ class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
         $c2->save();
 
         $this->assertNotNull($c2->column_alias_test3_id);
+        $this->conn->clear();
+        $this->assertSame('bar', $this->conn->getTable('ColumnAliasTest2')->find($c2->id)->ColumnAliasTest3->alias1);
     }
 
 
@@ -35,6 +38,8 @@ class Doctrine_Relation_ColumnAliasesTestCase extends Doctrine_UnitTestCase
         $c3->save();
 
         $this->assertNotNull($c3->id);
+        $this->conn->clear();
+        $this->assertSame('bar', $this->conn->getTable('ColumnAliasTest3')->find($c3->id)->ColumnAliasTest2->alias1);
     }
 }
 
@@ -45,7 +50,7 @@ class ColumnAliasTest2 extends Doctrine_Record
         $this->hasColumn('column_alias_test2_id as id', 'integer', null, array('autoincrement' => true, 'primary' => true));
         $this->hasColumn('column1 as alias1', 'string', 200);
         $this->hasColumn('column2 as alias2', 'integer', 4);
-        $this->hasColumn('relation_id as column_alias_test3_id', 'integer', 4, array('notnull' => true));
+        $this->hasColumn('relation_id as column_alias_test3_id', 'integer', null, array('notnull' => true));
     }
 
     public function setUp()

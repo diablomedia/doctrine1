@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('nestedset')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_NestedSet_SingleRootTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()

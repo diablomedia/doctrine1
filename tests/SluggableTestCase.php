@@ -2,33 +2,25 @@
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    // Each scenario uses a different mapping, sometimes for the same table.
+    public function prepareTables(string ...$models): void
     {
-        $this->tables[] = 'SluggableItem';
-        $this->tables[] = 'SluggableItem1';
-        $this->tables[] = 'SluggableItem2';
-        $this->tables[] = 'SluggableItem3';
-        $this->tables[] = 'SluggableItem4';
-        $this->tables[] = 'SluggableItem5';
-        $this->tables[] = 'SluggableItem6';
-        $this->tables[] = 'SluggableItem7';
-        $this->tables[] = 'SluggableItem8';
-        $this->tables[] = 'SluggableItem9';
-        $this->tables[] = 'SluggableItem10';
-        $this->tables[] = 'SluggableItem11';
-        $this->tables[] = 'SluggableItem12';
-        $this->tables[] = 'SluggableItem13';
-        $this->tables[] = 'SluggableItem14';
-        $this->tables[] = 'SluggableItem15';
-        $this->tables[] = 'SluggableItem16';
-        $this->tables[] = 'SluggableItem17';
-        parent::prepareTables();
+        $this->tables = $models;
+        if ($models) {
+            parent::prepareTables();
+        }
+    }
+
+    public function prepareData(): void
+    {
     }
 
     public function testSluggableWithNoFieldsNoGetUniqueSlugMethod(): void
     {
+        $this->prepareTables(SluggableItem::class);
         $item       = new SluggableItem();
         $item->name = 'My item';
         $item->save();
@@ -37,6 +29,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSSluggableWithNoFieldsOptionButGetUniqueSlugMethod(): void
     {
+        $this->prepareTables(SluggableItem1::class);
         $item       = new SluggableItem1();
         $item->name = 'My item';
         $item->save();
@@ -45,7 +38,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithFieldsOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem2::class);
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
@@ -62,7 +55,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableUniqueSlugOnUpdate(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem2::class);
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
@@ -78,7 +71,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithMultipleFieldsOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem4::class);
         $item       = new SluggableItem4();
         $item->name = 'My item';
         $item->ref  = 'My ref';
@@ -93,7 +86,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithFieldsAndNonUniqueOptions(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem3::class);
         $item       = new SluggableItem3();
         $item->name = 'My item';
         $item->save();
@@ -106,7 +99,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithUniqueByOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem5::class);
         $item          = new SluggableItem5();
         $item->name    = 'My item';
         $item->user_id = 1;
@@ -130,7 +123,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithUniqueByOptionAndNullValue(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem5::class);
         $item       = new SluggableItem5();
         $item->name = 'My item';
         $item->save();
@@ -148,7 +141,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithMultipleUniqueByOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem6::class);
         $item             = new SluggableItem6();
         $item->name       = 'My item';
         $item->user_id    = 1;
@@ -171,14 +164,14 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithFieldsOptionAndNoIndex(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem7::class);
         $itemTable = Doctrine_Core::getTable('SluggableItem7');
         $this->assertFalse($itemTable->getIndex('sluggable'));
     }
 
     public function testSluggableUniqueSlugOnUpdateWithOptioncanUpdateSlug(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem8::class);
         $item       = new SluggableItem8();
         $item->name = 'My item';
         $item->save();
@@ -200,18 +193,16 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithSoftDeleteFailWithSameSlug(): void
     {
+        $this->prepareTables(SluggableItem9::class);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
-        parent::prepareTables();
         $item0       = new SluggableItem9();
         $item0->name = 'test';
         $item0->save();
         $this->assertEquals('test', $item0->slug);
 
-        // Let's try to blow up Doctrine!
-        $item0->delete(); // muhaha! I don't actually delete it!
-
-        // We must have 0 as total of records
+        $item0->delete();
+        $this->conn->clear();
 
         $this->assertEquals(0, Doctrine_Query::create()->from('SluggableItem9')->count());
 
@@ -219,13 +210,14 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
         $item1->name = 'test';
         $item1->save();
         $this->assertEquals('test-1', $item1->slug);
-
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
+        $this->assertSame(['test', 'test-1'], $this->conn->fetchColumn('SELECT slug FROM my_item9 ORDER BY id'));
+        $this->conn->clear();
+        $this->assertSame('test-1', $this->conn->queryOne('FROM SluggableItem9')->slug);
     }
 
     public function testSluggableWithColumAggregationInheritance(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem10::class);
         $item       = new SluggableItem11();
         $item->name = 'My item';
         $item->save();
@@ -238,7 +230,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithColumAggregationInheritanceAndUniquByType(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem15::class);
         $item       = new SluggableItem16();
         $item->name = 'My item';
         $item->save();
@@ -250,7 +242,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithConcreteInheritance(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem2::class, SluggableItem13::class, SluggableItem14::class);
         $item       = new SluggableItem13();
         $item->name = 'My item';
         $item->save();

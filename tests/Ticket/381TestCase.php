@@ -31,14 +31,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_381TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
     {
     }
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Book');
+        $this->tables = ['Email', 'Entity', 'Book'];
         parent::prepareTables();
     }
 

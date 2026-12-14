@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -70,6 +71,10 @@ class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('someone', $u->name);
         $this->assertEquals('something', $u->address);
         $this->assertEquals('something', $u->Related->address);
+        $this->conn->clear();
+        $loaded = $this->conn->queryOne('FROM CompositeRecord c INNER JOIN c.Related r WHERE c.id = ?', [$u->id]);
+        $this->assertSame('something', $loaded->address);
+        $this->assertSame($loaded->id, $loaded->Related->foreign_id);
     }
 }
 class CompositeRecord extends Doctrine_Record

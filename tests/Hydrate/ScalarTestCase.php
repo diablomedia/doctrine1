@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -44,7 +45,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
-        $this->tables = array('Entity', 'Phonenumber');
+        $this->tables = array('Email', 'Entity', 'Phonenumber');
         parent::prepareTables();
     }
 
@@ -72,7 +73,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create();
         $q->select('u.*, p.*')
             ->from('User u')
-            ->innerJoin('u.Phonenumber p');
+            ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
         $res = $q->execute(array(), Doctrine_Core::HYDRATE_SCALAR);
 
@@ -151,7 +152,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create();
         $q->select('u.id, UPPER(u.name) nameUpper, p.*')
             ->from('User u')
-            ->innerJoin('u.Phonenumber p');
+            ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
         $res = $q->execute(array(), Doctrine_Core::HYDRATE_SCALAR);
 
@@ -179,7 +180,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create();
         $q->select('u.*, p.id as phonenumber_id, p.phonenumber, p.entity_id')
             ->from('User u')
-            ->innerJoin('u.Phonenumber p');
+            ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
         $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
 
@@ -240,7 +241,7 @@ class Doctrine_Hydrate_ScalarTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create();
         $q->select('u.id, UPPER(u.name) nameUpper, p.id as phonenumber_id, p.phonenumber, p.entity_id')
             ->from('User u')
-            ->innerJoin('u.Phonenumber p');
+            ->innerJoin('u.Phonenumber p')->orderBy('p.id');
 
         $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY_SHALLOW);
 

@@ -31,16 +31,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'enumTest';
-        $this->tables[] = 'fieldNameTest';
-        $this->tables[] = 'GzipTest';
-        $this->tables[] = 'Book';
-        $this->tables[] = 'EntityAddress';
-        $this->tables[] = 'UnderscoreColumn';
+        $this->tables = [
+            ...self::USER_TABLES, 'Account', 'Address', 'EntityAddress', 'EntityReference',
+            'Element', 'TestError', 'Description', 'Task', 'Resource', 'Assignment',
+            'Album', 'Book', 'GzipTest', 'UnderscoreColumn', 'NotNullTest',
+        ];
         parent::prepareTables();
     }
 
@@ -120,18 +120,42 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
     public function testNotNullConstraint(): void
     {
-        $null = new NotNullTest();
+        $record = new NotNullTest();
+        $record->name = null;
+        $record->type = 1;
 
-        $null->name = null;
+        try {
+            $record->save();
+            $this->fail('The database accepted a record without a name.');
+        } catch (Doctrine_Connection_Exception $e) {
+            // An omitted column and an explicit NULL can produce different SQLSTATEs.
+            $this->assertStringContainsString('name', $e->getMessage());
+        }
+        $this->assertCount(0, $record->getTable());
+    }
 
-        $null->type = 1;
-        $this->expectException(Exception::class);
-        $null->save();
+    public function testNotNullConstraintOnUpdate(): void
+    {
+        $record = new NotNullTest();
+        $record->name = 'original';
+        $record->save();
+
+        $record->name = null;
+        try {
+            $record->save();
+            $this->fail('The database accepted a null name.');
+        } catch (Doctrine_Connection_Exception $e) {
+            $this->assertSame(23000, $e->getCode(), $e->getMessage());
+        }
+
+        $record->refresh();
+        $this->assertSame('original', $record->name);
     }
 
     public function testGzipType(): void
     {
-        $gzip       = new GzipTest();
+        Doctrine_TestDatabase::prepareGzipColumn($this->conn->getTable('GzipTest'), 'gzip');
+        $gzip = new GzipTest();
         $gzip->gzip = 'compressed';
 
         $this->assertEquals('compressed', $gzip->gzip);
@@ -170,6 +194,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $query = Doctrine_Query::create()
             ->select('u.id')
             ->from('User u')
+            ->orderBy('u.id')
             ->limit(1);
         $user = $query->fetchOne()->toArray();
         $this->assertFalse((bool) $user['name']);
@@ -232,17 +257,17 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
     {
         $user       = $this->connection->getTable('User')->find(5);
         $user->name = null;
-        $this->assertEquals(null, $user->name);
+        $this->assertNull($user->name);
 
         $user->save();
 
-        $this->assertEquals(null, $user->name);
+        $this->assertNull($user->name);
 
         $this->connection->clear();
 
         $user = $this->connection->getTable('User')->find(5);
 
-        $this->assertEquals(null, $user->name);
+        $this->assertNull($user->name);
     }
 
     public function testSerialize(): void
@@ -579,7 +604,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
 
         $user->save();
-        //print $this->old->name;
+        $user->refresh();
 
         $this->assertEquals(array(), $user->getModified());
         $this->assertEquals('Jack Daniels', $user->name);
@@ -975,6 +1000,7 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
 
         $user->name = 'jon wage changed2';
         $user->replace();
+        $this->conn->clear();
 
         $user = Doctrine_Query::create()->from('User u')->where('u.loginname = ?', 'jwage2')->fetchOne();
         $this->assertEquals('jon wage changed2', $user->name);

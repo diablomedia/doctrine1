@@ -31,11 +31,12 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables[] = 'ZeroValueTest';
+        $this->tables = ['ZeroValueTest'];
 
         parent::prepareTables();
     }

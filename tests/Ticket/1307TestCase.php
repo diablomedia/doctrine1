@@ -31,13 +31,14 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1307TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
-        $charset = 'test_charset';
-        $collate = 'test_collate';
-        $conn    = Doctrine_Manager::connection('sqlite::memory:');
+        $charset = 'utf8mb4';
+        $collate = 'utf8mb4_bin';
+        $conn    = $this->conn;
         $conn->setCharset($charset);
         $conn->setCollate($collate);
 

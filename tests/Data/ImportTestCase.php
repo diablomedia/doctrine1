@@ -33,18 +33,20 @@
 #[\PHPUnit\Framework\Attributes\Group('data_fixtures')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Data_ImportTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'User';
-        $this->tables[] = 'Phonenumber';
-        $this->tables[] = 'Album';
-        $this->tables[] = 'I18nTestImport';
-        $this->tables[] = 'ImportNestedSet';
-        $this->tables[] = 'ImportNestedSetMultipleTree';
-        $this->tables[] = 'I18nNumberLang';
+        $this->tables = [
+            ...self::USER_TABLES, 'Album', 'I18nTestImport', 'I18nNumberLang',
+            'ImportNestedSet', 'ImportNestedSetMultipleTree',
+        ];
         parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
     }
 
     public function testInlineMany(): void
@@ -70,7 +72,8 @@ END;
         $user = $query->execute()->getFirst();
 
         $this->assertEquals('jwage', $user->name);
-        $this->assertEquals(1, $user->Phonenumber->count());
+        $this->assertCount(1, $user->Phonenumber);
+        $this->assertSame($user->id, $user->Phonenumber[0]->entity_id);
         $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
     }
 
@@ -80,7 +83,7 @@ END;
 ---
 Album:
   Album_1:
-    name: zYne- Christmas Album
+    name: zYne- Winter Album
     User:
       name: zYne-
       password: changeme
@@ -96,8 +99,9 @@ END;
         $user = $query->execute()->getFirst();
 
         $this->assertEquals('zYne-', $user->name);
-        $this->assertEquals(1, $user->Album->count());
-        $this->assertEquals('zYne- Christmas Album', $user->Album[0]->name);
+        $this->assertCount(1, $user->Album);
+        $this->assertSame($user, $user->Album[0]->User);
+        $this->assertEquals('zYne- Winter Album', $user->Album[0]->name);
     }
 
     public function testNormalMany(): void
@@ -126,9 +130,10 @@ END;
         $user = $query->execute()->getFirst();
 
         $this->assertEquals('jwage2', $user->name);
-        $this->assertEquals(2, $user->Phonenumber->count());
-        $this->assertEquals('6155139185', $user->Phonenumber[0]->phonenumber);
-        $this->assertEquals('6153137679', $user->Phonenumber[1]->phonenumber);
+        $this->assertEqualsCanonicalizing(
+            ['6155139185', '6153137679'],
+            array_column($user->Phonenumber->toArray(), 'phonenumber')
+        );
     }
 
     public function testI18nImport(): void
@@ -284,7 +289,6 @@ END;
 
     public function testMany2ManyManualDataFixtures(): void
     {
-        self::prepareTables();
         $yml = <<<END
 ---
 User:
@@ -307,13 +311,12 @@ END;
 
         $testRef = Doctrine_Query::create()->from('Groupuser')->execute()->getFirst();
 
-        $this->assertTrue($testRef->group_id > 0);
-        $this->assertTrue($testRef->user_id > 0);
+        $this->assertSame('test', $testRef->Group->name);
+        $this->assertSame('jwage400', $testRef->User->name);
     }
 
     public function testInvalidElementThrowsException(): void
     {
-        self::prepareTables();
         $yml = <<<END
 ---
 User:
@@ -332,79 +335,107 @@ Group:
 END;
         try {
             Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
-            $this->fail();
-        } catch (Exception $e) {
-            $this->assertInstanceOf(Exception::class, $e);
+            $this->fail('An unknown user field should fail before any rows are saved.');
+        } catch (Doctrine_Record_UnknownPropertyException $e) {
+            $this->assertStringContainsString('User::setPass', $e->getMessage());
         }
+
+        $this->assertCount(0, $this->conn->getTable('Entity'));
+        $this->assertCount(0, $this->conn->getTable('Groupuser'));
     }
 
     public function testNormalNonRecursiveFixturesLoading(): void
     {
-        self::prepareTables();
-        $yml1 = <<<END
----
-User:
-  User_1:
-    name: jwage400
-    pass: changeme
-END;
-
-        $yml2 = <<<END
----
-User:
-  User_2:
-    name: jwage500
-    pass: changeme2
-END;
-
-        $directory = $this->fixtureDirectory();
-        file_put_contents($directory . '/test1.yml', $yml1);
-        file_put_contents($directory . '/test2.yml', $yml2);
-        $import = new Doctrine_Data_Import($directory);
-        $import->setFormat('yml');
-
-        $array = $import->doParsing();
-
-        // Last User definition in test2.yml takes presedence
-        $this->assertTrue(isset($array['User']['User_2']));
+        $import = $this->twoUserFixtures();
+        $this->assertSame(['User_2'], array_keys($import->doParsing()['User']));
+        $import->doImport(true);
+        $this->assertSame(['jwage500'], $this->conn->fetchColumn('SELECT name FROM entity'));
     }
 
     public function testRecursiveFixturesLoading(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, true);
-        self::prepareTables();
-        $yml1 = <<<END
----
-User:
-  User_1:
-    name: jwage400
-    pass: changeme
-END;
+        $this->manager->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, true);
+        $import = $this->twoUserFixtures();
+        $this->assertSame(['User_1', 'User_2'], array_keys($import->doParsing()['User']));
+        $import->doImport(true);
+        $this->assertSame(['jwage400', 'jwage500'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
+    }
 
-        $yml2 = <<<END
----
-User:
-  User_2:
-    name: jwage500
-    pass: changeme2
-END;
-
+    private function twoUserFixtures(): Doctrine_Data_Import
+    {
         $directory = $this->fixtureDirectory();
-        file_put_contents($directory . '/test1.yml', $yml1);
-        file_put_contents($directory . '/test2.yml', $yml2);
+        file_put_contents($directory . '/test1.yml', "User:\n  User_1:\n    name: jwage400\n");
+        file_put_contents($directory . '/test2.yml', "User:\n  User_2:\n    name: jwage500\n");
         $import = new Doctrine_Data_Import($directory);
         $import->setFormat('yml');
 
-        $array = $import->doParsing();
+        return $import;
+    }
 
-        $this->assertTrue(isset($array['User']['User_1']));
-        $this->assertTrue(isset($array['User']['User_2']));
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_RECURSIVE_MERGE_FIXTURES, false);
+    public function testAppendKeepsExistingRows(): void
+    {
+        $this->objTable->create(['name' => 'Existing'])->save();
+        $file = $this->writeYamlFixture("User:\n  User_1:\n    name: Imported\n");
+        Doctrine_Core::loadData($file, true);
+
+        $this->assertSame(['Existing', 'Imported'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY name'));
+    }
+
+    public function testReplaceKeepsOtherModelsInTheSameTable(): void
+    {
+        $this->objTable->create(['name' => 'Existing'])->save();
+        $this->conn->getTable('Group')->create(['name' => 'Editors'])->save();
+        $file = $this->writeYamlFixture("User:\n  User_1:\n    name: Imported\n");
+        Doctrine_Core::loadData($file);
+        $this->conn->clear();
+
+        $this->assertSame(['Imported'], array_column($this->objTable->findAll(Doctrine_Core::HYDRATE_ARRAY), 'name'));
+        $this->assertSame(['Editors'], $this->conn->fetchColumn('SELECT name FROM entity WHERE type = 1'));
+    }
+
+    public function testModelFilterImportsOnlySelectedRows(): void
+    {
+        $file = $this->writeYamlFixture(<<<YAML
+User:
+  User_1:
+    name: Alice
+Group:
+  Group_1:
+    name: Editors
+YAML);
+        $import = new Doctrine_Data_Import($file);
+        $import->setFormat('yml');
+        $import->setModels(['User']);
+        $import->doImport(true);
+
+        $this->assertSame(['Alice'], $this->conn->fetchColumn('SELECT name FROM entity'));
+    }
+
+    public function testMissingReferenceRejectsTheFixtureBeforeSavingRows(): void
+    {
+        $file = $this->writeYamlFixture(<<<YAML
+User:
+  User_1:
+    name: Alice
+Album:
+  Album_1:
+    name: Winter
+    User: MissingUser
+YAML);
+        try {
+            Doctrine_Core::loadData($file, true);
+            $this->fail('The album references a missing user.');
+        } catch (Doctrine_Data_Exception $e) {
+            $this->assertStringContainsString('MissingUser', $e->getMessage());
+            $this->assertStringContainsString('Album_1', $e->getMessage());
+        }
+
+        $this->assertCount(0, $this->objTable);
+        $this->assertCount(0, $this->conn->getTable('Album'));
     }
 
     public function testIncorrectYamlRelationThrowsException(): void
     {
-        self::prepareTables();
         $yml = <<<END
 ---
 User:
@@ -423,19 +454,13 @@ Group:
 END;
         try {
             Doctrine_Core::loadData($this->writeYamlFixture($yml), true);
-
-            $this->conn->clear();
-
-            $testRef = Doctrine_Query::create()->from('Groupuser')->execute()->getFirst();
-
-            $this->assertTrue($testRef->group_id > 0);
-            $this->assertTrue($testRef->user_id > 0);
-
-            $this->fail();
-        } catch (Exception $e) {
-            $this->assertInstanceOf(Exception::class, $e);
-            $this->assertEquals('Class referred to in "(groupuser) Groupuser_1" is expected to be "User" and "Group" was given', $e->getMessage());
+            $this->fail('A Group cannot be used as the User in a membership.');
+        } catch (Doctrine_Data_Exception $e) {
+            $this->assertSame('Class referred to in "(groupuser) Groupuser_1" is expected to be "User" and "Group" was given', $e->getMessage());
         }
+
+        $this->assertCount(0, $this->conn->getTable('Groupuser'));
+        $this->assertCount(0, $this->conn->getTable('Entity'));
     }
 
     public function testI18nImportWithInteger(): void

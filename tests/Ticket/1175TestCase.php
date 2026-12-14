@@ -7,20 +7,12 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1175TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'gImage';
-
-        $this->tables[] = 'gUser';
-        $this->tables[] = 'gUserImage';
-        $this->tables[] = 'gUserFile';
-
-        $this->tables[] = 'gBlog';
-        $this->tables[] = 'gBlogImage';
-        $this->tables[] = 'gBlogFile';
-
+        $this->tables = [...self::USER_TABLES, 'gImage', 'gFile', 'gUser', 'gBlog'];
         parent::prepareTables();
     }
 

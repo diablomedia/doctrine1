@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_HydrateTestCase extends Doctrine_UnitTestCase
 {
     protected $testData1 = array(
@@ -55,6 +56,12 @@ class Doctrine_HydrateTestCase extends Doctrine_UnitTestCase
                                   'p' => array('id' => null, 'phonenumber' => null, 'user_id' => null)
                                   )
                               );
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
+
     public function prepareData()
     {
     }
@@ -73,6 +80,7 @@ class Doctrine_HydrateTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('ZYNE', $user->name);
         $this->assertEquals('DEFAULT PASS', $user->password);
+        $this->assertSame(['zYne', null], $this->conn->fetchArray('SELECT name, password FROM entity'));
     }
 }
 

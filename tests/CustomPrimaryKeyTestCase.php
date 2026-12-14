@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('unsorted')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CustomPrimaryKeyTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -59,5 +60,15 @@ class Doctrine_CustomPrimaryKeyTestCase extends Doctrine_UnitTestCase
         $c = $this->connection->getTable('CustomPK')->find(1);
 
         $this->assertEquals(array('uid' => 1), $c->identifier());
+        $c->name = 'updated';
+        $c->save();
+        $this->connection->clear();
+
+        $table = $this->connection->getTable('CustomPK');
+        $loaded = $table->find(1);
+        $this->assertSame('updated', $loaded->name);
+        $loaded->delete();
+        $this->connection->clear();
+        $this->assertFalse($table->find(1));
     }
 }

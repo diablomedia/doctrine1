@@ -6,6 +6,7 @@ use Eris\Generators;
 use Eris\TestTrait;
 use PHPUnit\Framework\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class QueryTest extends TestCase
 {
     use TestTrait;
@@ -17,7 +18,8 @@ final class QueryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->connection = Doctrine_Manager::connection('sqlite::memory:');
+        $this->connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
+        Doctrine_TestDatabase::prepareTables($this->connection, []);
         $this->table = $this->connection->getTable(PropertyQueryItem::class);
         $this->table->export();
         foreach (self::STORED_IDS as $id) {

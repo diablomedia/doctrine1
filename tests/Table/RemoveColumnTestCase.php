@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Table_RemoveColumnTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()

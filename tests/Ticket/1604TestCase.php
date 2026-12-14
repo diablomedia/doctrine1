@@ -34,7 +34,7 @@ class Doctrine_Ticket_1604TestCase extends Doctrine_UnitTestCase
 {
     public function testExport(): void
     {
-        $conn = Doctrine_Manager::connection('mysql://root@localhost/test');
+        $conn = Doctrine_Manager::connection(new Doctrine_Adapter_Mock('mysql'));
         $sql  = $conn->export->exportClassesSql(array('Ticket_1604_User', 'Ticket_1604_EmailAdresses'));
 
         $def = array(

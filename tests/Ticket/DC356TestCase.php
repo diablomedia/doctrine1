@@ -30,6 +30,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
 {
     //private $p1;

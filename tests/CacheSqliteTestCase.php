@@ -1,8 +1,16 @@
 <?php
 
+#[\PHPUnit\Framework\Attributes\Group('cache')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
 {
     private Doctrine_Cache_Db $cache;
+
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
 
     protected function setUp(): void
     {
@@ -19,6 +27,19 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(User::class, $cached);
         $this->assertEquals($record->toArray(), $cached->toArray());
         $this->assertSame($record->identifier(), $cached->identifier());
+    }
+
+    public function testCachedRecordKeepsItsSavedStateAfterAnUpdate(): void
+    {
+        $user = $this->objTable->find(4);
+        $original = $user->name;
+        $this->cache->save('user_4', $user);
+        $user->name = 'Updated';
+        $user->save();
+        $this->conn->clear();
+
+        $this->assertSame('Updated', $this->objTable->find(4)->name);
+        $this->assertSame($original, $this->cache->fetch('user_4')->name);
     }
 
     public function testFetchMultiple(): void
@@ -75,7 +96,8 @@ class Doctrine_CacheSqliteTestCase extends Doctrine_UnitTestCase
             $this->cache->save('user_' . $id, $this->objTable->find($id));
         }
         $this->assertEquals(6, $this->conn->fetchOne('SELECT COUNT(*) FROM records'));
-        $this->cache->deleteAll();
+        $this->assertSame(6, $this->cache->deleteAll());
+        $this->assertSame(0, $this->cache->deleteAll());
         $this->assertEquals(0, $this->conn->fetchOne('SELECT COUNT(*) FROM records'));
     }
 }

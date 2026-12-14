@@ -9,6 +9,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_736TestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -60,7 +61,7 @@ class T736_ModuleDelegate extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('moduleid', 'integer', 4, array());
+        $this->hasColumn('moduleid', 'integer', null, array());
         $this->hasColumn('content', 'string', 2000);
     }
 

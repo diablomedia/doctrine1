@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -46,7 +47,7 @@ class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTes
 
     public function prepareTables()
     {
-        $this->tables = array('Entity', 'Phonenumber');
+        $this->tables = array('Email', 'Entity', 'Phonenumber');
         parent::prepareTables();
     }
 
@@ -73,7 +74,7 @@ class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTes
 
         // now query again. this time for both phonenumbers. collection should be re-initialized.
         $q = Doctrine_Query::create();
-        $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p');
+        $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p')->orderBy('p.id');
         $users = $q->execute();
         $this->assertCount(1, $users);
         $this->assertCount(2, $users[0]->Phonenumber);
@@ -82,7 +83,7 @@ class Doctrine_Hydrate_CollectionInitializationTestCase extends Doctrine_UnitTes
 
         // now query AGAIN for both phonenumbers. collection should be re-initialized (2 elements, not 4).
         $q = Doctrine_Query::create();
-        $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p');
+        $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p')->orderBy('p.id');
         $users = $q->execute();
         $this->assertCount(1, $users);
         $this->assertCount(2, $users[0]->Phonenumber);

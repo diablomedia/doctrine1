@@ -1,5 +1,6 @@
 <?php
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConfigurableTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()

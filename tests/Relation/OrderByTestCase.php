@@ -31,22 +31,24 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 {
     protected $profiler;
 
-    public function prepareTables()
+    public function prepareData(): void
+    {
+    }
+
+    public function prepareTables(): void
     {
         $this->profiler = new Doctrine_Connection_Profiler();
         $this->conn->addListener($this->profiler);
 
-        $this->tables[] = 'OrderByTest_Article';
-        $this->tables[] = 'OrderByTest_Friend';
-        $this->tables[] = 'OrderByTest_Group';
-        $this->tables[] = 'OrderByTest_User';
-        $this->tables[] = 'OrderByTest_UserGroup';
-        $this->tables[] = 'OrderByTest_Category';
-        $this->tables[] = 'OrderByTest_BlogPost';
+        $this->tables = [
+            'OrderByTest_Article', 'OrderByTest_Friend', 'OrderByTest_Group',
+            'OrderByTest_User', 'OrderByTest_UserGroup', 'OrderByTest_Category', 'OrderByTest_BlogPost',
+        ];
         parent::prepareTables();
     }
 
@@ -85,6 +87,8 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $user->ParentUser = $user2;
         $user->save();
 
+        $this->conn->clear();
+        $user = $userTable->find($user->id);
         $articles = $user->Articles;
         $this->assertEquals('SELECT o.id AS o__id, o.title AS o__title, o.content AS o__content, o.user_id AS o__user_id FROM order_by_test__article o WHERE (o.user_id IN (?)) ORDER BY o.title ASC', $this->profiler->pop()->getQuery());
 
@@ -98,7 +102,46 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT o.id AS o__id, o.login AS o__login, o.password AS o__password, o.parent_user_id AS o__parent_user_id FROM order_by_test__user o WHERE (o.parent_user_id IN (?)) ORDER BY o.login ASC', $this->profiler->pop()->getQuery());
 
         $parentUser = $user->ParentUser;
-        $this->assertEquals('SELECT o.id AS o__id, o.login AS o__login, o.password AS o__password, o.parent_user_id AS o__parent_user_id FROM order_by_test__user o WHERE (o.parent_user_id IN (?)) ORDER BY o.login ASC', $this->profiler->pop()->getQuery());
+        $this->assertSame('parent', $parentUser->username);
+        $this->assertSame((int) $user2->id, $parentUser->id);
+    }
+
+    public function testLazyCollectionsUseRelatedFieldsForOrdering(): void
+    {
+        $user = new OrderByTest_User();
+        $user->username = 'owner';
+        foreach (['Zoe', 'Ada'] as $name) {
+            $user->Articles[]->title = $name;
+            $user->Groups[]->name = $name;
+            $user->Friends[]->username = $name;
+            $user->ChildrenUsers[]->username = $name;
+        }
+        $user->save();
+        $this->conn->clear();
+
+        $owner = $user->getTable()->find($user->id);
+        $this->assertSame(['Ada', 'Zoe'], array_column($owner->Articles->toArray(false), 'title'));
+        $this->assertSame(['Ada', 'Zoe'], array_column($owner->Groups->toArray(false), 'name'));
+        $this->assertSame(['Ada', 'Zoe'], array_column($owner->Friends->toArray(false), 'username'));
+        $this->assertSame(['Ada', 'Zoe'], array_column($owner->ChildrenUsers->toArray(false), 'username'));
+    }
+
+    private function createCategories(): void
+    {
+        $books = new OrderByTest_Category();
+        $books->name = 'Books';
+        $books->Posts[0]->title = 'Alpha';
+        $books->save();
+
+        $art = new OrderByTest_Category();
+        $art->name = 'Art';
+        $art->Posts[0]->title = 'Zulu';
+        $art->Posts[1]->title = 'Beta';
+        $art->Posts[1]->is_first = false;
+        $art->Posts[2]->title = 'Beta';
+        $art->Posts[2]->is_first = true;
+        $art->save();
+        $this->conn->clear();
     }
 
     public function testMasterOrderBy(): void
@@ -110,13 +153,17 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT o.id AS o__id, o2.id AS o2__id FROM order_by_test__category o LEFT JOIN order_by_test__blog_post o2 ON o.id = o2.category_id ORDER BY o.name ASC, o2.title ASC, o2.is_first DESC', $q->getSqlQuery());
 
-        $category       = new OrderByTest_Category();
-        $category->name = 'php';
-        $category->save();
+        $this->createCategories();
+        $rows = $q->addSelect('c.name, p.title, p.is_first')->fetchArray();
+        $this->assertSame(['Art', 'Books'], array_column($rows, 'name'));
+        $this->assertSame(['Beta', 'Beta', 'Zulu'], array_column($rows[0]['Posts'], 'title'));
+        $this->assertSame([true, false, null], array_column($rows[0]['Posts'], 'is_first'));
 
+        $category = $this->conn->getTable('OrderByTest_Category')->findOneByName('Art');
         $posts = $category->Posts;
 
         $this->assertEquals('SELECT o.id AS o__id, o.title AS o__title, o.is_first AS o__is_first, o.category_id AS o__category_id FROM order_by_test__blog_post o WHERE (o.category_id IN (?)) ORDER BY o.title ASC, o.is_first DESC', $this->profiler->pop()->getQuery());
+        $this->assertSame(array_column($rows[0]['Posts'], 'id'), $posts->getPrimaryKeys());
     }
 
     public function testOrderByFromQueryComesFirst(): void
@@ -128,6 +175,11 @@ class Doctrine_Relation_OrderByTestCase extends Doctrine_UnitTestCase
             ->orderBy('p.title ASC');
 
         $this->assertEquals('SELECT o.id AS o__id, o2.id AS o2__id FROM order_by_test__category o LEFT JOIN order_by_test__blog_post o2 ON o.id = o2.category_id ORDER BY o2.title ASC, o.name ASC, o2.is_first DESC', $q->getSqlQuery());
+        $this->createCategories();
+        $rows = $q->addSelect('c.name, p.title, p.is_first')->fetchArray();
+        $this->assertSame(['Books', 'Art'], array_column($rows, 'name'));
+        $this->assertSame(['Beta', 'Beta', 'Zulu'], array_column($rows[1]['Posts'], 'title'));
+        $this->assertSame([true, false, null], array_column($rows[1]['Posts'], 'is_first'));
     }
 
     public function testWeirdSort(): void

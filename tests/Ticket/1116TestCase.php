@@ -32,18 +32,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
 {
-    public function setUp(): void
+    public function prepareTables(): void
     {
-        //switch to a real db to trigger the Exception
-        $this->dbh = new Doctrine_Adapter_Mock('mysql');
-        //$this->dbh = new PDO("mysql:host=localhost;dbname=testing", 'root', 'password');
-
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
-        $this->conn->export->exportClasses(array('Ticket_1116_User'));
+        $this->tables = ['Ticket_1116_User'];
+        parent::prepareTables();
     }
 
+    public function prepareData(): void
+    {
+    }
 
     public function testTicket(): void
     {
@@ -53,20 +53,20 @@ class Doctrine_Ticket_1116TestCase extends Doctrine_UnitTestCase
           ->from('Ticket_1116_User s')
           ->where('s.username = ?', array('test'));
 
-        // to see the error switch dbh to a real db, the next line will trigger the error
-        $test = $q->fetchOne();  //will only fail with "real" mysql
+        $test = $q->fetchOne();
         $this->assertFalse($test);
 
-        $sql    = $q->getSqlQuery(); // just getSql()?!?! and it works ? the params are ok after this call
+        $sql    = $q->getSqlQuery();
         $params = $q->getFlattenedParams();
-        $this->assertCount(1, $params); // now we have array('test',null) very strange .....
+        $this->assertCount(1, $params);
 
         $this->assertEquals('SELECT u.id AS u__id, u.username AS u__username, u.deleted_at AS u__deleted_at FROM user u WHERE (u.username = ? AND (u.deleted_at IS NULL))', $sql);
         $this->assertEquals(array('test'), $params);
 
-        //now also this works! (always works witch mock only fails with mysql)
         $test = $q->fetchOne();
         $this->assertFalse($test);
+        $this->conn->getTable('Ticket_1116_User')->create(['username' => 'test'])->save();
+        $this->assertSame('test', $q->fetchOne()->username);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 }

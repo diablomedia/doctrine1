@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -62,11 +63,11 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
 
-        $r = $this->connection->query('FROM ForeignKeyTest');
+        $r = $this->connection->query('FROM ForeignKeyTest f ORDER BY f.id');
 
         $this->assertEquals(2, $r->count());
 
-        // should delete the first child
+        // Deleting the parent should also remove its child.
         $r[0]->delete();
 
         $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $r[0]->state());
@@ -74,7 +75,7 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
 
-        $r = $this->connection->query('FROM ForeignKeyTest');
+        $r = $this->connection->query('FROM ForeignKeyTest f ORDER BY f.id');
 
         $this->assertEquals(0, $r->count());
     }
@@ -93,7 +94,7 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
 
-        $r = $this->connection->query('FROM ForeignKeyTest');
+        $r = $this->connection->query('FROM ForeignKeyTest f ORDER BY f.id');
 
         $this->assertEquals(4, $r->count());
 
@@ -109,7 +110,7 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
 
         $this->connection->clear();
 
-        $r = $this->connection->query('FROM ForeignKeyTest');
+        $r = $this->connection->query('FROM ForeignKeyTest f ORDER BY f.id');
         $this->assertEquals(0, $r->count());
     }
 
@@ -134,6 +135,9 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(Doctrine_Record::STATE_TCLEAN, $house->state());
         $this->assertFalse($owner->exists());
         $this->assertFalse($house->exists());
+        $this->conn->clear();
+        $this->assertCount(0, $this->conn->query('FROM CascadeDelete_HouseOwner'));
+        $this->assertCount(0, $this->conn->query('FROM CascadeDelete_House'));
     }
 
     public function testCascadingDeleteInOneToZeroOrOneRelation(): void
@@ -162,11 +166,12 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
         $a1       = new CascadeDelete_ManyManySideA();
         $a1->name = 'some';
         $b1       = new CascadeDelete_ManyManySideB();
-        $b1->name = 'other';
+        $b1->name = 'beta';
         $a1->Bs[] = $b1;
         //$b1->As[] = $a1; <- This causes 2 insertions into the AToB table => BUG
 
         $a1->save();
+        $this->assertCount(1, $this->conn->query('FROM CascadeDelete_ManyManyAToB'));
 
         $a1->delete();
 
@@ -179,6 +184,10 @@ class Doctrine_Record_CascadingDeleteTestCase extends Doctrine_UnitTestCase
         $this->assertCount(0, $a1->assocsA);
         $b1->refreshRelated('assocsB');
         $this->assertCount(0, $b1->assocsB);
+        $this->conn->clear();
+        $this->assertCount(0, $this->conn->query('FROM CascadeDelete_ManyManyAToB'));
+        $this->assertCount(0, $this->conn->query('FROM CascadeDelete_ManyManySideA'));
+        $this->assertCount(0, $this->conn->query('FROM CascadeDelete_ManyManySideB'));
     }
 }
 

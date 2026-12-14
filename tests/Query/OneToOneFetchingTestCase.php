@@ -31,29 +31,21 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables[] = 'QueryTest_Category';
-        $this->tables[] = 'QueryTest_Board';
-        $this->tables[] = 'QueryTest_User';
-        $this->tables[] = 'QueryTest_Entry';
-        $this->tables[] = 'QueryTest_Rank';
+        $this->tables = [
+            'QueryTest_Category', 'QueryTest_Board', 'QueryTest_Entry', 'QueryTest_User',
+            'QueryTest_Rank', 'QueryTest_Subscription',
+        ];
         parent::prepareTables();
     }
-    protected function setUp(): void
+
+    public function prepareData(): void
     {
-        parent::setUp();
-        $query = new Doctrine_Query($this->connection);
-
         $cat = new QueryTest_Category();
-
-        $cat->rootCategoryId   = 0;
-        $cat->parentCategoryId = 0;
         $cat->name             = 'Testcat';
         $cat->position         = 0;
         $cat->save();
@@ -93,161 +85,66 @@ class Doctrine_Query_OneToOneFetchingTestCase extends Doctrine_UnitTestCase
         $this->assertCount(1, $this->conn->query('FROM QueryTest_Board'));
     }
 
-    /**
-     * Tests that one-one relations are correctly loaded with array fetching
-     * when the related records EXIST.
-     *
-     * !!! Currently it produces a notice with:
-     * !!! Array to string conversion in Doctrine\Hydrate.php on line 937
-     *
-     * !!! And shortly after exits with a fatal error:
-     * !!! Fatal error:  Cannot create references to/from string offsets nor overloaded objects
-     * !!! in Doctrine\Hydrate.php on line 939
-     */
     public function testOneToOneArrayFetchingWithExistingRelations(): void
     {
-        $query = new Doctrine_Query($this->connection);
-        $categories = $query->select('c.*, b.*, le.*, a.username, vr.title, vr.color, vr.icon')
-                ->from('QueryTest_Category c')
-                ->leftJoin('c.boards b')
-                ->leftJoin('b.lastEntry le')
-                ->leftJoin('le.author a')
-                ->leftJoin('a.visibleRank vr')
-                ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-
-        // --> currently quits here with a fatal error! <--
-
-        // check boards/categories
-        $this->assertCount(1, $categories);
-        $this->assertTrue(isset($categories[0]['boards']));
-        $this->assertCount(1, $categories[0]['boards']);
-
-        // get the baord for inspection
-        $board = $categories[0]['boards'][0];
-
-        $this->assertTrue(isset($board['lastEntry']));
-
-        // lastentry should've 2 fields. one regular field, one relation.
-        //$this->assertEquals(2, count($board['lastEntry']));
-        $this->assertEquals(1234, (int)$board['lastEntry']['date']);
-        $this->assertTrue(isset($board['lastEntry']['author']));
-
-        // author should've 2 fields. one regular field, one relation.
-        //$this->assertEquals(2, count($board['lastEntry']['author']));
-        $this->assertEquals('romanbb', $board['lastEntry']['author']['username']);
-        $this->assertTrue(isset($board['lastEntry']['author']['visibleRank']));
-
-        // visibleRank should've 3 regular fields
-        //$this->assertEquals(3, count($board['lastEntry']['author']['visibleRank']));
-        $this->assertEquals('Freak', $board['lastEntry']['author']['visibleRank']['title']);
-        $this->assertEquals('red', $board['lastEntry']['author']['visibleRank']['color']);
-        $this->assertEquals('freak.png', $board['lastEntry']['author']['visibleRank']['icon']);
+        $this->assertEntryAndAuthor(Doctrine_Core::HYDRATE_ARRAY, 'le.*');
     }
 
-    /**
-    * Tests that one-one relations are correctly loaded with array fetching
-    * when the related records DONT EXIST.
-    */
-    public function testOneToOneArrayFetchingWithEmptyRelations(): void
-    {
-        // temporarily remove the relation to fake a non-existant one
-        $board              = $this->connection->query('FROM QueryTest_Board b WHERE b.name = ?', array('Testboard'))->getFirst();
-        $lastEntryId        = $board->lastEntryId;
-        $board->lastEntryId = 0;
-        $board->save();
-
-        $query = new Doctrine_Query($this->connection);
-        $categories = $query->select('c.*, b.*, le.*, a.username, vr.title, vr.color, vr.icon')
-                ->from('QueryTest_Category c')
-                ->leftJoin('c.boards b')
-                ->leftJoin('b.lastEntry le')
-                ->leftJoin('le.author a')
-                ->leftJoin('a.visibleRank vr')
-                ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-
-
-        // check boards/categories
-        $this->assertCount(1, $categories);
-        $this->assertTrue(isset($categories[0]['boards']));
-        $this->assertCount(1, $categories[0]['boards']);
-
-        // get the board for inspection
-        $tmpBoard = $categories[0]['boards'][0];
-
-        $this->assertTrue(! isset($tmpBoard['lastEntry']));
-
-        $board->lastEntryId = $lastEntryId;
-        $board->save();
-    }
-
-    // Tests that one-one relations are correctly loaded with record fetching
-    // when the related records EXIST.
     public function testOneToOneRecordFetchingWithExistingRelations(): void
     {
-        $query = new Doctrine_Query($this->connection);
-        $categories = $query->select('c.*, b.*, le.date, a.username, vr.title, vr.color, vr.icon')
-                ->from('QueryTest_Category c')
-                ->leftJoin('c.boards b')
-                ->leftJoin('b.lastEntry le')
-                ->leftJoin('le.author a')
-                ->leftJoin('a.visibleRank vr')
-                ->execute();
-
-        // check boards/categories
-        $this->assertCount(1, $categories);
-        $this->assertCount(1, $categories[0]['boards']);
-
-        // get the baord for inspection
-        $board = $categories[0]['boards'][0];
-
-        $this->assertEquals(1234, (int)$board['lastEntry']['date']);
-        $this->assertTrue(isset($board['lastEntry']['author']));
-
-        $this->assertEquals('romanbb', $board['lastEntry']['author']['username']);
-        $this->assertTrue(isset($board['lastEntry']['author']['visibleRank']));
-
-        $this->assertEquals('Freak', $board['lastEntry']['author']['visibleRank']['title']);
-        $this->assertEquals('red', $board['lastEntry']['author']['visibleRank']['color']);
-        $this->assertEquals('freak.png', $board['lastEntry']['author']['visibleRank']['icon']);
+        $this->assertEntryAndAuthor(Doctrine_Core::HYDRATE_RECORD, 'le.date');
     }
 
+    private function assertEntryAndAuthor(int $hydration, string $entryFields): void
+    {
+        $before = $this->conn->count();
+        $board = $this->fetchBoard($hydration, $entryFields);
+        $this->assertTrue(isset($board['lastEntry']));
+        $this->assertSame(1234, $board['lastEntry']['date']);
+        $author = $board['lastEntry']['author'];
+        $this->assertSame('romanbb', $author['username']);
+        $this->assertSame('Freak', $author['visibleRank']['title']);
+        $this->assertSame('red', $author['visibleRank']['color']);
+        $this->assertSame('freak.png', $author['visibleRank']['icon']);
+        $this->assertSame($before + 1, $this->conn->count());
+    }
 
-    // Tests that one-one relations are correctly loaded with record fetching
-    // when the related records DONT EXIST.
+    public function testOneToOneArrayFetchingWithEmptyRelations(): void
+    {
+        $board = $this->conn->query('FROM QueryTest_Board')->getFirst();
+        $board->lastEntryId = null;
+        $board->save();
+        $this->conn->clear();
+
+        $this->assertFalse(isset($this->fetchBoard(Doctrine_Core::HYDRATE_ARRAY)['lastEntry']));
+    }
 
     public function testOneToOneRecordFetchingWithEmptyRelations(): void
     {
-        // temporarily remove the relation to fake a non-existant one
-        $board              = $this->connection->query('FROM QueryTest_Board b WHERE b.name = ?', array('Testboard'))->getFirst();
-        $lastEntryId        = $board->lastEntryId;
+        $board = $this->conn->query('FROM QueryTest_Board')->getFirst();
         $board->lastEntryId = null;
-        $board->lastEntry   = null;
+        $board->lastEntry = null;
         $board->save();
+        $this->conn->clear();
 
-        $query = new Doctrine_Query($this->connection);
-        try {
-            $categories = $query->select('c.*, b.*, le.*, a.username, vr.title, vr.color, vr.icon')
-                    ->from('QueryTest_Category c')
-                    ->leftJoin('c.boards b')
-                    ->leftJoin('b.lastEntry le')
-                    ->leftJoin('le.author a')
-                    ->leftJoin('a.visibleRank vr')
-                    ->execute();
+        $this->assertFalse(isset($this->fetchBoard(Doctrine_Core::HYDRATE_RECORD)['lastEntry']));
+    }
 
-            // check boards/categories
-            $this->assertCount(1, $categories);
-            $this->assertTrue(isset($categories[0]['boards']));
-            $this->assertCount(1, $categories[0]['boards']);
+    private function fetchBoard(int $hydration, string $entryFields = 'le.*'): QueryTest_Board|array
+    {
+        $categories = $this->query->select("c.*, b.*, $entryFields, a.username, vr.title, vr.color, vr.icon")
+            ->from('QueryTest_Category c')
+            ->leftJoin('c.boards b')
+            ->leftJoin('b.lastEntry le')
+            ->leftJoin('le.author a')
+            ->leftJoin('a.visibleRank vr')
+            ->execute([], $hydration);
 
-            // get the board for inspection
-            $tmpBoard = $categories[0]['boards'][0];
-            $this->assertTrue(! isset($tmpBoard['lastEntry']));
-        } catch (Doctrine_Exception $e) {
-            print $e;
-            $this->fail();
-        }
+        $this->assertCount(1, $categories);
+        $this->assertCount(1, $categories[0]['boards']);
+        $board = $categories[0]['boards'][0];
+        $this->assertSame('Testboard', $board['name']);
 
-        $board->lastEntryId = $lastEntryId;
-        //$board->save();
+        return $board;
     }
 }

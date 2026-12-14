@@ -3,6 +3,7 @@
  * Test to ensure LocalKey Relations allow 0 for id value
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_982TestCase extends Doctrine_UnitTestCase
 {
     protected $myModelOne;

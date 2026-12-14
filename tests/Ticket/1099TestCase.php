@@ -1,13 +1,11 @@
 <?php
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1099TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
-        $this->tables[] = 'T1099_Page';
-        $this->tables[] = 'T1099_SubPage';
-
+        $this->tables = ['T1099_Page'];
         parent::prepareTables();
     }
 

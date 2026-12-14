@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
@@ -105,8 +106,8 @@ class Ticket_632_UserGroup extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id', 'integer', 4, array('primary' => true));
-        $this->hasColumn('group_id', 'integer', 4, array('primary' => true));
+        $this->hasColumn('user_id', 'integer', null, array('primary' => true));
+        $this->hasColumn('group_id', 'integer', null, array('primary' => true));
     }
 
     public function setUp()

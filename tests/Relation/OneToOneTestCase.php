@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -38,7 +39,7 @@ class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
     }
     public function prepareTables()
     {
-        $this->tables = array('gnatUser','gnatEmail','Email','Entity','Record_City', 'Record_Country', 'SelfRefTest');
+        $this->tables = array('gnatUser', 'gnatEmail', 'Email', 'Entity', 'Record_City', 'Record_Country', 'Record_District', 'SelfRefTest');
 
         parent::prepareTables();
     }
@@ -91,6 +92,8 @@ class Doctrine_Relation_OneToOneTestCase extends Doctrine_UnitTestCase
         $user->Email = Email::getNullObject();
         $user->save();
         $this->assertTrue($user->Email === null);
+        $this->conn->clear();
+        $this->assertNull($this->conn->getTable('User')->find($user->id)->email_id);
     }
 
     public function testSavingRelatedObjects(): void

@@ -11,6 +11,7 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_838TestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()

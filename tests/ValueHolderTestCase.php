@@ -1,6 +1,7 @@
 <?php
 
 // Hydrated records provide the property and array access formerly offered by value holders.
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
 {
     public function testGetSet(): void

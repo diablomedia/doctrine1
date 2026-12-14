@@ -259,6 +259,8 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
                         $param = is_numeric($key) ?  $pos : $key;
                         if (is_resource($value)) {
                             $this->_stmt->bindParam($param, $params[$key], Doctrine_Core::PARAM_LOB);
+                        } elseif (is_int($value) && $this->_conn instanceof Doctrine_Connection_Sqlite) {
+                            $this->_stmt->bindParam($param, $params[$key], Doctrine_Core::PARAM_INT);
                         } else {
                             $this->_stmt->bindParam($param, $params[$key]);
                         }

@@ -57,6 +57,12 @@
         "test": "@php -d apc.enable_cli=1 vendor/bin/phpunit",
         "test-parallel": "@php vendor/bin/paratest --processes=4 --passthru-php=-dapc.enable_cli=1",
         "test-properties": "@test --testsuite Properties",
+        "test-mutations": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=coverage",
+            "@php -d apc.enable_cli=1 tools/infection/run.php --only-covering-test-cases --no-progress --show-mutations=0"
+        ],
+        "test-mutations-report": "@test-mutations --logger-text=tests/coverage/infection.log --logger-html=tests/coverage/infection.html --show-mutations=20",
         "test-with-coverage": [
             "@putenv XDEBUG_MODE=coverage",
             "@test --coverage-clover tests/coverage/clover.xml"

@@ -139,6 +139,39 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $migration->getNumErrors());
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testGeneratedMigrationReplaysSchemaChangesInBothDirections(): void
+    {
+        $builder = new Doctrine_Migration_Builder();
+        $column = ['type' => 'string', 'length' => 32, 'notnull' => true, 'default' => 'pending'];
+        $index = ['fields' => ['status']];
+        $up = [
+            $builder->buildAddColumn('invoices', 'status', $column),
+            $builder->buildAddIndex('invoices', 'by_status', $index),
+        ];
+        $down = [
+            $builder->buildRemoveIndex('invoices', 'by_status', $index),
+            $builder->buildRemoveColumn('invoices', 'status', $column),
+        ];
+
+        $file = $this->fixtureDirectory() . '/AddInvoiceStatus.php';
+        file_put_contents($file, $builder->generateMigrationClass(
+            'add_invoice_status', [], implode(PHP_EOL, $up), implode(PHP_EOL, $down), true
+        ));
+        require $file;
+
+        $migration = new AddInvoiceStatus();
+        $migration->up();
+        $migration->down();
+
+        $expected = new class extends Doctrine_Migration_Base {};
+        $expected->addColumn('invoices', 'status', 'string', '32', ['notnull' => true, 'default' => 'pending']);
+        $expected->addIndex('invoices', 'by_status', $index);
+        $expected->removeIndex('invoices', 'by_status');
+        $expected->removeColumn('invoices', 'status');
+        self::assertSame($expected->getChanges(), $migration->getChanges());
+    }
+
     public function testMigrationBuildersReuseTemplateWithDifferentClassNames(): void
     {
         $first = new Doctrine_Migration_Builder();

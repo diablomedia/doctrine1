@@ -46,6 +46,30 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testLaterCommitDoesNotSnapshotRolledBackCollections(): void
+    {
+        $rolledBack = new Doctrine_Collection('Account');
+        $rolledBack[0]->amount = 21;
+        $this->conn->beginTransaction();
+        $rolledBack->save($this->conn);
+        self::assertSame([21], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertTrue($this->conn->rollback());
+        self::assertSame([], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertCount(1, $rolledBack->getInsertDiff());
+
+        $committed = new Doctrine_Collection('Account');
+        $committed[0]->amount = 42;
+        $this->conn->beginTransaction();
+        $committed->save($this->conn);
+        self::assertCount(1, $committed->getInsertDiff());
+        $this->conn->commit();
+
+        self::assertSame([42], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertCount(0, $committed->getInsertDiff());
+        self::assertCount(0, $rolledBack->getSnapshot());
+        self::assertCount(1, $rolledBack->getInsertDiff());
+    }
+
     public function testDiffForSimpleCollection(): void
     {
         $q = Doctrine_Query::create()->from('User u')->orderby('u.id');

@@ -57,12 +57,11 @@ WikiTest:
     content: string
 END;
 
-        file_put_contents('wiki.yml', $yml);
-        $path = dirname(__FILE__) . '/tmp/import_builder_test';
+        $path = $this->fixtureDirectory() . '/models';
 
         $import = new Doctrine_Import_Schema();
         $import->setOption('generateTableClasses', true);
-        $import->importSchema('wiki.yml', 'yml', $path);
+        $import->importSchema($this->writeYamlFixture($yml), 'yml', $path);
 
         // check that the plugin hierarchy will produce the right sql statements
         // this is almost an end-to-end testing :-)
@@ -82,8 +81,5 @@ END;
         foreach ($sql as $idx => $req) {
             $this->assertEquals($req, $result[$idx]);
         }
-
-        Doctrine_Lib::removeDirectories($path);
-        unlink('wiki.yml');
     }
 }

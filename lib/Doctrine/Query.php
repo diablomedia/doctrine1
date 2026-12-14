@@ -2094,6 +2094,11 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         return $queryPart;
     }
 
+    private function usesCountSubquery(): bool
+    {
+        return count($this->_queryComponents) !== 1 || ! empty($this->_sqlParts['having']);
+    }
+
     /**
      * Get count sql query for this Doctrine_Query instance.
      *
@@ -2131,8 +2136,8 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         $having = (! empty($having)) ? ' HAVING ' . implode(' AND ', $having) : '';
 
         // Building the from clause and finishing query
-        if (count($this->_queryComponents) == 1 && empty($having)) {
-            $q .= $from . $where . $groupby . $having;
+        if (! $this->usesCountSubquery()) {
+            $q .= $from . $where . $groupby;
         } else {
             // Subselect fields will contain only the pk of root entity
             $ta = $this->_conn->quoteIdentifier($tableAlias);
@@ -2217,18 +2222,18 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
             $results = $this->getConnection()->fetchAll($q, $params);
         }
 
-        if (count($results) > 1) {
-            $count = count($results);
-        } else {
-            if (isset($results[0])) {
-                $results[0] = array_change_key_case($results[0], CASE_LOWER);
-                $count      = $results[0]['num_results'];
-            } else {
-                $count = 0;
-            }
+        // A direct GROUP BY returns one row per group, even when there is only one group.
+        if (! empty($this->_sqlParts['groupby']) && ! $this->usesCountSubquery()) {
+            return count($results);
         }
 
-        return (int) $count;
+        if (! isset($results[0])) {
+            return 0;
+        }
+
+        $row = array_change_key_case($results[0], CASE_LOWER);
+
+        return (int) $row['num_results'];
     }
 
     /**

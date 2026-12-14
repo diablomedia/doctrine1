@@ -36,6 +36,69 @@ class Doctrine_DataDict_MysqlTestCase extends Doctrine_UnitTestCase
     protected const MOCK_DRIVER = 'Mysql';
     protected const MODULE = 'dataDict';
 
+    public function testUnsignedModifiersAreCaseInsensitive(): void
+    {
+        foreach (['TINYINT' => 1, 'SMALLINT' => 2, 'MEDIUMINT' => 3, 'INTEGER' => 4, 'BIGINT' => 8] as $native => $bytes) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => "$native UNSIGNED"]);
+            self::assertSame($bytes, $column['length'], $native);
+            self::assertSame(1, $column['unsigned'], $native);
+        }
+
+        foreach (['FLOAT(8,2)' => 'float', 'DECIMAL(8,2)' => 'decimal'] as $native => $type) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => "$native UNSIGNED"]);
+            self::assertSame([$type], $column['type']);
+            self::assertSame(8, $column['length']);
+            self::assertSame(1, $column['unsigned']);
+        }
+    }
+
+    public function testBinaryAndSpatialTypesDiscardDisplayLength(): void
+    {
+        foreach ([
+            'BLOB', 'BINARY(16)', 'VARBINARY(32)', 'GEOMETRY', 'GEOMETRYCOLLECTION',
+            'POINT', 'MULTIPOINT', 'LINESTRING', 'MULTILINESTRING', 'POLYGON', 'MULTIPOLYGON',
+        ] as $native) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => $native]);
+            self::assertSame(['blob'], $column['type'], $native);
+            self::assertNull($column['length'], $native);
+        }
+    }
+
+    public function testBooleanHintsOnlyApplyAtTheStartOfFieldNames(): void
+    {
+        foreach ([
+            'TINYINT' => ['integer', 'boolean'],
+            'STRING(1)' => ['string', 'boolean'],
+            "ENUM('N','Y')" => ['enum', 'boolean', 'integer'],
+        ] as $native => $types) {
+            $column = $this->dataDict->getPortableDeclaration(['type' => $native, 'field' => 'status_history']);
+            self::assertSame($types, $column['type'], $native);
+        }
+    }
+
+    public function testEnumAndSetLengthsUseUnescapedValues(): void
+    {
+        $enum = $this->dataDict->getPortableDeclaration(['type' => "ENUM('can''t','can')"]);
+        self::assertSame(['enum', 'integer'], $enum['type']);
+        self::assertSame(["can't", 'can'], $enum['values']);
+        self::assertSame(5, $enum['length']);
+
+        $set = $this->dataDict->getPortableDeclaration(['type' => "SET('a','b')"]);
+        self::assertSame(['set', 'integer'], $set['type']);
+        self::assertSame(3, $set['length']);
+    }
+
+    public function testTextAndTimestampDeclarationsWithoutNumericLengths(): void
+    {
+        $text = $this->dataDict->getPortableDeclaration(['type' => 'TEXT BINARY']);
+        self::assertSame(['string', 'clob'], $text['type']);
+        self::assertNull($text['length']);
+
+        $timestamp = $this->dataDict->getPortableDeclaration(['type' => 'TIMESTAMP(6)']);
+        self::assertSame(['timestamp'], $timestamp['type']);
+        self::assertNull($timestamp['length']);
+    }
+
     public function testGetCharsetFieldDeclarationReturnsValidSql(): void
     {
         $this->assertEquals('CHARACTER SET UTF-8', $this->dataDict->getCharsetFieldDeclaration('UTF-8'));

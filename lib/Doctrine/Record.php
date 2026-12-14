@@ -434,7 +434,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 } elseif ($reference instanceof Doctrine_Collection) {
                     foreach ($reference as $record) {
                         if (! $valid = $record->isValid($deep)) {
-                            break;
+                            break 2;
                         }
                     }
                 }
@@ -2641,8 +2641,11 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $allIds = array();
         if (isset($this->_references[$alias])) {
             if ($this->_references[$alias] instanceof Doctrine_Record) {
-                $allIds[] = $this->_references[$alias]->identifier();
-                if (in_array($this->_references[$alias]->identifier(), $ids) || empty($ids)) {
+                $id = $this->_references[$alias]->getIncremented();
+                if ($id !== null) {
+                    $allIds[] = $id;
+                }
+                if (empty($ids) || in_array($id, $ids)) {
                     unset($this->_references[$alias]);
                 }
             } else {

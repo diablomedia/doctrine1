@@ -51,6 +51,16 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['empty_value' => null, 'zero_value' => '0'], $row);
     }
 
+    public function testSqlitePreservesIntegerAndStringTypesForNamedParameters(): void
+    {
+        $row = $this->conn->fetchRow(
+            'SELECT :number AS number, :code AS code, :missing AS missing',
+            [':number' => 7, ':code' => '007', ':missing' => null]
+        );
+
+        $this->assertSame(['number' => 7, 'code' => '007', 'missing' => null], $row);
+    }
+
     public function testFailedStatementIsWrappedByDriver(): void
     {
         $listener = $this->createMock(Doctrine_EventListener::class);
@@ -238,6 +248,41 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->connection->rollback();
         $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->connection->transaction->getState());
         $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
+    }
+
+    public function testFailedSavepointLeavesConnectionReadyForAnotherTransaction(): void
+    {
+        try {
+            $this->conn->beginTransaction('checkpoint');
+            self::fail('Expected SQLite savepoint creation to fail.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            self::assertStringContainsString('Savepoints not supported', $e->getMessage());
+        }
+
+        self::assertSame(0, $this->conn->getTransactionLevel());
+        self::assertFalse($this->dbh->inTransaction());
+        $this->conn->beginTransaction();
+        $this->conn->exec('DELETE FROM entity');
+        $this->conn->rollback();
+        self::assertSame(2, $this->conn->fetchOne('SELECT COUNT(*) FROM entity'));
+    }
+
+    public function testFailedInternalSavepointPreservesTheOuterTransaction(): void
+    {
+        $this->conn->beginTransaction();
+        $this->conn->exec('DELETE FROM entity WHERE id = 1');
+        try {
+            $this->conn->beginInternalTransaction('checkpoint');
+            self::fail('Expected SQLite savepoint creation to fail.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            self::assertStringContainsString('Savepoints not supported', $e->getMessage());
+        }
+
+        self::assertSame(1, $this->conn->getTransactionLevel());
+        self::assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertTrue($this->dbh->inTransaction());
+        $this->conn->commit();
+        self::assertSame([2], $this->conn->fetchColumn('SELECT id FROM entity'));
     }
 
     public function testNestedTransactions(): void

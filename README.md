@@ -32,6 +32,51 @@ PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `
 
 When a test writes files, use `$this->fixtureDirectory()` for a temporary directory or `$this->writeYamlFixture($yaml)` for a YAML file. These helpers on `Doctrine_UnitTestCase` isolate files per test and clean them up automatically. Each worker has its own PHP state, so exercise cache reuse within a single test.
 
+## Mutation testing
+
+Infection makes small changes to the library and checks whether PHPUnit detects them. By default, PHPStan then checks mutations that survive PHPUnit using the project's `phpstan.neon` and a 768 MB memory limit. Infection reports detections by each tool separately.
+
+Infection is optional and installed separately so the main project can still run on PHP 8.2. Use PHP 8.3 or newer with Xdebug or PCOV, plus the normal test dependencies. Run both Composer installs with the same PHP version.
+
+```sh
+composer install
+composer install --working-dir=tools/infection
+composer test-mutations-report -- lib/Doctrine/Validator/Range.php tests/Validator/RangeTestCase.php --with-uncovered
+```
+
+Run `composer test-mutations` for all covered code in `lib/`. This can take hours. Use a disposable checkout for a full run because mutated fixture generators can leave files or permissions changed under `tests/`.
+
+The default command streams results and writes three files under `tests/coverage/`.
+
+| File | Contents |
+| --- | --- |
+| `infection-summary.log` | Infection's totals for the latest run, including focused runs |
+| `infection-escaped.md` | Escape counts ranked by source file and mutator |
+| `infection-escaped.jsonl` | One JSON object per escape with the file, line, mutator, ID and diff |
+
+The escape reporter writes diffs to a temporary file as results arrive and publishes them when mutation testing finishes. Runs limited by source paths, test paths or mutant IDs write `infection-focused-escaped.md` and `infection-focused-escaped.jsonl`, keeping the full escape report available. Timeouts affect the score and have their own count in the summary.
+
+With `jq`, inspect the escapes for one file. To rerun a mutation, pass its ID to `composer test-mutations` with `--id`.
+
+```sh
+jq -r 'select(.file == "lib/Doctrine/Query.php") | "\(.line)  \(.mutator)  \(.id)\n\(.diff)"' tests/coverage/infection-escaped.jsonl
+id=$(jq -ner 'first(inputs | select(.file == "lib/Doctrine/Query.php") | .id)' tests/coverage/infection-escaped.jsonl) &&
+    composer test-mutations -- lib/Doctrine/Query.php --id="$id"
+```
+
+Use `composer test-mutations-report` with a source file or small directory for detailed results. To check the tokenizer quickly, select its unit and property tests. Omit the test paths to collect coverage from both PHPUnit suites before running the tests that cover each mutation.
+
+```sh
+composer test-mutations-report -- lib/Doctrine/Query/Tokenizer.php tests/TokenizerTestCase.php tests/Property/QueryTokenizerTest.php
+composer test-mutations-report -- lib/Doctrine/Query/Tokenizer.php --with-uncovered
+```
+
+The report command also replaces `tests/coverage/infection.html` and `tests/coverage/infection.log`. Keep these runs small because the HTML and text reporters hold results in memory. Add `--with-uncovered` to include untested code in the score. Review escaped mutations for missing assertions and uncovered mutations for missing test cases. Some changes preserve behavior, so review the diff before adding a test.
+
+Timeouts count as escaped. If a score looks suspicious, rerun a single mutation with `--id=<hash> --noop --debug --log-verbosity=all`. This runs unchanged code, so a test failure can reveal a worker configuration problem. For example, warnings about `proc_nice()` in a restricted environment can fail tests that run in separate processes.
+
+## Development checks
+
 Development checks use Psalm 6 or Psalm 7.0.5. PHP 8.6 requires Psalm 7; the 7.0 maintenance line is used because Psalm 7.11 crashes on PHP 8.6 when its analyzer reads the deprecated `SORT_LOCALE_STRING` constant.
 
 GitHub Actions security checks use Zizmor 1.32.0. Run them locally with `uvx zizmor==1.32.0 .` (or add `--offline` to skip audits that require a GitHub API token).

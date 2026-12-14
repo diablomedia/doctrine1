@@ -147,6 +147,27 @@ class Doctrine_ClassTableInheritanceTestCase extends Doctrine_UnitTestCase
         $this->assertEquals("SELECT c.id AS c__id, c3.added AS c__added, c2.name AS c__name, c2.verified AS c__verified, c.age AS c__age FROM c_t_i_test_parent4 c LEFT JOIN c_t_i_test_parent2 c2 ON c.id = c2.id LEFT JOIN c_t_i_test_parent3 c3 ON c.id = c3.id WHERE (c2.name = 'Jack')", $q->getSqlQuery());
     }
 
+    public function testGroupingAndOrderingUseTheTablesThatOwnInheritedFields(): void
+    {
+        foreach ([['Ben', 2], ['Cara', 1], ['Ada', 2], ['Ada', 2]] as [$name, $added]) {
+            $record = new CTITest();
+            $record->name = $name;
+            $record->added = $added;
+            $record->save();
+        }
+        $this->conn->clear();
+
+        $query = $this->query->select('c.name, c.added, COUNT(c.id) AS total')->from('CTITest c')
+            ->groupBy('name, added')->orderBy('added ASC, name DESC');
+        self::assertStringEndsWith(
+            ' GROUP BY c2.name, c3.added ORDER BY c3.added ASC, c2.name DESC',
+            $query->getSqlQuery()
+        );
+        $rows = $query->fetchArray();
+        self::assertSame(['Cara', 'Ben', 'Ada'], array_column($rows, 'name'));
+        self::assertSame([1, 1, 2], array_column($rows, 'total'));
+    }
+
     public function testFetchingCtiRecordsSupportsLimitSubqueryAlgorithm(): void
     {
         $this->insertRecord();

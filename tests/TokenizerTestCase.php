@@ -41,6 +41,33 @@ class Doctrine_TokenizerTestCase extends Doctrine_UnitTestCase
     {
     }
 
+    public function testOrderAliasDoesNotStartAnOrderByClause(): void
+    {
+        $tokenizer = new Doctrine_Query_Tokenizer();
+        $parts = $tokenizer->tokenizeQuery('SELECT order.id FROM Purchase AS order WHERE order.id = ?');
+
+        self::assertSame('Purchase AS order', trim($parts['FROM']));
+    }
+
+    public function testBracketTrimRemovesOnePairOfOuterBrackets(): void
+    {
+        $tokenizer = new Doctrine_Query_Tokenizer();
+
+        self::assertSame('(a)', $tokenizer->bracketTrim('((a))'));
+        self::assertSame('(a', $tokenizer->bracketTrim('(a'));
+        self::assertSame('a)', $tokenizer->bracketTrim('a)'));
+    }
+
+    public function testSqlExplodeKeepsQuotedValuesAttachedToTheirExpression(): void
+    {
+        $tokenizer = new Doctrine_Query_Tokenizer();
+
+        self::assertSame(
+            array("u.name='Alice Smith'", 'OR', '(u.id = 2)'),
+            $tokenizer->sqlExplode("u.name='Alice Smith' OR (u.id = 2)")
+        );
+    }
+
     public function testSqlExplode(): void
     {
         $tokenizer = new Doctrine_Query_Tokenizer();

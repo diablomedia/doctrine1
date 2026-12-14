@@ -51,7 +51,7 @@ END;
         $schema = $import->buildSchema($yml, 'yml');
         $this->assertEquals('123', $schema['Ticket_1527_User']['columns']['username']['extra']['test']);
 
-        $path = dirname(__FILE__) . '/../tmp';
+        $path = $this->fixtureDirectory() . '/models';
         $import->importSchema($yml, 'yml', $path);
 
         require_once($path . '/generated/BaseTicket_1527_User.php');

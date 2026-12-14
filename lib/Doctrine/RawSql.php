@@ -123,7 +123,7 @@ class Doctrine_RawSql extends Doctrine_Query_Abstract
      *
      * @return void
      */
-    private function _parseSelectFields($queryPart)
+    private function _parseSelectFields(string $queryPart): void
     {
         preg_match_all('/{([^}{]*)}/U', $queryPart, $m);
         $this->fields              = $m[1];

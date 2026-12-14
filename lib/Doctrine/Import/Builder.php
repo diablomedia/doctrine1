@@ -754,7 +754,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      * @param string|null $option
      * @return string assignation code
      */
-    private function emitAssign($level, $name, $option)
+    private function emitAssign(int $level, string $name, ?string $option): string
     {
         // find class matching $name
         $classname = $name;
@@ -772,7 +772,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      * @param string $name
      * @return string addChild code
      */
-    private function emitAddChild($level, $parent, $name)
+    private function emitAddChild(int $level, string $parent, string $name): string
     {
         return '        $' . strtolower($parent) . ($level - 1) . '->addChild($' . strtolower($name) . "$level);" . PHP_EOL;
     }
@@ -784,7 +784,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      * @param string $name
      * @return string actAs code
      */
-    private function emitActAs($level, $name)
+    private function emitActAs(int $level, string $name): string
     {
         return '        $this->actAs($' . strtolower($name) . "$level);" . PHP_EOL;
     }
@@ -811,12 +811,16 @@ class Doctrine_Import_Builder extends Doctrine_Builder
      *
      * @param string|array  $actAs array of plugin definitions and options
      * @param int    $level current indentation level
-     * @param string $parent name of the parent template/plugin
+     * @param string|null $parent name of the parent template/plugin
      * @param array  $emittedActAs contains on output an array of actAs command to be appended to output
      * @return string actAs full definition
      */
-    private function innerBuildActAs($actAs, $level = 0, $parent = null, array &$emittedActAs = array())
-    {
+    private function innerBuildActAs(
+        string|array $actAs,
+        int $level = 0,
+        ?string $parent = null,
+        array &$emittedActAs = array()
+    ): string {
         // rewrite special case of actAs: [Behavior] which gave [0] => Behavior
         if (is_array($actAs) && isset($actAs[0]) && !is_array($actAs[0])) {
             $tmp = array();

@@ -229,7 +229,7 @@ class Doctrine_Adapter_Statement_Oracle implements Doctrine_Adapter_Statement_In
     /**
      * @return array|false
      */
-    private function getOciError()
+    private function getOciError(): array|false
     {
         if (is_resource($this->statement)) {
             $oci_error = oci_error($this->statement);
@@ -560,7 +560,7 @@ class Doctrine_Adapter_Statement_Oracle implements Doctrine_Adapter_Statement_In
      * @param array $params
      * @return void
      */
-    private function handleError($params = array())
+    private function handleError(array $params = array()): void
     {
         switch ($this->attributes[Doctrine_Core::ATTR_ERRMODE]) {
             case Doctrine_Core::ERRMODE_EXCEPTION:
@@ -578,11 +578,11 @@ class Doctrine_Adapter_Statement_Oracle implements Doctrine_Adapter_Statement_In
 
     /**
      * Parse actual query from queryString and returns OCI statement handler
-     * @param  string $query       Query string to parse, if NULL, $this->queryString is used
+     * @param  string|null $query       Query string to parse, if NULL, $this->queryString is used
      *
      * @return resource     OCI statement handler
      */
-    private function parseQuery($query = null)
+    private function parseQuery(?string $query = null): mixed
     {
         if (is_null($query)) {
             $query = $this->queryString;

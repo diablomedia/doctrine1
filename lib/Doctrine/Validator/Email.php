@@ -91,7 +91,7 @@ class Doctrine_Validator_Email extends Doctrine_Validator_Driver
      * @param string $host Host name
      * @return boolean
      */
-    private function _checkMX($host)
+    private function _checkMX(string $host): bool
     {
         return checkdnsrr($host, 'MX');
     }

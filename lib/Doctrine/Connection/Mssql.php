@@ -251,7 +251,7 @@ class Doctrine_Connection_Mssql extends Doctrine_Connection_Common
      *
      * @return array
      */
-    private function parseOrderBy($orderby)
+    private function parseOrderBy(string $orderby): array
     {
         $matches = array();
         $chunks  = array();

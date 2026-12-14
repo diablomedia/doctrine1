@@ -590,9 +590,9 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @todo Better exception handling/wrapping
      *
-     * @return bool
+     * @return true
      */
-    private function _moveBetweenTrees(Doctrine_Record $dest, $newLeftValue, $moveType)
+    private function _moveBetweenTrees(Doctrine_Record $dest, int $newLeftValue, string $moveType): true
     {
         $conn = $this->record->getTable()->getConnection();
 
@@ -995,7 +995,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @return void
      */
-    private function insertNode($destLeft = 0, $destRight = 0, $destRoot = 1)
+    private function insertNode(int $destLeft = 0, int $destRight = 0, int $destRoot = 1): void
     {
         $this->setLeftValue($destLeft);
         $this->setRightValue($destRight);
@@ -1013,7 +1013,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @return true
      */
-    private function updateNode($destLeft, $levelDiff)
+    private function updateNode(int $destLeft, int $levelDiff): true
     {
         $componentName = $this->_tree->getBaseComponent();
         $left          = $this->getLeftValue();
@@ -1073,7 +1073,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @return void
      */
-    private function shiftRlValues($first, $delta, $rootId = 1)
+    private function shiftRlValues(int $first, int $delta, int $rootId = 1): void
     {
         // shift left columns
         $componentName = $this->_tree->getBaseComponent();
@@ -1115,7 +1115,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @return void
      */
-    private function shiftRlRange($first, $last, $delta, $rootId = 1)
+    private function shiftRlRange(int $first, int $last, int $delta, int $rootId = 1): void
     {
         $componentName = $this->_tree->getBaseComponent();
 

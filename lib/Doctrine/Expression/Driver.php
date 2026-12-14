@@ -340,9 +340,9 @@ class Doctrine_Expression_Driver extends Doctrine_Connection_Module
      *
      * @param string $type the type of operation, can be '+', '-', '*' or '/'.
      * @param array $args
-     * @return string an expression
+     * @return mixed A single operand is returned unchanged. Otherwise returns a SQL expression.
      */
-    private function basicMath($type, array $args)
+    private function basicMath(string $type, array $args): mixed
     {
         $elements = $this->getIdentifiers($args);
         if (count($elements) < 1) {

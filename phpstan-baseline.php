@@ -638,12 +638,6 @@ $ignoreErrors[] = array(
     'path'       => __DIR__ . '/lib/Doctrine/Lib.php',
 );
 $ignoreErrors[] = array(
-    'message'    => '#^Method Doctrine_Locking_Manager_Pessimistic\\:\\:_getLockingUserIdent\\(\\) never returns float so it can be removed from the return type\\.$#',
-    'identifier' => 'return.unusedType',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Locking/Manager/Pessimistic.php',
-);
-$ignoreErrors[] = array(
     'message'    => '#^Array has 2 duplicate keys with value 150 \\(\\\\Doctrine_Core\\:\\:ATTR_CACHE, \\\\Doctrine_Core\\:\\:ATTR_RESULT_CACHE\\)\\.$#',
     'identifier' => 'array.duplicateKey',
     'count'      => 1,

@@ -2766,7 +2766,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      *
      * @return int
      */
-    private function isGreaterThan($a, $b)
+    private function isGreaterThan(string $a, string $b): int
     {
         if (strlen($a) == strlen($b)) {
             return 0;

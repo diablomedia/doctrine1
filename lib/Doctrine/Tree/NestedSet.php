@@ -295,7 +295,7 @@ class Doctrine_Tree_NestedSet extends Doctrine_Tree implements Doctrine_Tree_Int
      *
      * @return Doctrine_Query
      */
-    private function _createBaseQuery()
+    private function _createBaseQuery(): Doctrine_Query
     {
         $this->_baseAlias = 'base';
         $q                = Doctrine_Core::getTable($this->getBaseComponent())

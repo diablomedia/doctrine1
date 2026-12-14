@@ -74,7 +74,7 @@ class Doctrine_Validator_Exception extends Doctrine_Exception implements Countab
      *
      * @return string
      */
-    private function generateMessage()
+    private function generateMessage(): string
     {
         $message = '';
         foreach ($this->invalid as $record) {

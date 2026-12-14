@@ -71,6 +71,17 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $this->transaction->getTransactionLevel());
     }
 
+    public function testCommittingAnIntegerSavepointRestoresTheOuterLevel(): void
+    {
+        $this->useSavepointListener();
+        $this->transaction->beginTransaction();
+        $this->transaction->beginTransaction(1);
+        $this->transaction->commit(1);
+        $this->assertSame(1, $this->transaction->getTransactionLevel());
+        $this->transaction->commit();
+        $this->assertSame(0, $this->transaction->getTransactionLevel());
+    }
+
     public function testNestedSavepoints(): void
     {
         $this->useSavepointListener();

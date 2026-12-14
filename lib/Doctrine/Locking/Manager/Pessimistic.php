@@ -213,13 +213,13 @@ class Doctrine_Locking_Manager_Pessimistic
      * Gets the unique user identifier of a lock
      *
      * @param string $objectType  The type of the object (component name)
-     * @param mixed  $key         The unique key of the object. Can be string or array
+     * @param string|array $key The unique key of the object.
      *
-     * @return null|scalar The unique user identifier for the specified lock
+     * @return int|string|false|null The lock owner returned by the database driver.
      *
      * @throws Doctrine_Locking_Exception If the query failed due to database errors
      */
-    private function _getLockingUserIdent($objectType, $key)
+    private function _getLockingUserIdent(string $objectType, string|array $key): int|string|false|null
     {
         if (is_array($key)) {
             // Composite key

@@ -345,7 +345,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                 $agg       = true;
             }
 
-            if ($cache[$key]['rtrim'] && is_string($value)) {
+            if ($cache[$key]['rtrim'] === true && is_string($value)) {
                 $value = rtrim($value);
             }
 

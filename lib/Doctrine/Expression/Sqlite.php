@@ -81,6 +81,22 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
     }
 
     /**
+     * Match a value against a regular expression for SQLite's REGEXP operator.
+     *
+     * @param string|null $pattern
+     * @param string|null $value
+     * @return int|null
+     */
+    public static function regexpImpl($pattern, $value)
+    {
+        if ($pattern === null || $value === null) {
+            return null;
+        }
+
+        return preg_match('/' . str_replace('/', '\/', (string) $pattern) . '/', (string) $value);
+    }
+
+    /**
      * @param string $str
      * @return string
      */
@@ -131,7 +147,7 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
      */
     public function regexp()
     {
-        return 'RLIKE';
+        return 'REGEXP';
     }
 
     /**

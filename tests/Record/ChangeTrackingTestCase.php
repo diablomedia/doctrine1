@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class Doctrine_Record_ChangeTrackingTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables = ['Account', 'BooleanTest', 'DateTest', 'ColumnAliasTest'];
+        $this->tables = ['Account', 'BooleanTest', 'DateTest', 'Email', 'Entity', 'Book', 'ColumnAliasTest'];
         parent::prepareTables();
     }
 

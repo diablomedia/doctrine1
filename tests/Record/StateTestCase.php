@@ -31,11 +31,12 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_StateTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables()
     {
-        $this->tables = array('Entity');
+        $this->tables = array('Email', 'Entity');
 
         parent::prepareTables();
     }

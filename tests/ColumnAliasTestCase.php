@@ -31,6 +31,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('unsorted')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 {
     public function prepareData()
@@ -57,7 +58,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables()
     {
-        $this->tables = array('ColumnAliasTest', 'Book');
+        $this->tables = array('Email', 'Entity', 'Book', 'ColumnAliasTest');
 
         parent::prepareTables();
     }
@@ -101,7 +102,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
     public function testAliasesAreSupportedForDqlSelectPart(): void
     {
         $q = new Doctrine_Query();
-        $q->select('c.alias1, c.alias2, c.anotherField')->from('ColumnAliasTest c');
+        $q->select('c.alias1, c.alias2, c.anotherField')->from('ColumnAliasTest c')->orderBy('c.id');
         $coll = $q->execute();
 
         $this->assertEquals('first', $coll[0]->alias1);

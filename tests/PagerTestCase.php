@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void

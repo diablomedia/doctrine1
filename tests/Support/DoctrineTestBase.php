@@ -19,6 +19,8 @@
  * <http://www.doctrine-project.org>.
  */
 
+require_once __DIR__ . '/TestDatabase.php';
+
 /**
  * Doctrine_UnitTestCase
  *
@@ -127,13 +129,8 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         );
 
         if (static::MOCK_DRIVER === null) {
-            $pdo = class_exists(Pdo\Sqlite::class) ? Pdo\Sqlite::class : PDO::class;
-            $this->dbh = new $pdo('sqlite::memory:');
-            if (method_exists($this->dbh, 'createFunction')) {
-                $this->dbh->createFunction('trim', 'trim', 1);
-            } else {
-                $this->dbh->sqliteCreateFunction('trim', 'trim', 1);
-            }
+            $driver = in_array('database', $this->groups(), true) ? getenv('DOCTRINE_TEST_DRIVER') : false;
+            $this->dbh = Doctrine_TestDatabase::connect($driver ?: 'sqlite');
         } else {
             $this->dbh = $this->adapter = new Doctrine_Adapter_Mock(static::MOCK_DRIVER);
             $exception = 'Doctrine_Connection_' . static::MOCK_DRIVER . '_Exception';
@@ -166,12 +163,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 
     public function prepareTables()
     {
-        foreach ($this->tables as $name) {
-            $name  = ucwords($name);
-            $table = $this->connection->getTable($name);
-            $this->conn->exec('DROP TABLE IF EXISTS ' . $table->getTableName());
-        }
-        $this->conn->export->exportClasses($this->tables);
+        Doctrine_TestDatabase::prepareTables($this->conn, $this->tables);
         $this->objTable = $this->connection->getTable('User');
     }
 

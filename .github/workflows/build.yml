@@ -22,6 +22,31 @@ jobs:
         with:
           version: v1.32.0
           advanced-security: false
+  mysql:
+    name: MySQL ${{ matrix.mysql }} integration
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ["8.4", "9"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, apcu, pdo_mysql
+          coverage: none
+      - name: Install Dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Test with MySQL on tmpfs
+        env:
+          MYSQL_VERSION: ${{ matrix.mysql }}
+        run: composer test-mysql
   build:
     name: PHP ${{ matrix.php-versions }} ${{ matrix.composer-args }}
     strategy:

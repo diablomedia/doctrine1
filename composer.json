@@ -57,6 +57,11 @@
         "test": "@php -d apc.enable_cli=1 vendor/bin/phpunit",
         "test-parallel": "@php vendor/bin/paratest --processes=4 --passthru-php=-dapc.enable_cli=1",
         "test-properties": "@test --testsuite Properties",
+        "test-db": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash tools/test-db.sh"
+        ],
+        "test-mysql": "@test-db mysql",
         "test-mutations": [
             "Composer\\Config::disableProcessTimeout",
             "@putenv XDEBUG_MODE=coverage",

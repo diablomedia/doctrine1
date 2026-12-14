@@ -74,6 +74,25 @@ class Doctrine_Export_MysqlTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('CREATE TABLE mytable (id INT UNSIGNED) ENGINE = INNODB', $this->adapter->pop());
     }
 
+    public function testCreateTableNormalizesBooleanDefaults(): void
+    {
+        $fields = array(
+            'a' => array('type' => 'boolean', 'default' => 'false', 'notnull' => true),
+            'b' => array('type' => 'boolean', 'default' => 'true', 'notnull' => true),
+            'c' => array('type' => 'boolean', 'default' => false),
+            'd' => array('type' => 'boolean', 'default' => true),
+            'e' => array('type' => 'boolean', 'default' => 0),
+            'f' => array('type' => 'boolean', 'default' => '1'),
+        );
+
+        $this->export->createTable('mytable', $fields);
+
+        $this->assertEquals(
+            'CREATE TABLE mytable (a TINYINT(1) DEFAULT 0 NOT NULL, b TINYINT(1) DEFAULT 1 NOT NULL, c TINYINT(1) DEFAULT 0, d TINYINT(1) DEFAULT 1, e TINYINT(1) DEFAULT 0, f TINYINT(1) DEFAULT 1) ENGINE = INNODB',
+            $this->adapter->pop()
+        );
+    }
+
     public function testCreateTableSupportsMultiplePks(): void
     {
         $name   = 'mytable';

@@ -6,8 +6,6 @@ use Eris\Generators;
 use Eris\TestTrait;
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../models/Account.php';
-
 #[\PHPUnit\Framework\Attributes\Group('database')]
 final class CollectionTest extends TestCase
 {
@@ -44,6 +42,59 @@ final class CollectionTest extends TestCase
     private function recordsAt(array $indices): array
     {
         return array_map(fn(int $index): Doctrine_Record => $this->records[$index], $indices);
+    }
+
+    private static function assertSameMembers(array $expected, array $actual, string $context): void
+    {
+        // Preserve keys and identity without dumping the entire ORM graph on failure.
+        self::assertSame(array_map('spl_object_id', $expected), array_map('spl_object_id', $actual), $context);
+    }
+
+    public function testKeyedCollectionsTrackEditsSinceTheLatestSnapshot(): void
+    {
+        $keys = array_keys($this->records);
+        $histories = DoctrineGenerators::operations(['add', 'remove', 'merge', 'clear', 'snapshot'], $keys, $keys);
+        $this->forAll($histories)->withMaxSize(36)->then(function (array $operations): void {
+            // The fixture's amount equals its index, including the valid key zero.
+            $collection = new Doctrine_Collection($this->table, 'amount');
+            $members    = [];
+            $snapshot   = [];
+            $history    = json_encode($operations, JSON_THROW_ON_ERROR);
+            foreach ($operations as $position => [$action, $first, $second]) {
+                $context = "Step $position in $history";
+                switch ($action) {
+                    case 'add':
+                        self::assertSame(! isset($members[$first]), $collection->add($this->records[$first]), $context);
+                        $members[$first] = $this->records[$first];
+                        break;
+                    case 'remove':
+                        if (isset($members[$first])) {
+                            self::assertSame($members[$first], $collection->remove($first), $context);
+                            unset($members[$first]);
+                        }
+                        break;
+                    case 'merge':
+                        $collection->merge($this->collection([$first, $second]));
+                        $members += [$first => $this->records[$first], $second => $this->records[$second]];
+                        break;
+                    case 'clear':
+                        $collection->clear();
+                        $members = [];
+                        break;
+                    case 'snapshot':
+                        $collection->takeSnapshot();
+                        $snapshot = $members;
+                        break;
+                }
+
+                self::assertSameMembers($members, $collection->getData(), "$context (members)");
+                self::assertSameMembers($snapshot, $collection->getSnapshot(), "$context (snapshot)");
+                self::assertSameMembers(array_diff_key($members, $snapshot), $collection->getInsertDiff(), "$context (inserts)");
+                self::assertSameMembers(array_diff_key($snapshot, $members), $collection->getDeleteDiff(), "$context (deletes)");
+                self::assertSame(isset($members[$first]), $collection->contains($first), $context);
+                self::assertSame(isset($members[$first]) ? $first : false, $collection->search($this->records[$first]), $context);
+            }
+        });
     }
 
     public function testDiffsTrackMembershipAcrossReorderingAndDuplicates(): void

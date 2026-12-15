@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,17 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('validators')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Validator_PastTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'ValidatorTest_DateModel';
+        $this->tables = ['ValidatorTest_DateModel'];
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testInvalidPastDates(): void
     {

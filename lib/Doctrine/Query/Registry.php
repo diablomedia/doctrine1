@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,7 +36,7 @@ class Doctrine_Query_Registry
     /**
      * @var array
      */
-    protected $_queries = array();
+    protected $_queries = [];
 
     /**
      * @param string $key

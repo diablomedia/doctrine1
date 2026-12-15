@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 1080 2007-02-10 18:17:08Z romanb $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 1080 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Hydrator_Exception extends Doctrine_Exception
-{
-}
+class Doctrine_Hydrator_Exception extends Doctrine_Exception {}

@@ -1,19 +1,34 @@
 <?php
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
 {
     private Doctrine_Connection_Profiler $events;
 
-    public function prepareData()
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
     {
         $this->events = new Doctrine_Connection_Profiler();
         $this->conn->setListener($this->events);
     }
 
+    private function lastEvent(): Doctrine_Event
+    {
+        $event = $this->events->lastEvent();
+        self::assertInstanceOf(Doctrine_Event::class, $event);
+
+        return $event;
+    }
+
     private function commitAndCheckEvents(): void
     {
         $this->conn->commit();
-        $this->assertSame(Doctrine_Event::TX_COMMIT, $this->events->lastEvent()->getCode());
+        $this->assertSame(Doctrine_Event::TX_COMMIT, $this->lastEvent()->getCode());
         $this->assertSame(0, $this->conn->getTransactionLevel());
         $this->conn->clear();
     }
@@ -21,9 +36,9 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
     private function insertUsers(array $names): void
     {
         $this->conn->beginTransaction();
-        $this->assertSame(Doctrine_Event::TX_BEGIN, $this->events->lastEvent()->getCode());
+        $this->assertSame(Doctrine_Event::TX_BEGIN, $this->lastEvent()->getCode());
         foreach ($names as $name) {
-            $user = new User();
+            $user       = new User();
             $user->name = $name;
             $user->save();
             $this->assertTrue($user->exists());
@@ -35,7 +50,9 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
     public function testInsert(): void
     {
         $this->insertUsers(['John']);
-        $this->assertSame('John', $this->conn->getTable('User')->find(1)->name);
+        $reloaded = $this->conn->getTable('User')->find(1);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('John', $reloaded->name);
     }
 
     public function testInsertMultiple(): void
@@ -44,15 +61,79 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
+    public function testGeneratedIdsLinkRecordsInTheSameTransaction(): void
+    {
+        $this->conn->beginTransaction();
+        $user       = new User();
+        $user->name = 'John';
+        $user->save();
+        $this->assertSame((int) $user->id, (int) $this->conn->lastInsertId());
+
+        $phone              = new Phonenumber();
+        $phone->entity_id   = $user->id;
+        $phone->phonenumber = '123 123';
+        $phone->save();
+        $this->assertSame(1, $this->conn->getTransactionLevel());
+        $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        $this->commitAndCheckEvents();
+
+        $stored = $phone->getTable()->find($phone->id);
+        self::assertInstanceOf(Phonenumber::class, $stored);
+        $this->assertSame('123 123', $stored->phonenumber);
+        $this->assertSame('John', $stored->User->name);
+    }
+
+    public function testRollbackWithoutAnActiveTransactionLeavesConnectionUsable(): void
+    {
+        try {
+            $this->conn->rollback();
+            $this->fail('Rollback should require an active transaction.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            $this->assertSame(0, $this->conn->getTransactionLevel());
+            self::assertInstanceOf(PDO::class, $this->dbh);
+            $this->assertFalse($this->dbh->inTransaction());
+        }
+
+        $this->insertUsers(['Jane']);
+        $this->assertSame(['Jane'], $this->conn->fetchColumn('SELECT name FROM entity'));
+    }
+
+    public function testInternalCommitLeavesOuterTransactionInControl(): void
+    {
+        $this->conn->beginTransaction();
+        $this->conn->beginInternalTransaction();
+        $this->assertSame(1, $this->conn->transaction->getInternalTransactionLevel());
+        $this->conn->exec('INSERT INTO entity (name) VALUES (?)', ['temporary']);
+        $this->conn->commit();
+
+        $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        $this->assertSame(1, $this->conn->getTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
+        $this->assertTrue($this->dbh->inTransaction());
+        $this->assertSame(['temporary'], $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->conn->rollback();
+        $this->assertSame([], $this->conn->fetchColumn('SELECT name FROM entity'));
+    }
+
+    public function testUnknownIsolationLevelIsRejected(): void
+    {
+        $this->expectException(Doctrine_Transaction_Exception::class);
+        $this->expectExceptionMessage('UNKNOWN');
+        $this->conn->transaction->setIsolation('UNKNOWN');
+    }
+
     public function testUpdate(): void
     {
         $this->insertUsers(['John']);
         $user = $this->conn->getTable('User')->find(1);
+        self::assertInstanceOf(User::class, $user);
         $this->conn->beginTransaction();
         $user->name = 'Jane';
         $user->save();
         $this->commitAndCheckEvents();
-        $this->assertSame('Jane', $this->conn->getTable('User')->find(1)->name);
+        $reloaded = $this->conn->getTable('User')->find(1);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('Jane', $reloaded->name);
     }
 
     public function testUpdateMultiple(): void
@@ -65,6 +146,40 @@ class Doctrine_ConnectionTransactionTestCase extends Doctrine_UnitTestCase
         $users->save();
         $this->commitAndCheckEvents();
         $this->assertSame(['Jack', 'Jill'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
+
+    public function testOuterRollbackUndoesWritesAfterNestedCommit(): void
+    {
+        $this->insertUsers(['John', 'Jane']);
+        $this->conn->beginTransaction();
+        $this->conn->exec('UPDATE entity SET name = ? WHERE id = ?', ['Jack', 1]);
+        $this->conn->beginTransaction();
+        $this->conn->exec('DELETE FROM entity WHERE id = ?', [2]);
+        $this->conn->commit();
+
+        $this->assertSame(1, $this->conn->getTransactionLevel());
+        $this->assertSame(['Jack'], $this->conn->fetchColumn('SELECT name FROM entity'));
+        $this->conn->rollback();
+        $this->assertSame(Doctrine_Event::TX_ROLLBACK, $this->lastEvent()->getCode());
+        $this->assertSame(0, $this->conn->getTransactionLevel());
+        $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
+
+    public function testRollbackAfterDuplicateKeyAllowsAnotherTransaction(): void
+    {
+        $this->insertUsers(['John']);
+        $this->conn->beginTransaction();
+        $this->conn->exec('UPDATE entity SET name = ? WHERE id = ?', ['Jack', 1]);
+        try {
+            $this->conn->exec('INSERT INTO entity (id, name) VALUES (?, ?)', [1, 'Duplicate']);
+            $this->fail('The primary key should reject a duplicate id.');
+        } catch (Doctrine_Connection_Exception $error) {
+            $this->assertInstanceOf($this->conn::class . '_Exception', $error);
+            $this->conn->rollback();
+        }
+
+        $this->insertUsers(['Jane']);
+        $this->assertSame(['John', 'Jane'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
     }
 
     public function testDelete(): void

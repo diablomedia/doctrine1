@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,20 +38,20 @@ class Doctrine_Ticket_1628TestCase extends Doctrine_UnitTestCase
     {
         // String values for non-constant values
         $builder = new Doctrine_Import_Builder();
-        $code    = trim($builder->buildAttributes(array('coll_key' => 'id')));
+        $code    = trim($builder->buildAttributes(['coll_key' => 'id']));
         $this->assertEquals("\$this->setAttribute(Doctrine_Core::ATTR_COLL_KEY, 'id');", $code);
 
         // Boolean values
-        $code = trim($builder->buildAttributes(array('use_dql_callbacks' => true)));
+        $code = trim($builder->buildAttributes(['use_dql_callbacks' => true]));
         $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);', $code);
-        $code = trim($builder->buildAttributes(array('use_dql_callbacks' => false)));
+        $code = trim($builder->buildAttributes(['use_dql_callbacks' => false]));
         $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);', $code);
 
         // Constant values
-        $code = trim($builder->buildAttributes(array('model_loading' => 'conservative')));
+        $code = trim($builder->buildAttributes(['model_loading' => 'conservative']));
         $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_MODEL_LOADING, Doctrine_Core::MODEL_LOADING_CONSERVATIVE);', $code);
 
-        $code = trim($builder->buildAttributes(array('export' => array('all', 'constraints'))));
+        $code = trim($builder->buildAttributes(['export' => ['all', 'constraints']]));
         $this->assertEquals('$this->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL ^ Doctrine_Core::EXPORT_CONSTRAINTS);', $code);
     }
 }

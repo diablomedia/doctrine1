@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC169TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC169_User';
         $this->tables[] = 'Ticket_DC169_Profile';
@@ -64,6 +66,14 @@ class Doctrine_Ticket_DC169TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Ticket_DC169_Profile $Profile
+ * @property string|null $created_at
+ * @property string|null $password
+ * @property string|null $updated_at
+ * @property string|null $username
+ */
 class Ticket_DC169_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -76,13 +86,18 @@ class Ticket_DC169_User extends Doctrine_Record
     {
         $this->actAs('Timestampable');
 
-        $this->hasOne('Ticket_DC169_Profile as Profile', array(
+        $this->hasOne('Ticket_DC169_Profile as Profile', [
             'local'   => 'id',
-            'foreign' => 'user_id'
-        ));
+            'foreign' => 'user_id',
+        ]);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ * @property int|string|null $user_id
+ */
 class Ticket_DC169_Profile extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -93,9 +108,9 @@ class Ticket_DC169_Profile extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC169_User as User', array(
+        $this->hasOne('Ticket_DC169_User as User', [
             'local'   => 'user_id',
-            'foreign' => 'id'
-        ));
+            'foreign' => 'id',
+        ]);
     }
 }

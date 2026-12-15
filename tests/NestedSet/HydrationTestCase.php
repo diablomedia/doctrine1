@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,19 +32,21 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('nestedset')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_NestedSet_HydrationTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'NestedSetTest_SingleRootNode';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $node       = new NestedSetTest_SingleRootNode();
         $node->name = 'root';
         $treeMngr   = $this->conn->getTable('NestedSetTest_SingleRootNode')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
         $treeMngr->createRoot($node);
 
         $node2       = new NestedSetTest_SingleRootNode();
@@ -59,7 +62,7 @@ class Doctrine_NestedSet_HydrationTestCase extends Doctrine_UnitTestCase
     {
         $results = Doctrine_Core::getTable('NestedSetTest_SingleRootNode')
             ->createQuery('n')
-            ->execute(array(), Doctrine_Core::HYDRATE_RECORD_HIERARCHY);
+            ->execute([], Doctrine_Core::HYDRATE_RECORD_HIERARCHY);
 
         $this->assertEquals('node3', $results[0]['__children'][0]['__children'][0]['name']);
         $this->assertInstanceOf(Doctrine_Collection::class, $results);
@@ -69,7 +72,7 @@ class Doctrine_NestedSet_HydrationTestCase extends Doctrine_UnitTestCase
     {
         $results = Doctrine_Core::getTable('NestedSetTest_SingleRootNode')
             ->createQuery('n')
-            ->execute(array(), Doctrine_Core::HYDRATE_ARRAY_HIERARCHY);
+            ->execute([], Doctrine_Core::HYDRATE_ARRAY_HIERARCHY);
 
         $this->assertEquals('node3', $results[0]['__children'][0]['__children'][0]['name']);
         $this->assertTrue(is_array($results));
@@ -79,11 +82,12 @@ class Doctrine_NestedSet_HydrationTestCase extends Doctrine_UnitTestCase
     {
         $array = Doctrine_Core::getTable('NestedSetTest_SingleRootNode')
             ->createQuery('n')
-            ->execute(array(), Doctrine_Core::HYDRATE_ARRAY_HIERARCHY);
+            ->execute([], Doctrine_Core::HYDRATE_ARRAY_HIERARCHY);
 
         $coll = Doctrine_Core::getTable('NestedSetTest_SingleRootNode')
             ->createQuery('n')
-            ->execute(array(), Doctrine_Core::HYDRATE_RECORD_HIERARCHY);
+            ->execute([], Doctrine_Core::HYDRATE_RECORD_HIERARCHY);
+        self::assertInstanceOf(Doctrine_Collection::class, $coll);
 
         $this->assertEquals($array, $coll->toArray());
     }
@@ -93,7 +97,7 @@ class Doctrine_NestedSet_HydrationTestCase extends Doctrine_UnitTestCase
         try {
             $results = Doctrine_Core::getTable('User')
                 ->createQuery('u')
-                ->execute(array(), Doctrine_Core::HYDRATE_RECORD_HIERARCHY);
+                ->execute([], Doctrine_Core::HYDRATE_RECORD_HIERARCHY);
 
             $this->fail();
         } catch (Exception $e) {
@@ -103,6 +107,6 @@ class Doctrine_NestedSet_HydrationTestCase extends Doctrine_UnitTestCase
         $this->expectException(Exception::class);
         $results = Doctrine_Core::getTable('User')
             ->createQuery('u')
-            ->execute(array(), Doctrine_Core::HYDRATE_ARRAY_HIERARCHY);
+            ->execute([], Doctrine_Core::HYDRATE_ARRAY_HIERARCHY);
     }
 }

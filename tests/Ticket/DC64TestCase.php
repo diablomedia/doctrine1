@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC64TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC64_Article';
         parent::prepareTables();
@@ -61,6 +63,11 @@ class Doctrine_Ticket_DC64TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $content
+ * @property string $slug
+ * @property string|null $title
+ */
 class Ticket_DC64_Article extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -71,23 +78,23 @@ class Ticket_DC64_Article extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('Sluggable', array(
-            'provider' => array($this, 'provideSlug'),
-            'builder'  => array($this, 'formatSlug')
-        ));
+        $this->actAs('Sluggable', [
+            'provider' => [$this, 'provideSlug'],
+            'builder'  => [$this, 'formatSlug'],
+        ]);
     }
 
     public function __toString()
     {
-        return $this->title;
+        return $this->title ?? '';
     }
 
-    public static function formatSlug($slug)
+    public static function formatSlug(string $slug): string
     {
         return str_replace('-', '_', Doctrine_Inflector::urlize($slug));
     }
 
-    public static function provideSlug(Doctrine_Record $record)
+    public static function provideSlug(Doctrine_Record $record): string
     {
         return 'jwage ' . $record->title;
     }

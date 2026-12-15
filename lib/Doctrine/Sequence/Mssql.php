@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mssql.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -96,9 +97,9 @@ class Doctrine_Sequence_Mssql extends Doctrine_Sequence
                 $this->conn->exec($query);
             } catch (Doctrine_Connection_Exception $e) {
                 throw new Doctrine_Sequence_Exception(
-                    'Could not delete previous sequence from ' .
-                    $sequenceName . ' at ' . __FILE__ . ' in ' .
-                    __FUNCTION__ . ' with the message: ' . $e->getMessage()
+                    'Could not delete previous sequence from '
+                    . $sequenceName . ' at ' . __FILE__ . ' in '
+                    . __FUNCTION__ . ' with the message: ' . $e->getMessage(),
                 );
             }
         }

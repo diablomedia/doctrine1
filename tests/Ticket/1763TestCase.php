@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1763TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1763_User';
         parent::prepareTables();
@@ -59,7 +61,7 @@ class Doctrine_Ticket_1763TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
-    protected function _validateErrorString($string)
+    protected function _validateErrorString(string $string): void
     {
         $this->assertStringContainsString('Validation failed in class Ticket_1763_User', $string);
         $this->assertStringContainsString('3 fields had validation errors:', $string);
@@ -73,12 +75,12 @@ class Ticket_1763_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('email_address', 'string', 255, array('unique'  => true,
-                                                               'notnull' => true,
-                                                               'email'   => true));
-        $this->hasColumn('username', 'string', 255, array('unique'  => true,
-                                                          'notnull' => true));
+        $this->hasColumn('email_address', 'string', 255, ['unique'  => true,
+            'notnull' => true,
+            'email'   => true]);
+        $this->hasColumn('username', 'string', 255, ['unique'  => true,
+            'notnull' => true]);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('ip_address', 'string', 255, array('notnull' => true, 'ip' => true));
+        $this->hasColumn('ip_address', 'string', 255, ['notnull' => true, 'ip' => true]);
     }
 }

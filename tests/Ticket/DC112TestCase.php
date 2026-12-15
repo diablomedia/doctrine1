@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC112TestCase extends Doctrine_UnitTestCase
 {
     public function testResultCacheSetHash(): void
@@ -82,9 +84,9 @@ class Doctrine_Ticket_DC112TestCase extends Doctrine_UnitTestCase
 
     public function testDeleteByRegex(): void
     {
-        $cacheDriver = new Doctrine_Cache_Array(array(
-            'prefix' => 'test_'
-        ));
+        $cacheDriver = new Doctrine_Cache_Array([
+            'prefix' => 'test_',
+        ]);
 
         Doctrine_Query::create()
             ->from('User u')
@@ -104,9 +106,9 @@ class Doctrine_Ticket_DC112TestCase extends Doctrine_UnitTestCase
 
     public function testDeleteByPrefix(): void
     {
-        $cacheDriver = new Doctrine_Cache_Array(array(
-            'prefix' => 'test_'
-        ));
+        $cacheDriver = new Doctrine_Cache_Array([
+            'prefix' => 'test_',
+        ]);
 
         Doctrine_Query::create()
             ->from('User u')

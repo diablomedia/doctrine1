@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Sequence.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -36,7 +37,7 @@ class Doctrine_Sequence extends Doctrine_Connection_Module
     /**
      * @var array
      */
-    public $warnings = array();
+    public $warnings = [];
 
     /**
      * Returns the next free id of a sequence

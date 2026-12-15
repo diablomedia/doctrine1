@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,18 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_TreeStructureTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         // we don't need the standard tables here
-        $this->tables = array('TreeLeaf');
+        $this->tables = ['TreeLeaf'];
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSelfReferentialRelationship(): void
     {

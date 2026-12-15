@@ -12,7 +12,8 @@ function apc_store(string $key, mixed $value, int $ttl): bool
     return true;
 }
 
-function apc_fetch(string $key, &$found = null): mixed
+/** @param-out bool $found */
+function apc_fetch(string $key, ?bool &$found = null): mixed
 {
     $found = array_key_exists($key, $GLOBALS['apcEntries']);
     return $found ? $GLOBALS['apcEntries'][$key] : false;
@@ -27,5 +28,5 @@ function apc_delete(string $key): bool
 function apc_cache_info(string $type): array
 {
     $keys = array_keys($GLOBALS['apcEntries']);
-    return ['cache_list' => array_map(fn ($key) => ['info' => $key], $keys)];
+    return ['cache_list' => array_map(fn($key) => ['info' => $key], $keys)];
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Pgsql.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -48,35 +49,35 @@ class Doctrine_Connection_Pgsql extends Doctrine_Connection_Common
     public function __construct(Doctrine_Manager $manager, $adapter)
     {
         // initialize all driver options
-        $this->supported = array(
-                          'sequences'            => true,
-                          'indexes'              => true,
-                          'affected_rows'        => true,
-                          'summary_functions'    => true,
-                          'order_by_text'        => true,
-                          'transactions'         => true,
-                          'savepoints'           => true,
-                          'current_id'           => true,
-                          'limit_queries'        => true,
-                          'LOBs'                 => true,
-                          'replace'              => 'emulated',
-                          'sub_selects'          => true,
-                          'auto_increment'       => 'emulated',
-                          'primary_key'          => true,
-                          'result_introspection' => true,
-                          'prepared_statements'  => true,
-                          'identifier_quoting'   => true,
-                          'pattern_escaping'     => true,
-                          );
+        $this->supported = [
+            'sequences'            => true,
+            'indexes'              => true,
+            'affected_rows'        => true,
+            'summary_functions'    => true,
+            'order_by_text'        => true,
+            'transactions'         => true,
+            'savepoints'           => true,
+            'current_id'           => true,
+            'limit_queries'        => true,
+            'LOBs'                 => true,
+            'replace'              => 'emulated',
+            'sub_selects'          => true,
+            'auto_increment'       => 'emulated',
+            'primary_key'          => true,
+            'result_introspection' => true,
+            'prepared_statements'  => true,
+            'identifier_quoting'   => true,
+            'pattern_escaping'     => true,
+        ];
 
-        $this->properties['string_quoting'] = array('start'          => "'",
-                                                    'end'            => "'",
-                                                    'escape'         => "'",
-                                                    'escape_pattern' => '\\');
+        $this->properties['string_quoting'] = ['start'          => "'",
+            'end'            => "'",
+            'escape'         => "'",
+            'escape_pattern' => '\\'];
 
-        $this->properties['identifier_quoting'] = array('start'  => '"',
-                                                        'end'    => '"',
-                                                        'escape' => '"');
+        $this->properties['identifier_quoting'] = ['start'  => '"',
+            'end'    => '"',
+            'escape' => '"'];
         parent::__construct($manager, $adapter);
     }
 
@@ -143,16 +144,16 @@ class Doctrine_Connection_Pgsql extends Doctrine_Connection_Common
                 // $match was previously undefined, setting as an empty array for static analysis
                 // as PHP implicitly makes the empty array when accessed below. Behavior here probably isn't
                 // working as originally expected
-                $match = array();
+                $match = [];
                 $from  = $match[2];
                 $where = $match[3];
                 $query = $manip . ' ' . $from . ' WHERE ctid=(SELECT ctid FROM '
-                       . $from . ' ' . $where . ' LIMIT ' . (int)$limit . ')';
+                       . $from . ' ' . $where . ' LIMIT ' . (int) $limit . ')';
             } else {
-                $query .= ' LIMIT ' . (int)$limit;
+                $query .= ' LIMIT ' . (int) $limit;
 
                 if (! empty($offset)) {
-                    $query .= ' OFFSET ' . (int)$offset;
+                    $query .= ' OFFSET ' . (int) $offset;
                 }
             }
         }
@@ -177,21 +178,21 @@ class Doctrine_Connection_Pgsql extends Doctrine_Connection_Common
             if (empty($tmp[2]) && isset($tmp[1])
                 && preg_match('/(\d+)(.*)/', $tmp[1], $tmp2)
             ) {
-                $serverInfo = array(
+                $serverInfo = [
                     'major'  => $tmp[0],
                     'minor'  => $tmp2[1],
                     'patch'  => null,
                     'extra'  => $tmp2[2],
                     'native' => $serverInfo,
-                );
+                ];
             } else {
-                $serverInfo = array(
+                $serverInfo = [
                     'major'  => $tmp[0] ?? null,
                     'minor'  => $tmp[1] ?? null,
                     'patch'  => $tmp[2] ?? null,
                     'extra'  => null,
                     'native' => $serverInfo,
-                );
+                ];
             }
         }
         return $serverInfo;
@@ -210,9 +211,9 @@ class Doctrine_Connection_Pgsql extends Doctrine_Connection_Common
         $tableName = $table->getTableName();
 
         // column names are specified as array keys
-        $cols = array();
+        $cols = [];
         // the query VALUES will contain either expresions (eg 'NOW()') or ?
-        $a = array();
+        $a = [];
 
         foreach ($fields as $fieldName => $value) {
             if ($table->isIdentifier($fieldName)

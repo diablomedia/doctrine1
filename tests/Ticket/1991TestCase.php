@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,17 +31,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1991TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'NewTag';
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $tag       = new NewTag();
         $tag->name = 'name';
@@ -56,16 +58,19 @@ class Doctrine_Ticket_1991TestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
         $q->select('t.name')->from('NewTag t INDEXBY t.name');
-        $results = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $results = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
         $this->assertArrayHasKey('foobar', $results);
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class NewTag extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('tag');
-        $this->hasColumn('name', 'string', 100, array('type' => 'string', 'length' => '100'));
+        $this->hasColumn('name', 'string', 100, ['type' => 'string', 'length' => '100']);
     }
 }

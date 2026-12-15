@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,12 +32,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1131TestCase extends Doctrine_UnitTestCase
 {
+    /** @var int|string|null */
     protected $role_one;
+    /** @var int|string|null */
     protected $role_two;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         //$this->tables = array();
         $this->tables[] = 'Ticket_1131_User';
@@ -45,7 +49,7 @@ class Doctrine_Ticket_1131TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         parent::prepareData();
 
@@ -80,7 +84,8 @@ class Doctrine_Ticket_1131TestCase extends Doctrine_UnitTestCase
     {
         $user = Doctrine_Query::create()
             ->from('Ticket_1131_User u')
-            ->where('u.id = ?')->fetchOne(array(1));
+            ->where('u.id = ?')->fetchOne([1]);
+        self::assertInstanceOf(Ticket_1131_User::class, $user);
 
         $this->assertEquals(1, $user->Group->id);
         $this->assertFalse($user->get('group_id') instanceof Doctrine_Record);
@@ -93,13 +98,14 @@ class Doctrine_Ticket_1131TestCase extends Doctrine_UnitTestCase
 
         $user = Doctrine_Query::create()
             ->from('Ticket_1131_User u')
-            ->where('u.id = ?')->fetchOne(array(1));
+            ->where('u.id = ?')->fetchOne([1]);
 
         $user = Doctrine_Query::create()
             ->from('Ticket_1131_UserWithOverloading u')
             ->leftJoin('u.Group g')
             ->leftJoin('u.Role r')
-            ->addWhere('u.id = ?')->fetchOne(array(1));
+            ->addWhere('u.id = ?')->fetchOne([1]);
+        self::assertInstanceOf(Ticket_1131_UserWithOverloading::class, $user);
 
         $this->assertEquals(1, $user->Role->id);
         $this->assertFalse($user->role_id instanceof Doctrine_Record);
@@ -108,68 +114,84 @@ class Doctrine_Ticket_1131TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Ticket_1131_Group $Group
+ * @property string|null $name
+ * @property int|string|null $role_id
+ * @property Ticket_1131_Role $Role
+ */
 class Ticket_1131_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('group_id', 'integer', 20, array(
-            'notnull' => false, 'default' => null
-        ));
-        $this->hasColumn('role_id', 'integer', 20, array(
-            'notnull' => false, 'default' => null
-        ));
+        $this->hasColumn('group_id', 'integer', 20, [
+            'notnull' => false, 'default' => null,
+        ]);
+        $this->hasColumn('role_id', 'integer', 20, [
+            'notnull' => false, 'default' => null,
+        ]);
         $this->hasColumn('name', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1131_Group as Group', array(
+        $this->hasOne('Ticket_1131_Group as Group', [
             'local'   => 'group_id',
-            'foreign' => 'id'
-        ));
+            'foreign' => 'id',
+        ]);
 
-        $this->hasOne('Ticket_1131_Role as Role', array(
+        $this->hasOne('Ticket_1131_Role as Role', [
             'local'   => 'role_id',
-            'foreign' => 'id'));
+            'foreign' => 'id']);
     }
 }
 
 class Ticket_1131_UserWithOverloading extends Ticket_1131_User
 {
-    public function getRole()
+    public function getRole(): Doctrine_Record
     {
         return $this->Group->Role;
     }
 
-    public function getRoleId()
+    public function getRoleId(): int|string|null
     {
         return $this->Group->role_id;
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $role_id
+ * @property int|string|null $id
+ * @property Ticket_1131_Role $Role
+ */
 class Ticket_1131_Group extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('role_id', 'integer', 20, array(
-            'notnull' => false, 'default' => null
-        ));
+        $this->hasColumn('role_id', 'integer', 20, [
+            'notnull' => false, 'default' => null,
+        ]);
         $this->hasColumn('name', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1131_Role as Role', array(
+        $this->hasOne('Ticket_1131_Role as Role', [
             'local'   => 'role_id',
-            'foreign' => 'id'));
+            'foreign' => 'id']);
 
-        $this->hasMany('Ticket_1131_User as Users', array(
+        $this->hasMany('Ticket_1131_User as Users', [
             'local'   => 'id',
-            'foreign' => 'group_id'
-        ));
+            'foreign' => 'group_id',
+        ]);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Ticket_1131_Role extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -179,13 +201,13 @@ class Ticket_1131_Role extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1131_User as Users', array(
+        $this->hasMany('Ticket_1131_User as Users', [
             'local'   => 'id',
-            'foreign' => 'role_id'
-        ));
-        $this->hasMany('Ticket_1131_Group as Groups', array(
+            'foreign' => 'role_id',
+        ]);
+        $this->hasMany('Ticket_1131_Group as Groups', [
             'local'   => 'id',
-            'foreign' => 'role_id'
-        ));
+            'foreign' => 'role_id',
+        ]);
     }
 }

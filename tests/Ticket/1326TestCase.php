@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,21 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
 {
-    public function createTestData()
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        // The bulk delete targets all users. Start without unrelated foreign key references.
+    }
+
+    public function createTestData(): void
     {
         $user1 = new User();
         $user1->set('loginname', 'foo2');
@@ -59,7 +72,7 @@ class Doctrine_Ticket_1326TestCase extends Doctrine_UnitTestCase
         $this->createTestData();
         $this->assertEquals(2, Doctrine_Query::create()->from('User')->count());
 
-        $nbDeleted = Doctrine_Query::create()->delete()->from('User')->where('loginname = ?', array('foo2'))->execute();
+        $nbDeleted = Doctrine_Query::create()->delete()->from('User')->where('loginname = ?', ['foo2'])->execute();
         $this->assertEquals(1, $nbDeleted);
     }
 }

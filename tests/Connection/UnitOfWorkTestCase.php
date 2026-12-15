@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,15 +31,25 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testFlush(): void
     {
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $this->assertTrue(is_numeric($user->Phonenumber[0]->entity_id));
 
         $email = $this->connection->create('Email');
-        $user   = $this->connection->create('User');
+        self::assertInstanceOf(Email::class, $email);
+        $user = $this->connection->create('User');
+        self::assertInstanceOf(User::class, $user);
         $user->Email = $email;
 
         $user->Email->address = 'example@drinkmore.info';
@@ -63,8 +74,10 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 
         $this->assertCount(2, $user->Group);
         $user2 = $user;
+        self::assertInstanceOf(User::class, $user2);
 
         $user = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals($user->id, $user2->id);
 
@@ -76,6 +89,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $user->Group->count());
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $pf = $this->connection->getTable('Phonenumber');
 
@@ -90,6 +104,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->connection->flush();
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals(0, $user->Phonenumber->count());
 
@@ -105,6 +120,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
 
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(2, $user->Phonenumber->count());
 
         $user->Phonenumber[3]->phonenumber = '123 123';
@@ -113,6 +129,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(3, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(3, $user->Phonenumber->count());
 
         // DELETING REFERENCES
@@ -122,6 +139,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(0, $user->Phonenumber->count());
 
         // ADDING REFERENCES WITH STRING KEYS
@@ -135,6 +153,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(2, $user->Phonenumber->count());
         unset($user);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(2, $user->Phonenumber->count());
 
         // REPLACING ONE-TO-MANY REFERENCE
@@ -149,6 +168,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->connection->flush();
         $this->assertEquals(3, $user->Phonenumber->count());
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(3, $user->Phonenumber->count());
 
         // ONE-TO-ONE REFERENCES
@@ -158,12 +178,14 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->connection->flush();
         $this->assertInstanceOf(Email::class, $user->Email);
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('drinker@drinkmore.info', $user->Email->address);
         $id = $user->Email->id;
 
         // REPLACING ONE-TO-ONE REFERENCES
 
-        $email          = $this->connection->create('Email');
+        $email = $this->connection->create('Email');
+        self::assertInstanceOf(Email::class, $email);
         $email->address = 'absolutist@nottodrink.com';
         $user->Email    = $email;
 
@@ -173,6 +195,7 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         unset($user);
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
         $this->assertInstanceOf(Email::class, $user->Email);
         $this->assertEquals('absolutist@nottodrink.com', $user->Email->address);
 
@@ -190,12 +213,15 @@ class Doctrine_Connection_UnitOfWorkTestCase extends Doctrine_UnitTestCase
         $this->connection->beginTransaction();
 
         $user = $this->objTable->find(6);
+        self::assertInstanceOf(User::class, $user);
 
         $user->name = 'Jack Daniels';
         $this->connection->flush();
         $this->connection->commit();
+        $this->connection->clear();
 
         $user = $this->objTable->find(6);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('Jack Daniels', $user->name);
     }
 }

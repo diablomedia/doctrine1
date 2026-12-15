@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1674TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
@@ -39,9 +41,11 @@ class Doctrine_Ticket_1674TestCase extends Doctrine_UnitTestCase
             ->from('User u')
             ->leftJoin('u.Phonenumber p')
             ->having('COUNT(p.id) > 0')
-            ->groupBy('u.id')
+            ->groupBy('u.id, p.id')
+            ->orderBy('u.id')
             ->limit(1)
             ->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
 
         $xml = $users->exportTo('xml');
 

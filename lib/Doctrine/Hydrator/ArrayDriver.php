@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,7 +39,7 @@ class Doctrine_Hydrator_ArrayDriver extends Doctrine_Hydrator_Graph
      */
     public function getElementCollection($component)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -54,9 +55,7 @@ class Doctrine_Hydrator_ArrayDriver extends Doctrine_Hydrator_Graph
      * @param array|Doctrine_Collection $coll
      * @return void
      */
-    public function registerCollection($coll)
-    {
-    }
+    public function registerCollection($coll) {}
 
     /**
      * @param Doctrine_Record $record
@@ -67,7 +66,7 @@ class Doctrine_Hydrator_ArrayDriver extends Doctrine_Hydrator_Graph
     public function initRelated(&$record, $name, $keyColumn = null)
     {
         if (! isset($record[$name])) {
-            $record[$name] = array();
+            $record[$name] = [];
         }
         return true;
     }

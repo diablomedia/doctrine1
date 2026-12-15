@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1044TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
@@ -53,11 +55,11 @@ class Ticket_1044_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1044_UserProfile as UserProfile', array('local'   => 'user_profile_id',
-                                                                      'foreign' => 'id'));
-        $this->hasOne('Ticket_1044_UserProfile as UserProfile', array('local'    => 'user_profile_id',
-                                                                      'foreign'  => 'id',
-                                                                      'override' => true));
+        $this->hasOne('Ticket_1044_UserProfile as UserProfile', ['local'   => 'user_profile_id',
+            'foreign' => 'id']);
+        $this->hasOne('Ticket_1044_UserProfile as UserProfile', ['local'    => 'user_profile_id',
+            'foreign'  => 'id',
+            'override' => true]);
     }
 }
 

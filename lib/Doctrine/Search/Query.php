@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Hook.php 1939 2007-07-05 23:47:48Z zYne $
  *
@@ -45,12 +46,12 @@ class Doctrine_Search_Query
     /**
      * @var array
      */
-    protected $_params = array();
+    protected $_params = [];
 
     /**
      * @var array
      */
-    protected $_words = array();
+    protected $_words = [];
 
     /**
      * @var Doctrine_Query_Tokenizer
@@ -78,7 +79,7 @@ class Doctrine_Search_Query
         $this->_tokenizer = new Doctrine_Query_Tokenizer();
         $this->_table     = $table;
 
-        $foreignId = current(array_diff($this->_table->getColumnNames(), array('keyword', 'field', 'position')));
+        $foreignId = current(array_diff($this->_table->getColumnNames(), ['keyword', 'field', 'position']));
 
         $this->_condition = $foreignId . ' %s (SELECT ' . $foreignId . ' FROM ' . $this->_table->getTableName() . ' WHERE ';
     }
@@ -92,7 +93,7 @@ class Doctrine_Search_Query
     {
         $text = trim($text);
 
-        $foreignId = current(array_diff($this->_table->getColumnNames(), array('keyword', 'field', 'position')));
+        $foreignId = current(array_diff($this->_table->getColumnNames(), ['keyword', 'field', 'position']));
 
         $weighted = false;
         if (strpos($text, '^') === false) {
@@ -140,11 +141,11 @@ class Doctrine_Search_Query
             $brackets = true;
         }
 
-        $foreignId = current(array_diff($this->_table->getColumnNames(), array('keyword', 'field', 'position')));
+        $foreignId = current(array_diff($this->_table->getColumnNames(), ['keyword', 'field', 'position']));
 
         $terms = $this->_tokenizer->sqlExplode($clause, ' OR ', '(', ')');
 
-        $ret = array();
+        $ret = [];
 
         if (count($terms) > 1) {
             $leavesOnly = true;
@@ -250,13 +251,13 @@ class Doctrine_Search_Query
     {
         $this->_words[] = str_replace('*', '', $word);
 
-        if (strpos($word, '?') !== false ||
-            strpos($word, '*') !== false) {
+        if (strpos($word, '?') !== false
+            || strpos($word, '*') !== false) {
             $word = str_replace('*', '%', $word);
 
             $where = 'keyword LIKE ?';
 
-            $params = array($word);
+            $params = [$word];
         } else {
             $where = 'keyword = ?';
         }

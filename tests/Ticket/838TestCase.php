@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_838TestCase
  *
@@ -11,17 +12,16 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_838TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'NestedSetTest_SingleRootNode';
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     /**
      * Test that the old root is placed correctly under the new root
@@ -31,6 +31,7 @@ class Doctrine_Ticket_838TestCase extends Doctrine_UnitTestCase
         $node       = new NestedSetTest_SingleRootNode();
         $node->name = 'oldroot';
         $tree       = $this->conn->getTable('NestedSetTest_SingleRootNode')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
         $tree->createRoot($node);
 
         $oldRoot = $node->copy();

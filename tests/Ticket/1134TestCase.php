@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1134TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1134_User';
         parent::prepareTables();
     }
 
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user          = new Ticket_1134_User();
         $user->is_pimp = true;
@@ -51,17 +53,22 @@ class Doctrine_Ticket_1134TestCase extends Doctrine_UnitTestCase
     public function testAfterOriginalSave(): void
     {
         $user = Doctrine_Query::create()->from('Ticket_1134_User u')->fetchOne();
+        self::assertInstanceOf(Ticket_1134_User::class, $user);
         $this->assertEquals(true, $user->is_pimp);
     }
 
     public function testAfterModification(): void
     {
-        $user          = Doctrine_Query::create()->from('Ticket_1134_User u')->fetchOne();
+        $user = Doctrine_Query::create()->from('Ticket_1134_User u')->fetchOne();
+        self::assertInstanceOf(Ticket_1134_User::class, $user);
         $user->is_pimp = '1';
         $this->assertSame([], $user->getModified());
     }
 }
 
+/**
+ * @property string|bool|null $is_pimp
+ */
 class Ticket_1134_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -69,7 +76,5 @@ class Ticket_1134_User extends Doctrine_Record
         $this->hasColumn('is_pimp', 'boolean', true);
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }

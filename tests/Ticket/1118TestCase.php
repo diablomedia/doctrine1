@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -38,22 +39,22 @@ class Doctrine_Ticket_1118TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $yml = <<<END
----
-detect_relations: true
-Ticket_1118_User:
-  columns:
-    username: string(255)
-    password: string(255)
-    ticket__1118__profile_id: string
+            ---
+            detect_relations: true
+            Ticket_1118_User:
+              columns:
+                username: string(255)
+                password: string(255)
+                ticket__1118__profile_id: string
 
-Ticket_1118_Profile:
-  columns:
-    id:
-      type: integer(4)
-      autoincrement: true
-      primary: true
-    name: string(255)
-END;
+            Ticket_1118_Profile:
+              columns:
+                id:
+                  type: integer(4)
+                  autoincrement: true
+                  primary: true
+                name: string(255)
+            END;
         $file = $this->writeYamlFixture($yml);
 
         $import = new Doctrine_Import_Schema();

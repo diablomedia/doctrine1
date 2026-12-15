@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC7TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC7_User';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         for ($i = 0; $i < 10; $i++) {
             $user           = new Ticket_DC7_User();
@@ -66,6 +68,10 @@ class Doctrine_Ticket_DC7TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $password
+ * @property int|string|null $username
+ */
 class Ticket_DC7_User extends Doctrine_Record
 {
     public function setTableDefinition()

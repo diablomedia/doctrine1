@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,13 +31,40 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConcreteInheritanceTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['ConcreteParent', 'ConcreteChild'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void {}
+
     public function testChildInheritsParentColumns(): void
     {
         $table = $this->connection->getTable('ConcreteChild');
         $this->assertTrue($table->hasColumn('name'));
         $this->assertTrue($table->hasColumn('child_column'));
+
+        $parent       = new ConcreteParent();
+        $parent->name = 'Parent';
+        $parent->save();
+        $child               = new ConcreteChild();
+        $child->name         = 'Child';
+        $child->child_column = 'Extra';
+        $child->save();
+        $this->conn->clear();
+
+        $this->assertCount(1, $parent->getTable());
+        $reloaded = $parent->getTable()->find($parent->id);
+        self::assertInstanceOf(ConcreteParent::class, $reloaded);
+        $this->assertSame('Parent', $reloaded->name);
+        $stored = $table->find($child->id);
+        self::assertInstanceOf(ConcreteChild::class, $stored);
+        $this->assertSame('Child', $stored->name);
+        $this->assertSame('Extra', $stored->child_column);
     }
 
 }
@@ -49,6 +77,10 @@ class ConcreteMain extends Doctrine_Record
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class ConcreteParent extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -57,6 +89,9 @@ class ConcreteParent extends Doctrine_Record
     }
 }
 
+/**
+ * @property string|null $child_column
+ */
 class ConcreteChild extends ConcreteParent
 {
     public function setTableDefinition()

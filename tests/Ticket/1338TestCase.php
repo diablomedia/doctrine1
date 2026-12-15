@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1338TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
@@ -38,17 +40,18 @@ class Doctrine_Ticket_1338TestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()
             ->from('User u');
         $users = $q->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
 
         $array = $users->toKeyValueArray('id', 'name');
-        $this->assertEquals(array(
-          4  => 'zYne',
-          5  => 'Arnold Schwarzenegger',
-          6  => 'Michael Caine',
-          7  => 'Takeshi Kitano',
-          8  => 'Sylvester Stallone',
-          9  => 'Kurt Russell',
-          10 => 'Jean Reno',
-          11 => 'Edward Furlong',
-        ), $array);
+        $this->assertEquals([
+            4  => 'zYne',
+            5  => 'Arnold Schwarzenegger',
+            6  => 'Michael Caine',
+            7  => 'Takeshi Kitano',
+            8  => 'Sylvester Stallone',
+            9  => 'Kurt Russell',
+            10 => 'Jean Reno',
+            11 => 'Edward Furlong',
+        ], $array);
     }
 }

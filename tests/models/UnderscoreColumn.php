@@ -1,4 +1,9 @@
 <?php
+
+/**
+ * @property int|string|null $id
+ * @property string|null $_underscore_
+ */
 class UnderscoreColumn extends Doctrine_Record
 {
     public function setTableDefinition()

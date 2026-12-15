@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 7490 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Import_Builder_Exception extends Doctrine_Import_Exception
-{
-}
+class Doctrine_Import_Builder_Exception extends Doctrine_Import_Exception {}

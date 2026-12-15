@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,46 +32,50 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC187TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_DC187_User';
+        $this->tables = ['Ticket_DC187_User'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void {}
+
+    public function testOnlyLiveRecordsParticipateInTheUniqueCheck(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $table      = $this->conn->getTable('Ticket_DC187_User');
+        $attributes = ['username' => 'ada', 'email' => 'ada@example.com'];
+        $original   = $table->create($attributes);
+        self::assertInstanceOf(Ticket_DC187_User::class, $original);
+        $original->save();
+        $original->delete();
+        $this->conn->clear();
 
-        $user           = new Ticket_DC187_User();
-        $user->username = 'jwage';
-        $user->email    = 'jonwage@gmail.com';
-        $user->password = 'changeme';
-        $user->save();
-        $user->delete();
-
-        $user           = new Ticket_DC187_User();
-        $user->username = 'jwage';
-        $user->email    = 'jonwage@gmail.com';
-        $user->password = 'changeme';
-        $user->save();
-
+        $replacement = $table->create($attributes);
+        self::assertInstanceOf(Ticket_DC187_User::class, $replacement);
+        $replacement->save();
+        $this->assertNotEquals($original->id, $replacement->id);
+        $duplicate = $table->create($attributes);
         try {
-            $user           = new Ticket_DC187_User();
-            $user->username = 'jwage';
-            $user->email    = 'jonwage@gmail.com';
-            $user->password = 'changeme';
-            $user->save();
-            $this->fail();
-        } catch (Exception $e) {
-            $this->assertInstanceOf(Exception::class, $e);
+            $duplicate->save();
+            $this->fail('A second live record with the same username and email should be rejected.');
+        } catch (Doctrine_Validator_Exception $e) {
+            $this->assertContains($duplicate, $e->getInvalidRecords());
         }
 
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $rows = $this->conn->fetchColumn('SELECT deleted_at FROM ' . $table->getTableName() . ' ORDER BY id');
+        $this->assertCount(2, $rows);
+        $this->assertNotNull($rows[0]);
+        $this->assertNull($rows[1]);
     }
 }
 
+/**
+ * @property int|string|null $id
+ */
 class Ticket_DC187_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -80,9 +85,9 @@ class Ticket_DC187_User extends Doctrine_Record
         $this->hasColumn('password', 'string', 255);
 
         $this->unique(
-            array('username', 'email'),
-            array('where' => 'deleted_at IS NULL'),
-            false
+            ['username', 'email'],
+            ['where' => 'deleted_at IS NULL'],
+            false,
         );
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC794TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC794_Model';
         parent::prepareTables();
@@ -53,12 +55,12 @@ class Ticket_DC794_Model extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array(
+        $this->hasColumn('id', 'integer', null, [
             'type'          => 'integer',
             'unsigned'      => false,
             'primary'       => true,
             'autoincrement' => true,
-        ));
+        ]);
         $this->hasColumn('idOrigenOportunidadCliente', 'string', 255);
         $this->hasColumn('Username', 'string', 255);
         $this->hasColumn('password', 'string', 255);

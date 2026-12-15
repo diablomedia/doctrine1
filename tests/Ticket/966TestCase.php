@@ -4,21 +4,22 @@
  * @author Donald Ball
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Semester', 'Course', 'Weekday', 'CourseWeekday');
+        $this->tables = ['Semester', 'Course', 'Weekday', 'CourseWeekday'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $semester         = new Semester();
         $semester['name'] = 'Semester';
         $semester->save();
 
-        foreach (array('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday') as $name) {
+        foreach (['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as $name) {
             $weekday         = new Weekday();
             $weekday['name'] = $name;
             $weekday->save();
@@ -45,7 +46,7 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
       ->leftJoin('s.Courses c')
       ->leftJoin('c.Weekdays cw');
 
-        $semesters = $query->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $semesters = $query->execute([], Doctrine_Core::HYDRATE_ARRAY);
         $semester  = $semesters[0];
 
         $this->assertAllWeekdaysArePopulated($semester);
@@ -59,8 +60,9 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
       ->leftJoin('c.Weekdays cw');
 
         $semester = $query->execute()->getFirst();
+        self::assertInstanceOf(Semester::class, $semester);
 
-        $weekdayOids = array();
+        $weekdayOids = [];
         foreach ($semester->Courses as $course) {
             foreach ($course->Weekdays as $weekday) {
                 if (! in_array($weekday->getOid(), $weekdayOids)) {
@@ -94,7 +96,7 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
         $this->assertEquals($queryCountBefore + 4, $this->conn->count());
     }
 
-    private function assertAllWeekdaysArePopulated($semester)
+    private function assertAllWeekdaysArePopulated(Semester|array $semester): void
     {
         foreach ($semester['Courses'] as $course) {
             foreach ($course['Weekdays'] as $weekday) {
@@ -105,19 +107,22 @@ class Doctrine_Ticket_966TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Courses
+ */
 class Semester extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('semester');
-        $this->hasColumn('id', 'integer', 4, array('primary' => 'true', 'autoincrement' => 'true'));
-        $this->hasColumn('name', 'string', 255, array('notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => 'true', 'autoincrement' => 'true']);
+        $this->hasColumn('name', 'string', 255, ['notnull' => true]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasMany('Course as Courses', array('local' => 'id', 'foreign' => 'semester_id'));
+        $this->hasMany('Course as Courses', ['local' => 'id', 'foreign' => 'semester_id']);
     }
 }
 
@@ -126,8 +131,8 @@ class Weekday extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('weekday');
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('name', 'string', 9, array('notnull' => true, 'unique' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('name', 'string', 9, ['notnull' => true, 'unique' => true]);
     }
 
     public function setUp()
@@ -137,7 +142,7 @@ class Weekday extends Doctrine_Record
         // set up unidirectional. this is true for all many-many relations.
         $this->hasMany(
             'Course as courses',
-            array('refClass' => 'CourseWeekday', 'local' => 'weekday_id', 'foreign' => 'course_id')
+            ['refClass' => 'CourseWeekday', 'local' => 'weekday_id', 'foreign' => 'course_id'],
         );
     }
 }
@@ -147,20 +152,20 @@ class Course extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('course');
-        $this->hasColumn('id', 'integer', 4, array('primary' => 'true', 'autoincrement' => 'true'));
-        $this->hasColumn('semester_id', 'integer', 4, array('notnull' => true));
-        $this->hasColumn('name', 'string', 255, array('notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => 'true', 'autoincrement' => 'true']);
+        $this->hasColumn('semester_id', 'integer', 4, ['notnull' => true]);
+        $this->hasColumn('name', 'string', 255, ['notnull' => true]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('Semester', array('local' => 'semester_id',
-                                    'foreign'   => 'id',
-                                    'onDelete'  => 'CASCADE'));
+        $this->hasOne('Semester', ['local' => 'semester_id',
+            'foreign'   => 'id',
+            'onDelete'  => 'CASCADE']);
         $this->hasMany(
             'Weekday as Weekdays',
-            array('refClass' => 'CourseWeekday', 'local' => 'course_id', 'foreign' => 'weekday_id')
+            ['refClass' => 'CourseWeekday', 'local' => 'course_id', 'foreign' => 'weekday_id'],
         );
     }
 }
@@ -171,15 +176,15 @@ class CourseWeekday extends Doctrine_Record
     {
         $this->setTableName('course_weekday');
         # Poor form to have an id on a join table, but that's what we were doing
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('course_id', 'integer', 4, array('notnull' => true));
-        $this->hasColumn('weekday_id', 'integer', 4, array('notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('course_id', 'integer', 4, ['notnull' => true]);
+        $this->hasColumn('weekday_id', 'integer', 4, ['notnull' => true]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('Course', array('local' => 'course_id', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
-        $this->hasOne('Weekday', array('local' => 'weekday_id', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
+        $this->hasOne('Course', ['local' => 'course_id', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
+        $this->hasOne('Weekday', ['local' => 'weekday_id', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
     }
 }

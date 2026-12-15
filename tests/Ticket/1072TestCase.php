@@ -14,15 +14,14 @@
  * the relation.
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1072TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T1072BankTransaction';
         $this->tables[] = 'T1072PaymentDetail';
         parent::prepareTables();
@@ -87,37 +86,45 @@ class Doctrine_Ticket_1072TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property T1072PaymentDetail $T1072PaymentDetail
+ * @property string|null $name
+ * @property int|string|null $payment_detail_id
+ */
 class T1072BankTransaction extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t1072_bank_transaction');
         $this->hasColumn('payment_detail_id', 'integer', null);
-        $this->hasColumn('name', 'string', 255, array('notnull' => true));
+        $this->hasColumn('name', 'string', 255, ['notnull' => true]);
         $this->option('charset', 'utf8');
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('T1072PaymentDetail', array('local'   => 'payment_detail_id',
-                                                  'foreign' => 'id'));
+        $this->hasOne('T1072PaymentDetail', ['local'   => 'payment_detail_id',
+            'foreign' => 'id']);
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class T1072PaymentDetail extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t1072_payment_detail');
-        $this->hasColumn('name', 'string', 255, array('notnull' => true));
+        $this->hasColumn('name', 'string', 255, ['notnull' => true]);
         $this->option('charset', 'utf8');
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('T1072BankTransaction', array('local'   => 'id',
-                                                    'foreign' => 'payment_detail_id'));
+        $this->hasOne('T1072BankTransaction', ['local'   => 'id',
+            'foreign' => 'payment_detail_id']);
     }
 }

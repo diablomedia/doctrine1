@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -41,7 +42,7 @@ class Doctrine_Ticket_1507TestCase extends Doctrine_UnitTestCase
         $this->assertEquals(null, $c->getParam('foo', 'bar'));
         $this->assertEquals(null, $c->getParams());
         $this->assertEquals(null, $c->getParams('bar'));
-        $this->assertEquals(array(), $c->getParamNamespaces());
+        $this->assertEquals([], $c->getParamNamespaces());
     }
 
     public function testSetGetParamWithNamespace(): void
@@ -50,10 +51,10 @@ class Doctrine_Ticket_1507TestCase extends Doctrine_UnitTestCase
 
         $c->setParam('foo', 'bar', 'namespace');
 
-        $this->assertEquals(array('foo' => 'bar'), $c->getParams('namespace'));
+        $this->assertEquals(['foo' => 'bar'], $c->getParams('namespace'));
         $this->assertEquals('bar', $c->getParam('foo', 'namespace'));
 
-        $this->assertEquals(array('namespace'), $c->getParamNamespaces());
+        $this->assertEquals(['namespace'], $c->getParamNamespaces());
     }
 
     public function testSetGetParamWithoutNamespace(): void
@@ -62,10 +63,10 @@ class Doctrine_Ticket_1507TestCase extends Doctrine_UnitTestCase
 
         $c->setParam('foo', 'bar');
 
-        $this->assertEquals(array('foo' => 'bar'), $c->getParams());
+        $this->assertEquals(['foo' => 'bar'], $c->getParams());
         $this->assertEquals('bar', $c->getParam('foo'));
 
-        $this->assertEquals(array($c->getAttribute(Doctrine_Core::ATTR_DEFAULT_PARAM_NAMESPACE)), $c->getParamNamespaces());
+        $this->assertEquals([$c->getAttribute(Doctrine_Core::ATTR_DEFAULT_PARAM_NAMESPACE)], $c->getParamNamespaces());
     }
 
     public function testSetGetParamWithNamespaceParent(): void
@@ -91,6 +92,4 @@ class Doctrine_Ticket_1507TestCase extends Doctrine_UnitTestCase
     }
 }
 
-class Doctrine_Ticket_1507_TestCase_TestConfigurable extends Doctrine_Configurable
-{
-}
+class Doctrine_Ticket_1507_TestCase_TestConfigurable extends Doctrine_Configurable {}

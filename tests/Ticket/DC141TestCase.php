@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,13 +32,14 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC141TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
         $q = Doctrine::getTable('User')
             ->createQuery('u')
-            ->where('u.name LIKE :name OR u.email_id = :email_id', array(':email_id' => 2, ':name' => '%zYne%'));
+            ->where('u.name LIKE :name OR u.email_id = :email_id', [':email_id' => 2, ':name' => '%zYne%']);
         $users = $q->fetchArray();
         $this->assertCount(2, $users);
     }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,15 +34,14 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1028TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('I18nRelationTest','I18nAuthorTest');
+        $this->tables = ['I18nRelationTest','I18nAuthorTest'];
 
         parent::prepareTables();
     }
@@ -59,7 +59,7 @@ class Doctrine_Ticket_1028TestCase extends Doctrine_UnitTestCase
     {
         $translation = Doctrine_Core::getTable('I18nRelationTestTranslation');
         $relation    = null;
-        $relation = $translation->getRelation('I18nAuthorTest');
+        $relation    = $translation->getRelation('I18nAuthorTest');
         $this->assertInstanceOf(Doctrine_Relation_LocalKey::class, $relation);
     }
 }

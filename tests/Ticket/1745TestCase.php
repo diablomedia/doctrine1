@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,16 +31,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1745TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('locality');
+        $this->tables = ['locality'];
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $locality              = new Locality();
         $locality->postal_code = '1920';
@@ -79,19 +81,23 @@ class Doctrine_Ticket_1745TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $city
+ * @property string|null $postal_code
+ */
 class Locality extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('locality');
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'primary' => true, 'autoincrement' => true, 'length' => '4'));
-        $this->hasColumn('postal_code', 'string', 6, array('type' => 'string', 'notnull' => true, 'length' => '6'));
-        $this->hasColumn('city', 'string', 120, array('type' => 'string', 'notnull' => true, 'length' => '120'));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'primary' => true, 'autoincrement' => true, 'length' => '4']);
+        $this->hasColumn('postal_code', 'string', 6, ['type' => 'string', 'notnull' => true, 'length' => '6']);
+        $this->hasColumn('city', 'string', 120, ['type' => 'string', 'notnull' => true, 'length' => '120']);
     }
 
     public function setUp()
     {
-        $searchable0 = new Doctrine_Template_Searchable(array('fields' => array(0 => 'city')));
+        $searchable0 = new Doctrine_Template_Searchable(['fields' => [0 => 'city']]);
         $this->actAs($searchable0);
     }
 }

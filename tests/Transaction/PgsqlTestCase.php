@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,7 +35,7 @@
 class Doctrine_Transaction_PgsqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Pgsql';
-    protected const MODULE = 'transaction';
+    protected const MODULE      = 'transaction';
 
     public function testCreateSavePointExecutesSql(): void
     {

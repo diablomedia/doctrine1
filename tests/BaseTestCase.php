@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -104,11 +105,12 @@ class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(file_exists($modelFiles['ConservativeModelLoadingContact']));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetConnectionByTableName(): void
     {
         $connectionBefore = Doctrine_Core::getConnectionByTableName('tag');
 
-        Doctrine_Manager::connection('sqlite::memory:', 'test_memory');
+        Doctrine_Manager::connection(Doctrine_TestDatabase::connect(), 'test_memory');
         Doctrine_Manager::getInstance()->bindComponent('Tag', 'test_memory');
 
         $connectionAfter = Doctrine_Core::getConnectionByTableName('tag');

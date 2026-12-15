@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Record.php 1298 2007-05-01 19:26:03Z zYne $
  *
@@ -35,7 +36,7 @@ class Doctrine_Record_Filter_Compound extends Doctrine_Record_Filter
     /**
      * @var array
      */
-    protected $_aliases = array();
+    protected $_aliases = [];
 
     public function __construct(array $aliases)
     {

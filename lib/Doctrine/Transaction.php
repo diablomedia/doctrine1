@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Transaction.php 7651 2010-06-08 15:47:06Z jwage $
  *
@@ -70,17 +71,17 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
      * @var array $invalid                  an array containing all invalid records within this transaction
      * @todo What about a more verbose name? $invalidRecords?
      */
-    protected $invalid = array();
+    protected $invalid = [];
 
     /**
      * @var array $savePoints               an array containing all savepoints
      */
-    protected $savePoints = array();
+    protected $savePoints = [];
 
     /**
      * @var array $_collections             an array of Doctrine_Collection objects that were affected during the Transaction
      */
-    protected $_collections = array();
+    protected $_collections = [];
 
     /**
      * addCollection
@@ -189,23 +190,30 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
         $listener = $this->conn->getAttribute(Doctrine_Core::ATTR_LISTENER);
 
         if (! is_null($savepoint)) {
-            $this->savePoints[] = $savepoint;
-
             $event = new Doctrine_Event($this, Doctrine_Event::SAVEPOINT_CREATE);
 
             $listener->preSavepointCreate($event);
 
             if (! $event->skipOperation) {
-                if ($this->_nestingLevel === 0) {
+                $startedTransaction = $this->_nestingLevel === 0;
+                if ($startedTransaction) {
                     try {
                         $this->_doBeginTransaction();
                     } catch (Exception $e) {
                         throw new Doctrine_Transaction_Exception($e->getMessage());
                     }
                 }
-                $this->createSavePoint($savepoint);
+                try {
+                    $this->createSavePoint($savepoint);
+                } catch (Throwable $e) {
+                    if ($startedTransaction) {
+                        $this->_doRollback();
+                    }
+                    throw $e;
+                }
             }
 
+            $this->savePoints[] = $savepoint;
             $listener->postSavepointCreate($event);
         } else {
             if ($this->_nestingLevel == 0) {
@@ -271,7 +279,7 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                 if (! empty($this->invalid)) {
                     if ($this->_internalNestingLevel == 1) {
                         $tmp           = $this->invalid;
-                        $this->invalid = array();
+                        $this->invalid = [];
                         throw new Doctrine_Validator_Exception($tmp);
                     }
                 }
@@ -280,7 +288,7 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                     foreach ($this->_collections as $coll) {
                         $coll->takeSnapshot();
                     }
-                    $this->_collections = array();
+                    $this->_collections = [];
 
                     $event = new Doctrine_Event($this, Doctrine_Event::TX_COMMIT);
 
@@ -367,6 +375,7 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                 } catch (Exception $e) {
                     throw new Doctrine_Transaction_Exception($e->getMessage());
                 }
+                $this->_collections = [];
             }
 
             $listener->postTransactionRollback($event);
@@ -446,10 +455,10 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
      * removes a savepoint from the internal savePoints array of this transaction object
      * and all its children savepoints
      *
-     * @param string $savepoint      name of the savepoint to remove
+     * @param string|int $savepoint      name of the savepoint to remove
      * @return integer              removed savepoints
      */
-    private function removeSavePoints($savepoint)
+    private function removeSavePoints(string|int $savepoint): int
     {
         $this->savePoints = array_values($this->savePoints);
 
@@ -524,6 +533,11 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
     public function beginInternalTransaction($savepoint = null)
     {
         $this->_internalNestingLevel++;
-        return $this->beginTransaction($savepoint);
+        try {
+            return $this->beginTransaction($savepoint);
+        } catch (Throwable $e) {
+            $this->_internalNestingLevel--;
+            throw $e;
+        }
     }
 }

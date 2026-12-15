@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Email.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -91,7 +92,7 @@ class Doctrine_Validator_Email extends Doctrine_Validator_Driver
      * @param string $host Host name
      * @return boolean
      */
-    private function _checkMX($host)
+    private function _checkMX(string $host): bool
     {
         return checkdnsrr($host, 'MX');
     }

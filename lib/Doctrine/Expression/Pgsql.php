@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Pgsql.php 7685 2010-08-24 16:43:34Z jwage $
  *
@@ -137,7 +138,7 @@ class Doctrine_Expression_Pgsql extends Doctrine_Expression_Driver
      */
     public function concat(...$args)
     {
-        return join(' || ', $args);
+        return implode(' || ', $args);
     }
 
     /**

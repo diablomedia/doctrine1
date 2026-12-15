@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,42 +32,44 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2292TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'mkArticle';
         $this->tables[] = 'mkContent';
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testOwningSideRelationToArray(): void
     {
         $article = new mkArticle();
 
-        $this->assertEquals(array('id' => null, 'body' => null), $article->content->toArray(false));
+        $this->assertEquals(['id' => null, 'body' => null], $article->content->toArray(false));
     }
 }
 
+/**
+ * @property mkContent $content
+ */
 class mkArticle extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('mk_article');
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'autoincrement' => true, 'primary' => true, 'length' => 4));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'autoincrement' => true, 'primary' => true, 'length' => 4]);
         $this->hasColumn('title', 'string', 200);
     }
 
     public function setup()
     {
-        $this->hasOne('mkContent as content', array('local'      => 'id',
-                                                    'foreign'    => 'id',
-                                                    'owningSide' => false));
+        $this->hasOne('mkContent as content', ['local'      => 'id',
+            'foreign'    => 'id',
+            'owningSide' => false]);
     }
 }
 
@@ -75,14 +78,14 @@ class mkContent extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('mk_content');
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'autoincrement' => false, 'primary' => true, 'length' => 4));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'autoincrement' => false, 'primary' => true, 'length' => 4]);
         $this->hasColumn('body', 'string');
     }
 
     public function setup()
     {
-        $this->hasOne('mkArticle as article', array('local'      => 'id',
-                                                    'foreign'    => 'id',
-                                                    'owningSide' => true));
+        $this->hasOne('mkArticle as article', ['local'      => 'id',
+            'foreign'    => 'id',
+            'owningSide' => true]);
     }
 }

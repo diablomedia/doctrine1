@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Created on Jul 01, 2008
  *
@@ -6,18 +7,19 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T1195_Item';
         $this->tables[] = 'T1195_Ref';
 
-        parent :: prepareTables();
+        parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $item       = new T1195_Item();
         $item->col1 = 'a';
@@ -73,12 +75,12 @@ class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('items i ON r.item_id=i.id');
 
 
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEquals(2, sizeof($res));
+        $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertEquals(2, count($res));
 
         $q->distinct();
-        $res = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
-        $this->assertEquals(1, sizeof($res));
+        $res = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertEquals(1, count($res));
     }
 
     public function testRawSQLCount(): void
@@ -98,28 +100,35 @@ class Doctrine_Ticket_1195TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $col1
+ * @property string|null $col2
+ */
 class T1195_Item extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('items');
-        $this->hasColumn('id', 'integer', null, array('autoincrement' => true, 'primary' => true, 'notnull' => true));
+        $this->hasColumn('id', 'integer', null, ['autoincrement' => true, 'primary' => true, 'notnull' => true]);
         $this->hasColumn('col1', 'string', 10);
         $this->hasColumn('col2', 'string', 10);
     }
 }
 
+/**
+ * @property T1195_Item $Item
+ */
 class T1195_Ref extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('ref');
-        $this->hasColumn('id', 'integer', null, array('autoincrement' => true, 'primary' => true, 'notnull' => true));
+        $this->hasColumn('id', 'integer', null, ['autoincrement' => true, 'primary' => true, 'notnull' => true]);
         $this->hasColumn('item_id', 'integer', null);
     }
 
     public function setUp()
     {
-        $this->hasOne('T1195_Item as Item', array('local' => 'item_id', 'foreign' => 'id'));
+        $this->hasOne('T1195_Item as Item', ['local' => 'item_id', 'foreign' => 'id']);
     }
 }

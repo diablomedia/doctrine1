@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,45 +34,69 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_255TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_255_User';
+        $this->tables = ['Ticket_255_User'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
+    public function prepareData(): void {}
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testValidationRejectsOnlyTheDuplicatePair(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, true);
-        $user                = new Ticket_255_User();
-        $user->username      = 'jwage';
-        $user->email_address = 'jonwage@gmail.com';
-        $user->password      = 'changeme';
-        $user->save();
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $table = $this->conn->getTable('Ticket_255_User');
+        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
+        $table->create(['username' => 'ada', 'email_address' => 'b@example.com'])->save();
+        $table->create(['username' => 'bob', 'email_address' => 'a@example.com'])->save();
 
+        $duplicate = $table->create(['username' => 'ada', 'email_address' => 'a@example.com']);
         try {
-            $user                = new Ticket_255_User();
-            $user->username      = 'jwage';
-            $user->email_address = 'jonwage@gmail.com';
-            $user->password      = 'changeme';
-            $user->save();
-            $this->fail();
-        } catch (Exception $e) {
-            $this->assertInstanceOf(Exception::class, $e);
+            $duplicate->save();
+            $this->fail('The username and email pair should be unique.');
+        } catch (Doctrine_Validator_Exception $e) {
+            $this->assertContains($duplicate, $e->getInvalidRecords());
         }
+        $this->assertCount(3, $table);
+    }
 
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, false);
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testDatabaseEnforcesUniquePairOnUpdateWithoutValidation(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
+        $table = $this->conn->getTable('Ticket_255_User');
+        $table->create(['username' => 'ada', 'email_address' => 'a@example.com'])->save();
+        $user = $table->create(['username' => 'ada', 'email_address' => 'b@example.com']);
+        self::assertInstanceOf(Ticket_255_User::class, $user);
+        $user->save();
+        $user->email_address = 'a@example.com';
+        try {
+            $user->save();
+            $this->fail('Updating the second user should violate the composite unique index.');
+        } catch (Doctrine_Connection_Exception $e) {
+            $this->assertSame(23000, $e->getCode(), $e->getMessage());
+        }
+        $this->conn->clear();
+        $reloaded = $table->find($user->id);
+        self::assertInstanceOf(Ticket_255_User::class, $reloaded);
+        $this->assertSame('b@example.com', $reloaded->email_address);
     }
 
     public function testTest2(): void
     {
         $dbh  = new Doctrine_Adapter_Mock('mysql');
         $conn = Doctrine_Manager::connection($dbh);
-        $sql  = $conn->export->exportClassesSql(array('Ticket_255_User'));
+        $sql  = $conn->export->exportClassesSql(['Ticket_255_User']);
 
         $this->assertEquals('CREATE TABLE ticket_255__user (id BIGINT AUTO_INCREMENT, username VARCHAR(255), email_address VARCHAR(255), password VARCHAR(255), UNIQUE INDEX username_email_address_unqidx_idx (username, email_address), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $email_address
+ */
 class Ticket_255_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -80,6 +105,6 @@ class Ticket_255_User extends Doctrine_Record
         $this->hasColumn('email_address', 'string', 255);
         $this->hasColumn('password', 'string', 255);
 
-        $this->unique(array('username', 'email_address'));
+        $this->unique(['username', 'email_address']);
     }
 }

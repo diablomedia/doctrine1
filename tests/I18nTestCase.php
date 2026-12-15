@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,13 +34,12 @@
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables = ['I18nTest'];
         parent::prepareTables();
@@ -70,12 +70,10 @@ class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
 
     private function insertTranslations(): void
     {
-        $i = new I18nTest();
-        $i->id = 1;
+        $i                           = new I18nTest();
+        $i->id                       = 1;
         $i->Translation['EN']->name  = 'some name';
         $i->Translation['EN']->title = 'some title';
-
-
 
         $i->Translation['FI']->name  = 'joku nimi';
         $i->Translation['FI']->title = 'joku otsikko';
@@ -98,7 +96,8 @@ class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
         $this->insertTranslations();
         $this->assertSame('I18nTestTranslation', $this->conn->getTable('I18nTest')->getRelation('Translation')->getTable()->getComponentName());
 
-        $t = Doctrine_Query::create()->from('I18nTestTranslation')->fetchOne();
+        $t = Doctrine_Query::create()->from('I18nTestTranslation t')->where('t.lang = ?', 'EN')->fetchOne();
+        self::assertInstanceOf(Doctrine_Record::class, $t);
 
         $this->assertEquals('some name', $t->name);
         $this->assertEquals('some title', $t->title);
@@ -111,18 +110,41 @@ class Doctrine_I18nTestCase extends Doctrine_UnitTestCase
         $this->insertTranslations();
         $this->updateTranslation();
 
-        $t = Doctrine_Query::create()->from('I18nTestTranslation')->fetchOne();
+        $t = Doctrine_Query::create()->from('I18nTestTranslation t')->where('t.lang = ?', 'EN')->fetchOne();
+        self::assertInstanceOf(Doctrine_Record::class, $t);
 
         $this->assertEquals('updated name', $t->name);
         $this->assertEquals('updated title', $t->title);
     }
 
+    public function testUpdatingTranslationMatchesBothRecordAndLanguage(): void
+    {
+        $this->insertTranslations();
+        $second                           = new I18nTest();
+        $second->id                       = 2;
+        $second->Translation['EN']->name  = 'second name';
+        $second->Translation['EN']->title = 'second title';
+        $second->save();
+        $this->conn->clear();
+
+        $first = $this->conn->getTable('I18nTest')->find(1);
+        self::assertInstanceOf(I18nTest::class, $first);
+        $first->Translation['EN']->title = 'revised title';
+        $first->save();
+        $this->conn->clear();
+
+        $this->assertSame(
+            ['revised title', 'joku otsikko', 'second title'],
+            $this->conn->fetchColumn('SELECT title FROM i18n_test_translation ORDER BY id, lang'),
+        );
+    }
 
     public function testDataFetching(): void
     {
         $this->insertTranslations();
         $this->updateTranslation();
-        $i = Doctrine_Query::create()->from('I18nTest i')->innerJoin('i.Translation t INDEXBY t.lang')->orderby('t.lang')->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $i = Doctrine_Query::create()->from('I18nTest i')->innerJoin('i.Translation t INDEXBY t.lang')->orderby('t.lang')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($i);
 
         $this->assertEquals('updated name', $i['Translation']['EN']['name']);
         $this->assertEquals('updated title', $i['Translation']['EN']['title']);

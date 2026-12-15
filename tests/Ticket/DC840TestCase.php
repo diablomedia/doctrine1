@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,7 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_DC840TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC840_Model';
         parent::prepareTables();
@@ -42,13 +43,13 @@ class Doctrine_Ticket_DC840TestCase extends Doctrine_UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dbh  = new Doctrine_Adapter_Mock('mssql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh, 'DC840');
+        $this->adapter = new Doctrine_Adapter_Mock('mssql');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter, 'DC840');
     }
 
     public function testInit(): void
     {
-        $this->assertSame($this->dbh, $this->conn->getDbh());
+        $this->assertSame($this->adapter, $this->conn->getDbh());
     }
 
     public function testTest(): void
@@ -66,7 +67,7 @@ class Doctrine_Ticket_DC840TestCase extends Doctrine_UnitTestCase
         $q->execute();
 
         $expected = "SELECT [t].[id] AS [t__id] FROM [ticket__d_c840__model] [t] WHERE ([t].[password] = 'abc' AND [t].[modified_at] > '2010-01-01' AND [t].[modified_at] < '2010-01-01' AND [t].[modified_at] <> '2010-01-01' AND [t].[modified_at] <= '2010-01-01' AND [t].[modified_at] >= '2010-01-01')";
-        $this->assertContains($expected, $this->dbh->getAll());
+        $this->assertContains($expected, $this->adapter->getAll());
     }
 }
 
@@ -74,12 +75,12 @@ class Ticket_DC840_Model extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array(
+        $this->hasColumn('id', 'integer', null, [
             'type'          => 'integer',
             'unsigned'      => false,
             'primary'       => true,
             'autoincrement' => true,
-        ));
+        ]);
         $this->hasColumn('modified_at', 'timestamp');
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);

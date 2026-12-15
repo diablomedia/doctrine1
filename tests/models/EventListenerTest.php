@@ -1,4 +1,8 @@
 <?php
+
+/**
+ * @property string|null $name
+ */
 class EventListenerTest extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -10,11 +14,11 @@ class EventListenerTest extends Doctrine_Record
     {
         //$this->attribute(Doctrine_Core::ATTR_LISTENER, new Doctrine_EventListener_AccessorInvoker());
     }
-    public function getName($name)
+    public function getName(string $name): string
     {
         return strtoupper($name);
     }
-    public function setPassword($password)
+    public function setPassword(string $password): string
     {
         return md5($password);
     }

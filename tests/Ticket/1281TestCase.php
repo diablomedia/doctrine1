@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,18 +32,20 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1281TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
-        $users      = Doctrine_Core::getTable('User')->findAll();
-        $user       = $users->getFirst();
+        $users = Doctrine_Core::getTable('User')->findAll();
+        $user  = $users->getFirst();
+        self::assertInstanceOf(User::class, $user);
         $user->name = 'zYne-';
 
         // new values
-        $this->assertEquals(array('name' => 'zYne-'), $user->getModified());
+        $this->assertEquals(['name' => 'zYne-'], $user->getModified());
 
         // old values
-        $this->assertEquals(array('name' => 'zYne'), $user->getModified(true));
+        $this->assertEquals(['name' => 'zYne'], $user->getModified(true));
     }
 }

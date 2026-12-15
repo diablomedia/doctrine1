@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: DbTestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -32,48 +33,102 @@
  * @version     $Revision: 7490 $
  */
 #[\PHPUnit\Framework\Attributes\Group('cache')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
 {
     public function setUp(): void
     {
         parent::setUp();
 
-        $this->cache = new Doctrine_Cache_Db(array(
+        $this->cache = new Doctrine_Cache_Db([
             'connection' => $this->connection,
             'tableName'  => 'd_cache',
-        ));
-        $this->connection->exec('DROP TABLE IF EXISTS d_cache');
+        ]);
         $this->cache->createTable();
     }
-    protected function _clearCache()
+
+    protected function _clearCache(): void
     {
         $this->connection->exec('DELETE FROM d_cache');
     }
 
-    protected function _getCacheDriver()
+    protected function _getCacheDriver(): Doctrine_Cache_Driver
     {
         return $this->cache;
     }
 
+    private function cachedUsers(): Doctrine_Query
+    {
+        return Doctrine_Query::create($this->conn)
+            ->from('User u')
+            ->where('u.name = ?', 'Hans')
+            ->useResultCache($this->cache, 3600, 'hans_query');
+    }
+
     public function testAsResultCache(): void
     {
-        $this->_clearCache();
-        $cache = $this->_getCacheDriver();
+        $users = $this->cachedUsers()->execute();
+        $this->assertCount(1, $users);
+        $this->assertSame('Hans', $users[0]->name);
+        $this->assertNotEmpty($this->cache->contains('hans_query'));
 
-        $this->conn->setAttribute(Doctrine_Core::ATTR_RESULT_CACHE, $cache);
+        $this->conn->exec('UPDATE entity SET name = ? WHERE name = ?', ['Anna', 'Hans']);
+        $this->conn->clear();
+        $this->assertSame('Hans', $this->cachedUsers()->execute()[0]->name);
+        $this->assertCount(0, $this->cachedUsers()->expireResultCache()->execute());
+        $this->assertCount(0, $this->cachedUsers()->execute());
+    }
 
-        $queryCountBefore = $this->conn->count();
+    public function testExpiredEntryCanBeReadExplicitlyAndReplacedWithoutExpiry(): void
+    {
+        $this->cache->save('item', 'old', -60);
+        $this->assertFalse($this->cache->fetch('item'));
+        $this->assertSame('old', $this->cache->fetch('item', false));
 
-        for ($i = 0; $i < 10; $i++) {
-            $u = Doctrine_Query::create()
-                ->from('User u')
-                ->addWhere('u.name = ?', array('Hans'))
-                ->useResultCache($cache, 3600, 'hans_query')
-                ->execute();
-            $this->assertCount(1, $u);
-            $this->assertEquals('Hans', $u[0]->name);
-        }
+        $this->cache->save('item', 'new');
+        $this->assertSame('new', $this->cache->fetch('item'));
+        $this->assertNull($this->conn->fetchOne('SELECT expire FROM d_cache WHERE id = ?', ['item']));
+    }
 
-        $this->assertNotEmpty($cache->contains('hans_query'));
+    public function testUpdatingAnEntryCanSetAnExpiry(): void
+    {
+        $this->cache->save('item', 'old');
+        $this->cache->save('item', 'new', -60);
+        $this->assertFalse($this->cache->fetch('item'));
+        $this->assertSame('new', $this->cache->fetch('item', false));
+    }
+
+    public function testSerializedValuesRetainTypesAndBinaryData(): void
+    {
+        $value = ['bytes' => "\0\xff", 'code' => '007', 'flags' => [false, null, 0, 1.5]];
+        $this->cache->save('data', $value);
+        $this->assertSame($value, $this->cache->fetch('data'));
+    }
+
+    public function testPrefixIsolatesIndividualKeysInSharedTable(): void
+    {
+        $shop = new Doctrine_Cache_Db(['connection' => $this->conn, 'tableName' => 'd_cache', 'prefix' => 'shop:']);
+        $this->cache->save('item', 'default');
+        $shop->save('item', 'product');
+        $this->assertSame('product', $shop->fetch('item'));
+        $this->assertSame('default', $this->cache->fetch('item'));
+
+        $shop->delete('item');
+        $this->assertFalse($shop->fetch('item'));
+        $this->assertSame('default', $this->cache->fetch('item'));
+    }
+
+    public function testCacheWritesRollBackWithTheConnection(): void
+    {
+        $this->cache->save('existing', 'before');
+        $this->conn->beginTransaction();
+        $this->cache->save('existing', 'after');
+        $this->cache->save('new', 'added');
+        $this->assertSame('after', $this->cache->fetch('existing'));
+        $this->assertSame('added', $this->cache->fetch('new'));
+        $this->conn->rollback();
+
+        $this->assertSame('before', $this->cache->fetch('existing'));
+        $this->assertFalse($this->cache->fetch('new'));
     }
 }

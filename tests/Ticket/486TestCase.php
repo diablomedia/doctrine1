@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_486TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Country', 'State', 'Resort');
+        $this->tables = ['Country', 'State', 'Resort'];
         parent::prepareTables();
     }
 
 
-    public function prepareData()
+    public function prepareData(): void
     {
         // Countries
         $c1 = $this->createCountry('Argentina');
@@ -87,14 +89,21 @@ class Doctrine_Ticket_486TestCase extends Doctrine_UnitTestCase
             ->where('r.id = 3')
             ->limit(1);
 
-        $this->assertEquals('SELECT "c"."id" AS "c__id" FROM "country" "c" LEFT JOIN "state" "s" ON "c"."id" = "s"."country_id" LEFT JOIN "resort" "r" ON "s"."id" = "r"."state_id" WHERE "c"."id" IN (SELECT DISTINCT "c2"."id" FROM "country" "c2" LEFT JOIN "state" "s2" ON "c2"."id" = "s2"."country_id" LEFT JOIN "resort" "r2" ON "s2"."id" = "r2"."state_id" WHERE "r2"."id" = 3 LIMIT 1) AND ("r"."id" = 3)', $q->getSqlQuery());
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? '"c"."id" IN (1)'
+            : '"c"."id" IN (SELECT DISTINCT "c2"."id" FROM "country" "c2" LEFT JOIN "state" "s2" ON "c2"."id" = "s2"."country_id" LEFT JOIN "resort" "r2" ON "s2"."id" = "r2"."state_id" WHERE "r2"."id" = 3 LIMIT 1)';
+        $expected = 'SELECT "c"."id" AS "c__id" FROM "country" "c" LEFT JOIN "state" "s" ON "c"."id" = "s"."country_id" LEFT JOIN "resort" "r" ON "s"."id" = "r"."state_id" WHERE ' . $page . ' AND ("r"."id" = 3)';
+        $quotes   = $this->conn->identifier_quoting;
+        $expected = preg_replace('/"([^"]+)"/', $quotes['start'] . '$1' . $quotes['end'], $expected);
+        $this->assertSame($expected, $q->getSqlQuery());
+        $this->assertEquals([1], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
 
         // Restoring quote identifier
         $this->getConnection()->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, $curQuoteIdentifier);
     }
 
 
-    public function createCountry($name)
+    public function createCountry(string $name): Country
     {
         $tmp       = new Country();
         $tmp->name = $name;
@@ -104,7 +113,7 @@ class Doctrine_Ticket_486TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function createState($country, $name)
+    public function createState(Country $country, string $name): State
     {
         $tmp          = new State();
         $tmp->name    = $name;
@@ -115,7 +124,7 @@ class Doctrine_Ticket_486TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function createResort($state, $name)
+    public function createResort(State $state, string $name): Resort
     {
         $tmp        = new Resort();
         $tmp->name  = $name;
@@ -127,6 +136,9 @@ class Doctrine_Ticket_486TestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property string|null $name
+ */
 class Country extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -137,39 +149,47 @@ class Country extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('State', array('local' => 'id', 'foreign' => 'country_id'));
+        $this->hasMany('State', ['local' => 'id', 'foreign' => 'country_id']);
     }
 }
 
 
+/**
+ * @property Country $Country
+ * @property string|null $name
+ */
 class State extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('country_id', 'integer', 4);
+        $this->hasColumn('country_id', 'integer');
         $this->hasColumn('name', 'string', 255);
     }
 
 
     public function setUp()
     {
-        $this->hasOne('Country', array('local' => 'country_id', 'foreign' => 'id'));
-        $this->hasMany('Resort', array('local' => 'id', 'foreign' => 'state_id'));
+        $this->hasOne('Country', ['local' => 'country_id', 'foreign' => 'id']);
+        $this->hasMany('Resort', ['local' => 'id', 'foreign' => 'state_id']);
     }
 }
 
 
+/**
+ * @property State $State
+ * @property string|null $name
+ */
 class Resort extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('state_id', 'integer', 4);
+        $this->hasColumn('state_id', 'integer');
         $this->hasColumn('name', 'string', 255);
     }
 
 
     public function setUp()
     {
-        $this->hasOne('State', array('local' => 'state_id', 'foreign' => 'id'));
+        $this->hasOne('State', ['local' => 'state_id', 'foreign' => 'id']);
     }
 }

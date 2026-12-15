@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'ZeroValueTest';
+        $this->tables = ['ZeroValueTest'];
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                   = new ZeroValueTest();
         $user['is_super_admin'] = 0; // set it to 0 and it should be 0 when we pull it back from the database
@@ -61,7 +63,7 @@ class Doctrine_Record_ZeroValuesTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
         $q->from('ZeroValueTest');
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertSame(false, $users[0]['is_super_admin']);
         // check for aggregate bug

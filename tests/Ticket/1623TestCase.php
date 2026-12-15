@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,23 +32,24 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1623TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'Ticket_1623_User';
         $this->tables[] = 'Ticket_1623_UserReference';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $firstUser = null;
         $oldUser   = null;
 
         for ($i = 1; $i <= 20; $i++) {
-            $userI       = $user       = new Ticket_1623_User();
+            $userI       = $user = new Ticket_1623_User();
             $userI->name = "test$i";
             for ($j = 1; $j <= 20; $j++) {
                 $userJ             = new Ticket_1623_User();
@@ -109,11 +111,15 @@ class Doctrine_Ticket_1623TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $children
+ * @property string|null $name
+ */
 class Ticket_1623_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 30);
     }
 
@@ -121,20 +127,20 @@ class Ticket_1623_User extends Doctrine_Record
     {
         $this->hasMany(
             'Ticket_1623_User as parents',
-            array('local'                                               => 'parentId',
-                                                'refClass'              => 'Ticket_1623_UserReference',
-                                                'foreign'               => 'childId',
-                                                'refClassRelationAlias' => 'childrenLinks'
-                                                )
+            ['local'                                               => 'parentId',
+                'refClass'              => 'Ticket_1623_UserReference',
+                'foreign'               => 'childId',
+                'refClassRelationAlias' => 'childrenLinks',
+            ],
         );
 
         $this->hasMany(
             'Ticket_1623_User as children',
-            array('local'                                                => 'childId',
-                                                 'foreign'               => 'parentId',
-                                                 'refClass'              => 'Ticket_1623_UserReference',
-                                                 'refClassRelationAlias' => 'parentLinks'
-                                                 )
+            ['local'                                                => 'childId',
+                'foreign'               => 'parentId',
+                'refClass'              => 'Ticket_1623_UserReference',
+                'refClassRelationAlias' => 'parentLinks',
+            ],
         );
     }
 
@@ -165,7 +171,7 @@ class Ticket_1623_UserReference extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('parent_id as parentId', 'integer', null, array('primary' => true));
-        $this->hasColumn('child_id as childId', 'integer', null, array('primary' => true));
+        $this->hasColumn('parent_id as parentId', 'integer', null, ['primary' => true]);
+        $this->hasColumn('child_id as childId', 'integer', null, ['primary' => true]);
     }
 }

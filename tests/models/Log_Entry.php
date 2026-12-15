@@ -1,4 +1,8 @@
 <?php
+
+/**
+ * @property string|null $stamp
+ */
 class Log_Entry extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -9,8 +13,8 @@ class Log_Entry extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Log_Status', array(
-            'local' => 'status_id', 'foreign' => 'id'
-        ));
+        $this->hasOne('Log_Status', [
+            'local' => 'status_id', 'foreign' => 'id',
+        ]);
     }
 }

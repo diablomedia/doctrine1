@@ -1,0 +1,20 @@
+{
+    "$schema": "tools/infection/vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["lib"]
+    },
+    "phpUnit": {
+        "customPath": "vendor/bin/phpunit"
+    },
+    "staticAnalysisTool": "phpstan",
+    "staticAnalysisToolOptions": "--memory-limit=768M",
+    "threads": 4,
+    "timeout": 30,
+    "timeoutsAsEscaped": true,
+    "mutators": {
+        "@default": true
+    },
+    "logs": {
+        "summary": "tests/coverage/infection-summary.log"
+    }
+}

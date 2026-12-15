@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1380TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
@@ -38,8 +40,10 @@ class Doctrine_Ticket_1380TestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()
             ->select('u.*, COUNT(p.id) as num_phonenumbers')
             ->from('User u')
-            ->leftJoin('u.Phonenumber p');
+            ->leftJoin('u.Phonenumber p')
+            ->groupBy('u.id')->orderBy('u.id');
         $users = $q->fetchArray();
-        $this->assertTrue(isset($users[0]['num_phonenumbers']));
+        $this->assertCount(8, $users);
+        $this->assertEquals(1, $users[0]['num_phonenumbers']);
     }
 }

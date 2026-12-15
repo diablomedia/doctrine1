@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,11 +34,16 @@
 #[\PHPUnit\Framework\Attributes\Group('core')]
 class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Connection */
     protected $conn1;
+    /** @var Doctrine_Connection */
     protected $conn2;
+    /** @var string */
     protected $conn1_database;
+    /** @var string */
     protected $conn2_database;
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUnknownConnectionThrows(): void
     {
         $this->expectException(Doctrine_Manager_Exception::class);
@@ -45,35 +51,42 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $this->manager->getConnection('missing');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testReopeningANamedConnectionMakesItCurrent(): void
     {
-        $other = $this->manager->openConnection('sqlite::memory:', 'other');
+        $other = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'other');
         $this->assertSame($other, $this->manager->getCurrentConnection());
-        $reopened = $this->manager->openConnection('sqlite::memory:', 'main');
+        $reopened = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'main');
         $this->assertSame($this->conn, $reopened);
         $this->assertSame($reopened, $this->manager->getCurrentConnection());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetInstance(): void
     {
         $this->assertInstanceOf(Doctrine_Manager::class, Doctrine_Manager::getInstance());
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testOpenConnection(): void
     {
         $this->assertInstanceOf(Doctrine_Connection::class, $this->connection);
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetIterator(): void
     {
         $this->assertInstanceOf(ArrayIterator::class, $this->manager->getIterator());
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testCount(): void
     {
         $this->assertTrue(is_int(count($this->manager)));
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetCurrentConnection(): void
     {
         $this->assertTrue($this->manager->getCurrentConnection() === $this->connection);
     }
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testGetConnections(): void
     {
         $this->assertTrue(is_int(count($this->manager->getConnections())));
@@ -95,7 +108,7 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $manager = Doctrine_Manager::getInstance();
 
         $res              = $manager->parseDsn($mysql);
-        $expectedMysqlDsn = array(
+        $expectedMysqlDsn = [
             'scheme'   => 'mysql',
             'host'     => 'localhost',
             'user'     => 'user',
@@ -105,11 +118,11 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'port'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'dbname');
+            'database' => 'dbname'];
         $this->assertEquals($expectedMysqlDsn, $res);
 
         $res              = $manager->parseDsn($mysqlWithCharset);
-        $expectedMysqlDsn = array(
+        $expectedMysqlDsn = [
             'scheme'   => 'mysql',
             'host'     => 'localhost',
             'user'     => 'user',
@@ -119,10 +132,10 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'port'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'dbname');
+            'database' => 'dbname'];
         $this->assertEquals($expectedMysqlDsn, $res);
 
-        $expectedDsn = array(
+        $expectedDsn = [
             'scheme'   => 'sqlite',
             'host'     => null,
             'user'     => null,
@@ -132,12 +145,12 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'port'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => '/full/unix/path/to/file.db');
+            'database' => '/full/unix/path/to/file.db'];
 
         $res = $manager->parseDsn($sqlite);
         $this->assertEquals($expectedDsn, $res);
 
-        $expectedDsn = array(
+        $expectedDsn = [
             'scheme'   => 'sqlite',
             'host'     => null,
             'path'     => 'c:/full/windows/path/to/file.db',
@@ -147,11 +160,11 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'pass'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'c:/full/windows/path/to/file.db');
+            'database' => 'c:/full/windows/path/to/file.db'];
         $res = $manager->parseDsn($sqlitewin);
         $this->assertEquals($expectedDsn, $res);
 
-        $expectedDsn = array(
+        $expectedDsn = [
             'scheme'   => 'sqlite',
             'host'     => null,
             'path'     => 'D:/full/windows/path/to/file.db',
@@ -161,14 +174,14 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
             'pass'     => null,
             'query'    => null,
             'fragment' => null,
-            'database' => 'D:/full/windows/path/to/file.db');
+            'database' => 'D:/full/windows/path/to/file.db'];
         $res = $manager->parseDsn($sqlitewin2);
         $this->assertEquals($expectedDsn, $res);
     }
 
     public function testDsnParserRejectsMalformedDsns(): void
     {
-        foreach (array('mysql://localhost:65536/dbname', 'localhost/dbname', '') as $dsn) {
+        foreach (['mysql://localhost:65536/dbname', 'localhost/dbname', ''] as $dsn) {
             try {
                 $this->manager->parseDsn($dsn);
                 $this->fail('Expected an exception for invalid DSN: ' . $dsn);
@@ -227,10 +240,6 @@ class Doctrine_ManagerTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('p@ssword', $options['password']);
         $this->assertEquals('mysql:host=localhost;dbname=db/name', $options['dsn']);
     }
-    public function prepareData()
-    {
-    }
-    public function prepareTables()
-    {
-    }
+    public function prepareData(): void {}
+    public function prepareTables(): void {}
 }

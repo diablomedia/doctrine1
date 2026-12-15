@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -110,12 +111,12 @@ class Doctrine_Pager_Range_Sliding extends Doctrine_Pager_Range
             if ($chunkStart < 1) {
                 $adjust     = 1 - $chunkStart;
                 $chunkStart = 1;
-                $chunkEnd   = $chunkEnd + $adjust;
+                $chunkEnd += $adjust;
             }
 
             if ($chunkEnd > $pages) {
                 $adjust     = $chunkEnd   - $pages;
-                $chunkStart = $chunkStart - $adjust;
+                $chunkStart -= $adjust;
                 $chunkEnd   = $pages;
             }
 
@@ -123,7 +124,7 @@ class Doctrine_Pager_Range_Sliding extends Doctrine_Pager_Range
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot retrieve the range around the page of a not yet executed Pager query'
+            'Cannot retrieve the range around the page of a not yet executed Pager query',
         );
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,13 +32,14 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
 {
     public function testGeneratorComponentBinding(): void
     {
-        Doctrine_Manager::connection('sqlite::memory:', 'test_tmp_conn', false);
+        $bound = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'test_tmp_conn', false);
         Doctrine_Manager::getInstance()->bindComponent('I18nGeneratorComponentBinding', 'test_tmp_conn');
-        Doctrine_Core::createTablesFromArray(array('I18nGeneratorComponentBinding'));
+        Doctrine_TestDatabase::prepareTables($bound, ['I18nGeneratorComponentBinding']);
 
         $i                           = new I18nGeneratorComponentBinding();
         $i->name                     = 'test';
@@ -46,6 +48,7 @@ class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
         $i->save();
 
 
+        $this->assertSame($bound, $i->getTable()->getConnection());
         $this->assertTrue($i->id > 0);
         $this->assertEquals('en test', $i->Translation['EN']->title);
         $this->assertEquals('fr test', $i->Translation['FR']->title);
@@ -53,6 +56,11 @@ class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Translation
+ * @property string|null $name
+ */
 class I18nGeneratorComponentBinding extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -63,6 +71,6 @@ class I18nGeneratorComponentBinding extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('I18n', array('fields' => array('title')));
+        $this->actAs('I18n', ['fields' => ['title']]);
     }
 }

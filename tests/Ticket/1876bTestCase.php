@@ -1,17 +1,16 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array(
-            'T1876b_Recipe', 'T1876b_Company', 'T1876b_RecipeIngredient'
-        );
+        $this->tables = [
+            'T1876b_Recipe', 'T1876b_Company', 'T1876b_RecipeIngredient',
+        ];
 
         parent::prepareTables();
     }
@@ -29,9 +28,9 @@ class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
         for ($i = 0; $i < 10; $i++) {
             $recipe = new T1876b_Recipe();
 
-            $recipe->name                      = 'test ' . $i;
-            $recipe->company_id                = ($i % 3 == 0) ? 1 : 2;
-            $recipe->RecipeIngredients[]->name = 'test';
+            $recipe->name                                     = 'test ' . $i;
+            $recipe->company_id                               = ($i % 3 == 0) ? 1 : 2;
+            $recipe->RecipeIngredients->offsetGet(null)->name = 'test';
 
             $recipe->save($this->connection);
 
@@ -54,7 +53,7 @@ class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
                     . 'LEFT JOIN t1876b__recipe_ingredient t3 ON t.id = t3.recipe_id AND (t3.deleted_at IS NULL) '
                     . 'WHERE t2.id = ? AND (t.deleted_at IS NULL) GROUP BY t.id'
                 . ') dctrn_count_query',
-                $q->getCountSqlQuery()
+                $q->getCountSqlQuery(),
             );
             $this->assertEquals(3, $q->count());
         } catch (Exception $e) {
@@ -66,35 +65,43 @@ class Doctrine_Ticket_1876bTestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property Doctrine_Collection $RecipeIngredients
+ * @property int|string|null $company_id
+ * @property string|null $name
+ */
 class T1876b_Recipe extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('autoincrement' => true, 'primary' => true));
+        $this->hasColumn('id', 'integer', null, ['autoincrement' => true, 'primary' => true]);
         $this->hasColumn('company_id', 'integer', null);
         $this->hasColumn('name', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasOne('T1876b_Company as Company', array('local' => 'company_id', 'foreign' => 'id'));
-        $this->hasMany('T1876b_RecipeIngredient as RecipeIngredients', array('local' => 'id', 'foreign' => 'recipe_id'));
+        $this->hasOne('T1876b_Company as Company', ['local' => 'company_id', 'foreign' => 'id']);
+        $this->hasMany('T1876b_RecipeIngredient as RecipeIngredients', ['local' => 'id', 'foreign' => 'recipe_id']);
 
         $this->actAs('SoftDelete');
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class T1876b_Company extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('autoincrement' => true, 'primary' => true));
+        $this->hasColumn('id', 'integer', null, ['autoincrement' => true, 'primary' => true]);
         $this->hasColumn('name', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasMany('T1876b_Recipe as Recipes', array('local' => 'id', 'foreign' => 'company_id'));
+        $this->hasMany('T1876b_Recipe as Recipes', ['local' => 'id', 'foreign' => 'company_id']);
 
         $this->actAs('SoftDelete');
     }
@@ -104,14 +111,14 @@ class T1876b_RecipeIngredient extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('autoincrement' => true, 'primary' => true));
+        $this->hasColumn('id', 'integer', null, ['autoincrement' => true, 'primary' => true]);
         $this->hasColumn('recipe_id', 'integer', null);
         $this->hasColumn('name', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasOne('T1876b_Recipe as Recipe', array('local' => 'recipe_id', 'foreign' => 'id'));
+        $this->hasOne('T1876b_Recipe as Recipe', ['local' => 'recipe_id', 'foreign' => 'id']);
 
         $this->actAs('SoftDelete');
     }

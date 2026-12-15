@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,14 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1986TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Testing_Ticket_1986_1','Testing_Ticket_1986_2','Testing_Ticket_1986Link');
+        $this->tables = ['Testing_Ticket_1986_1','Testing_Ticket_1986_2','Testing_Ticket_1986Link'];
         parent::prepareTables();
     }
 
@@ -63,11 +63,11 @@ class Testing_Ticket_1986_1 extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('testing_ticket_1986_1');
-        $this->hasColumn('name', 'string', 64, array());
+        $this->hasColumn('name', 'string', 64, []);
     }
     public function setUp()
     {
-        $this->hasMany('Testing_Ticket_1986_2 as others', array('refClass' => 'Testing_Ticket_1986Link', 'local' => 'id_1', 'foreign' => 'id_2'));
+        $this->hasMany('Testing_Ticket_1986_2 as others', ['refClass' => 'Testing_Ticket_1986Link', 'local' => 'id_1', 'foreign' => 'id_2']);
     }
 }
 
@@ -76,12 +76,12 @@ class Testing_Ticket_1986_2 extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('testing_ticket_1986_2');
-        $this->hasColumn('value', 'string', 64, array());
+        $this->hasColumn('value', 'string', 64, []);
     }
 
     public function setUp()
     {
-        $this->hasMany('Testing_Ticket_1986_1', array('refClass' => 'Testing_Ticket_1986Link', 'local' => 'id_2', 'foreign' => 'id_1'));
+        $this->hasMany('Testing_Ticket_1986_1', ['refClass' => 'Testing_Ticket_1986Link', 'local' => 'id_2', 'foreign' => 'id_1']);
     }
 }
 
@@ -90,14 +90,14 @@ class Testing_Ticket_1986Link extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('testing_ticket_1986_link');
-        $this->hasColumn('id_1', 'integer', null, array());
-        $this->hasColumn('id_2', 'integer', null, array());
+        $this->hasColumn('id_1', 'integer', null, []);
+        $this->hasColumn('id_2', 'integer', null, []);
     }
 
     public function setUp()
     {
         // setup relations
-        $this->hasOne('Testing_Ticket_1986_1 as rel1', array('local' => 'id_1', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
-        $this->hasOne('Testing_Ticket_1986_2 as rel2', array('local' => 'id_2', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
+        $this->hasOne('Testing_Ticket_1986_1 as rel1', ['local' => 'id_1', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
+        $this->hasOne('Testing_Ticket_1986_2 as rel2', ['local' => 'id_2', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,42 +34,53 @@
 #[\PHPUnit\Framework\Attributes\Group('query')]
 class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        $this->objTable->create(['name' => 'Ada', 'loginname' => 'alice'])->save();
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUnknownExpressionInSelectClauseThrowsException(): void
     {
-        // Activate portability all
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL);
-
-        try {
-            $q = Doctrine_Query::create()
-                ->parseDqlQuery("SELECT SOMEUNKNOWNFUNC(u.name, ' ', u.loginname) FROM User u");
-
-            $sql = $q->getSqlQuery();
-
-            $this->fail('SOMEUNKNOWNFUNC() should throw an Exception, but actually it passed and generated the SQL: ' . $sql);
-        } catch (Doctrine_Query_Exception $e) {
-            $this->assertInstanceOf(Doctrine_Query_Exception::class, $e);
-        }
-
-        // Reassign old portability mode
-        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL);
+        $this->expectException(Doctrine_Query_Exception::class);
+        $this->expectExceptionMessage('Unknown function SOMEUNKNOWNFUNC');
+        $this->query->select("SOMEUNKNOWNFUNC(u.name, ' ', u.loginname)")->from('User u')->getSqlQuery();
     }
 
-
-    public function testUnknownExpressionInSelectClauseDoesntThrowException(): void
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testNativeFunctionsExecuteWhenExpressionPortabilityIsDisabled(): void
     {
-        // Deactivate portability expression mode
-        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL ^ Doctrine_Core::PORTABILITY_EXPR);
+        $this->conn->setAttribute(
+            Doctrine_Core::ATTR_PORTABILITY,
+            Doctrine_Core::PORTABILITY_ALL & ~Doctrine_Core::PORTABILITY_EXPR,
+        );
+        $query = $this->query->select("COALESCE(NULLIF(u.name, 'Ada'), u.loginname) display_name")
+            ->from('User u');
 
-        $q = Doctrine_Query::create()
-            ->parseDqlQuery("SELECT SOMEUNKNOWNFUNC(u.name, ' ', u.loginname) FROM User u");
-
-        $sql = $q->getSqlQuery();
-
-        // Reassign old portability mode
-        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL);
-        $this->assertStringContainsString('SOMEUNKNOWNFUNC(', $sql);
+        $this->assertStringContainsString('NULLIF(', $query->getSqlQuery());
+        $this->assertSame('alice', $query->execute([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testNestedFunctionsFilterBoundValuesAndHydrateAliases(): void
+    {
+        $this->objTable->create(['name' => 'Bob', 'loginname' => 'bob'])->save();
+        $query = $this->query->select("u.id, CONCAT(UPPER(u.name), ':', LOWER(u.loginname)) label")
+            ->from('User u')
+            ->where('LOWER(u.name) = LOWER(?)', 'aDa');
+
+        $this->assertSame([[1, 'ADA:alice']], $query->execute([], Doctrine_Core::HYDRATE_NONE));
+        $this->assertSame(['ADA:alice'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'label'));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testUnknownColumnWithinFunctionInSelectClauseThrowsException(): void
     {
         $q = new Doctrine_Query();
@@ -79,6 +91,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->execute();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testConcatIsSupportedInSelectClause(): void
     {
         $q = new Doctrine_Query();
@@ -86,8 +99,10 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery('SELECT u.id, CONCAT(u.name, u.loginname) FROM User u');
 
         $this->assertEquals('SELECT e.id AS e__id, CONCAT(e.name, e.loginname) AS e__0 FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
+        $this->assertSame([[1, 'Adaalice']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testConcatInSelectClauseSupportsLiteralStrings(): void
     {
         $q = new Doctrine_Query();
@@ -95,8 +110,10 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.id, CONCAT(u.name, 'The Man') FROM User u");
 
         $this->assertEquals("SELECT e.id AS e__id, CONCAT(e.name, 'The Man') AS e__0 FROM entity e WHERE (e.type = 0)", $q->getSqlQuery());
+        $this->assertSame([[1, 'AdaThe Man']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testConcatInSelectClauseSupportsMoreThanTwoArgs(): void
     {
         $q = new Doctrine_Query();
@@ -104,6 +121,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
         $q->parseDqlQuery("SELECT u.id, CONCAT(u.name, 'The Man', u.loginname) FROM User u");
 
         $this->assertEquals("SELECT e.id AS e__id, CONCAT(e.name, 'The Man', e.loginname) AS e__0 FROM entity e WHERE (e.type = 0)", $q->getSqlQuery());
+        $this->assertSame([[1, 'AdaThe Manalice']], $q->execute([], Doctrine_Core::HYDRATE_NONE));
     }
 
     public function testNonPortableFunctionsAreSupported(): void
@@ -118,7 +136,7 @@ class Doctrine_Query_ExpressionTestCase extends Doctrine_UnitTestCase
 
         $query->select("l.*, i18n.*, GeoDistKM(l.lat, l.lon, $lat, $lon) distance")
               ->from('Location l, l.LocationI18n i18n')
-              ->where('l.id <> ? AND i18n.culture = ?', array(1, 'en'))
+              ->where('l.id <> ? AND i18n.culture = ?', [1, 'en'])
               ->having("distance < $radius")
               ->orderby('distance ASC')
               ->groupby('l.id')

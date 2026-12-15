@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,6 +31,7 @@
  * @link        www.doctrine-project.org
  * @since       1.0
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_GroupbyTestCase extends Doctrine_UnitTestCase
 {
     public function testAggregateFunctionsInHavingReturnValidSql(): void

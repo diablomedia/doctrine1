@@ -1,4 +1,5 @@
 <?php
+
 class MyUserOneThing extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -10,12 +11,12 @@ class MyUserOneThing extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('MyUser', array(
-            'local' => 'user_id', 'foreign' => 'id'
-        ));
+        $this->hasOne('MyUser', [
+            'local' => 'user_id', 'foreign' => 'id',
+        ]);
 
-        $this->hasOne('MyOneThing', array(
-            'local' => 'one_thing_id', 'foreign' => 'id'
-        ));
+        $this->hasOne('MyOneThing', [
+            'local' => 'one_thing_id', 'foreign' => 'id',
+        ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -19,6 +20,8 @@
  * <http://www.doctrine-project.org>.
  */
 
+use PHPUnit\Framework\Attributes\Group;
+
 /**
  * Doctrine_ConnectionTestCase
  *
@@ -30,20 +33,21 @@
  * @since       1.0
  * @version     $Revision$
  */
-#[\PHPUnit\Framework\Attributes\Group('core')]
+#[Group('core')]
 class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 {
-    protected function setUp(): void
+    public function prepareTables(): void
     {
-        parent::setUp();
-        $this->conn->exec('DROP TABLE entity');
-        $this->conn->exec('CREATE TABLE entity (id INT, name TEXT)');
-
-        $this->conn->exec("INSERT INTO entity (id, name) VALUES (1, 'zYne')");
-        $this->conn->exec("INSERT INTO entity (id, name) VALUES (2, 'John')");
-
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
     }
 
+    public function prepareData(): void
+    {
+        $this->conn->exec("INSERT INTO entity (id, name) VALUES (1, 'zYne'), (2, 'John')");
+    }
+
+    #[Group('database')]
     public function testPortableStatementsConvertEmptyParametersToNull(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EMPTY_TO_NULL);
@@ -51,30 +55,60 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['empty_value' => null, 'zero_value' => '0'], $row);
     }
 
+    #[Group('database')]
+    public function testReusingPreparedStatementReplacesNamedParameters(): void
+    {
+        $stmt = $this->conn->prepare('UPDATE entity SET name = :name WHERE id = :id');
+        self::assertInstanceOf(Doctrine_Connection_Statement::class, $stmt);
+        $stmt->execute([':name' => "O'Neil", ':id' => 1]);
+        $stmt->execute([':id' => 2, ':name' => '007']);
+        $this->assertSame(["O'Neil", '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+
+        $stmt->execute([':id' => 1, ':name' => null]);
+        $this->assertSame([null, '007'], $this->conn->fetchColumn('SELECT name FROM entity ORDER BY id'));
+    }
+
+    #[Group('database')]
+    public function testNamedParametersPreserveLeadingZeroesAndNulls(): void
+    {
+        $row = $this->conn->fetchRow(
+            'SELECT :number AS number, :code AS code, :missing AS missing',
+            [':number' => 7, ':code' => '007', ':missing' => null],
+        );
+
+        // PDO MySQL returns a numeric placeholder without a column type as text.
+        $number = $this->conn instanceof Doctrine_Connection_Mysql ? '7' : 7;
+        $this->assertSame(['number' => $number, 'code' => '007', 'missing' => null], $row);
+    }
+
+    #[Group('database')]
     public function testFailedStatementIsWrappedByDriver(): void
     {
         $listener = $this->createMock(Doctrine_EventListener::class);
         $listener->expects($this->once())->method('preError')->with(
-            $this->callback(static fn (Doctrine_Event $event) => $event->getCode() === Doctrine_Event::CONN_ERROR)
+            $this->callback(static fn(Doctrine_Event $event) => $event->getCode() === Doctrine_Event::CONN_ERROR),
         );
         $this->conn->addListener($listener);
 
-        $this->expectException(Doctrine_Connection_Sqlite_Exception::class);
+        $this->expectException($this->conn::class . '_Exception');
         $this->conn->exec('DROP TABLE missing_table');
     }
 
+    #[Group('database')]
     public function testQueryFailureIsWrappedByDriver(): void
     {
-        $this->expectException(Doctrine_Connection_Sqlite_Exception::class);
+        $this->expectException($this->conn::class . '_Exception');
         $this->conn->execute('SELECT * FROM missing_table');
     }
 
+    #[Group('database')]
     public function testUnknownModule(): void
     {
         $this->expectException(Doctrine_Connection_Exception::class);
         $this->connection->unknown;
     }
 
+    #[Group('database')]
     public function testGetModule(): void
     {
         $this->assertInstanceOf(Doctrine_Connection_UnitOfWork::class, $this->connection->unitOfWork);
@@ -84,97 +118,104 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(Doctrine_Export::class, $this->connection->export);
     }
 
+    #[Group('database')]
     public function testFetchAll(): void
     {
-        $a = $this->conn->fetchAll('SELECT * FROM entity');
+        $a = $this->conn->fetchAll('SELECT id, name FROM entity ORDER BY id');
 
 
-        $this->assertEquals(array(
-                            0 => array(
-                              'id'   => '1',
-                              'name' => 'zYne',
-                            ),
-                            1 => array(
-                              'id'   => '2',
-                              'name' => 'John',
-                            ),
-                          ), $a);
+        $this->assertEquals([
+            0 => [
+                'id'   => '1',
+                'name' => 'zYne',
+            ],
+            1 => [
+                'id'   => '2',
+                'name' => 'John',
+            ],
+        ], $a);
     }
 
+    #[Group('database')]
     public function testFetchOne(): void
     {
         $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity');
 
         $this->assertEquals(2, $c);
 
-        $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity WHERE id = ?', array(1));
+        $c = $this->conn->fetchOne('SELECT COUNT(1) FROM entity WHERE id = ?', [1]);
 
         $this->assertEquals(1, $c);
     }
 
 
+    #[Group('database')]
     public function testFetchColumn(): void
     {
-        $a = $this->conn->fetchColumn('SELECT * FROM entity');
+        $a = $this->conn->fetchColumn('SELECT id, name FROM entity ORDER BY id');
 
-        $this->assertEquals(array(
-                              0 => '1',
-                              1 => '2',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+            1 => '2',
+        ], $a);
 
-        $a = $this->conn->fetchColumn('SELECT * FROM entity WHERE id = ?', array(1));
+        $a = $this->conn->fetchColumn('SELECT id, name FROM entity WHERE id = ?', [1]);
 
-        $this->assertEquals(array(
-                              0 => '1',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+        ], $a);
     }
 
+    #[Group('database')]
     public function testFetchArray(): void
     {
-        $a = $this->conn->fetchArray('SELECT * FROM entity');
+        $a = $this->conn->fetchArray('SELECT id, name FROM entity ORDER BY id');
 
-        $this->assertEquals(array(
-                              0 => '1',
-                              1 => 'zYne',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+            1 => 'zYne',
+        ], $a);
 
-        $a = $this->conn->fetchArray('SELECT * FROM entity WHERE id = ?', array(1));
+        $a = $this->conn->fetchArray('SELECT id, name FROM entity WHERE id = ?', [1]);
 
-        $this->assertEquals(array(
-                              0 => '1',
-                              1 => 'zYne',
-                            ), $a);
+        $this->assertEquals([
+            0 => '1',
+            1 => 'zYne',
+        ], $a);
     }
 
+    #[Group('database')]
     public function testFetchRow(): void
     {
-        $c = $this->conn->fetchRow('SELECT * FROM entity');
+        $c = $this->conn->fetchRow('SELECT id, name FROM entity ORDER BY id');
 
-        $this->assertEquals(array(
-                              'id'   => '1',
-                              'name' => 'zYne',
-                            ), $c);
+        $this->assertEquals([
+            'id'   => '1',
+            'name' => 'zYne',
+        ], $c);
 
-        $c = $this->conn->fetchRow('SELECT * FROM entity WHERE id = ?', array(1));
+        $c = $this->conn->fetchRow('SELECT id, name FROM entity WHERE id = ?', [1]);
 
-        $this->assertEquals(array(
-                              'id'   => '1',
-                              'name' => 'zYne',
-                            ), $c);
+        $this->assertEquals([
+            'id'   => '1',
+            'name' => 'zYne',
+        ], $c);
     }
 
+    #[Group('database')]
     public function testFetchPairs(): void
     {
         $rows = $this->conn->fetchAll('SELECT id, name FROM entity ORDER BY id');
         $this->assertSame([1 => 'zYne', 2 => 'John'], array_column($rows, 'name', 'id'));
-        $this->conn->exec('DROP TABLE entity');
     }
 
+    #[Group('database')]
     public function testGetManager(): void
     {
         $this->assertTrue($this->connection->getManager() === $this->manager);
     }
 
+    #[Group('database')]
     public function testDeleteOnTransientRecordIsIgnored(): void
     {
         $user = $this->connection->create('User');
@@ -182,6 +223,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($user->exists());
     }
 
+    #[Group('database')]
     public function testGetTable(): void
     {
         $table = $this->connection->getTable('Group');
@@ -198,38 +240,54 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(UserTable::class, $table);
     }
 
+    #[Group('database')]
     public function testCreate(): void
     {
         $email = $this->connection->create('Email');
         $this->assertInstanceOf(Email::class, $email);
     }
 
+    #[Group('database')]
     public function testGetDbh(): void
     {
         $this->assertInstanceOf(PDO::class, $this->connection->getDbh());
     }
 
+    #[Group('database')]
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testIsolatedProcessUsesRequestedDatabaseDriver(): void
+    {
+        $expected = getenv('DOCTRINE_TEST_DRIVER') ?: 'sqlite';
+        $this->assertSame($expected, $this->dbh->getAttribute(PDO::ATTR_DRIVER_NAME));
+    }
+
+    #[Group('database')]
     public function testCount(): void
     {
         $this->assertTrue(is_int(count($this->connection)));
     }
 
+    #[Group('database')]
     public function testGetIterator(): void
     {
         $this->assertInstanceOf(ArrayIterator::class, $this->connection->getIterator());
     }
 
+    #[Group('database')]
     public function testGetState(): void
     {
         $this->assertEquals(Doctrine_Transaction::STATE_SLEEP, $this->connection->transaction->getState());
         $this->assertEquals('open', Doctrine_Lib::getConnectionStateAsString($this->connection->transaction->getState()));
     }
 
+    #[Group('database')]
     public function testGetTables(): void
     {
         $this->assertTrue(is_array($this->connection->getTables()));
     }
 
+    #[Group('database')]
     public function testRollback(): void
     {
         $this->connection->beginTransaction();
@@ -240,6 +298,44 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
     }
 
+    public function testFailedSavepointLeavesConnectionReadyForAnotherTransaction(): void
+    {
+        try {
+            $this->conn->beginTransaction('checkpoint');
+            self::fail('Expected SQLite savepoint creation to fail.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            self::assertStringContainsString('Savepoints not supported', $e->getMessage());
+        }
+
+        self::assertSame(0, $this->conn->getTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
+        self::assertFalse($this->dbh->inTransaction());
+        $this->conn->beginTransaction();
+        $this->conn->exec('DELETE FROM entity');
+        $this->conn->rollback();
+        self::assertSame(2, $this->conn->fetchOne('SELECT COUNT(*) FROM entity'));
+    }
+
+    public function testFailedInternalSavepointPreservesTheOuterTransaction(): void
+    {
+        $this->conn->beginTransaction();
+        $this->conn->exec('DELETE FROM entity WHERE id = 1');
+        try {
+            $this->conn->beginInternalTransaction('checkpoint');
+            self::fail('Expected SQLite savepoint creation to fail.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            self::assertStringContainsString('Savepoints not supported', $e->getMessage());
+        }
+
+        self::assertSame(1, $this->conn->getTransactionLevel());
+        self::assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
+        self::assertTrue($this->dbh->inTransaction());
+        $this->conn->commit();
+        self::assertSame([2], $this->conn->fetchColumn('SELECT id FROM entity'));
+    }
+
+    #[Group('database')]
     public function testNestedTransactions(): void
     {
         $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());

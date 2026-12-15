@@ -13,17 +13,16 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_576TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Entity');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     protected function setUp(): void
     {
@@ -43,6 +42,7 @@ class Doctrine_Ticket_576TestCase extends Doctrine_UnitTestCase
     {
         // load our user and our collection of pages
         $user = Doctrine_Query::create()->from('Entity')->fetchOne();
+        self::assertInstanceOf(Entity::class, $user);
         $this->assertEquals('myname', $user->name);
         $this->assertEquals('test', $user->loginname);
 
@@ -52,7 +52,7 @@ class Doctrine_Ticket_576TestCase extends Doctrine_UnitTestCase
         $data = Doctrine_Query::create()
             ->select('name')
             ->from('Entity')
-            ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+            ->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
 
         $user->hydrate($data);
         $this->assertEquals('myname', $user->name);

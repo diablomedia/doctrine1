@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -46,7 +47,7 @@ abstract class Doctrine_Template extends Doctrine_Record_Abstract
     /**
      * @var array $_options Template options
      */
-    protected $_options = array();
+    protected $_options = [];
 
     /**
      * __construct
@@ -54,7 +55,7 @@ abstract class Doctrine_Template extends Doctrine_Record_Abstract
      * @param array $options
      * @return void
      */
-    public function __construct(array $options = array())
+    public function __construct(array $options = [])
     {
         $this->_options = Doctrine_Lib::arrayDeepMerge($this->_options, $options);
     }
@@ -192,16 +193,12 @@ abstract class Doctrine_Template extends Doctrine_Record_Abstract
      *
      * @return void
      */
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 
     /**
      * Blank method for template table definition
      *
      * @return void
      */
-    public function setTableDefinition()
-    {
-    }
+    public function setTableDefinition() {}
 }

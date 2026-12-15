@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: ArrayTestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -34,12 +35,12 @@
 #[\PHPUnit\Framework\Attributes\Group('cache')]
 class Doctrine_Cache_ArrayTestCase extends Doctrine_Cache_AbstractTestCase
 {
-    protected function _clearCache()
+    protected function _clearCache(): void
     {
         // do nothing
     }
 
-    protected function _getCacheDriver()
+    protected function _getCacheDriver(): Doctrine_Cache_Driver
     {
         return new Doctrine_Cache_Array();
     }

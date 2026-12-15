@@ -73,7 +73,7 @@
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
       <code><![CDATA[public function bindColumn($column, $param, $type = null)]]></code>
-      <code><![CDATA[public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = array())]]></code>
+      <code><![CDATA[public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = [])]]></code>
       <code><![CDATA[public function bindValue($param, $value, $type = null)]]></code>
       <code><![CDATA[public function closeCursor()]]></code>
       <code><![CDATA[public function columnCount()]]></code>
@@ -83,7 +83,7 @@
       <code><![CDATA[public function fetch(]]></code>
       <code><![CDATA[public function fetchAll($fetchStyle = Doctrine_Core::FETCH_BOTH, $colnum = 0)]]></code>
       <code><![CDATA[public function fetchColumn($columnIndex = 0)]]></code>
-      <code><![CDATA[public function fetchObject($className = stdClass::class, $args = array())]]></code>
+      <code><![CDATA[public function fetchObject($className = stdClass::class, $args = [])]]></code>
       <code><![CDATA[public function getAttribute($attribute)]]></code>
       <code><![CDATA[public function getColumnMeta($column)]]></code>
       <code><![CDATA[public function nextRowset()]]></code>
@@ -101,7 +101,7 @@
     </InvalidOperand>
     <MissingOverrideAttribute>
       <code><![CDATA[public function bindColumn($column, $param, $type = null)]]></code>
-      <code><![CDATA[public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = array())]]></code>
+      <code><![CDATA[public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = [])]]></code>
       <code><![CDATA[public function bindValue($param, $value, $type = null)]]></code>
       <code><![CDATA[public function closeCursor()]]></code>
       <code><![CDATA[public function columnCount()]]></code>
@@ -111,7 +111,7 @@
       <code><![CDATA[public function fetch($fetchStyle = Doctrine_Core::FETCH_BOTH, $cursorOrientation = Doctrine_Core::FETCH_ORI_NEXT, $cursorOffset = null)]]></code>
       <code><![CDATA[public function fetchAll($fetchStyle = Doctrine_Core::FETCH_BOTH, $colnum = 0)]]></code>
       <code><![CDATA[public function fetchColumn($columnIndex = 0)]]></code>
-      <code><![CDATA[public function fetchObject($className = 'stdClass', $args = array())]]></code>
+      <code><![CDATA[public function fetchObject($className = 'stdClass', $args = [])]]></code>
       <code><![CDATA[public function getAttribute($attribute)]]></code>
       <code><![CDATA[public function getColumnMeta($column)]]></code>
       <code><![CDATA[public function nextRowset()]]></code>
@@ -290,7 +290,7 @@
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
       <code><![CDATA[public function excerpt($text, $size = null)]]></code>
-      <code><![CDATA[public function format($text = '', $parameters = array(), $stream = STDOUT)]]></code>
+      <code><![CDATA[public function format($text = '', $parameters = [], $stream = STDOUT)]]></code>
       <code><![CDATA[public function formatSection($section, $text, $size = null)]]></code>
     </MissingOverrideAttribute>
     <RiskyTruthyFalsyComparison>
@@ -431,7 +431,7 @@
       <code><![CDATA[$this->execute($statement, $params)->fetch(Doctrine_Core::FETCH_NUM)]]></code>
     </FalsableReturnStatement>
     <InvalidArgument>
-      <code><![CDATA[array_merge($parts, array($relation['onDelete']), array($relation['onUpdate']))]]></code>
+      <code><![CDATA[array_merge($parts, [$relation['onDelete']], [$relation['onUpdate']])]]></code>
     </InvalidArgument>
     <InvalidMethodCall>
       <code><![CDATA[getTableName]]></code>
@@ -462,6 +462,7 @@
       <code><![CDATA[IteratorAggregate]]></code>
     </MissingTemplateParam>
     <NonInvariantDocblockPropertyType>
+      <code><![CDATA[$parent]]></code>
       <code><![CDATA[$parent]]></code>
       <code><![CDATA[$parent]]></code>
       <code><![CDATA[$parent]]></code>
@@ -518,8 +519,8 @@
       <code><![CDATA[Doctrine_Connection_Mssql]]></code>
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
-      <code><![CDATA[public function exec($query, array $params = array())]]></code>
-      <code><![CDATA[public function execute($query, array $params = array())]]></code>
+      <code><![CDATA[public function exec($query, array $params = [])]]></code>
+      <code><![CDATA[public function execute($query, array $params = [])]]></code>
       <code><![CDATA[public function insert(Doctrine_Table $table, array $fields)]]></code>
       <code><![CDATA[public function modifyLimitQuery($query, $limit = false, $offset = false, $isManip = false, $isSubQuery = false, ?Doctrine_Query $queryOrigin = null)]]></code>
       <code><![CDATA[public function modifyLimitSubquery(Doctrine_Table $rootTable, $query, $limit = false, $offset = false, $isManip = false)]]></code>
@@ -659,7 +660,7 @@
     </InvalidArgument>
     <MissingOverrideAttribute>
       <code><![CDATA[public function bindColumn($column, $param, $type = null)]]></code>
-      <code><![CDATA[public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = array())]]></code>
+      <code><![CDATA[public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = [])]]></code>
       <code><![CDATA[public function bindValue($param, $value, $type = null)]]></code>
       <code><![CDATA[public function closeCursor()]]></code>
       <code><![CDATA[public function columnCount()]]></code>
@@ -669,7 +670,7 @@
       <code><![CDATA[public function fetch(]]></code>
       <code><![CDATA[public function fetchAll(]]></code>
       <code><![CDATA[public function fetchColumn($columnIndex = 0)]]></code>
-      <code><![CDATA[public function fetchObject($className = 'stdClass', $args = array())]]></code>
+      <code><![CDATA[public function fetchObject($className = 'stdClass', $args = [])]]></code>
       <code><![CDATA[public function getAttribute($attribute)]]></code>
       <code><![CDATA[public function getColumnMeta($column)]]></code>
       <code><![CDATA[public function nextRowset()]]></code>
@@ -790,11 +791,11 @@
       <code><![CDATA[Doctrine_DataDict_Oracle]]></code>
     </ClassMustBeFinal>
     <RedundantCast>
-      <code><![CDATA[(int)$length]]></code>
-      <code><![CDATA[(int)$length]]></code>
-      <code><![CDATA[(int)$length]]></code>
-      <code><![CDATA[(int)$length]]></code>
-      <code><![CDATA[(int)$length]]></code>
+      <code><![CDATA[(int) $length]]></code>
+      <code><![CDATA[(int) $length]]></code>
+      <code><![CDATA[(int) $length]]></code>
+      <code><![CDATA[(int) $length]]></code>
+      <code><![CDATA[(int) $length]]></code>
     </RedundantCast>
     <RiskyTruthyFalsyComparison>
       <code><![CDATA[empty($field['length'])]]></code>
@@ -833,28 +834,28 @@
       <code><![CDATA[Doctrine_EventListener]]></code>
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
-      <code><![CDATA[public function postConnect(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postError(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postExec(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postFetch(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postFetchAll(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postPrepare(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postQuery(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postStmtExecute(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postTransactionBegin(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postTransactionCommit(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postTransactionRollback(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preConnect(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preError(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preExec(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preFetch(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preFetchAll(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function prePrepare(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preQuery(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preStmtExecute(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preTransactionBegin(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preTransactionCommit(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preTransactionRollback(Doctrine_Event $event)]]></code>
+      <code><![CDATA[public function postConnect(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postError(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postExec(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postFetch(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postFetchAll(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postPrepare(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postQuery(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postStmtExecute(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postTransactionBegin(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postTransactionCommit(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postTransactionRollback(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preConnect(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preError(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preExec(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preFetch(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preFetchAll(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function prePrepare(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preQuery(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preStmtExecute(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preTransactionBegin(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preTransactionCommit(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preTransactionRollback(Doctrine_Event $event) {}]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Doctrine/EventListener/Chain.php">
@@ -911,8 +912,8 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function alterTable($name, array $changes, $check = false)]]></code>
       <code><![CDATA[public function createDatabase($database)]]></code>
-      <code><![CDATA[public function createSequence($seqName, $start = 1, array $options = array())]]></code>
-      <code><![CDATA[public function createTableSql($name, array $fields, array $options = array())]]></code>
+      <code><![CDATA[public function createSequence($seqName, $start = 1, array $options = [])]]></code>
+      <code><![CDATA[public function createTableSql($name, array $fields, array $options = [])]]></code>
       <code><![CDATA[public function dropDatabase($database)]]></code>
       <code><![CDATA[public function dropIndexSql($table, $name)]]></code>
       <code><![CDATA[public function dropSequenceSql($sequenceName)]]></code>
@@ -929,8 +930,8 @@
       <code><![CDATA[public function alterTableSql($name, array $changes, $check = false)]]></code>
       <code><![CDATA[public function createDatabaseSql($database)]]></code>
       <code><![CDATA[public function createIndexSql($table, $name, array $definition)]]></code>
-      <code><![CDATA[public function createSequence($seqName, $start = 1, array $options = array())]]></code>
-      <code><![CDATA[public function createTableSql($name, array $fields, array $options = array())]]></code>
+      <code><![CDATA[public function createSequence($seqName, $start = 1, array $options = [])]]></code>
+      <code><![CDATA[public function createTableSql($name, array $fields, array $options = [])]]></code>
       <code><![CDATA[public function dropConstraint($table, $name, $primary = false)]]></code>
       <code><![CDATA[public function dropDatabaseSql($database)]]></code>
       <code><![CDATA[public function dropForeignKey($table, $name)]]></code>
@@ -955,9 +956,9 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function alterTable($name, array $changes, $check = false)]]></code>
       <code><![CDATA[public function createDatabase($database)]]></code>
-      <code><![CDATA[public function createSequenceSql($seqName, $start = 1, array $options = array())]]></code>
-      <code><![CDATA[public function createTable($name, array $fields, array $options = array())]]></code>
-      <code><![CDATA[public function createTableSql($name, array $fields, array $options = array())]]></code>
+      <code><![CDATA[public function createSequenceSql($seqName, $start = 1, array $options = [])]]></code>
+      <code><![CDATA[public function createTable($name, array $fields, array $options = [])]]></code>
+      <code><![CDATA[public function createTableSql($name, array $fields, array $options = [])]]></code>
       <code><![CDATA[public function dropDatabase($database)]]></code>
       <code><![CDATA[public function dropSequenceSql($sequenceName)]]></code>
       <code><![CDATA[public function dropTable($table)]]></code>
@@ -975,8 +976,8 @@
       <code><![CDATA[public function alterTableSql($name, array $changes, $check = false)]]></code>
       <code><![CDATA[public function createDatabaseSql($database)]]></code>
       <code><![CDATA[public function createIndexSql($table, $name, array $definition)]]></code>
-      <code><![CDATA[public function createSequenceSql($seqName, $start = 1, array $options = array())]]></code>
-      <code><![CDATA[public function createTableSql($name, array $fields, array $options = array())]]></code>
+      <code><![CDATA[public function createSequenceSql($seqName, $start = 1, array $options = [])]]></code>
+      <code><![CDATA[public function createTableSql($name, array $fields, array $options = [])]]></code>
       <code><![CDATA[public function dropDatabaseSql($database)]]></code>
       <code><![CDATA[public function dropSequenceSql($sequenceName)]]></code>
       <code><![CDATA[public function getAdvancedForeignKeyOptions(array $definition)]]></code>
@@ -1013,8 +1014,8 @@
       <code><![CDATA[public function createDatabase($database)]]></code>
       <code><![CDATA[public function createForeignKey($table, array $definition)]]></code>
       <code><![CDATA[public function createIndexSql($table, $name, array $definition)]]></code>
-      <code><![CDATA[public function createSequence($seqName, $start = 1, array $options = array())]]></code>
-      <code><![CDATA[public function createTableSql($name, array $fields, array $options = array())]]></code>
+      <code><![CDATA[public function createSequence($seqName, $start = 1, array $options = [])]]></code>
+      <code><![CDATA[public function createTableSql($name, array $fields, array $options = [])]]></code>
       <code><![CDATA[public function dropDatabase($database)]]></code>
       <code><![CDATA[public function dropSequenceSql($sequenceName)]]></code>
       <code><![CDATA[public function getAdvancedForeignKeyOptions(array $definition)]]></code>
@@ -1135,7 +1136,7 @@
       <code><![CDATA[Doctrine_Hook]]></code>
     </ClassMustBeFinal>
     <UnsafeInstantiation>
-      <code><![CDATA[new $name]]></code>
+      <code><![CDATA[new $name()]]></code>
     </UnsafeInstantiation>
   </file>
   <file src="lib/Doctrine/Hook/Equal.php">
@@ -1182,7 +1183,7 @@
       <code><![CDATA[public function getLastKey(&$coll)]]></code>
       <code><![CDATA[public function getNullPointer()]]></code>
       <code><![CDATA[public function initRelated(&$record, $name, $keyColumn = null)]]></code>
-      <code><![CDATA[public function registerCollection($coll)]]></code>
+      <code><![CDATA[public function registerCollection($coll) {}]]></code>
       <code><![CDATA[public function setLastElement(&$prev, &$coll, $index, $dqlAlias, $oneToOne)]]></code>
     </MissingOverrideAttribute>
     <ReferenceConstraintViolation>
@@ -1763,7 +1764,7 @@
     </ClassMustBeFinal>
     <InvalidOperand>
       <code><![CDATA[$chunkEnd   - $pages]]></code>
-      <code><![CDATA[$chunkStart - $adjust]]></code>
+      <code><![CDATA[$chunkStart -= $adjust]]></code>
       <code><![CDATA[$page + (ceil($chunk / 2) - 1)]]></code>
       <code><![CDATA[$page - (floor($chunk / 2))]]></code>
       <code><![CDATA[1 - $chunkStart]]></code>
@@ -1837,7 +1838,7 @@
       <code><![CDATA[#[\ReturnTypeWillChange]]]></code>
       <code><![CDATA[protected function clear()]]></code>
       <code><![CDATA[public function free()]]></code>
-      <code><![CDATA[public function getSqlQuery($params = array(), $limitSubquery = true)]]></code>
+      <code><![CDATA[public function getSqlQuery($params = [], $limitSubquery = true)]]></code>
       <code><![CDATA[public function parseDqlQuery($query, $clear = true)]]></code>
     </MissingOverrideAttribute>
     <NoValue>
@@ -1893,8 +1894,8 @@
       <code><![CDATA[Doctrine_Query_Filter]]></code>
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
-      <code><![CDATA[public function postQuery(Doctrine_Query $query)]]></code>
-      <code><![CDATA[public function preQuery(Doctrine_Query $query)]]></code>
+      <code><![CDATA[public function postQuery(Doctrine_Query $query) {}]]></code>
+      <code><![CDATA[public function preQuery(Doctrine_Query $query) {}]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Doctrine/Query/Filter/Chain.php">
@@ -2013,8 +2014,8 @@
     <MissingOverrideAttribute>
       <code><![CDATA[protected function _addDqlQueryPart($queryPartName, $queryPart, $append = false)]]></code>
       <code><![CDATA[protected function clear()]]></code>
-      <code><![CDATA[public function calculateResultCacheHash($params = array())]]></code>
-      <code><![CDATA[public function getSqlQuery($params = array(), $limitSubquery = true)]]></code>
+      <code><![CDATA[public function calculateResultCacheHash($params = [])]]></code>
+      <code><![CDATA[public function getSqlQuery($params = [], $limitSubquery = true)]]></code>
       <code><![CDATA[public function parseDqlQuery($query)]]></code>
     </MissingOverrideAttribute>
     <RiskyTruthyFalsyComparison>
@@ -2055,7 +2056,7 @@
       <code><![CDATA[public function getTable()]]></code>
       <code><![CDATA[public function serialize()]]></code>
       <code><![CDATA[public function set($offset, $value, $load = true)]]></code>
-      <code><![CDATA[public function setUp()]]></code>
+      <code><![CDATA[public function setUp() {}]]></code>
       <code><![CDATA[public function unserialize($data)]]></code>
     </MissingOverrideAttribute>
     <MissingTemplateParam>
@@ -2136,20 +2137,20 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function getOption($name)]]></code>
       <code><![CDATA[public function getOptions()]]></code>
-      <code><![CDATA[public function postDelete(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postHydrate(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postInsert(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postSave(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postSerialize(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postUnserialize(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function postUpdate(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preDelete(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preHydrate(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preInsert(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preSave(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preSerialize(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preUnserialize(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preUpdate(Doctrine_Event $event)]]></code>
+      <code><![CDATA[public function postDelete(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postHydrate(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postInsert(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postSave(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postSerialize(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postUnserialize(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function postUpdate(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preDelete(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preHydrate(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preInsert(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preSave(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preSerialize(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preUnserialize(Doctrine_Event $event) {}]]></code>
+      <code><![CDATA[public function preUpdate(Doctrine_Event $event) {}]]></code>
       <code><![CDATA[public function setOption($name, $value = null)]]></code>
     </MissingOverrideAttribute>
   </file>
@@ -2333,7 +2334,7 @@
       <code><![CDATA[Doctrine_Search_File]]></code>
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
-      <code><![CDATA[public function buildRelation()]]></code>
+      <code><![CDATA[public function buildRelation() {}]]></code>
     </MissingOverrideAttribute>
     <UnsafeInstantiation>
       <code><![CDATA[new $tableClass('File', $conn)]]></code>
@@ -2361,7 +2362,7 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function postInsert(Doctrine_Event $event)]]></code>
       <code><![CDATA[public function postUpdate(Doctrine_Event $event)]]></code>
-      <code><![CDATA[public function preUpdate(Doctrine_Event $event)]]></code>
+      <code><![CDATA[public function preUpdate(Doctrine_Event $event) {}]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Doctrine/Search/Parser.php">
@@ -2490,7 +2491,7 @@
       <code><![CDATA[strpos($name, ' as ')]]></code>
     </RiskyTruthyFalsyComparison>
     <UnsafeInstantiation>
-      <code><![CDATA[new $class]]></code>
+      <code><![CDATA[new $class()]]></code>
       <code><![CDATA[new $name($this)]]></code>
     </UnsafeInstantiation>
   </file>
@@ -2760,8 +2761,8 @@
       <code><![CDATA[public function get($offset)]]></code>
       <code><![CDATA[public function getTable()]]></code>
       <code><![CDATA[public function set($offset, $value)]]></code>
-      <code><![CDATA[public function setTableDefinition()]]></code>
-      <code><![CDATA[public function setUp()]]></code>
+      <code><![CDATA[public function setTableDefinition() {}]]></code>
+      <code><![CDATA[public function setUp() {}]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Doctrine/Template/Geographical.php">
@@ -2900,7 +2901,7 @@
       <code><![CDATA[protected function _doBeginTransaction()]]></code>
       <code><![CDATA[protected function _doCommit()]]></code>
       <code><![CDATA[protected function _doRollback()]]></code>
-      <code><![CDATA[public function setIsolation($isolation, $options = array())]]></code>
+      <code><![CDATA[public function setIsolation($isolation, $options = [])]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Doctrine/Transaction/Mysql.php">
@@ -2964,9 +2965,9 @@
     </ClassMustBeFinal>
     <MissingOverrideAttribute>
       <code><![CDATA[public function createRoot(?Doctrine_Record $record = null)]]></code>
-      <code><![CDATA[public function fetchBranch($pk, $options = array(), $hydrationMode = null)]]></code>
+      <code><![CDATA[public function fetchBranch($pk, $options = [], $hydrationMode = null)]]></code>
       <code><![CDATA[public function fetchRoot($root_id = 1)]]></code>
-      <code><![CDATA[public function fetchTree($options = array(), $hydrationMode = null)]]></code>
+      <code><![CDATA[public function fetchTree($options = [], $hydrationMode = null)]]></code>
       <code><![CDATA[public function setTableDefinition()]]></code>
     </MissingOverrideAttribute>
     <RiskyTruthyFalsyComparison>
@@ -3129,5 +3130,812 @@
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_View_Exception]]></code>
     </ClassMustBeFinal>
+  </file>
+  <file src="tests/AuditLogTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+      <code><![CDATA[getAuditLog]]></code>
+      <code><![CDATA[revert]]></code>
+      <code><![CDATA[revert]]></code>
+      <code><![CDATA[revert]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Cache/DbTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$value]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Cache/QuerySqliteTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[[['name' => 'Drinkers club']]]]></code>
+      <code><![CDATA[[['name' => 'Jack Daniels']]]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/CacheSqliteTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[$record]]></code>
+      <code><![CDATA[$user]]></code>
+    </ImplicitToStringCast>
+    <InvalidArgument>
+      <code><![CDATA[$stats]]></code>
+      <code><![CDATA[$this->objTable->find($id)]]></code>
+      <code><![CDATA[$this->objTable->find(4)]]></code>
+      <code><![CDATA[$this->objTable->find(5)]]></code>
+      <code><![CDATA[$this->objTable->find(5)]]></code>
+      <code><![CDATA[[5 => 3, 6 => 2, 7 => 3]]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/CliTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$thisClassName]]></code>
+    </InvalidArgument>
+    <InvalidStringClass>
+      <code><![CDATA[new $expectedClassName()]]></code>
+    </InvalidStringClass>
+    <UndefinedClass>
+      <code><![CDATA['anything']]></code>
+    </UndefinedClass>
+  </file>
+  <file src="tests/CollectionOffsetTestCase.php">
+    <InvalidOperand>
+      <code><![CDATA[$i]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="tests/Connection/CustomTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[false]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Connection/PersistenceGraphTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$accountId + $idOffset]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ConnectionTestCase.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[getenv('DOCTRINE_TEST_DRIVER')]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="tests/DataType/RoundTripTestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $record->large_number]]></code>
+      <code><![CDATA[(string) $record->large_number]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Export/MssqlTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[[]]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Export/MysqlTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[[]]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ExportTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Expression/DriverTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[12]]></code>
+      <code><![CDATA[14]]></code>
+      <code><![CDATA[14]]></code>
+      <code><![CDATA[17]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2]]></code>
+      <code><![CDATA[2.3]]></code>
+      <code><![CDATA[2.3]]></code>
+      <code><![CDATA[2.34]]></code>
+      <code><![CDATA[2.34]]></code>
+      <code><![CDATA[3]]></code>
+      <code><![CDATA[3]]></code>
+      <code><![CDATA[5]]></code>
+      <code><![CDATA[[1, 2]]]></code>
+      <code><![CDATA[[11, 14]]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ExpressionTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[$e]]></code>
+      <code><![CDATA[$expression]]></code>
+      <code><![CDATA[$expression]]></code>
+      <code><![CDATA[new Doctrine_Expression("CONCAT(UPPER(name), '!')", $this->conn)]]></code>
+      <code><![CDATA[new Doctrine_Expression('created + 2', $this->conn)]]></code>
+    </ImplicitToStringCast>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertSame]]></code>
+      <code><![CDATA[assertSame]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/HookTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA['1']]></code>
+      <code><![CDATA['2']]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Hydrate/DriverTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$hydrationMode]]></code>
+      <code><![CDATA[$hydrator]]></code>
+      <code><![CDATA[$hydrator]]></code>
+      <code><![CDATA[$this->conn->execute($sql . ', 7 AS c__0')]]></code>
+      <code><![CDATA['MyHydrator']]></code>
+      <code><![CDATA['MyHydrator']]></code>
+      <code><![CDATA['MyHydrator']]></code>
+    </InvalidArgument>
+    <InvalidClass>
+      <code><![CDATA[StdClass]]></code>
+    </InvalidClass>
+  </file>
+  <file src="tests/Hydrate/GraphTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[getKeyColumn]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="tests/Hydrate/ScalarTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$stmt]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Import/BuilderTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+    </UndefinedInterfaceMethod>
+    <UndefinedMagicMethod>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+      <code><![CDATA[get]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Import/PluginHierarchyTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/MigrationTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$index]]></code>
+      <code><![CDATA[$index]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/NestedSet/HydrationTestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/NestedSet/MultiRootTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+    </UndefinedInterfaceMethod>
+    <UndefinedMethod>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/NestedSet/SingleRootTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[$anc]]></code>
+      <code><![CDATA[$anc]]></code>
+      <code><![CDATA[$desc]]></code>
+      <code><![CDATA[$desc]]></code>
+    </UndefinedInterfaceMethod>
+    <UndefinedMethod>
+      <code><![CDATA[getAncestors]]></code>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[getNumberChildren]]></code>
+      <code><![CDATA[hasParent]]></code>
+      <code><![CDATA[hasParent]]></code>
+      <code><![CDATA[hasParent]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/NestedSet/TimestampableMultiRootTestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/PagerTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[20]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/PluginTestCase.php">
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[$sql]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="tests/Property/QueryTest.php">
+    <InvalidOperand>
+      <code><![CDATA[$index]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="tests/Property/RecordTest.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$version->gziptest]]></code>
+      <code><![CDATA[$version->payload]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Property/ValidatorPropertyTest.php">
+    <InvalidArgument>
+      <code><![CDATA[$value]]></code>
+      <code><![CDATA[$value]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Query/OrderbyTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[random]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Query/ReferenceModelTestCase.php">
+    <InvalidOperand>
+      <code><![CDATA[$i]]></code>
+      <code><![CDATA[$i]]></code>
+      <code><![CDATA[$i + 1]]></code>
+      <code><![CDATA[$i + 1]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="tests/Query/WhereTestCase.php">
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+  </file>
+  <file src="tests/QueryTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$query->fetchOne()->total]]></code>
+      <code><![CDATA[$query2->fetchOne()->nb]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Record/ChangeTrackingTestCase.php">
+    <InvalidStringClass>
+      <code><![CDATA[new $model()]]></code>
+    </InvalidStringClass>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertSame]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/Record/FilterTestCase.php">
+    <UndefinedMagicPropertyAssignment>
+      <code><![CDATA[$u->unknown]]></code>
+    </UndefinedMagicPropertyAssignment>
+  </file>
+  <file src="tests/Record/ListenerChainTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$this]]></code>
+      <code><![CDATA[$this]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/RecordTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[3]]></code>
+    </InvalidArgument>
+    <InvalidMethodCall>
+      <code><![CDATA[getOid]]></code>
+    </InvalidMethodCall>
+    <InvalidScalarArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+    </InvalidScalarArgument>
+    <ReservedWord>
+      <code><![CDATA[$task->ResourceAlias[0]]]></code>
+      <code><![CDATA[$task->ResourceAlias[0]]]></code>
+      <code><![CDATA[Resource]]></code>
+      <code><![CDATA[Resource]]></code>
+    </ReservedWord>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertSame]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/Relation/AccessTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$file->File_Owner]]></code>
+      <code><![CDATA[$owner->Data_File]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Relation/CircularSavingTestCase.php">
+    <InvalidArrayOffset>
+      <code><![CDATA[[$n1->id => $n2->id, $n2->id => $n1->id]]]></code>
+    </InvalidArrayOffset>
+    <InvalidPropertyFetch>
+      <code><![CDATA[$table->find($first->id)->Relatives]]></code>
+      <code><![CDATA[$table->find($second->id)->Relatives]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Relation/ManyToMany2TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$this->conn->queryOne('FROM TestMovie')->name]]></code>
+      <code><![CDATA[$this->conn->queryOne('FROM TestUser')->name]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Relation/OneToOneTestCase.php">
+    <InvalidPropertyAssignmentValue>
+      <code><![CDATA[Email::getNullObject()]]></code>
+    </InvalidPropertyAssignmentValue>
+  </file>
+  <file src="tests/Relation/OrderByTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/RelationTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Search/QueryTestCase.php">
+    <AssignmentToVoid>
+      <code><![CDATA[$result]]></code>
+    </AssignmentToVoid>
+  </file>
+  <file src="tests/SearchTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[new Doctrine_Query()]]></code>
+    </ImplicitToStringCast>
+    <UndefinedMagicMethod>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[batchUpdateIndex]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/SluggableTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$this->conn->queryOne('FROM SluggableItem9')->slug]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/SoftDeleteTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[hardDelete]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Support/DoctrineTestBase.php">
+    <InternalMethod>
+      <code><![CDATA[groups]]></code>
+      <code><![CDATA[name]]></code>
+    </InternalMethod>
+    <InvalidStringClass>
+      <code><![CDATA[new $exception()]]></code>
+    </InvalidStringClass>
+  </file>
+  <file src="tests/Support/TestDatabase.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[!$password]]></code>
+      <code><![CDATA[!$port]]></code>
+      <code><![CDATA[getenv('DOCTRINE_TEST_DRIVER')]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="tests/Table/FieldMappingTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[true]]></code>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Table/NamedQueryTestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$query->fetchOne([2])->name]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/TableTestCase.php">
+    <InvalidClass>
+      <code><![CDATA[StdClass]]></code>
+    </InvalidClass>
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+    <UndefinedMagicMethod>
+      <code><![CDATA[findByName]]></code>
+    </UndefinedMagicMethod>
+    <UndefinedPropertyAssignment>
+      <code><![CDATA[$this->objTable->sequenceName]]></code>
+      <code><![CDATA[$this->objTable->sequenceName]]></code>
+    </UndefinedPropertyAssignment>
+  </file>
+  <file src="tests/TaskTestCase.php">
+    <InvalidStringClass>
+      <code><![CDATA[new $classWithInvalidTaskName()]]></code>
+    </InvalidStringClass>
+  </file>
+  <file src="tests/TemplateTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[foo]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1099TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[getParent]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/1113TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1116TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$q->fetchOne()->username]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Ticket/1124TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByClassifiedAlias]]></code>
+      <code><![CDATA[findOneByDisjointAlias]]></code>
+      <code><![CDATA[findOneByNoAlias]]></code>
+      <code><![CDATA[findOneByTest]]></code>
+      <code><![CDATA[findOneByanother_Alias]]></code>
+      <code><![CDATA[findOneBydisjoint_alias]]></code>
+      <code><![CDATA[findOneBysomethingElse]]></code>
+      <code><![CDATA[findOneBytableizedAlias]]></code>
+      <code><![CDATA[findOneBytableized_alias]]></code>
+      <code><![CDATA[findOneBytest]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1134TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/1225TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[createRoot]]></code>
+      <code><![CDATA[moveAsFirstChildOf]]></code>
+      <code><![CDATA[moveAsLastChildOf]]></code>
+      <code><![CDATA[moveAsNextSiblingOf]]></code>
+      <code><![CDATA[moveAsPrevSiblingOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/1289TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+      <code><![CDATA[getAuditLog]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1323TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1323b2TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+      <code><![CDATA[findOneByIdentifier]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1419TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$user->Phonenumber->getLast()->id]]></code>
+      <code><![CDATA[$user->Phonenumber->getLast()->phonenumber]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Ticket/1452TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1507TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA['bar']]></code>
+      <code><![CDATA['bar']]></code>
+      <code><![CDATA['namespace']]></code>
+      <code><![CDATA['namespace']]></code>
+      <code><![CDATA['namespace']]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/1520TestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $loaded->price]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Ticket/1562TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getTestAccessor]]></code>
+      <code><![CDATA[getTestAccessor]]></code>
+      <code><![CDATA[getTestAccessor2]]></code>
+      <code><![CDATA[invalidMethod]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1621TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1622TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1623TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1652TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1725TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1745TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+      <code><![CDATA[search]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1762TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$conn]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/1808TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByNameAndLoginnameAndEmailId]]></code>
+      <code><![CDATA[findOneByNameAndLoginnameAndEmailId]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/1821TestCase.php">
+    <UnsafeInstantiation>
+      <code><![CDATA[new $klass()]]></code>
+      <code><![CDATA[new $klass()]]></code>
+      <code><![CDATA[new $klass()]]></code>
+      <code><![CDATA[new $klass()]]></code>
+    </UnsafeInstantiation>
+  </file>
+  <file src="tests/Ticket/1875TestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $account->amount]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Ticket/1935TestCase.php">
+    <InvalidCast>
+      <code><![CDATA[$q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR)]]></code>
+      <code><![CDATA[$q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR)]]></code>
+    </InvalidCast>
+  </file>
+  <file src="tests/Ticket/2007TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[batchUpdateIndex]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/2015TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/2204TestCase.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $model->test_decimal]]></code>
+    </RedundantCast>
+  </file>
+  <file src="tests/Ticket/626CTestCase.php">
+    <UnsafeInstantiation>
+      <code><![CDATA[new $cls()]]></code>
+      <code><![CDATA[new $cls()]]></code>
+    </UnsafeInstantiation>
+  </file>
+  <file src="tests/Ticket/626DTestCase.php">
+    <UnsafeInstantiation>
+      <code><![CDATA[new $cls()]]></code>
+    </UnsafeInstantiation>
+  </file>
+  <file src="tests/Ticket/786TestCase.php">
+    <InvalidPropertyFetch>
+      <code><![CDATA[$user1->Phonenumber]]></code>
+    </InvalidPropertyFetch>
+  </file>
+  <file src="tests/Ticket/838TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[delete]]></code>
+      <code><![CDATA[detach]]></code>
+      <code><![CDATA[getChildren]]></code>
+      <code><![CDATA[insertAsFirstChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/AyoubTestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneById]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC112TestCase.php">
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+  </file>
+  <file src="tests/Ticket/DC171TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[hardDelete]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC236TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[getDescendants]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+      <code><![CDATA[insertAsLastChildOf]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/DC399TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findOneByName]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC56TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getDistanceQuery]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC600TestCase.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[stristr($event->getQuery(), 'dc600_model')]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="tests/Ticket/DC63TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[['password']]]></code>
+      <code><![CDATA[['username']]]></code>
+      <code><![CDATA[['username', 'email_address']]]></code>
+      <code><![CDATA[true]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/DC69TestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[$replacement->id]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Ticket/DC825TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[getAuditLog]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC843TestCase.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[findByUsernameAndFoo]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="tests/Ticket/DC848TestCase.php">
+    <UndefinedMethod>
+      <code><![CDATA[validate]]></code>
+      <code><![CDATA[validate]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="tests/Ticket/DC95TestCase.php">
+    <NullArgument>
+      <code><![CDATA[null]]></code>
+    </NullArgument>
+  </file>
+  <file src="tests/TokenizerTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[["'test'", 'test2']]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/TransactionTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/Validator/RangeTestCase.php">
+    <InvalidArgument>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[1]]></code>
+      <code><![CDATA[1]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/ValidatorTestCase.php">
+    <ImplicitToStringCast>
+      <code><![CDATA[new Doctrine_Expression('NOW()')]]></code>
+    </ImplicitToStringCast>
+    <TypeDoesNotContainType>
+      <code><![CDATA[assertFalse]]></code>
+      <code><![CDATA[assertTrue]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="tests/models/Resource.php">
+    <ReservedWord>
+      <code><![CDATA[Resource]]></code>
+    </ReservedWord>
+  </file>
+  <file src="tests/models/SoftDeleteBCTest.php">
+    <InvalidArgument>
+      <code><![CDATA['25']]></code>
+    </InvalidArgument>
+  </file>
+  <file src="tests/models/SoftDeleteTest.php">
+    <InvalidArgument>
+      <code><![CDATA['25']]></code>
+    </InvalidArgument>
   </file>
 </files>

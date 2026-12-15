@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2367TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_2367_Article';
         parent::prepareTables();
@@ -42,13 +44,13 @@ class Doctrine_Ticket_2367TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $article = new Ticket_2367_Article();
-        $article->fromArray(array(
-          'Translation' => array(
-              'en' => array(
-                'content' => 'article content',
-              ),
-              'fr' => array(
-                'content' => 'contenu de l\'article'))));
+        $article->fromArray([
+            'Translation' => [
+                'en' => [
+                    'content' => 'article content',
+                ],
+                'fr' => [
+                    'content' => 'contenu de l\'article']]]);
         $article->save();
         $article->delete();
         $check = (bool) Doctrine_Core::getTable('Ticket_2367_ArticleTranslation')->count();
@@ -60,19 +62,19 @@ class Ticket_2367_Article extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 2, array('type' => 'integer', 'primary' => true,
-          'autoincrement'                                 => true, 'unsigned' => true, 'length' => '2'));
-        $this->hasColumn('content', 'string', 100, array('type' => 'string', 'length' => '100'));
+        $this->hasColumn('id', 'integer', 2, ['type' => 'integer', 'primary' => true,
+            'autoincrement'                                 => true, 'unsigned' => true, 'length' => '2']);
+        $this->hasColumn('content', 'string', 100, ['type' => 'string', 'length' => '100']);
 
         $this->option('type', 'MyISAM');
     }
 
     public function setUp()
     {
-        $i18n0 = new Doctrine_Template_I18n(array(
-        'appLevelDelete' => true,
-        'fields'         => array(
-          0 => 'content')));
+        $i18n0 = new Doctrine_Template_I18n([
+            'appLevelDelete' => true,
+            'fields'         => [
+                0 => 'content']]);
         $this->actAs($i18n0);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Builder.php 2939 2007-10-19 14:23:42Z Jonathan.Wage $
  *
@@ -146,8 +147,8 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
     {
         $changes = $diff->generateChanges();
 
-        $up   = array();
-        $down = array();
+        $up   = [];
+        $down = [];
 
         if (! empty($changes['dropped_tables'])) {
             foreach ($changes['dropped_tables'] as $tableName => $table) {
@@ -193,11 +194,11 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
             $up        = implode("\n", $up);
             $down      = implode("\n", $down);
             $className = 'Version' . $this->migration->getNextMigrationClassVersion();
-            $this->generateMigrationClass($className, array(), $up, $down);
+            $this->generateMigrationClass($className, [], $up, $down);
         }
 
-        $up   = array();
-        $down = array();
+        $up   = [];
+        $down = [];
         if (! empty($changes['dropped_foreign_keys'])) {
             foreach ($changes['dropped_foreign_keys'] as $tableName => $droppedFks) {
                 if (! empty($changes['dropped_tables']) && isset($changes['dropped_tables'][$tableName])) {
@@ -257,7 +258,7 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
             $up        = implode("\n", $up);
             $down      = implode("\n", $down);
             $className = 'Version' . $this->migration->getNextMigrationClassVersion();
-            $this->generateMigrationClass($className, array(), $up, $down);
+            $this->generateMigrationClass($className, [], $up, $down);
         }
         return $changes;
     }
@@ -297,7 +298,7 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
 
         $models = Doctrine_Core::initializeModels($models);
 
-        $foreignKeys = array();
+        $foreignKeys = [];
 
         foreach ($models as $model) {
             $table = Doctrine_Core::getTable($model);
@@ -311,17 +312,17 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
 
                 $className = 'Add' . Doctrine_Inflector::classify($export['tableName']);
 
-                $this->generateMigrationClass($className, array(), $up, $down);
+                $this->generateMigrationClass($className, [], $up, $down);
             }
         }
 
         if (! empty($foreignKeys)) {
             $className = 'AddFks';
 
-            $up   = array();
-            $down = array();
+            $up   = [];
+            $down = [];
             foreach ($foreignKeys as $tableName => $definitions) {
-                $tableForeignKeyNames[$tableName] = array();
+                $tableForeignKeyNames[$tableName] = [];
 
                 foreach ($definitions as $definition) {
                     $up[]   = $this->buildCreateForeignKey($tableName, $definition);
@@ -332,7 +333,7 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
             $up   = implode("\n", $up);
             $down = implode("\n", $down);
             if ($up || $down) {
-                $this->generateMigrationClass($className, array(), $up, $down);
+                $this->generateMigrationClass($className, [], $up, $down);
             }
         }
 
@@ -375,9 +376,9 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
 
         $code .= $this->varExport($tableData['columns']) . ', ';
 
-        $optionsWeNeed = array('type', 'indexes', 'primary', 'collate', 'charset');
+        $optionsWeNeed = ['type', 'indexes', 'primary', 'collate', 'charset'];
 
-        $options = array();
+        $options = [];
         foreach ($optionsWeNeed as $option) {
             if (isset($tableData['options'][$option])) {
                 $options[$option] = $tableData['options'][$option];
@@ -484,7 +485,7 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
      *                             If true return and false it writes the class to disk.
      * @return mixed
      */
-    public function generateMigrationClass($className, $options = array(), $up = null, $down = null, $return = false)
+    public function generateMigrationClass($className, $options = [], $up = null, $down = null, $return = false)
     {
         $className = Doctrine_Inflector::urlize($className);
         $className = str_replace('-', '_', $className);
@@ -526,7 +527,7 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
      * @param string  $down        The code for the down function
      * @return string $content     The code for the generated class
      */
-    public function buildMigrationClass($className, $fileName = null, $options = array(), $up = null, $down = null)
+    public function buildMigrationClass($className, $fileName = null, $options = [], $up = null, $down = null)
     {
         $extends = $options['extends'] ?? 'Doctrine_Migration_Base';
 
@@ -537,7 +538,7 @@ class Doctrine_Migration_Builder extends Doctrine_Builder
             $className,
             $extends,
             $up,
-            $down
+            $down,
         );
 
         return $content;

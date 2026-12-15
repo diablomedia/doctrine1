@@ -1,13 +1,13 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1113TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('VIH_Model_Course', 'VIH_Model_Course_Period', 'VIH_Model_Course_SubjectGroup', 'VIH_Model_Subject', 'VIH_Model_Course_SubjectGroup_Subject', 'VIH_Model_Course_Registration', 'VIH_Model_Course_Registration_Subject');
+        $this->tables = ['VIH_Model_Course', 'VIH_Model_Course_Period', 'VIH_Model_Course_SubjectGroup', 'VIH_Model_Subject', 'VIH_Model_Course_SubjectGroup_Subject', 'VIH_Model_Course_Registration', 'VIH_Model_Course_Registration_Subject'];
 
         parent::prepareTables();
     }
@@ -63,6 +63,9 @@ class Doctrine_Ticket_1113TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $identifier
+ */
 class VIH_Model_Subject extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -76,24 +79,28 @@ class VIH_Model_Subject extends Doctrine_Record
     {
         $this->hasMany(
             'VIH_Model_Course_SubjectGroup as SubjectGroups',
-            array(
+            [
                 'refClass' => 'VIH_Model_Course_SubjectGroup_Subject',
                 'local'    => 'subject_id',
-                'foreign'  => 'subject_group_id'
-            )
+                'foreign'  => 'subject_group_id',
+            ],
         );
 
         $this->hasMany(
             'VIH_Model_Course_Registration as Registrations',
-            array(
+            [
                 'refClass' => 'VIH_Model_Course_Registration_Subject',
                 'local'    => 'subject_id',
-                'foreign'  => 'registration_id'
-            )
+                'foreign'  => 'registration_id',
+            ],
         );
     }
 }
 
+/**
+ * @property Doctrine_Collection $SubjectGroups
+ * @property string|null $navn
+ */
 class VIH_Model_Course extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -104,13 +111,17 @@ class VIH_Model_Course extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('VIH_Model_Course_Period as Periods', array('local'   => 'id',
-                                                                   'foreign' => 'course_id'));
-        $this->hasMany('VIH_Model_Course_SubjectGroup as SubjectGroups', array('local'   => 'id',
-                                                                               'foreign' => 'course_id'));
+        $this->hasMany('VIH_Model_Course_Period as Periods', ['local'   => 'id',
+            'foreign' => 'course_id']);
+        $this->hasMany('VIH_Model_Course_SubjectGroup as SubjectGroups', ['local'   => 'id',
+            'foreign' => 'course_id']);
     }
 }
 
+/**
+ * @property VIH_Model_Course $Course
+ * @property string|null $name
+ */
 class VIH_Model_Course_Period extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -123,10 +134,14 @@ class VIH_Model_Course_Period extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('VIH_Model_Course as Course', array('local' => 'course_id', 'foreign' => 'id'));
+        $this->hasOne('VIH_Model_Course as Course', ['local' => 'course_id', 'foreign' => 'id']);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property VIH_Model_Course $Course
+ */
 class VIH_Model_Course_Registration extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -140,15 +155,20 @@ class VIH_Model_Course_Registration extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('VIH_Model_Course as Course', array('local'   => 'kursus_id',
-                                                          'foreign' => 'id'));
+        $this->hasOne('VIH_Model_Course as Course', ['local'   => 'kursus_id',
+            'foreign' => 'id']);
 
-        $this->hasMany('VIH_Model_Subject as Subjects', array('refClass' => 'VIH_Model_Course_Registration_Subject',
-                                                             'local'     => 'registration_id',
-                                                             'foreign'   => 'subject_id'));
+        $this->hasMany('VIH_Model_Subject as Subjects', ['refClass' => 'VIH_Model_Course_Registration_Subject',
+            'local'     => 'registration_id',
+            'foreign'   => 'subject_id']);
     }
 }
 
+/**
+ * @property VIH_Model_Course_Period $Period
+ * @property Doctrine_Collection $Subjects
+ * @property string|null $name
+ */
 class VIH_Model_Course_SubjectGroup extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -160,15 +180,15 @@ class VIH_Model_Course_SubjectGroup extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('VIH_Model_Course_Period as Period', array('local'   => 'period_id',
-                                                                 'foreign' => 'id'));
+        $this->hasOne('VIH_Model_Course_Period as Period', ['local'   => 'period_id',
+            'foreign' => 'id']);
 
-        $this->hasOne('VIH_Model_Course as Course', array('local'   => 'course_id',
-                                                          'foreign' => 'id'));
+        $this->hasOne('VIH_Model_Course as Course', ['local'   => 'course_id',
+            'foreign' => 'id']);
 
-        $this->hasMany('VIH_Model_Subject as Subjects', array('refClass' => 'VIH_Model_Course_SubjectGroup_Subject',
-                                                             'local'     => 'subject_group_id',
-                                                             'foreign'   => 'subject_id'));
+        $this->hasMany('VIH_Model_Subject as Subjects', ['refClass' => 'VIH_Model_Course_SubjectGroup_Subject',
+            'local'     => 'subject_group_id',
+            'foreign'   => 'subject_id']);
     }
 }
 
@@ -176,8 +196,8 @@ class VIH_Model_Course_SubjectGroup_Subject extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('subject_group_id', 'integer', null, array('primary' => true));
-        $this->hasColumn('subject_id', 'integer', null, array('primary' => true));
+        $this->hasColumn('subject_group_id', 'integer', null, ['primary' => true]);
+        $this->hasColumn('subject_id', 'integer', null, ['primary' => true]);
     }
 }
 
@@ -185,7 +205,7 @@ class VIH_Model_Course_Registration_Subject extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('registration_id', 'integer', null, array('primary' => true));
-        $this->hasColumn('subject_id', 'integer', null, array('primary' => true));
+        $this->hasColumn('registration_id', 'integer', null, ['primary' => true]);
+        $this->hasColumn('subject_id', 'integer', null, ['primary' => true]);
     }
 }

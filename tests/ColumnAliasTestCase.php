@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('unsorted')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $book1       = new Book();
         $book1->name = 'Das Boot';
@@ -55,9 +57,9 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
         $record2->anotherField = 'foo';
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('ColumnAliasTest', 'Book');
+        $this->tables = ['Email', 'Entity', 'Book', 'ColumnAliasTest'];
 
         parent::prepareTables();
     }
@@ -90,7 +92,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
 
     public function testAliasesAreSupportedForRecordPropertyAccessors(): void
     {
-        $record = new ColumnAliasTest;
+        $record         = new ColumnAliasTest();
         $record->alias1 = 'someone';
         $record->alias2 = 187;
 
@@ -101,7 +103,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
     public function testAliasesAreSupportedForDqlSelectPart(): void
     {
         $q = new Doctrine_Query();
-        $q->select('c.alias1, c.alias2, c.anotherField')->from('ColumnAliasTest c');
+        $q->select('c.alias1, c.alias2, c.anotherField')->from('ColumnAliasTest c')->orderBy('c.id');
         $coll = $q->execute();
 
         $this->assertEquals('first', $coll[0]->alias1);
@@ -117,7 +119,7 @@ class Doctrine_ColumnAliasTestCase extends Doctrine_UnitTestCase
           ->from('ColumnAliasTest c')
           ->where('c.anotherField = ?');
 
-        $coll = $q->execute(array('KoQ'));
+        $coll = $q->execute(['KoQ']);
 
         $this->assertEquals('one', $coll[0]->alias1);
         $this->assertEquals(456, $coll[0]->alias2);

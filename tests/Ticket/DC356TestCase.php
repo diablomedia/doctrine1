@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,13 +31,14 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
 {
     //private $p1;
     //private $p2;
     //private $p3;
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $p1         = new DC356Page();
         $p1['name'] = 'Test Page 1';
@@ -64,20 +66,24 @@ class Doctrine_Ticket_DC356TestCase extends Doctrine_UnitTestCase
         $pp2->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('DC356Page', 'DC356Page_Page');
+        $this->tables = ['DC356Page', 'DC356Page_Page'];
         parent::prepareTables();
     }
 
     public function testTicket(): void
     {
         $p1 = $this->conn->queryOne('FROM DC356Page p LEFT JOIN p.Children c WHERE p.id = 1');
+        self::assertInstanceOf(DC356Page::class, $p1);
 
         $this->assertCount(2, $p1->Children);
     }
 }
 
+/**
+ * @property Doctrine_Collection $Children
+ */
 class DC356Page extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -87,23 +93,23 @@ class DC356Page extends Doctrine_Record
             'id',
             'integer',
             4,
-            array('primary' => true,'autoincrement' => true)
+            ['primary' => true,'autoincrement' => true],
         );
-        $this->hasColumn('name', 'string', 64, array('notnull' => true));
+        $this->hasColumn('name', 'string', 64, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasMany('DC356Page as Children', array(
+        $this->hasMany('DC356Page as Children', [
             'local'    => 'parent_id',
             'foreign'  => 'child_id',
-            'refClass' => 'DC356Page_Page'
-        ));
-        $this->hasMany('DC356Page as Parents', array(
+            'refClass' => 'DC356Page_Page',
+        ]);
+        $this->hasMany('DC356Page as Parents', [
             'local'    => 'child_id',
             'foreign'  => 'parent_id',
-            'refClass' => 'DC356Page_Page'
-        ));
+            'refClass' => 'DC356Page_Page',
+        ]);
     }
 }
 
@@ -116,9 +122,9 @@ class DC356Page_Page extends Doctrine_Record
             'id',
             'integer',
             4,
-            array('primary' => true,'autoincrement' => true)
+            ['primary' => true,'autoincrement' => true],
         );
-        $this->hasColumn('parent_id', 'integer', 4, array());
-        $this->hasColumn('child_id', 'integer', 4, array());
+        $this->hasColumn('parent_id', 'integer', 4, []);
+        $this->hasColumn('child_id', 'integer', 4, []);
     }
 }

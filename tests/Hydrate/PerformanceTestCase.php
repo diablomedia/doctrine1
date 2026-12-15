@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,20 +31,21 @@
  * @since       1.1
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_PerformanceTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
-        // Populate the table in one statement so the test measures hydration, not inserts.
-        $this->conn->exec("WITH RECURSIVE rows(i) AS (
-            VALUES(1) UNION ALL SELECT i + 1 FROM rows WHERE i < 10000
-        ) INSERT INTO hydrate_performance (column1, column2, column3, column4, column5, column6)
-        SELECT 'a', 'b', 'c', 'd', 'e', 'f' FROM rows");
+        // Generate 10,000 rows in one statement on both SQLite and MySQL.
+        $digits = '(SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4'
+            . ' UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9)';
+        $this->conn->exec("INSERT INTO hydrate_performance (column1, column2, column3, column4, column5, column6)
+            SELECT 'a', 'b', 'c', 'd', 'e', 'f' FROM $digits a CROSS JOIN $digits b CROSS JOIN $digits c CROSS JOIN $digits d");
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'HydratePerformance';
+        $this->tables = ['HydratePerformance'];
         parent::prepareTables();
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: AbstractTestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -33,21 +34,23 @@
  */
 abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Cache_Driver */
     protected $cache;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('User');
+        $this->tables = ['Email', 'Entity'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user       = new User();
         $user->name = 'Hans';
         $user->save();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testAsResultCache(): void
     {
         $this->_clearCache();
@@ -58,7 +61,7 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
         for ($i = 0; $i < 10; $i++) {
             $u = Doctrine_Query::create()
                 ->from('User u')
-                ->addWhere('u.name = ?', array('Hans'))
+                ->addWhere('u.name = ?', ['Hans'])
                 ->useResultCache($cache, 3600, 'hans_query')
                 ->execute();
 
@@ -141,6 +144,6 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
         $this->assertNotEmpty($cache->contains('foo'));
     }
 
-    abstract protected function _clearCache();
-    abstract protected function _getCacheDriver();
+    abstract protected function _clearCache(): void;
+    abstract protected function _getCacheDriver(): Doctrine_Cache_Driver;
 }

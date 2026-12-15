@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,14 +32,13 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('CompositeRecord', 'RelatedCompositeRecord');
+        $this->tables = ['CompositeRecord', 'RelatedCompositeRecord'];
 
         parent::prepareTables();
     }
@@ -70,8 +70,19 @@ class Doctrine_Record_FilterTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('someone', $u->name);
         $this->assertEquals('something', $u->address);
         $this->assertEquals('something', $u->Related->address);
+        $this->conn->clear();
+        $loaded = $this->conn->queryOne('FROM CompositeRecord c INNER JOIN c.Related r WHERE c.id = ?', [$u->id]);
+        self::assertInstanceOf(CompositeRecord::class, $loaded);
+        $this->assertSame('something', $loaded->address);
+        $this->assertSame($loaded->id, $loaded->Related->foreign_id);
     }
 }
+/**
+ * @property int|string|null $id
+ * @property RelatedCompositeRecord $Related
+ * @property string $address
+ * @property string|null $name
+ */
 class CompositeRecord extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -80,11 +91,15 @@ class CompositeRecord extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasOne('RelatedCompositeRecord as Related', array('foreign' => 'foreign_id'));
+        $this->hasOne('RelatedCompositeRecord as Related', ['foreign' => 'foreign_id']);
 
-        $this->unshiftFilter(new Doctrine_Record_Filter_Compound(array('Related')));
+        $this->unshiftFilter(new Doctrine_Record_Filter_Compound(['Related']));
     }
 }
+/**
+ * @property string|null $address
+ * @property int|string|null $foreign_id
+ */
 class RelatedCompositeRecord extends Doctrine_Record
 {
     public function setTableDefinition()

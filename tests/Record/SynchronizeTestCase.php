@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,21 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
 {
+    /** @var int|string */
     protected $previous_group;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
+        $this->tables = self::USER_TABLES;
+        // Removing an optional email must leave the user and its memberships intact.
+        $this->conn->getTable('Entity')->hasOne('Email', ['local' => 'email_id', 'foreign' => 'id', 'onDelete' => 'SET NULL']);
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                              = new User();
         $user->name                        = 'John';
@@ -56,56 +62,49 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $this->previous_group = $group['id'];
     }
 
+    private function loadUser(): User
+    {
+        $user = $this->conn->queryOne('FROM User u, u.Email, u.Phonenumber p ORDER BY p.id');
+        self::assertInstanceOf(User::class, $user);
+
+        return $user;
+    }
+
+    private function updatePhonesAndGroups(User $user): array
+    {
+        $data                                  = $user->toArray(true);
+        $data['Phonenumber'][0]['phonenumber'] = '555 321';
+        array_pop($data['Phonenumber']);
+        $data['Group'] = [['name' => 'New Group'], ['_identifier' => $this->previous_group]];
+        $user->synchronizeWithArray($data);
+
+        return $data;
+    }
+
     public function testSynchronizeRecord(): void
     {
-        $user      = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber')->fetchOne();
-        $userArray = $user->toArray(true);
-        $this->assertEquals(2, $user->Phonenumber->count());
-        $this->assertEquals('555 123', $user->Phonenumber[0]->phonenumber);
+        $user = $this->loadUser();
+        $this->assertCount(2, $user->Phonenumber);
+        $this->assertSame('555 123', $user->Phonenumber[0]->phonenumber);
 
-        // modify a Phonenumber
-        $userArray['Phonenumber'][0]['phonenumber'] = '555 321';
+        $data = $this->updatePhonesAndGroups($user);
+        $this->assertCount(1, $user->Phonenumber);
+        $this->assertSame('555 321', $user->Phonenumber[0]->phonenumber);
+        $this->assertSame('New Group', $user->Group[0]->name);
+        $this->assertSame('Group One', $user->Group[1]->name);
 
-        // delete a Phonenumber
-        array_pop($userArray['Phonenumber']);
-
-        // add group
-        $userArray['Group'][]['name'] = 'New Group'; # This is a n-m relationship
-        // add a group which exists
-        $userArray['Group'][1]['_identifier'] = $this->previous_group; # This is a n-m relationship where the group was made in prepareData
-
-        $user->synchronizeWithArray($userArray);
-        $this->assertEquals(1, $user->Phonenumber->count());
-        $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
-        $this->assertEquals('New Group', $user->Group[0]->name);
-        $this->assertEquals('Group One', $user->Group[1]->name);
-
-        // change Email
-        $userArray['Email']['address'] = 'johndow@mail.com';
-        $user->synchronizeWithArray($userArray);
-
-        $this->assertEquals('johndow@mail.com', $user->Email->address);
-
+        $data['Email']['address'] = 'johndow@mail.com';
+        $user->synchronizeWithArray($data);
+        $this->assertSame('johndow@mail.com', $user->Email->address);
         $user->save();
     }
 
     private function saveChanges(): void
     {
-        $user      = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber')->fetchOne();
-        $userArray = $user->toArray(true);
-        $userArray['Phonenumber'][0]['phonenumber'] = '555 321';
-
-        // delete a Phonenumber
-        array_pop($userArray['Phonenumber']);
-
-        // add group
-        $userArray['Group'][]['name'] = 'New Group'; # This is a n-m relationship
-        // add a group which exists
-        $userArray['Group'][1]['_identifier'] = $this->previous_group; # This is a n-m relationship where the group was made in prepareData
-
-        $user->synchronizeWithArray($userArray);
-        $userArray['Email']['address'] = 'johndow@mail.com';
-        $user->synchronizeWithArray($userArray);
+        $user                     = $this->loadUser();
+        $data                     = $this->updatePhonesAndGroups($user);
+        $data['Email']['address'] = 'johndow@mail.com';
+        $user->synchronizeWithArray($data);
         $user->save();
         $this->conn->clear();
     }
@@ -114,24 +113,19 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
     {
         $this->saveChanges();
         $user = Doctrine_Query::create()->from('User u, u.Group g, u.Email e, u.Phonenumber p')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('johndow@mail.com', $user->Email->address);
-        $this->assertEquals(2, $user->Group->count());
-        // Order gets changed on fetch, need to check if both groups exist
-        foreach ($user->Group as $group) {
-            $groups[] = $group->name;
-        }
-        $this->assertTrue(in_array('Group One', $groups));
-        $this->assertTrue(in_array('New Group', $groups));
+        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
     }
 
     public function testSynchronizeAddRecord(): void
     {
         $this->saveChanges();
-        $user                       = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber')->fetchOne();
+        $user                       = $this->loadUser();
         $userArray                  = $user->toArray(true);
-        $userArray['Phonenumber'][] = array('phonenumber' => '333 238');
+        $userArray['Phonenumber'][] = ['phonenumber' => '333 238'];
 
         $user->synchronizeWithArray($userArray);
 
@@ -143,26 +137,19 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
     public function testSynchronizeAfterAddRecord(): void
     {
         $this->saveChanges();
-        $user = $this->conn->queryOne('FROM User u, u.Email, u.Phonenumber');
-        $data = $user->toArray(true);
+        $user                  = $this->loadUser();
+        $data                  = $user->toArray(true);
         $data['Phonenumber'][] = ['phonenumber' => '333 238'];
         $user->synchronizeWithArray($data);
         $user->save();
         $this->conn->clear();
-        $user   = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber')->fetchOne();
-        $phones = array();
-
-        $this->assertEquals(2, $user->Phonenumber->count());
-        foreach ($user->Phonenumber as $phone) {
-            $phones[] = $phone->phonenumber;
-        }
-        $this->assertTrue(in_array('333 238', $phones));
-        $this->assertTrue(in_array('555 321', $phones));
+        $user = $this->loadUser();
+        $this->assertSame(['555 321', '333 238'], array_column($user->Phonenumber->getData(), 'phonenumber'));
     }
 
     public function testSynchronizeRemoveRecord(): void
     {
-        $user      = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber')->fetchOne();
+        $user      = $this->loadUser();
         $userArray = $user->toArray(true);
         unset($userArray['Phonenumber']);
         unset($userArray['Email']);
@@ -172,19 +159,25 @@ class Doctrine_Record_SynchronizeTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $user->Phonenumber->count());
         $this->assertTrue(!isset($user->Email));
         $user->save();
+        $this->conn->clear();
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('John', $reloaded->name);
     }
 
     public function testSynchronizeAfterRemoveRecord(): void
     {
         $this->saveChanges();
-        $user = $this->conn->queryOne('FROM User u, u.Email, u.Phonenumber');
+        $user = $this->loadUser();
         $data = $user->toArray(true);
         unset($data['Phonenumber'], $data['Email'], $data['email_id']);
         $user->synchronizeWithArray($data);
         $user->save();
         $this->conn->clear();
-        $user = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber')->fetchOne();
-        $this->assertEquals(0, $user->Phonenumber->count());
-        $this->assertTrue(!isset($user->Email));
+        $user = $this->conn->queryOne('FROM User u, u.Email, u.Phonenumber, u.Group');
+        $this->assertInstanceOf(User::class, $user);
+        $this->assertCount(0, $user->Phonenumber);
+        $this->assertFalse(isset($user->Email));
+        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
     }
 }

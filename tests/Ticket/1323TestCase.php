@@ -1,21 +1,20 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T1323User';
         $this->tables[] = 'T1323UserReference';
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function resetData()
+    public function resetData(): void
     {
         $q = Doctrine_Query::create();
         $q->delete()->from('T1323UserReference')->execute();
@@ -61,17 +60,20 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
 
         $f          = Doctrine_Core::getTable('T1323User')->findOneByName('Father');
         $childLinks = $f->childLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $childLinks);
         $this->assertCount(2, $childLinks);
         $this->assertEquals($f->id, $childLinks[0]->parent_id);
         $this->assertEquals($f->id, $childLinks[1]->parent_id);
 
         $parentLinks = $f->parentLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $parentLinks);
         $this->assertCount(2, $parentLinks);
         $this->assertEquals($f->id, $parentLinks[0]->child_id);
         $this->assertEquals($f->id, $parentLinks[1]->child_id);
 
         $m          = Doctrine_Core::getTable('T1323User')->findOneByName('Mother');
         $childLinks = $m->childLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $childLinks);
         $this->assertCount(2, $childLinks);
         $this->assertEquals($m->id, $childLinks[0]->parent_id);
         $this->assertEquals($m->id, $childLinks[1]->parent_id);
@@ -83,6 +85,7 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
         $childLinks = $s->childLinks;
         $this->assertCount(0, $childLinks);
         $parentLinks = $s->parentLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $parentLinks);
         $this->assertCount(2, $parentLinks);
         $this->assertEquals($s->id, $parentLinks[0]->child_id);
         $this->assertEquals($s->id, $parentLinks[1]->child_id);
@@ -91,12 +94,14 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
         $childLinks = $d->childLinks;
         $this->assertCount(0, $childLinks);
         $parentLinks = $d->parentLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $parentLinks);
         $this->assertCount(2, $parentLinks);
         $this->assertEquals($d->id, $parentLinks[0]->child_id);
         $this->assertEquals($d->id, $parentLinks[1]->child_id);
 
         $gm         = Doctrine_Core::getTable('T1323User')->findOneByName('Grandmother');
         $childLinks = $gm->childLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $childLinks);
         $this->assertCount(1, $childLinks);
         $this->assertEquals($gm->id, $childLinks[0]->parent_id);
         $parentLinks = $gm->parentLinks;
@@ -104,6 +109,7 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
 
         $gf         = Doctrine_Core::getTable('T1323User')->findOneByName('Grandfather');
         $childLinks = $gf->childLinks;
+        self::assertInstanceOf(Doctrine_Collection::class, $childLinks);
         $this->assertCount(1, $childLinks);
         $this->assertEquals($gf->id, $childLinks[0]->parent_id);
         $parentLinks = $gf->parentLinks;
@@ -132,10 +138,10 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
     }
 
 
-    public function runTests()
+    public function runTests(): void
     {
 
-      // change "Father"'s name...
+        // change "Father"'s name...
         $f       = Doctrine_Core::getTable('T1323User')->findOneByName('Father');
         $f->name = 'Dad';
         $f->save();
@@ -146,7 +152,9 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
         //$f->unlink("Children", array($s->id));
         //$f->save();
 
+        $this->conn->clear();
         $relations = Doctrine_Core::getTable('T1323UserReference')->findAll();
+        $this->assertCount(6, $relations);
         foreach ($relations as $relation) {
             /*  never directly touched any relation; so no user should have
                 himself as parent or child */
@@ -157,6 +165,11 @@ class Doctrine_Ticket_1323TestCase extends Doctrine_UnitTestCase
 
 
 
+/**
+ * @property Doctrine_Collection $Children
+ * @property Doctrine_Collection $Parents
+ * @property string|null $name
+ */
 class T1323User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -166,23 +179,23 @@ class T1323User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('T1323User as Parents', array('local'            => 'child_id',
-                                                'foreign'               => 'parent_id',
-                                                'refClass'              => 'T1323UserReference',
-                                                'refClassRelationAlias' => 'childLinks'
-                                                ));
+        $this->hasMany('T1323User as Parents', ['local'            => 'child_id',
+            'foreign'               => 'parent_id',
+            'refClass'              => 'T1323UserReference',
+            'refClassRelationAlias' => 'childLinks',
+        ]);
 
-        $this->hasMany('T1323User as Children', array('local'            => 'parent_id',
-                                                 'foreign'               => 'child_id',
-                                                 'refClass'              => 'T1323UserReference',
-                                                 'refClassRelationAlias' => 'parentLinks'
-                                                 ));
+        $this->hasMany('T1323User as Children', ['local'            => 'parent_id',
+            'foreign'               => 'child_id',
+            'refClass'              => 'T1323UserReference',
+            'refClassRelationAlias' => 'parentLinks',
+        ]);
     }
 
     /**
      * just a little function to show all users and their relations
      */
-    public static function showAllRelations()
+    public static function showAllRelations(): void
     {
         $users = Doctrine_Core::getTable('T1323User')->findAll();
 
@@ -224,7 +237,7 @@ class T1323UserReference extends Doctrine_Record
     public function setTableDefinition()
     {
         //$this->hasColumn('id', 'integer', null, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('parent_id', 'integer', null, array('primary' => true));
-        $this->hasColumn('child_id', 'integer', null, array('primary' => true));
+        $this->hasColumn('parent_id', 'integer', null, ['primary' => true]);
+        $this->hasColumn('child_id', 'integer', null, ['primary' => true]);
     }
 }

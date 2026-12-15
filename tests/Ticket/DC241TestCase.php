@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC241TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC241_Poll';
         $this->tables[] = 'Ticket_DC241_PollAnswer';
@@ -63,13 +65,13 @@ class Ticket_DC241_Poll extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id_category', 'integer', null, array('notnull' => true));
+        $this->hasColumn('id_category', 'integer', null, ['notnull' => true]);
         $this->hasColumn('question', 'string', 256);
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC241_PollAnswer as Answers', array('local' => 'id', 'foreign' => 'id_poll', 'orderBy' => 'position'));
+        $this->hasMany('Ticket_DC241_PollAnswer as Answers', ['local' => 'id', 'foreign' => 'id_poll', 'orderBy' => 'position']);
     }
 }
 
@@ -79,14 +81,14 @@ class Ticket_DC241_PollAnswer extends Doctrine_Record
     {
         $this->setTableName('module_polls_answers');
 
-        $this->hasColumn('id_poll', 'integer', null, array('notnull' => true));
+        $this->hasColumn('id_poll', 'integer', null, ['notnull' => true]);
         $this->hasColumn('answer', 'string', 256);
-        $this->hasColumn('votes', 'integer', null, array('notnull' => true, 'default' => 0));
+        $this->hasColumn('votes', 'integer', null, ['notnull' => true, 'default' => 0]);
         $this->hasColumn('position', 'integer');
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC241_Poll as Poll', array('local' => 'id_poll', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
+        $this->hasOne('Ticket_DC241_Poll as Poll', ['local' => 'id_poll', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
     }
 }

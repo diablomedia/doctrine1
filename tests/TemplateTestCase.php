@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,14 +32,11 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('unsorted')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_TemplateTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
-    {
-    }
-    public function prepareData()
-    {
-    }
+    public function prepareTables(): void {}
+    public function prepareData(): void {}
 
     private function registerImplementations(): void
     {

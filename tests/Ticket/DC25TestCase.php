@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC25TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC25_Article';
         $this->tables[] = 'Ticket_DC25_Tag';
@@ -61,11 +63,11 @@ class Ticket_DC25_Article extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC25_Tag as Tags', array(
+        $this->hasMany('Ticket_DC25_Tag as Tags', [
             'local'    => 'article_id',
             'foreign'  => 'tag_id',
-            'refClass' => 'Ticket_DC25_ArticleTag'
-        ));
+            'refClass' => 'Ticket_DC25_ArticleTag',
+        ]);
     }
 }
 
@@ -78,11 +80,11 @@ class Ticket_DC25_Tag extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC25_Article as Article', array(
+        $this->hasMany('Ticket_DC25_Article as Article', [
             'local'    => 'tag_id',
             'foreign'  => 'article_id',
-            'refClass' => 'Ticket_DC25_ArticleTag'
-        ));
+            'refClass' => 'Ticket_DC25_ArticleTag',
+        ]);
     }
 }
 

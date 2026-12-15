@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,19 +32,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_894TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T894_Day';
         parent::prepareTables();
     }
 
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
 
     public function testTicket(): void
@@ -52,7 +52,7 @@ class Doctrine_Ticket_894TestCase extends Doctrine_UnitTestCase
         $endNumber   = 3;
         $query       = Doctrine_Query::create()
                 ->from('T894_Day d')
-                ->where('d.number BETWEEN ? AND ?', array($beginNumber, $endNumber));
+                ->where('d.number BETWEEN ? AND ?', [$beginNumber, $endNumber]);
         $this->assertEquals(' FROM T894_Day d WHERE d.number BETWEEN ? AND ?', $query->getDql());
         $this->assertStringContainsString('BETWEEN ? AND ?', $query->getSqlQuery());
     }
@@ -64,7 +64,7 @@ class T894_Day extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('t894_days');
-        $this->hasColumn('id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
+        $this->hasColumn('id', 'integer', 3, ['autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true]);
         $this->hasColumn('number', 'integer');
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1523TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1523_User';
         $this->tables[] = 'Ticket_1523_Group';
@@ -49,8 +51,14 @@ class Doctrine_Ticket_1523TestCase extends Doctrine_UnitTestCase
             ->orderBy('u.code ASC');
 
         $pager = new Doctrine_Pager($q, 1, 10);
-        $pager->execute(array());
-        $this->assertEquals('SELECT t.id AS t__id, t.code AS t__code, t2.id AS t2__id, t2.tmp_id AS t2__tmp_id FROM ticket_1523__user t INNER JOIN ticket_1523__group t2 ON t.id = t2.tmp_id WHERE t.id IN (SELECT DISTINCT t3.id FROM ticket_1523__user t3 INNER JOIN ticket_1523__group t4 ON t3.id = t4.tmp_id WHERE EXISTS (SELECT t5.id AS t3__id FROM ticket_1523__user t5 WHERE (t5.id = t3.id)) ORDER BY t3.code ASC LIMIT 10) AND (EXISTS (SELECT t3.id AS t3__id FROM ticket_1523__user t3 WHERE (t3.id = t.id))) ORDER BY t.code ASC', $pager->getQuery()->getSqlQuery());
+        $pager->execute([]);
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 't.id IS NULL'
+            : 't.id IN (SELECT DISTINCT t3.id FROM ticket_1523__user t3 INNER JOIN ticket_1523__group t4 ON t3.id = t4.tmp_id WHERE EXISTS (SELECT t5.id AS t3__id FROM ticket_1523__user t5 WHERE (t5.id = t3.id)) ORDER BY t3.code ASC LIMIT 10)';
+        $this->assertSame(
+            'SELECT t.id AS t__id, t.code AS t__code, t2.id AS t2__id, t2.tmp_id AS t2__tmp_id FROM ticket_1523__user t INNER JOIN ticket_1523__group t2 ON t.id = t2.tmp_id WHERE ' . $page . ' AND (EXISTS (SELECT t3.id AS t3__id FROM ticket_1523__user t3 WHERE (t3.id = t.id))) ORDER BY t.code ASC',
+            $pager->getQuery()->getSqlQuery(),
+        );
     }
 }
 
@@ -58,15 +66,15 @@ class Ticket_1523_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'length' => 4, 'primary' => true));
-        $this->hasColumn('code', 'string', 64, array('type' => 'string', 'length' => '64', 'notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'length' => 4, 'primary' => true]);
+        $this->hasColumn('code', 'string', 64, ['type' => 'string', 'length' => '64', 'notnull' => true]);
     }
     public function setUp()
     {
-        $this->hasMany('Ticket_1523_Group', array(
+        $this->hasMany('Ticket_1523_Group', [
             'local'   => 'id',
             'foreign' => 'tmp_id',
-        ));
+        ]);
     }
 }
 
@@ -74,7 +82,7 @@ class Ticket_1523_Group extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'length' => 4, 'primary' => true, ));
-        $this->hasColumn('tmp_id', 'integer', 4, array('type' => 'integer', 'length' => 4, 'notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'length' => 4, 'primary' => true, ]);
+        $this->hasColumn('tmp_id', 'integer', 4, ['type' => 'integer', 'length' => 4, 'notnull' => true]);
     }
 }

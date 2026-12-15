@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Data.php 2552 2007-09-19 19:33:00Z Jonathan.Wage $
  *
@@ -42,7 +43,7 @@ class Doctrine_Data
      *
      * @var array
      */
-    protected $_formats = array('csv', 'yml', 'xml');
+    protected $_formats = ['csv', 'yml', 'xml'];
 
     /**
      * format
@@ -69,7 +70,7 @@ class Doctrine_Data
      *
      * @var array
      */
-    protected $_models = array();
+    protected $_models = [];
 
     /**
      * _exportIndividualFiles
@@ -196,7 +197,7 @@ class Doctrine_Data
      * @param bool $_exportIndividualFiles
      * @return int|false|string|null
      */
-    public function exportData($directory, $format = 'yml', $models = array(), $_exportIndividualFiles = false)
+    public function exportData($directory, $format = 'yml', $models = [], $_exportIndividualFiles = false)
     {
         $export = new Doctrine_Data_Export($directory);
         $export->setFormat($format);
@@ -217,7 +218,7 @@ class Doctrine_Data
      * @param bool $append
      * @return void
      */
-    public function importData($directory, $format = 'yml', $models = array(), $append = false)
+    public function importData($directory, $format = 'yml', $models = [], $append = false)
     {
         $import = new Doctrine_Data_Import($directory);
         $import->setFormat($format);
@@ -266,7 +267,7 @@ class Doctrine_Data
             $models = Doctrine_Core::getLoadedModels();
         }
 
-        $connections = array();
+        $connections = [];
         foreach ($models as $model) {
             $connections[Doctrine_Core::getTable($model)->getConnection()->getName()][] = $model;
         }

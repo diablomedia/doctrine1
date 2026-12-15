@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,11 +32,12 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('EntityAddress', 'Entity', 'User', 'Group', 'Address', 'Email', 'Phonenumber', 'Groupuser');
+        $this->tables = [...self::USER_TABLES, 'Address', 'EntityAddress'];
         parent::prepareTables();
     }
 
@@ -50,7 +52,8 @@ class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
         }
         $this->assertTrue($i == $entities->count());
 
-        $user = $graph->query('FROM User');
+        $user = $graph->query('FROM User ORDER BY id');
+        $this->assertCount(1, $user[1]->Group);
         foreach ($user[1]->Group as $group) {
             $this->assertTrue(is_string($group->name));
         }
@@ -65,26 +68,30 @@ class Doctrine_BatchIteratorTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('street 1', $user->Address[0]->address);
         $this->assertEquals('street 2', $user->Address[1]->address);
 
+        $a = [];
         foreach ($user->Address as $address) {
             $a[] = $address->address;
         }
-        $this->assertEquals(array('street 1', 'street 2'), $a);
+        $this->assertEquals(['street 1', 'street 2'], $a);
 
         $user->save();
 
-        $user = $user->getTable()->find($user->id);
+        $this->connection->clear();
+        $user = $this->connection->queryOne('FROM User u LEFT JOIN u.Address a WHERE u.id = ? ORDER BY a.id', [$user->id]);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('tester', $user->name);
         $this->assertEquals('street 1', $user->Address[0]->address);
         $this->assertEquals('street 2', $user->Address[1]->address);
 
         $user = $user->getTable()->find($user->id);
-        $a    = array();
+        self::assertInstanceOf(User::class, $user);
+        $a = [];
         foreach ($user->Address as $address) {
             $a[] = $address->address;
         }
-        $this->assertEquals(array('street 1', 'street 2'), $a);
+        $this->assertEquals(['street 1', 'street 2'], $a);
 
 
-        $user = $graph->query('FROM User');
+        $this->assertCount(9, $graph->query('FROM User'));
     }
 }

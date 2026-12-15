@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC86TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC86_Test';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $r       = new Ticket_DC86_Test();
         $r->id   = 1;
@@ -70,11 +72,15 @@ class Doctrine_Ticket_DC86TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $date
+ */
 class Ticket_DC86_Test extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary', 'notnull'));
+        $this->hasColumn('id', 'integer', 4, ['primary', 'notnull']);
         $this->hasColumn('date', 'timestamp');
     }
 }

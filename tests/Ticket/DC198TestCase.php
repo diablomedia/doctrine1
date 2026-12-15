@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $u                 = new Ticket_DC198_User();
         $u->name           = 'test';
@@ -43,7 +45,7 @@ class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
         parent::prepareData();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC198_User';
         $this->tables[] = 'Ticket_DC198_Email';
@@ -53,7 +55,8 @@ class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
 
     public function testRemoveEmail(): void
     {
-        $u       = Doctrine_Query::create()->from('Ticket_DC198_User')->fetchOne();
+        $u = Doctrine_Query::create()->from('Ticket_DC198_User')->fetchOne();
+        self::assertInstanceOf(Ticket_DC198_User::class, $u);
         $u->name = 'test2';
         $u->email->delete();
         $u->refreshRelated('email');
@@ -69,41 +72,48 @@ class Doctrine_Ticket_DC198TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $address
+ */
 class Ticket_DC198_Email extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id', 'integer', null, array(
-             'type' => 'integer',
-             ));
-        $this->hasColumn('address', 'string', 150, array(
-             'type'   => 'string',
-             'length' => '150',
-             ));
+        $this->hasColumn('user_id', 'integer', null, [
+            'type' => 'integer',
+        ]);
+        $this->hasColumn('address', 'string', 150, [
+            'type'   => 'string',
+            'length' => '150',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC198_User', array(
-             'local'   => 'user_id',
-             'foreign' => 'id'));
+        $this->hasOne('Ticket_DC198_User', [
+            'local'   => 'user_id',
+            'foreign' => 'id']);
     }
 }
 
+/**
+ * @property Ticket_DC198_Email $email
+ * @property string|null $name
+ */
 class Ticket_DC198_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string', 150, array(
-             'type'   => 'string',
-             'length' => '150',
-             ));
+        $this->hasColumn('name', 'string', 150, [
+            'type'   => 'string',
+            'length' => '150',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC198_Email as email', array(
-             'local'   => 'id',
-             'foreign' => 'user_id'));
+        $this->hasOne('Ticket_DC198_Email as email', [
+            'local'   => 'id',
+            'foreign' => 'user_id']);
     }
 }

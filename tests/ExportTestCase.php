@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,17 +35,17 @@
 class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
     public function testCreateTableThrowsExceptionWithoutValidTableName(): void
     {
         $this->expectException(Doctrine_Export_Exception::class);
-        $this->export->createTable(0, array(), array());
+        $this->export->createTable(0, [], []);
     }
     public function testCreateTableThrowsExceptionWithEmptyFieldsArray(): void
     {
         $this->expectException(Doctrine_Export_Exception::class);
-        $this->export->createTable('sometable', array(), array());
+        $this->export->createTable('sometable', [], []);
     }
     public function testDropConstraintExecutesSql(): void
     {
@@ -54,7 +55,7 @@ class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
     }
     public function testCreateIndexExecutesSql(): void
     {
-        $this->export->createIndex('sometable', 'relevancy', array('fields' => array('title' => array(), 'content' => array())));
+        $this->export->createIndex('sometable', 'relevancy', ['fields' => ['title' => [], 'content' => []]]);
 
         $this->assertEquals('CREATE INDEX relevancy_idx ON sometable (title, content)', $this->adapter->pop());
     }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: 2229TestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2229TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_2229_SlugBug';
         parent::prepareTables();
@@ -59,19 +61,23 @@ class Doctrine_Ticket_2229TestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class Ticket_2229_SlugBug extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('SlugBug');
-        $this->hasColumn('id', 'integer', 11, array('primary' => true, 'notnull' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 11, ['primary' => true, 'notnull' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string');
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique' => true,
-                                      'fields'   => array('name')));
+        $this->actAs('Sluggable', ['unique' => true,
+            'fields'   => ['name']]);
     }
 }

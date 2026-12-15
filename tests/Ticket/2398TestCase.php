@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,16 +36,18 @@ class Doctrine_Ticket_2398TestCase extends Doctrine_UnitTestCase
 {
     // Since this file is the subject of the test, we need to add some utf-8 chars to mess up
     // the non-binary-safe count.
-    private $randomUtf8 = 'øåæØÅÆØÅæøåøæØÅæøåØÆØåøÆØÅøæøåøæøåÅØÆØ';
+    // øåæØÅÆØÅæøåøæØÅæøåØÆØåøÆØÅøæøåøæøåÅØÆØ
 
     public function testIsValidLength(): void
     {
-        $binaryValue = fread(fopen(__FILE__, 'r'), filesize(__FILE__));
+        $binaryValue = file_get_contents(__FILE__);
+        self::assertIsString($binaryValue);
+        $length = strlen($binaryValue);
 
         //Should pass with size the same size as maximum size
-        $this->assertTrue(Doctrine_Validator::validateLength($binaryValue, 'blob', filesize(__FILE__)));
+        $this->assertTrue(Doctrine_Validator::validateLength($binaryValue, 'blob', $length));
 
         //Should fail with maximum size 1 less than actual file size
-        $this->assertFalse(Doctrine_Validator::validateLength($binaryValue, 'blob', filesize(__FILE__) - 1));
+        $this->assertFalse(Doctrine_Validator::validateLength($binaryValue, 'blob', $length - 1));
     }
 }

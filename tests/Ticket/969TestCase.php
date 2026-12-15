@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,18 +32,19 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
-        $d        = new T1();
-        $d->t1_id = 1;
-        $d->t2_id = 1;
-        $d->save();
-
         $d           = new T2();
         $d->t2_id    = 1;
         $d->hello_id = 10;
+        $d->save();
+
+        $d        = new T1();
+        $d->t1_id = 1;
+        $d->t2_id = 1;
         $d->save();
 
         for ($i = 0; $i < 10; $i++) {
@@ -52,9 +54,9 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
         }
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'T1';
         $this->tables[] = 'T2';
         $this->tables[] = 'T3';
@@ -64,24 +66,26 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
 
     public function testTicket(): void
     {
-        $q      = new Doctrine_Query;
+        $q      = new Doctrine_Query();
         $result = $q->select('a.*, b.*, c.*')
                 ->from('T1 a')
                 ->leftJoin('a.T2 b')
                 ->leftJoin('b.T3 c')
                 ->setHydrationMode(Doctrine_Core::HYDRATE_ARRAY)
                 ->fetchOne();
+        self::assertIsArray($result);
 
         // there are 10 rows in T3, and they all have hello_id = 10, so we should have 10 rows here
         $this->assertCount(10, $result['T2']['T3']);
 
         // now with object hydration.
-        $q      = new Doctrine_Query;
+        $q      = new Doctrine_Query();
         $result = $q->select('a.*, b.*, c.*')
                 ->from('T1 a')
                 ->leftJoin('a.T2 b')
                 ->leftJoin('b.T3 c')
                 ->fetchOne();
+        self::assertInstanceOf(T1::class, $result);
 
         // test that no additional queries are executed when accessing the relations (lazy-loading).
         $queryCountBefore = $this->conn->count();
@@ -91,49 +95,60 @@ class Doctrine_Ticket_969TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $t1_id
+ * @property int|string|null $t2_id
+ */
 class T1 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t1');
-        $this->hasColumn('t1_id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
-        $this->hasColumn('t2_id', 'integer', 3);
+        $this->hasColumn('t1_id', 'integer', 3, ['autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true]);
+        $this->hasColumn('t2_id', 'integer', 3, ['unsigned' => true]);
     }
 
     public function setUp()
     {
-        parent :: setUp();
-        $this->hasOne('T2', array('local' => 't2_id', 'foreign' => 't2_id'));
+        parent::setUp();
+        $this->hasOne('T2', ['local' => 't2_id', 'foreign' => 't2_id']);
     }
 }
 
+/**
+ * @property int|string|null $hello_id
+ * @property int|string|null $t2_id
+ */
 class T2 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t2');
-        $this->hasColumn('t2_id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
+        $this->hasColumn('t2_id', 'integer', 3, ['autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true]);
         $this->hasColumn('hello_id', 'integer', 3);
     }
 
     public function setUp()
     {
-        parent :: setUp();
-        $this->hasMany('T3', array('local' => 'hello_id', 'foreign' => 'hello_id'));
+        parent::setUp();
+        $this->hasMany('T3', ['local' => 'hello_id', 'foreign' => 'hello_id']);
     }
 }
 
+/**
+ * @property int|string|null $hello_id
+ */
 class T3 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t3');
-        $this->hasColumn('t3_id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
+        $this->hasColumn('t3_id', 'integer', 3, ['autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true]);
         $this->hasColumn('hello_id', 'integer', 3);
     }
 
     public function setUp()
     {
-        parent :: setUp();
+        parent::setUp();
     }
 }

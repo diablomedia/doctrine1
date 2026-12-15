@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,17 +32,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_574TestCase extends Doctrine_UnitTestCase
 {
     /**
      * prepareData
      */
-    public function prepareData()
+    public function prepareData(): void
     {
         for ($i = 0; $i < 10; $i++) {
-            $oAuthor          = new Author;
-            $oAuthor->book_id = $i;
-            $oAuthor->name    = "Author $i";
+            $oAuthor             = new Author();
+            $oAuthor->Book->name = "Book $i";
+            $oAuthor->name       = "Author $i";
             $oAuthor->save();
         }
     }
@@ -50,13 +52,10 @@ class Doctrine_Ticket_574TestCase extends Doctrine_UnitTestCase
      * prepareTables
      */
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
-        $this->tables[] = 'Author';
-        $this->tables[] = 'Book';
-
-        parent :: prepareTables();
+        $this->tables = ['Email', 'Entity', 'Book', 'Author'];
+        parent::prepareTables();
     }
 
 
@@ -69,7 +68,9 @@ class Doctrine_Ticket_574TestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
 
         // simple query with 1 column selected
-        $cAuthors = $q->select('book_id')->from('Author')->groupBy('book_id')->where('book_id = 2')->execute();
+        $cAuthors = $q->select('book_id')->from('Author')->groupBy('book_id, id')->where('book_id = 2')->execute();
+
+        $this->assertCount(1, $cAuthors);
 
         // simple query, with 1 join and all columns selected
         $cAuthors = $q->from('Author, Author.Book')->execute();

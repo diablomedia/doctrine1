@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC276TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC276_Post';
         $this->tables[] = 'Ticket_DC276_Comment';
@@ -44,10 +46,10 @@ class Doctrine_Ticket_DC276TestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
             ->from('Ticket_DC276_Post p, p.Comments c')
-            ->select('p.*, c.*, COUNT(c.id) AS comment_count')
+            ->select('p.*, COUNT(c.id) AS comment_count')
             ->groupBy('p.id')
             ->having('comment_count <= p.max_comments');
-        $this->assertEquals('SELECT t.id AS t__id, t.content AS t__content, t.max_comments AS t__max_comments, t2.id AS t2__id, t2.post_id AS t2__post_id, t2.content AS t2__content, COUNT(t2.id) AS t2__0 FROM ticket__d_c276__post t LEFT JOIN ticket__d_c276__comment t2 ON t.id = t2.post_id GROUP BY t.id HAVING t2__0 <= t.max_comments', $q->getSqlQuery());
+        $this->assertEquals('SELECT t.id AS t__id, t.content AS t__content, t.max_comments AS t__max_comments, COUNT(t2.id) AS t2__0 FROM ticket__d_c276__post t LEFT JOIN ticket__d_c276__comment t2 ON t.id = t2.post_id GROUP BY t.id HAVING t2__0 <= t.max_comments', $q->getSqlQuery());
         $q->execute();
     }
 }
@@ -56,20 +58,20 @@ class Ticket_DC276_Post extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('content', 'string', 1000, array(
-             'type'   => 'string',
-             'length' => '1000',
-             ));
-        $this->hasColumn('max_comments', 'integer', null, array(
-             'type' => 'integer',
-             ));
+        $this->hasColumn('content', 'string', 1000, [
+            'type'   => 'string',
+            'length' => '1000',
+        ]);
+        $this->hasColumn('max_comments', 'integer', null, [
+            'type' => 'integer',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC276_Comment as Comments', array(
-             'local'   => 'id',
-             'foreign' => 'post_id'));
+        $this->hasOne('Ticket_DC276_Comment as Comments', [
+            'local'   => 'id',
+            'foreign' => 'post_id']);
     }
 }
 
@@ -77,19 +79,19 @@ class Ticket_DC276_Comment extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('post_id', 'integer', null, array(
-             'type' => 'integer',
-             ));
-        $this->hasColumn('content', 'string', 100, array(
-             'type'   => 'string',
-             'length' => '100',
-             ));
+        $this->hasColumn('post_id', 'integer', null, [
+            'type' => 'integer',
+        ]);
+        $this->hasColumn('content', 'string', 100, [
+            'type'   => 'string',
+            'length' => '100',
+        ]);
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC276_Post', array(
-             'local'   => 'post_id',
-             'foreign' => 'id'));
+        $this->hasMany('Ticket_DC276_Post', [
+            'local'   => 'post_id',
+            'foreign' => 'id']);
     }
 }

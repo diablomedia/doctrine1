@@ -2,15 +2,14 @@
 
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_741TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Parent741', 'Child741');
+        $this->tables = ['Parent741', 'Child741'];
         parent::prepareTables();
     }
 
@@ -27,44 +26,51 @@ class Doctrine_Ticket_741TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Cows
+ * @property int|string|null $amount
+ */
 class Parent741 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-      'primary'       => true,
-      'autoincrement' => true,
-      'notnull'       => true,
-    ));
+        $this->hasColumn('id', 'integer', 4, [
+            'primary'       => true,
+            'autoincrement' => true,
+            'notnull'       => true,
+        ]);
 
         $this->hasColumn('amount', 'integer');
     }
 
     public function setUp()
     {
-        $this->hasMany('Child741 as Cows', array('local' => 'id', 'foreign' => 'moo_id'));
+        $this->hasMany('Child741 as Cows', ['local' => 'id', 'foreign' => 'moo_id']);
     }
 }
 
+/**
+ * @property Parent741 $Moo
+ */
 class Child741 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-      'primary'       => true,
-      'autoincrement' => true,
-      'notnull'       => true,
-    ));
+        $this->hasColumn('id', 'integer', 4, [
+            'primary'       => true,
+            'autoincrement' => true,
+            'notnull'       => true,
+        ]);
 
-        $this->hasColumn('moo_id', 'integer');
+        $this->hasColumn('moo_id', 'integer', 4);
     }
 
     public function setUp()
     {
-        $this->hasOne('Parent741 as Moo', array('local' => 'moo_id', 'foreign' => 'id'));
+        $this->hasOne('Parent741 as Moo', ['local' => 'moo_id', 'foreign' => 'id']);
     }
 
-    public function postInsert($e)
+    public function postInsert($event)
     {
         $this->Moo->state(Doctrine_Record::STATE_DIRTY);
         //echo "State: ". $this->Moo->state() . " \t Amount: " . $this->Moo->amount . "\n";
@@ -74,13 +80,13 @@ class Child741 extends Doctrine_Record
         //echo "State: ". $this->Moo->state() . " \t Amount: " . $this->Moo->amount . "\n";
         $this->Moo->refresh();
         //echo "State: ". $this->Moo->state() . " \t Amount: " . $this->Moo->amount . "\n";
-    /*
-      This outputs the following
-      State: 6         Amount: 1000
-      State: 6         Amount: 0
-      State: 6         Amount: 0
-      State: 3         Amount: 1000
+        /*
+          This outputs the following
+          State: 6         Amount: 1000
+          State: 6         Amount: 0
+          State: 6         Amount: 0
+          State: 3         Amount: 1000
 
-    */
+        */
     }
 }

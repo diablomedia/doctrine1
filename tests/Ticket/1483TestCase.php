@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1483TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
@@ -75,9 +77,9 @@ class Ticket_1483_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1483_Group as Groups', array('local'    => 'user_id',
-                                                            'foreign'  => 'group_id',
-                                                            'refClass' => 'Ticket_1483_UserGroup'));
+        $this->hasMany('Ticket_1483_Group as Groups', ['local'    => 'user_id',
+            'foreign'  => 'group_id',
+            'refClass' => 'Ticket_1483_UserGroup']);
     }
 }
 
@@ -90,9 +92,9 @@ class Ticket_1483_Group extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1483_User as Users', array('local'    => 'group_id',
-                                                          'foreign'  => 'user_id',
-                                                          'refClass' => 'Ticket_1483_UserGroup'));
+        $this->hasMany('Ticket_1483_User as Users', ['local'    => 'group_id',
+            'foreign'  => 'user_id',
+            'refClass' => 'Ticket_1483_UserGroup']);
     }
 }
 

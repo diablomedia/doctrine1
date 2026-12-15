@@ -1,4 +1,5 @@
 <?php
+
 class MysqlIndexTestRecord extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -7,9 +8,9 @@ class MysqlIndexTestRecord extends Doctrine_Record
         $this->hasColumn('code', 'integer', 4);
         $this->hasColumn('content', 'string', 4000);
 
-        $this->index('content', array('fields' => array('content'), 'type' => 'fulltext'));
-        $this->index('namecode', array('fields' => array('name', 'code'),
-                                       'type'   => 'unique'));
+        $this->index('content', ['fields' => ['content'], 'type' => 'fulltext']);
+        $this->index('namecode', ['fields' => ['name', 'code'],
+            'type'   => 'unique']);
 
         $this->option('type', 'MYISAM');
     }

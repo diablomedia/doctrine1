@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1208TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1208_User';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user           = new Ticket_1208_User();
         $user->username = 'jwage';
@@ -51,13 +53,17 @@ class Doctrine_Ticket_1208TestCase extends Doctrine_UnitTestCase
     {
         $q = Doctrine_Query::create()
             ->from('Ticket_1208_User u');
-        $user = $q->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $user = $q->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertTrue(isset($user['pre_hydrate']));
         $this->assertTrue(isset($user['post_hydrate']));
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1208_User extends Doctrine_Record
 {
     public function setTableDefinition()

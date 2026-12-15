@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1257TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1257_User';
         $this->tables[] = 'Ticket_1257_Role';
@@ -59,6 +61,10 @@ class Doctrine_Ticket_1257TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Ticket_1257_Role $Role
+ * @property string|null $username
+ */
 class Ticket_1257_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -70,10 +76,14 @@ class Ticket_1257_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1257_Role as Role', array('local' => 'role_id', 'foreign' => 'id'));
+        $this->hasOne('Ticket_1257_Role as Role', ['local' => 'role_id', 'foreign' => 'id']);
     }
 }
 
+/**
+ * @property string|null $description
+ * @property string|null $name
+ */
 class Ticket_1257_Role extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -84,6 +94,6 @@ class Ticket_1257_Role extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1257_User as Users', array('local' => 'id', 'foreign' => 'role_id'));
+        $this->hasMany('Ticket_1257_User as Users', ['local' => 'id', 'foreign' => 'role_id']);
     }
 }

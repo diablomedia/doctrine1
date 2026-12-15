@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateMigrationsModels.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,12 +41,12 @@ class Doctrine_Task_GenerateMigrationsDiff extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('migrations_path'       => 'Specify the path to your migration classes folder.',
-                                           'yaml_schema_path' => 'Specify the path to your yaml schema files folder.');
+    public $requiredArguments = ['migrations_path'       => 'Specify the path to your migration classes folder.',
+        'yaml_schema_path' => 'Specify the path to your yaml schema files folder.'];
     /**
      * @var array
      */
-    public $optionalArguments = array('models_path' => 'Specify the path to your doctrine models folder.');
+    public $optionalArguments = ['models_path' => 'Specify the path to your doctrine models folder.'];
 
     public function execute()
     {

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1858TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T1858_Foo';
         parent::prepareTables();
@@ -49,9 +51,9 @@ class Doctrine_Ticket_1858TestCase extends Doctrine_UnitTestCase
             ->set(
                 'quantity',
                 'GREATEST(CAST(quantity AS SIGNED) + :adjustment,0)',
-                array(':adjustment' => $adjustment)
+                [':adjustment' => $adjustment],
             )
-            ->where('id = :id', array(':id' => $foo_id));
+            ->where('id = :id', [':id' => $foo_id]);
 
         $this->assertEquals('UPDATE t1858__foo SET quantity = GREATEST(CAST(quantity AS SIGNED + :adjustment,0)) WHERE (id = :id)', $query->getSqlQuery());
     }
@@ -59,7 +61,8 @@ class Doctrine_Ticket_1858TestCase extends Doctrine_UnitTestCase
 
 class T1858_Foo extends Doctrine_Record
 {
-    public $hooks = array();
+    /** @var array */
+    public $hooks = [];
 
     public function setTableDefinition()
     {

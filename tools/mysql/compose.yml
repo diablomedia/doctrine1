@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: doctrine_test
+      MYSQL_USER: doctrine
+      MYSQL_PASSWORD: ${DOCTRINE_MYSQL_PASSWORD:?Run composer test-mysql}
+    ports:
+      - "127.0.0.1::3306"
+    tmpfs:
+      - /var/lib/mysql:rw,noexec,nosuid,size=2g
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
+      interval: 2s
+      timeout: 5s
+      retries: 45

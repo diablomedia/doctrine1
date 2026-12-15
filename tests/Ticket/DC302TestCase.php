@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC302_Role';
         $this->tables[] = 'Ticket_DC302_RoleReference';
@@ -42,7 +44,7 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $role1       = new Ticket_DC302_Role();
         $role1->name = 'admin'; // id: 1
@@ -90,7 +92,7 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
         $user           = new Ticket_DC302_User();
         $user->username = 'test';
         $user->password = 'test';
-        $user->fromArray(array('Roles' => array(4, 2)));
+        $user->fromArray(['Roles' => [4, 2]]);
         $user->save();
         // update positions
         $query = Doctrine_Query::create()
@@ -112,7 +114,8 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
         $profiler = new Doctrine_Connection_Profiler();
         $this->conn->addListener($profiler);
 
-        $role    = Doctrine::getTable('Ticket_DC302_Role')->find(3);
+        $role = Doctrine::getTable('Ticket_DC302_Role')->find(3);
+        self::assertInstanceOf(Ticket_DC302_Role::class, $role);
         $parents = $role->Parents->toArray();
 
         $this->assertEquals(1, $parents[1]['Ticket_DC302_RoleReference'][0]['position']);
@@ -123,6 +126,10 @@ class Doctrine_Ticket_DC302TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Parents
+ * @property string|null $name
+ */
 class Ticket_DC302_Role extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -132,9 +139,9 @@ class Ticket_DC302_Role extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC302_User as Users', array('local' => 'id_role', 'foreign' => 'id_user', 'refClass' => 'Ticket_DC302_UserRole'));
-        $this->hasMany('Ticket_DC302_Role as Parents', array('local' => 'id_role_child', 'foreign' => 'id_role_parent', 'refClass' => 'Ticket_DC302_RoleReference', 'orderBy' => 'position'));
-        $this->hasMany('Ticket_DC302_Role as Children', array('local' => 'id_role_parent', 'foreign' => 'id_role_child', 'refClass' => 'Ticket_DC302_RoleReference'));
+        $this->hasMany('Ticket_DC302_User as Users', ['local' => 'id_role', 'foreign' => 'id_user', 'refClass' => 'Ticket_DC302_UserRole']);
+        $this->hasMany('Ticket_DC302_Role as Parents', ['local' => 'id_role_child', 'foreign' => 'id_role_parent', 'refClass' => 'Ticket_DC302_RoleReference', 'orderBy' => 'position']);
+        $this->hasMany('Ticket_DC302_Role as Children', ['local' => 'id_role_parent', 'foreign' => 'id_role_child', 'refClass' => 'Ticket_DC302_RoleReference']);
     }
 }
 
@@ -142,29 +149,33 @@ class Ticket_DC302_RoleReference extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id_role_parent', 'integer', null, array('primary' => true));
-        $this->hasColumn('id_role_child', 'integer', null, array('primary' => true));
-        $this->hasColumn('position', 'integer', null, array('notnull' => true, 'default' => 0));
+        $this->hasColumn('id_role_parent', 'integer', null, ['primary' => true]);
+        $this->hasColumn('id_role_child', 'integer', null, ['primary' => true]);
+        $this->hasColumn('position', 'integer', null, ['notnull' => true, 'default' => 0]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC302_Role as Parent', array('local' => 'id_role_parent', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
-        $this->hasOne('Ticket_DC302_Role as Child', array('local' => 'id_role_child', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
+        $this->hasOne('Ticket_DC302_Role as Parent', ['local' => 'id_role_parent', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
+        $this->hasOne('Ticket_DC302_Role as Child', ['local' => 'id_role_child', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_DC302_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('username', 'string', 64, array('notnull' => true));
-        $this->hasColumn('password', 'string', 128, array('notnull' => true));
+        $this->hasColumn('username', 'string', 64, ['notnull' => true]);
+        $this->hasColumn('password', 'string', 128, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_DC302_Role as Roles', array('local' => 'id_user', 'foreign' => 'id_role', 'refClass' => 'Ticket_DC302_UserRole', 'orderBy' => 'position'));
+        $this->hasMany('Ticket_DC302_Role as Roles', ['local' => 'id_user', 'foreign' => 'id_role', 'refClass' => 'Ticket_DC302_UserRole', 'orderBy' => 'position']);
     }
 }
 
@@ -172,14 +183,14 @@ class Ticket_DC302_UserRole extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id_user', 'integer', null, array('primary' => true));
-        $this->hasColumn('id_role', 'integer', null, array('primary' => true));
-        $this->hasColumn('position', 'integer', null, array('notnull' => true, 'default' => 0));
+        $this->hasColumn('id_user', 'integer', null, ['primary' => true]);
+        $this->hasColumn('id_role', 'integer', null, ['primary' => true]);
+        $this->hasColumn('position', 'integer', null, ['notnull' => true, 'default' => 0]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC302_User as User', array('local' => 'id_user', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
-        $this->hasOne('Ticket_DC302_Role as Role', array('local' => 'id_role', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
+        $this->hasOne('Ticket_DC302_User as User', ['local' => 'id_user', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
+        $this->hasOne('Ticket_DC302_Role as Role', ['local' => 'id_role', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1244TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1244_Test';
         parent::prepareTables();
@@ -53,10 +55,13 @@ class Doctrine_Ticket_1244TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $test
+ */
 class Ticket_1244_Test extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('test', 'integer', 4, array('range' => array(5, 10)));
+        $this->hasColumn('test', 'integer', 4, ['range' => [5, 10]]);
     }
 }

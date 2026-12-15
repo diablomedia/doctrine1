@@ -38,5 +38,5 @@ function xcache_unset(string $key): bool
 function xcache_list(int $type, int $segment): array
 {
     $keys = array_keys($GLOBALS['xcacheEntries']);
-    return ['cache_list' => array_map(fn ($key) => ['name' => $key], $keys)];
+    return ['cache_list' => array_map(fn($key) => ['name' => $key], $keys)];
 }

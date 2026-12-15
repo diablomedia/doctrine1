@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -38,48 +39,48 @@ class Doctrine_Connection_Pgsql_Exception extends Doctrine_Connection_Exception
      * @var array $errorRegexps         an array that is used for determining portable
      *                                  error code from a native database error message
      */
-    protected static $errorRegexps = array(
-                                    '/parser: parse error at or near/i'
-                                        => Doctrine_Core::ERR_SYNTAX,
-                                    '/syntax error at/'
-                                        => Doctrine_Core::ERR_SYNTAX,
-                                    '/column reference .* is ambiguous/i'
-                                        => Doctrine_Core::ERR_SYNTAX,
-                                    '/column .* (of relation .*)?does not exist/i'
-                                        => Doctrine_Core::ERR_NOSUCHFIELD,
-                                    '/attribute .* not found|relation .* does not have attribute/i'
-                                        => Doctrine_Core::ERR_NOSUCHFIELD,
-                                    '/column .* specified in USING clause does not exist in (left|right) table/i'
-                                        => Doctrine_Core::ERR_NOSUCHFIELD,
-                                    '/(relation|sequence|table).*does not exist|class .* not found/i'
-                                        => Doctrine_Core::ERR_NOSUCHTABLE,
-                                    '/index .* does not exist/'
-                                        => Doctrine_Core::ERR_NOT_FOUND,
-                                    '/relation .* already exists/i'
-                                        => Doctrine_Core::ERR_ALREADY_EXISTS,
-                                    '/(divide|division) by zero$/i'
-                                        => Doctrine_Core::ERR_DIVZERO,
-                                    '/pg_atoi: error in .*: can\'t parse /i'
-                                        => Doctrine_Core::ERR_INVALID_NUMBER,
-                                    '/invalid input syntax for( type)? (integer|numeric)/i'
-                                        => Doctrine_Core::ERR_INVALID_NUMBER,
-                                    '/value .* is out of range for type \w*int/i'
-                                        => Doctrine_Core::ERR_INVALID_NUMBER,
-                                    '/integer out of range/i'
-                                        => Doctrine_Core::ERR_INVALID_NUMBER,
-                                    '/value too long for type character/i'
-                                        => Doctrine_Core::ERR_INVALID,
-                                    '/permission denied/'
-                                        => Doctrine_Core::ERR_ACCESS_VIOLATION,
-                                    '/violates [\w ]+ constraint/'
-                                        => Doctrine_Core::ERR_CONSTRAINT,
-                                    '/referential integrity violation/'
-                                        => Doctrine_Core::ERR_CONSTRAINT,
-                                    '/violates not-null constraint/'
-                                        => Doctrine_Core::ERR_CONSTRAINT_NOT_NULL,
-                                    '/more expressions than target columns/i'
-                                        => Doctrine_Core::ERR_VALUE_COUNT_ON_ROW,
-                                );
+    protected static $errorRegexps = [
+        '/parser: parse error at or near/i'
+            => Doctrine_Core::ERR_SYNTAX,
+        '/syntax error at/'
+            => Doctrine_Core::ERR_SYNTAX,
+        '/column reference .* is ambiguous/i'
+            => Doctrine_Core::ERR_SYNTAX,
+        '/column .* (of relation .*)?does not exist/i'
+            => Doctrine_Core::ERR_NOSUCHFIELD,
+        '/attribute .* not found|relation .* does not have attribute/i'
+            => Doctrine_Core::ERR_NOSUCHFIELD,
+        '/column .* specified in USING clause does not exist in (left|right) table/i'
+            => Doctrine_Core::ERR_NOSUCHFIELD,
+        '/(relation|sequence|table).*does not exist|class .* not found/i'
+            => Doctrine_Core::ERR_NOSUCHTABLE,
+        '/index .* does not exist/'
+            => Doctrine_Core::ERR_NOT_FOUND,
+        '/relation .* already exists/i'
+            => Doctrine_Core::ERR_ALREADY_EXISTS,
+        '/(divide|division) by zero$/i'
+            => Doctrine_Core::ERR_DIVZERO,
+        '/pg_atoi: error in .*: can\'t parse /i'
+            => Doctrine_Core::ERR_INVALID_NUMBER,
+        '/invalid input syntax for( type)? (integer|numeric)/i'
+            => Doctrine_Core::ERR_INVALID_NUMBER,
+        '/value .* is out of range for type \w*int/i'
+            => Doctrine_Core::ERR_INVALID_NUMBER,
+        '/integer out of range/i'
+            => Doctrine_Core::ERR_INVALID_NUMBER,
+        '/value too long for type character/i'
+            => Doctrine_Core::ERR_INVALID,
+        '/permission denied/'
+            => Doctrine_Core::ERR_ACCESS_VIOLATION,
+        '/violates [\w ]+ constraint/'
+            => Doctrine_Core::ERR_CONSTRAINT,
+        '/referential integrity violation/'
+            => Doctrine_Core::ERR_CONSTRAINT,
+        '/violates not-null constraint/'
+            => Doctrine_Core::ERR_CONSTRAINT_NOT_NULL,
+        '/more expressions than target columns/i'
+            => Doctrine_Core::ERR_VALUE_COUNT_ON_ROW,
+    ];
 
     /**
      * This method checks if native error code/message can be

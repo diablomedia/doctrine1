@@ -14,7 +14,7 @@ final class InflectorTest extends TestCase
     {
         $this->forAll(
             Generators::seq(Generators::elements('PHP', 'v2', '0', 'Café', 'release', 'API')),
-            Generators::elements(' ', '--', ' / ', '_', '::', "\t", '?!')
+            Generators::elements(' ', '--', ' / ', '_', '::', "\t", '?!'),
         )->then(static function (array $words, string $separator): void {
             $text = $separator . implode($separator, $words) . $separator;
             $slug = Doctrine_Inflector::urlize($text);
@@ -28,9 +28,9 @@ final class InflectorTest extends TestCase
     public function testSnakeCaseTableNamesRoundTripThroughClassNames(): void
     {
         $this->forAll(
-            Generators::seq(Generators::elements('account', 'api', 'token', 'log', 'entry', 'v2'))
+            Generators::seq(Generators::elements('account', 'api', 'token', 'log', 'entry', 'v2')),
         )->then(static function (array $suffixes): void {
-            $words = ['model', ...$suffixes];
+            $words     = ['model', ...$suffixes];
             $tableName = implode('_', $words);
             $className = Doctrine_Inflector::classify($tableName);
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -29,13 +30,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC399TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
         parent::prepareTables();
     }
-    public function prepareData()
+    public function prepareData(): void
     {
         $user                              = new User();
         $user->name                        = 'sacho';
@@ -59,7 +62,13 @@ class Doctrine_Ticket_DC399TestCase extends Doctrine_UnitTestCase
         $user->unlink('Phonenumber', $user->Phonenumber[0]->id);
         $user->save();
 
+        $this->conn->clear();
         $phone = Doctrine::getTable('Phonenumber')->find($phone_id);
-        $this->assertEquals($phone_id, $phone->id);
+        $this->assertInstanceOf(Phonenumber::class, $phone);
+        $this->assertSame($phone_id, $phone->id);
+        $this->assertNull($phone->entity_id);
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertCount(2, $reloaded->Phonenumber);
     }
 }

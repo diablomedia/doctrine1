@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Notnull.php 1080 2007-02-10 18:17:08Z romanb $
  *
@@ -95,7 +96,7 @@ class Doctrine_Validator_Driver
     public function getArg($arg)
     {
         if (! isset($this->args[$arg])) {
-            throw new Doctrine_Validator_Exception(array('Unknown option ' . $arg));
+            throw new Doctrine_Validator_Exception(['Unknown option ' . $arg]);
         }
 
         return $this->args[$arg];

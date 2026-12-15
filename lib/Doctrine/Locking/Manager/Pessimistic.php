@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Pessimistic.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -63,26 +64,26 @@ class Doctrine_Locking_Manager_Pessimistic
         $this->conn = $conn;
 
         if ($this->conn->getAttribute(Doctrine_Core::ATTR_EXPORT) & Doctrine_Core::EXPORT_TABLES) {
-            $columns                = array();
-            $columns['object_type'] = array('type'           => 'string',
-                                                   'length'  => 50,
-                                                   'notnull' => true,
-                                                   'primary' => true);
+            $columns                = [];
+            $columns['object_type'] = ['type'           => 'string',
+                'length'  => 50,
+                'notnull' => true,
+                'primary' => true];
 
-            $columns['object_key'] = array('type'            => 'string',
-                                                   'length'  => 250,
-                                                   'notnull' => true,
-                                                   'primary' => true);
+            $columns['object_key'] = ['type'            => 'string',
+                'length'  => 250,
+                'notnull' => true,
+                'primary' => true];
 
-            $columns['user_ident'] = array('type'            => 'string',
-                                                   'length'  => 50,
-                                                   'notnull' => true);
+            $columns['user_ident'] = ['type'            => 'string',
+                'length'  => 50,
+                'notnull' => true];
 
-            $columns['timestamp_obtained'] = array('type'    => 'integer',
-                                                   'length'  => 10,
-                                                   'notnull' => true);
+            $columns['timestamp_obtained'] = ['type'    => 'integer',
+                'length'  => 10,
+                'notnull' => true];
 
-            $options = array('primary' => array('object_type', 'object_key'));
+            $options = ['primary' => ['object_type', 'object_key']];
             try {
                 $this->conn->export->createTable($this->_lockTable, $columns, $options);
             } catch (Exception $e) {
@@ -213,13 +214,13 @@ class Doctrine_Locking_Manager_Pessimistic
      * Gets the unique user identifier of a lock
      *
      * @param string $objectType  The type of the object (component name)
-     * @param mixed  $key         The unique key of the object. Can be string or array
+     * @param string|array $key The unique key of the object.
      *
-     * @return null|scalar The unique user identifier for the specified lock
+     * @return int|string|false|null The lock owner returned by the database driver.
      *
      * @throws Doctrine_Locking_Exception If the query failed due to database errors
      */
-    private function _getLockingUserIdent($objectType, $key)
+    private function _getLockingUserIdent(string $objectType, string|array $key): int|string|false|null
     {
         if (is_array($key)) {
             // Composite key

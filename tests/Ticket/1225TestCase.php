@@ -1,16 +1,16 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1225TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Ticket_1225_Tree');
+        $this->tables = ['Ticket_1225_Tree'];
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testMoveAsSameNodeThrowsException(): void
     {
@@ -42,13 +42,16 @@ class Doctrine_Ticket_1225TestCase extends Doctrine_UnitTestCase
 
     private function createRoot(): Ticket_1225_Tree
     {
-        $root = new Ticket_1225_Tree();
+        $root       = new Ticket_1225_Tree();
         $root->name = 'Name 1';
         $root->getTable()->getTree()->createRoot($root);
         return $root;
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_1225_Tree extends Doctrine_Record
 {
     public function setTableDefinition()

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Sqlite.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -63,7 +64,7 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
     public static function concatImpl()
     {
         $args = func_get_args();
-        return join('', $args);
+        return implode('', $args);
     }
 
     /**

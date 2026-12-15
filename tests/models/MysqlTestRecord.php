@@ -1,4 +1,5 @@
 <?php
+
 class MysqlTestRecord extends Doctrine_Record
 {
     public function setTableDefinition()

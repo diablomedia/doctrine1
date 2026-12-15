@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1658TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1658_User';
         parent::prepareTables();
@@ -53,7 +55,7 @@ class Doctrine_Ticket_1658TestCase extends Doctrine_UnitTestCase
 
         try {
             $user = new Ticket_1658_User();
-            $user->fromArray(array('password' => 'test'));
+            $user->fromArray(['password' => 'test']);
             $this->fail();
         } catch (Doctrine_Exception $e) {
             $this->assertInstanceOf(Doctrine_Exception::class, $e);
@@ -63,6 +65,9 @@ class Doctrine_Ticket_1658TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ */
 class Ticket_1658_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -71,7 +76,7 @@ class Ticket_1658_User extends Doctrine_Record
         $this->hasColumn('password', 'string', 255);
     }
 
-    public function setPassword($password)
+    public function setPassword(string $password): never
     {
         throw new Doctrine_Exception('Set password called');
     }

@@ -1,4 +1,9 @@
 <?php
+
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class RelationTest extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -8,18 +13,22 @@ class RelationTest extends Doctrine_Record
     }
 }
 
+/**
+ * @property Doctrine_Collection $Children
+ * @property RelationTest $Parent
+ */
 class RelationTestChild extends RelationTest
 {
     public function setUp()
     {
-        $this->hasOne('RelationTest as Parent', array(
+        $this->hasOne('RelationTest as Parent', [
             'local'    => 'parent_id',
             'foreign'  => 'id',
             'onDelete' => 'CASCADE',
-        ));
-        $this->hasMany('RelationTestChild as Children', array(
+        ]);
+        $this->hasMany('RelationTestChild as Children', [
             'local'   => 'id',
             'foreign' => 'parent_id',
-        ));
+        ]);
     }
 }

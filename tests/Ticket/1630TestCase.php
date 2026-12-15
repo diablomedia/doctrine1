@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1630_BlogPost';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $test                           = new Ticket_1630_BlogPost();
         $test->Translation['en']->title = 'en test';
@@ -55,8 +57,8 @@ class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
 
     public function testTest(): void
     {
-        $cacheConn   = Doctrine_Manager::getInstance()->openConnection('sqlite::memory:', 'cache', false);
-        $cacheDriver = new Doctrine_Cache_Db(array('tableName' => 'cache', 'connection' => $cacheConn));
+        $cacheConn   = Doctrine_Manager::getInstance()->openConnection(Doctrine_TestDatabase::connect(), 'cache', false);
+        $cacheDriver = new Doctrine_Cache_Db(['tableName' => 'cache', 'connection' => $cacheConn]);
         $cacheDriver->createTable();
 
         $currentCacheDriver = $this->conn->getAttribute(Doctrine_Core::ATTR_QUERY_CACHE);
@@ -73,6 +75,10 @@ class Doctrine_Ticket_1630TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Translation
+ * @property string|null $body
+ */
 class Ticket_1630_BlogPost extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -83,7 +89,7 @@ class Ticket_1630_BlogPost extends Doctrine_Record
 
     public function setUp()
     {
-        $i18n = new Doctrine_Template_I18n(array('fields' => array('title')));
+        $i18n = new Doctrine_Template_I18n(['fields' => ['title']]);
         $this->actAs($i18n);
     }
 }

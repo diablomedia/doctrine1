@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,28 +32,23 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('QueryTest_Category', 'QueryTest_Board', 'QueryTest_User', 'QueryTest_Entry');
-
+        $this->tables = [
+            'QueryTest_Category', 'QueryTest_Board', 'QueryTest_Entry', 'QueryTest_User',
+            'QueryTest_Rank', 'QueryTest_Subscription',
+        ];
         parent::prepareTables();
     }
-    protected function setUp(): void
+
+    public function prepareData(): void
     {
-        parent::setUp();
-        $query = new Doctrine_Query($this->connection);
-
-        $cat = new QueryTest_Category();
-
-        $cat->rootCategoryId   = 0;
-        $cat->parentCategoryId = 0;
-        $cat->name             = 'Cat1';
-        $cat->position         = 0;
+        $cat           = new QueryTest_Category();
+        $cat->name     = 'Cat1';
+        $cat->position = 0;
         $cat->save();
 
         $board             = new QueryTest_Board();
@@ -69,6 +65,14 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
         $lastEntry->authorId = $author->id;
         $lastEntry->date     = 1234;
         $lastEntry->save();
+        $board->lastEntry = $lastEntry;
+        $board->save();
+
+        $empty             = new QueryTest_Board();
+        $empty->name       = 'B2';
+        $empty->categoryId = $cat->id;
+        $empty->position   = 1;
+        $empty->save();
     }
 
     public function testInitializeData(): void
@@ -78,37 +82,41 @@ class Doctrine_Query_MultiJoin2TestCase extends Doctrine_UnitTestCase
 
     public function testMultipleJoinFetchingWithDeepJoins(): void
     {
-        $query      = new Doctrine_Query($this->connection);
-        $queryCount = $this->connection->count();
-        $categories = $query->select('c.*, subCats.*, b.*, le.*, a.*')
-                ->from('QueryTest_Category c')
-                ->leftJoin('c.subCategories subCats')
-                ->leftJoin('c.boards b')
-                ->leftJoin('b.lastEntry le')
-                ->leftJoin('le.author a')
-                ->where('c.parentCategoryId = 0')
-                ->orderBy('c.position ASC, subCats.position ASC, b.position ASC')
-                ->execute();
-        // Test that accessing a loaded (but empty) relation doesnt trigger an extra query
-        $this->assertEquals($queryCount + 1, $this->connection->count());
-
-        $categories[0]->subCategories;
-        $this->assertEquals($queryCount + 1, $this->connection->count());
+        $this->assertDeepJoins(Doctrine_Core::HYDRATE_RECORD);
     }
 
     public function testMultipleJoinFetchingWithArrayFetching(): void
     {
-        $query      = new Doctrine_Query($this->connection);
-        $queryCount = $this->connection->count();
-        $categories = $query->select('c.*, subCats.*, b.*, le.*, a.*')
-                ->from('QueryTest_Category c')
-                ->leftJoin('c.subCategories subCats')
-                ->leftJoin('c.boards b')
-                ->leftJoin('b.lastEntry le')
-                ->leftJoin('le.author a')
-                ->where('c.parentCategoryId = 0')
-                ->orderBy('c.position ASC, subCats.position ASC, b.position ASC')
-                ->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $this->assertDeepJoins(Doctrine_Core::HYDRATE_ARRAY);
+    }
+
+    private function assertDeepJoins(int $hydration): void
+    {
+        $before     = $this->conn->count();
+        $categories = $this->query->select('c.*, subCats.*, b.*, le.*, a.*')
+            ->from('QueryTest_Category c')
+            ->leftJoin('c.subCategories subCats')
+            ->leftJoin('c.boards b')
+            ->leftJoin('b.lastEntry le')
+            ->leftJoin('le.author a')
+            ->where('c.parentCategoryId IS NULL')
+            ->orderBy('c.position ASC, subCats.position ASC, b.position ASC')
+            ->execute([], $hydration);
+
+        $this->assertCount(1, $categories);
         $this->assertSame('Cat1', $categories[0]['name']);
+        $this->assertCount(0, $categories[0]['subCategories']);
+        $boards = $categories[0]['boards'];
+        if ($hydration === Doctrine_Core::HYDRATE_ARRAY) {
+            self::assertIsArray($boards);
+        } else {
+            self::assertInstanceOf(Doctrine_Collection::class, $boards);
+        }
+        $this->assertCount(2, $boards);
+        $this->assertSame('B1', $boards[0]['name']);
+        $this->assertSame('romanb', $boards[0]['lastEntry']['author']['username']);
+        $this->assertSame('B2', $boards[1]['name']);
+        $this->assertFalse(isset($boards[1]['lastEntry']));
+        $this->assertSame($before + 1, $this->conn->count());
     }
 }

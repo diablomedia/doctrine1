@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,14 +32,11 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_CheckTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
-    public function prepareTables()
-    {
-    }
+    public function prepareData(): void {}
+    public function prepareTables(): void {}
     public function testCheckParserSupportsStandardFunctions(): void
     {
         $q = new Doctrine_Query_Check('User');

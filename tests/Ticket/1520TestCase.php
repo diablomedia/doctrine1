@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,32 +32,44 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1520TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Ticket_1520_Product';
+        $this->tables = ['Ticket_1520_Product'];
         parent::prepareTables();
     }
 
-    public function testTest(): void
-    {
-        $profiler = new Doctrine_Connection_Profiler();
-        Doctrine_Manager::connection()->addListener($profiler);
-        $price       = 200;
-        $user        = new Ticket_1520_Product();
-        $user->title = 'test';
-        $user->price = $price;
-        $user->save();
-        $id = $user->id;
-        $user->free();
+    public function prepareData(): void {}
 
-        $user        = Doctrine_Core::getTable('Ticket_1520_Product')->find($id);
-        $user->price = $price;
-        $this->assertEquals(array(), $user->getModified());
+    public function testReassigningTheSameDecimalDoesNotMarkItModified(): void
+    {
+        $product        = new Ticket_1520_Product();
+        $product->title = 'test';
+        $product->price = 200;
+        $product->save();
+        $this->conn->clear();
+
+        $loaded = $product->getTable()->find($product->id);
+        self::assertInstanceOf(Ticket_1520_Product::class, $loaded);
+        $this->assertEquals(200, $loaded->price);
+        $loaded->price = 200;
+        $this->assertSame([], $loaded->getModified());
+
+        $loaded->price = '200.01';
+        $this->assertArrayHasKey('price', $loaded->getModified());
+        $loaded->save();
+        $loaded->refresh();
+        $this->assertSame('200.01', (string) $loaded->price);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|float|int|null $price
+ * @property string|null $title
+ */
 class Ticket_1520_Product extends Doctrine_Record
 {
     public function setTableDefinition()

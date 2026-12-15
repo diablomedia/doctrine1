@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1253TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1253_User';
         $this->tables[] = 'Ticket_1253_UserType';
@@ -66,29 +68,36 @@ class Doctrine_Ticket_1253TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ * @property string|null $type_name
+ */
 class Ticket_1253_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('name', 'string');
-        $this->hasColumn('type_name', 'enum', 9, array('values' => array('one', 'two')));
+        $this->hasColumn('type_name', 'enum', 9, ['values' => ['one', 'two']]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1253_UserType as Type', array('local' => 'type_name', 'foreign' => 'name'));
+        $this->hasOne('Ticket_1253_UserType as Type', ['local' => 'type_name', 'foreign' => 'name']);
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_1253_UserType extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string');
+        $this->hasColumn('name', 'string', 9, ['unique' => true]);
     }
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1253_User as User', array('local' => 'name', 'foreign' => 'type_name', 'owningSide' => true));
+        $this->hasMany('Ticket_1253_User as User', ['local' => 'name', 'foreign' => 'type_name', 'owningSide' => true]);
     }
 }

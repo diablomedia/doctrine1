@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Sqlite.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -61,7 +62,7 @@ class Doctrine_DataDict_Sqlite extends Doctrine_DataDict
         }
         switch ($field['type']) {
             case 'enum':
-                $field['length'] = isset($field['length']) && $field['length'] ? $field['length']:255;
+                $field['length'] = isset($field['length']) && $field['length'] ? $field['length'] : 255;
                 // no break
             case 'text':
             case 'object':
@@ -120,7 +121,7 @@ class Doctrine_DataDict_Sqlite extends Doctrine_DataDict
                 $scale  = !empty($field['scale']) ? $field['scale'] : $this->conn->getAttribute(Doctrine_Core::ATTR_DECIMAL_PLACES);
                 return 'DECIMAL(' . $length . ',' . $scale . ')';
         }
-        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')':null);
+        return $field['type'] . (isset($field['length']) ? '(' . $field['length'] . ')' : null);
     }
 
     /**
@@ -147,7 +148,7 @@ class Doctrine_DataDict_Sqlite extends Doctrine_DataDict
         $length   = (isset($field['length'])) ? $field['length'] : null;
         $unsigned = (isset($field['unsigned'])) ? $field['unsigned'] : null;
         $fixed    = null;
-        $type     = array();
+        $type     = [];
 
         if (! isset($field['name'])) {
             $field['name'] = '';
@@ -257,10 +258,10 @@ class Doctrine_DataDict_Sqlite extends Doctrine_DataDict
                 $length = $field['length'] ?? null;
         }
 
-        return array('type'     => $type,
-                     'length'   => $length,
-                     'unsigned' => $unsigned,
-                     'fixed'    => $fixed);
+        return ['type'     => $type,
+            'length'   => $length,
+            'unsigned' => $unsigned,
+            'fixed'    => $fixed];
     }
 
     /**

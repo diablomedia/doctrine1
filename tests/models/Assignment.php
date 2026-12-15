@@ -1,4 +1,5 @@
 <?php
+
 class Assignment extends Doctrine_Record
 {
     public function setTableDefinition()

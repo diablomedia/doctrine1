@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,17 +31,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_GH379TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Group_GH379', 'Character_GH379');
+        $this->tables = ['Group_GH379', 'Character_GH379'];
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testTicket(): void
     {
@@ -51,8 +51,8 @@ class Doctrine_Ticket_GH379TestCase extends Doctrine_UnitTestCase
               ->where('g.name = ?', 'test');
 
         $this->assertEquals(
-            "SELECT c.id AS c__id, c.name AS c__name, c.group_id AS c__group_id, g.id AS g__id, g.name AS g__name FROM `Character_379` c LEFT JOIN `Group_379` g ON c.group_id = g.id WHERE (g.name = ?)",
-            $query->getSqlQuery()
+            'SELECT c.id AS c__id, c.name AS c__name, c.group_id AS c__group_id, g.id AS g__id, g.name AS g__name FROM `Character_379` c LEFT JOIN `Group_379` g ON c.group_id = g.id WHERE (g.name = ?)',
+            $query->getSqlQuery(),
         );
     }
 }
@@ -66,14 +66,12 @@ class Group_GH379 extends Doctrine_Record
             'id',
             'integer',
             4,
-            array('primary' => true,'autoincrement' => true)
+            ['primary' => true,'autoincrement' => true],
         );
-        $this->hasColumn('name', 'string', 64, array('notnull' => true));
+        $this->hasColumn('name', 'string', 64, ['notnull' => true]);
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }
 
 class Character_GH379 extends Doctrine_Record
@@ -85,17 +83,17 @@ class Character_GH379 extends Doctrine_Record
             'id',
             'integer',
             4,
-            array('primary' => true, 'autoincrement' => true)
+            ['primary' => true, 'autoincrement' => true],
         );
-        $this->hasColumn('name', 'string', 64, array('notnull' => true));
-        $this->hasColumn('group_id', 'integer', 4, array('notnull' => true));
+        $this->hasColumn('name', 'string', 64, ['notnull' => true]);
+        $this->hasColumn('group_id', 'integer', 4, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Group_GH379 as group', array(
-            'local' => 'group_id',
-            'foreign' => 'id'
-        ));
+        $this->hasOne('Group_GH379 as group', [
+            'local'   => 'group_id',
+            'foreign' => 'id',
+        ]);
     }
 }

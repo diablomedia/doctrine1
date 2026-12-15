@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,14 +32,13 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('RecordHookTest', 'SoftDeleteTest');
+        $this->tables = ['RecordHookTest', 'SoftDeleteTest'];
 
         parent::prepareTables();
     }
@@ -58,7 +58,7 @@ class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 
     public function testUpdateHooksGetInvoked(): void
     {
-        $record = new RecordHookTest();
+        $record       = new RecordHookTest();
         $record->name = 'record';
         $record->save();
         $this->conn->clear();
@@ -72,11 +72,14 @@ class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('postUpdate', $r->pop());
         $this->assertEquals('preUpdate', $r->pop());
         $this->assertEquals('preSave', $r->pop());
+        $this->conn->clear();
+        $this->assertFalse($this->conn->getTable('RecordHookTest')->find('record'));
+        $this->assertInstanceOf(RecordHookTest::class, $this->conn->getTable('RecordHookTest')->find('record 2'));
     }
 
     public function testDeleteHooksGetInvoked(): void
     {
-        $record = new RecordHookTest();
+        $record       = new RecordHookTest();
         $record->name = 'record 2';
         $record->save();
         $this->conn->clear();
@@ -87,6 +90,8 @@ class Doctrine_Record_HookTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('postDelete', $r->pop());
         $this->assertEquals('preDelete', $r->pop());
+        $this->conn->clear();
+        $this->assertFalse($this->conn->getTable('RecordHookTest')->find('record 2'));
     }
 
     public function testSoftDelete(): void

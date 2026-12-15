@@ -1,14 +1,12 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ConfigurableTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
-    {
-    }
+    public function prepareTables(): void {}
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testGetIndexNameFormatAttribute(): void
     {
@@ -134,7 +132,7 @@ class Doctrine_ConfigurableTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(
             $this->manager->getAttribute(Doctrine_Core::ATTR_PORTABILITY),
-            Doctrine_Core::PORTABILITY_RTRIM | Doctrine_Core::PORTABILITY_FIX_CASE
+            Doctrine_Core::PORTABILITY_RTRIM | Doctrine_Core::PORTABILITY_FIX_CASE,
         );
         $this->manager->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_ALL);
     }

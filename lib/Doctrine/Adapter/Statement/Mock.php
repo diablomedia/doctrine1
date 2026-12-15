@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mock.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -121,7 +122,7 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
      * @param mixed $driverOptions
      * @return boolean              Returns TRUE on success or FALSE on failure.
      */
-    public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = array())
+    public function bindParam($column, &$variable, $type = null, $length = null, $driverOptions = [])
     {
         return false;
     }
@@ -162,7 +163,7 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
      */
     public function errorCode()
     {
-        return array();
+        return [];
     }
 
     /**
@@ -175,7 +176,7 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
      */
     public function errorInfo()
     {
-        return array();
+        return [];
     }
 
     /**
@@ -208,9 +209,9 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
     public function fetch(
         $fetchStyle = Doctrine_Core::FETCH_BOTH,
         $cursorOrientation = Doctrine_Core::FETCH_ORI_NEXT,
-        $cursorOffset = null
+        $cursorOffset = null,
     ) {
-        return array();
+        return [];
     }
 
     /**
@@ -227,7 +228,7 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
      */
     public function fetchAll($fetchStyle = Doctrine_Core::FETCH_BOTH, $colnum = 0)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -286,7 +287,7 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
      * @return mixed                        an instance of the required class with property names that correspond
      *                                      to the column names or FALSE in case of an error.
      */
-    public function fetchObject($className = stdClass::class, $args = array())
+    public function fetchObject($className = stdClass::class, $args = [])
     {
         return new $className();
     }
@@ -345,7 +346,7 @@ class Doctrine_Adapter_Statement_Mock implements Doctrine_Adapter_Statement_Inte
      */
     public function getColumnMeta($column)
     {
-        return array();
+        return [];
     }
 
     /**

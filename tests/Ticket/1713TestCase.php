@@ -1,18 +1,20 @@
 <?php
+
 /**
  * Doctrine_Ticket_1713TestCase
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1713TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Parent1713', 'Child1713A');
+        $this->tables = ['Parent1713'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $record          = new Child1713A();
         $record['title'] = 'Child1713A';
@@ -34,25 +36,21 @@ class Parent1713 extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('mytable');
-        $this->hasColumn('id', 'integer', 4, array(
-      'primary'       => true,
-      'autoincrement' => true,
-      'notnull'       => true,
-    ));
+        $this->hasColumn('id', 'integer', 4, [
+            'primary'       => true,
+            'autoincrement' => true,
+            'notnull'       => true,
+        ]);
 
-        $this->hasColumn('title', 'string', 255, array());
-        $this->hasColumn('PHP_TYPE as phpType', 'integer', 11, array());
+        $this->hasColumn('title', 'string', 255, []);
+        $this->hasColumn('PHP_TYPE as phpType', 'integer', 11, []);
 
         $this->setSubclasses(
-            array('Child1713A' => array('phpType' => 1))
+            ['Child1713A' => ['phpType' => 1]],
         );
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }
 
-class Child1713A extends Parent1713
-{
-}
+class Child1713A extends Parent1713 {}

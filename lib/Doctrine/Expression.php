@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Expression.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -118,14 +119,14 @@ class Doctrine_Expression
         // get the name of the function
         $name   = substr($expr, 0, $pos);
         $argStr = substr($expr, ($pos + 1), -1);
-        $args   = array();
+        $args   = [];
 
         // parse args
         foreach ($this->_tokenizer->bracketExplode($argStr, ',') as $arg) {
             $args[] = $this->parseClause($arg);
         }
 
-        return call_user_func_array(array($this->getConnection()->expression, $name), $args);
+        return call_user_func_array([$this->getConnection()->expression, $name], $args);
     }
 
     /**

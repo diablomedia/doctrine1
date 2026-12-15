@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Statement.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -39,9 +40,7 @@ abstract class Doctrine_Adapter_Statement
      * @param string $value
      * @return void
      */
-    public function bindValue($no, $value)
-    {
-    }
+    public function bindValue($no, $value) {}
 
     /**
      * fetch
@@ -49,54 +48,42 @@ abstract class Doctrine_Adapter_Statement
      * @see Doctrine_Core::FETCH_* constants
      * @return void
      */
-    public function fetch()
-    {
-    }
+    public function fetch() {}
 
     /**
      * nextRowSet
      *
      * @return void
      */
-    public function nextRowset()
-    {
-    }
+    public function nextRowset() {}
 
     /**
      * execute()
      *
      * @return void
      */
-    public function execute()
-    {
-    }
+    public function execute() {}
 
     /**
      * errorCode
      *
      * @return void
      */
-    public function errorCode()
-    {
-    }
+    public function errorCode() {}
 
     /**
      * errorInfo
      *
      * @return void
      */
-    public function errorInfo()
-    {
-    }
+    public function errorInfo() {}
 
     /**
      * rowCount
      *
      * @return void
      */
-    public function rowCount()
-    {
-    }
+    public function rowCount() {}
 
     /**
      * setFetchMode
@@ -104,16 +91,12 @@ abstract class Doctrine_Adapter_Statement
      * @param string $mode
      * @return void
      */
-    public function setFetchMode($mode)
-    {
-    }
+    public function setFetchMode($mode) {}
 
     /**
      * columnCount
      *
      * @return void
      */
-    public function columnCount()
-    {
-    }
+    public function columnCount() {}
 }

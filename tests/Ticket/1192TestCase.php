@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,13 +34,13 @@
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
 class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1192_CPK';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $test1          = new Ticket_1192_CPK();
         $test1->user_id = 1;
@@ -57,25 +58,76 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
         $test3->save();
     }
 
+    public static function groupedCounts(): iterable
+    {
+        yield 'no groups' => [3, 0];
+        yield 'one group with two rows' => [2, 1];
+        yield 'two groups' => [1, 2];
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('groupedCounts')]
+    public function testGroupedCountReturnsTheNumberOfGroups(int $minimumUserId, int $expected): void
+    {
+        $query = $this->query->select('t.user_id')->from('Ticket_1192_CPK t')
+            ->setHydrationMode(Doctrine_Core::HYDRATE_NONE)
+            ->where('t.user_id >= ?', $minimumUserId)
+            ->groupBy('t.user_id');
+
+        self::assertSame($expected, $query->count());
+        self::assertCount($expected, $query->execute());
+    }
+
+    public function testGroupedCountWithHavingUsesTheOuterCount(): void
+    {
+        $query = $this->query->from('Ticket_1192_CPK t')
+            ->groupBy('t.user_id')
+            ->having('COUNT(t.id) > 0');
+
+        self::assertSame(2, $query->count());
+    }
+
+    public function testSqliteHavingCountWithBoundIntegerMatchesLiteral(): void
+    {
+        $groups = $this->query->from('Ticket_1192_CPK t')
+            ->groupBy('t.user_id')
+            ->orderBy('t.user_id');
+        $literal = (clone $groups)->having('COUNT(t.id) > 0');
+        $bound   = (clone $groups)->having('COUNT(t.id) > ?', 0);
+
+        $expectedIds = Doctrine_TestDatabase::resultColumn($literal->fetchArray(), 'user_id');
+        self::assertSame([1, 2], $expectedIds);
+        self::assertSame(
+            ['count' => $literal->count(), 'user_ids' => $expectedIds],
+            ['count' => $bound->count(), 'user_ids' => Doctrine_TestDatabase::resultColumn($bound->fetchArray(), 'user_id')],
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testTest(): void
     {
         $q = Doctrine_Query::create()
+                ->select('t.user_id')->setHydrationMode(Doctrine_Core::HYDRATE_NONE)
                 ->from('Ticket_1192_CPK t')
                 ->groupBy('t.user_id');
 
         $this->assertEquals('SELECT COUNT(*) AS num_results FROM ticket_1192__c_p_k t GROUP BY t.user_id', $q->getCountSqlQuery());
         $count = $q->count();
         $this->assertEquals(2, $count);
-        $this->assertEquals($count, $q->execute()->count());
+        $this->assertCount($count, $q->execute());
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $user_id
+ */
 class Ticket_1192_CPK extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('user_id', 'integer', 4, array('primary' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('user_id', 'integer', 4, ['primary' => true]);
         $this->hasColumn('name', 'string', 255);
     }
 }

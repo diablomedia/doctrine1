@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,129 +31,120 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1296TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $org       = new NewTicket_Organization();
         $org->name = 'Inc.';
         $org->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array(
-                'NewTicket_Organization',
-                'NewTicket_Role'
-                );
+        $this->tables = [
+            'NewTicket_Organization',
+            'NewTicket_Role',
+        ];
         parent::prepareTables();
+    }
+
+    private function assertTransactionLevel(int $level): void
+    {
+        $this->assertSame($level, $this->conn->getTransactionLevel());
+        $this->assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertInstanceOf(PDO::class, $this->dbh);
+        $this->assertSame($level > 0, $this->dbh->inTransaction());
     }
 
     public function testAddDuplicateOrganisation(): void
     {
-        $this->assertEquals(0, $this->conn->transaction->getTransactionLevel());
-        $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
+        $this->assertTransactionLevel(0);
         $this->conn->beginTransaction();
-
-        $this->assertEquals(1, $this->conn->transaction->getTransactionLevel());
-        $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
+        $this->assertTransactionLevel(1);
 
         $org       = new NewTicket_Organization();
         $org->name = 'Inc.';
         try {
             $org->save();
             $this->fail('Unique violation not reported.');
-        } catch (Exception $e) {
-            $this->assertEquals(1, $this->conn->transaction->getTransactionLevel());
-            $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
+        } catch (Doctrine_Connection_Exception $e) {
+            $this->assertSame(23000, $e->getCode(), $e->getMessage());
+            $this->assertTransactionLevel(1);
             $this->conn->rollback();
         }
 
-        $this->assertEquals(0, $this->conn->transaction->getTransactionLevel());
-        $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
-
+        $this->assertTransactionLevel(0);
+        $this->assertCount(1, $org->getTable());
         try {
-            $this->assertEquals(0, $this->conn->transaction->getTransactionLevel());
-            $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
             $this->conn->commit();
-            $this->fail();
-        } catch (Exception $e) {
-            // Commit failed, there is no active transaction!
-            $this->assertInstanceOf(Exception::class, $e);
+            $this->fail('Commit should fail after rollback.');
+        } catch (Doctrine_Transaction_Exception $e) {
+            $this->assertTransactionLevel(0);
         }
-        $this->assertEquals(0, $this->conn->transaction->getTransactionLevel());
-        $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
     }
 
     public function testAddRole(): void
     {
-        $this->assertEquals(0, $this->conn->transaction->getTransactionLevel());
-        $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
-
+        $this->assertTransactionLevel(0);
         $this->conn->beginTransaction();
+        $this->assertTransactionLevel(1);
+        $role       = new NewTicket_Role();
+        $role->name = 'foo';
+        $role->save();
+        $this->assertTransactionLevel(1);
+        $this->assertIsNumeric($role->id);
 
-        $this->assertEquals(1, $this->conn->transaction->getTransactionLevel());
-        $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
-
-        $r       = new NewTicket_Role();
-        $r->name = 'foo';
-        try {
-            $r->save();
-            $this->assertEquals(1, $this->conn->transaction->getTransactionLevel());
-            $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
-            $this->assertTrue(is_numeric($r->id));
-        } catch (Exception $e) {
-            $this->fail();
-            $this->conn->rollback();
-        }
-        try {
-            $this->assertEquals(1, $this->conn->transaction->getTransactionLevel());
-            $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
-            $this->conn->commit();
-            $this->assertEquals(0, $this->conn->transaction->getTransactionLevel());
-            $this->assertEquals(0, $this->conn->transaction->getInternalTransactionLevel());
-        } catch (Exception $e) {
-            $this->fail();
-            $this->conn->rollback();
-        }
+        $this->conn->commit();
+        $this->assertTransactionLevel(0);
+        $this->conn->clear();
+        $reloaded = $role->getTable()->find($role->id);
+        self::assertInstanceOf(NewTicket_Role::class, $reloaded);
+        $this->assertSame('foo', $reloaded->name);
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class NewTicket_Organization extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true
-                ));
-        $this->hasColumn('name', 'string', 255, array(
-                'notnull' => true,
-                'unique'  => true
-                ));
+        $this->hasColumn('id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('name', 'string', 255, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class NewTicket_Role extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-                'autoincrement' => true,
-                'notnull'       => true,
-                'primary'       => true
-                ));
-        $this->hasColumn('name', 'string', 30, array(
-                'notnull' => true,
-                'unique'  => true
-                ));
+        $this->hasColumn('id', 'integer', 4, [
+            'autoincrement' => true,
+            'notnull'       => true,
+            'primary'       => true,
+        ]);
+        $this->hasColumn('name', 'string', 30, [
+            'notnull' => true,
+            'unique'  => true,
+        ]);
     }
 }
 
 class NewTicket_User
 {
-    public function addOrganization($name)
-    {
-    }
+    public function addOrganization(string $name): void {}
 }

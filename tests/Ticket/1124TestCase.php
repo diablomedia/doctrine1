@@ -1,23 +1,24 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1124TestCase extends Doctrine_UnitTestCase
 {
-    const NO_ALIAS         = 5;
-    const SOMETHING_ELSE   = 8;
-    const TABLEIZED_ALIAS  = 27;
-    const CLASSIFIED_ALIAS = 29;
-    const ANOTHER_ALIAS    = 30;
+    public const NO_ALIAS         = 5;
+    public const SOMETHING_ELSE   = 8;
+    public const TABLEIZED_ALIAS  = 27;
+    public const CLASSIFIED_ALIAS = 29;
+    public const ANOTHER_ALIAS    = 30;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'Ticket_1124_Record';
 
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $record                  = new Ticket_1124_Record();
         $record->no_alias        = self::NO_ALIAS;
@@ -28,7 +29,7 @@ class Doctrine_Ticket_1124TestCase extends Doctrine_UnitTestCase
         $record->save();
     }
 
-    private function assertIsSampleRecord($record)
+    private function assertIsSampleRecord(Ticket_1124_Record $record): void
     {
         $this->assertNotNull($record);
         $this->assertEquals(self::NO_ALIAS, $record->no_alias);
@@ -107,12 +108,19 @@ class Doctrine_Ticket_1124TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $ClassifiedAlias
+ * @property int|string|null $another_Alias
+ * @property int|string|null $no_alias
+ * @property int|string|null $somethingElse
+ * @property int|string|null $tableizedAlias
+ */
 class Ticket_1124_Record extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('emb1_record');
-        $this->hasColumn('id', 'integer', 15, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
+        $this->hasColumn('id', 'integer', 15, ['autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true]);
         $this->hasColumn('no_alias', 'integer', 4);	// column with no aliasing
         $this->hasColumn('disjoint_alias as somethingElse', 'integer', 4);	// column whose alias has no relation to the column itself
         $this->hasColumn('tableized_alias as tableizedAlias', 'integer', 4);	// column whose alias' tableized form is equivalent to the column name itself

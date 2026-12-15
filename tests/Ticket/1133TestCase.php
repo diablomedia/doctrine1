@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1133TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1133_Foo';
         $this->tables[] = 'Ticket_1133_Bar';
@@ -76,6 +78,10 @@ class Doctrine_Ticket_1133TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Ticket_1133_Bar $Bar
+ * @property string|null $name
+ */
 class Ticket_1133_Foo extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -86,10 +92,14 @@ class Ticket_1133_Foo extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1133_Bar as Bar', array('local' => 'bar_id', 'foreign' => 'id'));
+        $this->hasOne('Ticket_1133_Bar as Bar', ['local' => 'bar_id', 'foreign' => 'id']);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Ticket_1133_Bar extends Doctrine_Record
 {
     public function setTableDefinition()

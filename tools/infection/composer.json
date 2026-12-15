@@ -1,0 +1,11 @@
+{
+    "license": "LGPL-2.1-or-later",
+    "require": {
+        "infection/infection": "^0.35.16"
+    },
+    "config": {
+        "allow-plugins": {
+            "infection/extension-installer": false
+        }
+    }
+}

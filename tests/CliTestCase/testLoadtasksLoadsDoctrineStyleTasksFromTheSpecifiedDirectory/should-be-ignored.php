@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Fixture for Doctrine_Cli_TestCase
  *

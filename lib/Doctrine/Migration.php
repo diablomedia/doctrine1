@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Migration.php 1080 2007-02-10 18:17:08Z jwage $
  *
@@ -57,7 +58,7 @@ class Doctrine_Migration
     /**
      * @var array
      */
-    protected $_migrationClasses = array();
+    protected $_migrationClasses = [];
 
     /**
      * @var ReflectionClass
@@ -67,7 +68,7 @@ class Doctrine_Migration
     /**
      * @var array
      */
-    protected $_errors = array();
+    protected $_errors = [];
 
     /**
      * @var Doctrine_Migration_Process
@@ -77,7 +78,7 @@ class Doctrine_Migration
     /**
      * @var array
      */
-    protected static $_migrationClassesForDirectories = array();
+    protected static $_migrationClassesForDirectories = [];
 
     /**
      * Specify the path to the directory with the migration classes.
@@ -169,14 +170,14 @@ class Doctrine_Migration
      */
     public function loadMigrationClassesFromDirectory($directory = null)
     {
-        $directory = $directory ? $directory:$this->_migrationClassesDirectory;
+        $directory = $directory ? $directory : $this->_migrationClassesDirectory;
 
-        $classesToLoad = array();
+        $classesToLoad = [];
         $classes       = get_declared_classes();
         foreach ((array) $directory as $dir) {
             $it = new RecursiveIteratorIterator(
                 new RecursiveDirectoryIterator($dir),
-                RecursiveIteratorIterator::LEAVES_ONLY
+                RecursiveIteratorIterator::LEAVES_ONLY,
             );
 
             if (isset(self::$_migrationClassesForDirectories[$dir])) {
@@ -197,7 +198,7 @@ class Doctrine_Migration
                         $e         = explode('_', $file->getFileName());
                         $timestamp = $e[0];
 
-                        $classesToLoad[$timestamp] = array('className' => $className, 'path' => $file->getPathName());
+                        $classesToLoad[$timestamp] = ['className' => $className, 'path' => $file->getPathName()];
                     }
                 }
             }
@@ -301,7 +302,7 @@ class Doctrine_Migration
 
         $result = $this->_connection->fetchColumn('SELECT version FROM ' . $this->_migrationTableName);
 
-        return isset($result[0]) ? true:false;
+        return isset($result[0]) ? true : false;
     }
 
     /**
@@ -440,7 +441,7 @@ class Doctrine_Migration
      */
     public function clearErrors()
     {
-        $this->_errors = array();
+        $this->_errors = [];
     }
 
     /**
@@ -461,7 +462,7 @@ class Doctrine_Migration
      */
     public function hasErrors()
     {
-        return $this->getNumErrors() > 0 ? true:false;
+        return $this->getNumErrors() > 0 ? true : false;
     }
 
     /**
@@ -492,7 +493,7 @@ class Doctrine_Migration
      */
     protected function _throwErrorsException()
     {
-        $messages = array();
+        $messages = [];
         $num      = 0;
         foreach ($this->getErrors() as $error) {
             $num++;
@@ -522,7 +523,7 @@ class Doctrine_Migration
             throw new Doctrine_Migration_Exception('Already at version # ' . $to);
         }
 
-        $direction = $from > $to ? 'down':'up';
+        $direction = $from > $to ? 'down' : 'up';
 
         if ($direction === 'up') {
             for ($i = $from + 1; $i <= $to; $i++) {
@@ -602,7 +603,7 @@ class Doctrine_Migration
         $this->_migrationTableCreated = true;
 
         try {
-            $this->_connection->export->createTable($this->_migrationTableName, array('version' => array('type' => 'integer', 'size' => 11)));
+            $this->_connection->export->createTable($this->_migrationTableName, ['version' => ['type' => 'integer', 'size' => 11]]);
 
             return true;
         } catch (Exception $e) {

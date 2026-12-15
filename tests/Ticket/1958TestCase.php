@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1958TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1958_User';
         parent::prepareTables();
@@ -53,12 +55,16 @@ class Doctrine_Ticket_1958TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1958_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('foo', 'integer', 4, array('notnull' => true, 'default' => '0', 'unsigned' => 1));
+        $this->hasColumn('foo', 'integer', 4, ['notnull' => true, 'default' => '0', 'unsigned' => 1]);
     }
 }

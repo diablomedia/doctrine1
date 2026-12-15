@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1500TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T1500_User';
         $this->tables[] = 'T1500_Group';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $group       = new T1500_Group();
         $group->name = 'admin';
@@ -69,31 +71,39 @@ class Doctrine_Ticket_1500TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $groupId
+ * @property string|null $name
+ */
 class T1500_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id as id', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('user_id as id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('group_id as groupId', 'integer', null);
         $this->hasColumn('name', 'string', 100);
     }
 
     public function setUp()
     {
-        $this->hasOne('T1500_Group as Group', array('local' => 'groupId', 'foreign' => 'id'));
+        $this->hasOne('T1500_Group as Group', ['local' => 'groupId', 'foreign' => 'id']);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T1500_Group extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('group_id as id', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('group_id as id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 100);
     }
 
     public function setUp()
     {
-        $this->hasMany('T1500_User as Users', array('local' => 'id', 'foreign' => 'groupId'));
+        $this->hasMany('T1500_User as Users', ['local' => 'id', 'foreign' => 'groupId']);
     }
 }

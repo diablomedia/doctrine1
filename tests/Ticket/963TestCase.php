@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -47,11 +48,11 @@ class Doctrine_Ticket_963TestCase extends Doctrine_UnitTestCase
 
     public function testExportSql(): void
     {
-        $sql = $this->conn->export->exportClassesSql(array('Ticket_963_User', 'Ticket_963_Email'));
+        $sql = $this->conn->export->exportClassesSql(['Ticket_963_User', 'Ticket_963_Email']);
         $this->assertCount(3, $sql);
         $this->assertEquals('CREATE TABLE ticket_963__user (id BIGINT AUTO_INCREMENT, username VARCHAR(255), password VARCHAR(255), PRIMARY KEY(id)) ENGINE = INNODB', $sql[0]);
-        $this->assertEquals('CREATE TABLE ticket_963__email (user_id INT, address2 VARCHAR(255), PRIMARY KEY(user_id)) ENGINE = INNODB', $sql[1]);
-        $this->assertEquals('ALTER TABLE ticket_963__email ADD CONSTRAINT ticket_963__email_user_id_ticket_963__user_id FOREIGN KEY (user_id) REFERENCES ticket_963__user(id) ON DELETE CASCADE', $test = isset($sql[2]) ? $sql[2]:null);
+        $this->assertEquals('CREATE TABLE ticket_963__email (user_id BIGINT, address2 VARCHAR(255), PRIMARY KEY(user_id)) ENGINE = INNODB', $sql[1]);
+        $this->assertEquals('ALTER TABLE ticket_963__email ADD CONSTRAINT ticket_963__email_user_id_ticket_963__user_id FOREIGN KEY (user_id) REFERENCES ticket_963__user(id) ON DELETE CASCADE', $test = $sql[2] ?? null);
     }
 }
 
@@ -65,8 +66,8 @@ class Ticket_963_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_963_Email as Email', array('local' => 'id',
-                                 'foreign'                       => 'user_id'));
+        $this->hasOne('Ticket_963_Email as Email', ['local' => 'id',
+            'foreign'                       => 'user_id']);
     }
 }
 
@@ -74,16 +75,16 @@ class Ticket_963_Email extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id', 'integer', 4, array('primary' => true));
+        $this->hasColumn('user_id', 'integer', null, ['primary' => true]);
         $this->hasColumn('address2', 'string', 255);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_963_User as User', array(
-                                'local'      => 'user_id',
-                                'foreign'    => 'id',
-                                'owningSide' => true,
-                                'onDelete'   => 'CASCADE'));
+        $this->hasOne('Ticket_963_User as User', [
+            'local'      => 'user_id',
+            'foreign'    => 'id',
+            'owningSide' => true,
+            'onDelete'   => 'CASCADE']);
     }
 }

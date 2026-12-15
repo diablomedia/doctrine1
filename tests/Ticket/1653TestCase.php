@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,19 +32,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'Ticket_1653_User';
         $this->tables[] = 'Ticket_1653_Email';
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testValidate(): void
     {
@@ -64,6 +64,36 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_NONE);
     }
 
+    public static function collectionOrders(): iterable
+    {
+        yield 'invalid collection first' => ['emails', 'otherEmails'];
+        yield 'invalid collection last' => ['otherEmails', 'emails'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('collectionOrders')]
+    public function testDeepValidationRetainsChildErrorsAcrossCollections(string $first, string $second): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
+        $table = $this->conn->getTable('Ticket_1653_User');
+        $table->hasMany('Ticket_1653_Email as otherEmails', ['local' => 'id', 'foreign' => 'user_id']);
+        $user              = $table->create(['id' => 1, 'name' => 'Ada']);
+        $invalid           = new Ticket_1653_Email();
+        $valid             = new Ticket_1653_Email();
+        $valid->address    = 'ada@example.org';
+        $emails            = ['emails' => $invalid, 'otherEmails' => $valid];
+        $user->{$first}[]  = $emails[$first];
+        $user->{$second}[] = $emails[$second];
+
+        $state = $user->state();
+        self::assertTrue($user->isValid());
+        self::assertFalse($user->isValid(true));
+        self::assertSame($state, $user->state());
+        self::assertSame(['notnull'], $invalid->getErrorStack()->toArray()['address']);
+
+        $invalid->address = 'other@example.org';
+        self::assertTrue($user->isValid(true));
+    }
+
     public function testModified(): void
     {
         $user           = new Ticket_1653_User();
@@ -81,6 +111,11 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $emails
+ * @property string|null $name
+ */
 class Ticket_1653_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -90,32 +125,34 @@ class Ticket_1653_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1653_Email as emails', array('local' => 'id',
-                                                  'foreign'         => 'user_id',
-                                                  'cascade'         => array('delete')));
+        $this->hasMany('Ticket_1653_Email as emails', ['local' => 'id',
+            'foreign'         => 'user_id',
+            'cascade'         => ['delete']]);
     }
 
     protected function validate()
     {
         if ($this->name == 'test') {
             $this->getErrorStack()->add('badName', 'No testnames allowed!');
-            return false;
         }
     }
 }
 
+/**
+ * @property string|null $address
+ */
 class Ticket_1653_Email extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('user_id', 'integer');
-        $this->hasColumn('address', 'string', 255, array('notnull' => true));
+        $this->hasColumn('address', 'string', 255, ['notnull' => true]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1653_User as user', array('local' => 'user_id',
-                                                  'foreign'     => 'id',
-                                                  'cascade'     => array('delete')));
+        $this->hasOne('Ticket_1653_User as user', ['local' => 'user_id',
+            'foreign'     => 'id',
+            'cascade'     => ['delete']]);
     }
 }

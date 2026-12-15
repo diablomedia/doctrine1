@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_990TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_990_Person';
         parent::prepareTables();
@@ -48,6 +50,7 @@ class Doctrine_Ticket_990TestCase extends Doctrine_UnitTestCase
         $person->firstname = 'Alice';
 
         $person = Doctrine_Core::getTable('Ticket_990_Person')->find($person->id);
+        self::assertInstanceOf(Ticket_990_Person::class, $person);
 
         $this->assertEquals('John', $person->firstname);
     }
@@ -56,9 +59,11 @@ class Doctrine_Ticket_990TestCase extends Doctrine_UnitTestCase
     {
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, false);
 
-        $user       = Doctrine_Core::getTable('User')->createQuery()->fetchOne();
+        $user = Doctrine_Core::getTable('User')->createQuery()->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $user->name = 'test';
         $user       = Doctrine_Core::getTable('User')->find($user->id);
+        self::assertInstanceOf(User::class, $user);
         $this->assertEquals('test', $user->name);
 
 
@@ -70,14 +75,15 @@ class Doctrine_Ticket_990TestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals(Doctrine_Record::STATE_DIRTY, $person->state());
         $this->assertTrue($person->isModified());
-        $this->assertEquals(array('firstname' => 'Alice'), $person->getModified());
+        $this->assertEquals(['firstname' => 'Alice'], $person->getModified());
 
         $person = Doctrine_Core::getTable('Ticket_990_Person')->find($person->id);
+        self::assertInstanceOf(Ticket_990_Person::class, $person);
 
         $this->assertEquals('Alice', $person->firstname);
         $this->assertEquals(Doctrine_Record::STATE_DIRTY, $person->state());
         $this->assertTrue($person->isModified());
-        $this->assertEquals(array('firstname' => 'Alice'), $person->getModified());
+        $this->assertEquals(['firstname' => 'Alice'], $person->getModified());
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, true);
     }
@@ -100,12 +106,16 @@ class Doctrine_Ticket_990TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $firstname
+ */
 class Ticket_990_Person extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('person');
-        $this->hasColumn('id', 'integer', 11, array('primary' => true, 'notnull' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 11, ['primary' => true, 'notnull' => true, 'autoincrement' => true]);
         $this->hasColumn('firstname', 'string');
         $this->hasColumn('lastname', 'string');
     }

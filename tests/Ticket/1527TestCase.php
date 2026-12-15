@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -36,22 +37,22 @@ class Doctrine_Ticket_1527TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $yml = <<<END
----
-Ticket_1527_User:
-  columns:
-    username:
-      type: string(255)
-      extra:
-        test: 123
-    password:
-      type: string(255)
-END;
+            ---
+            Ticket_1527_User:
+              columns:
+                username:
+                  type: string(255)
+                  extra:
+                    test: 123
+                password:
+                  type: string(255)
+            END;
 
         $import = new Doctrine_Import_Schema();
         $schema = $import->buildSchema($yml, 'yml');
         $this->assertEquals('123', $schema['Ticket_1527_User']['columns']['username']['extra']['test']);
 
-        $path = dirname(__FILE__) . '/../tmp';
+        $path = $this->fixtureDirectory() . '/models';
         $import->importSchema($yml, 'yml', $path);
 
         require_once($path . '/generated/BaseTicket_1527_User.php');

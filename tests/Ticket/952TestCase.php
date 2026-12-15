@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_952TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_952_Parent';
         $this->tables[] = 'Ticket_952_Child';
@@ -61,6 +63,10 @@ class Doctrine_Ticket_952TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Children
+ * @property string|null $name
+ */
 class Ticket_952_Parent extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -70,7 +76,7 @@ class Ticket_952_Parent extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_952_Child as Children', array('local' => 'id', 'foreign' => 'parent_id'));
+        $this->hasMany('Ticket_952_Child as Children', ['local' => 'id', 'foreign' => 'parent_id']);
     }
 }
 
@@ -84,6 +90,6 @@ class Ticket_952_Child extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_952_Parent as Parent', array('local' => 'parent_id', 'foreign' => 'id'));
+        $this->hasOne('Ticket_952_Parent as Parent', ['local' => 'parent_id', 'foreign' => 'id']);
     }
 }

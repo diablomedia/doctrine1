@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,12 +32,11 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1865TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
-    public function prepareTables()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1865_User';
         $this->tables[] = 'Ticket_1865_Profile';
@@ -69,31 +69,41 @@ class Doctrine_Ticket_1865TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $icq
+ */
 class Ticket_1865_Profile extends Doctrine_Record
 {
     public function setUp()
     {
-        $this->hasOne('Ticket_1865_User as User', array('local' => 'id', 'foreign' => 'id', 'onDelete' => 'CASCADE'));
+        $this->hasOne('Ticket_1865_User as User', ['local' => 'id', 'foreign' => 'id', 'onDelete' => 'CASCADE']);
     }
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 20, array('autoincrement', 'primary'));
-        $this->hasColumn('user_id', 'integer', 20, array('notnull', 'unique'));
-        $this->hasColumn('icq', 'string', 9, array('notnull'));
+        $this->hasColumn('id', 'integer', 20, ['autoincrement', 'primary']);
+        $this->hasColumn('user_id', 'integer', 20, ['notnull', 'unique']);
+        $this->hasColumn('icq', 'string', 9, ['notnull']);
     }
 }
 
+/**
+ * @property Ticket_1865_Profile $Profile
+ * @property string|null $loginname
+ * @property string|null $name
+ * @property string|null $password
+ */
 class Ticket_1865_User extends Doctrine_Record
 {
     public function setUp()
     {
-        $this->hasOne('Ticket_1865_Profile as Profile', array('local' => 'id', 'foreign' => 'user_id'));
+        $this->hasOne('Ticket_1865_Profile as Profile', ['local' => 'id', 'foreign' => 'user_id']);
     }
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 20, array('autoincrement', 'primary'));
+        $this->hasColumn('id', 'integer', 20, ['autoincrement', 'primary']);
         $this->hasColumn('name', 'string', 50);
-        $this->hasColumn('loginname', 'string', 20, array('unique'));
+        $this->hasColumn('loginname', 'string', 20, ['unique']);
         $this->hasColumn('password', 'string', 16);
     }
     public function preInsert($event)

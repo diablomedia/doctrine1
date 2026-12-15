@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Oracle.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -86,7 +87,7 @@ class Doctrine_Import_Oracle extends Doctrine_Import
 
         $tableNames = $this->conn->fetchColumn($query);
 
-        return array_map(array($this->conn->formatter, 'fixSequenceName'), $tableNames);
+        return array_map([$this->conn->formatter, 'fixSequenceName'], $tableNames);
     }
 
     /**
@@ -104,7 +105,7 @@ class Doctrine_Import_Oracle extends Doctrine_Import
 
         $constraints = $this->conn->fetchColumn($query);
 
-        return array_map(array($this->conn->formatter, 'fixIndexName'), $constraints);
+        return array_map([$this->conn->formatter, 'fixIndexName'], $constraints);
     }
 
     /**
@@ -127,9 +128,9 @@ class Doctrine_Import_Oracle extends Doctrine_Import
             ) pk ON pk.column_name = tc.column_name and pk.table_name = tc.table_name
             WHERE tc.table_name = :tableName ORDER BY column_id
             QEND;
-        $result = $this->conn->fetchAssoc($sql, array(':tableName' => $table));
+        $result = $this->conn->fetchAssoc($sql, [':tableName' => $table]);
 
-        $descr = array();
+        $descr = [];
 
         foreach ($result as $val) {
             $val = array_change_key_case($val, CASE_LOWER);
@@ -137,19 +138,19 @@ class Doctrine_Import_Oracle extends Doctrine_Import
             $dataDict = $this->conn->dataDict;
             $decl     = $dataDict->getPortableDeclaration($val);
 
-            $descr[$val['column_name']] = array(
-               'name'     => $val['column_name'],
-               'notnull'  => ($val['nullable'] === 'N'),
-               'ntype'    => $val['data_type'],
-               'type'     => $decl['type'][0],
-               'alltypes' => $decl['type'],
-               'fixed'    => (bool) $decl['fixed'],
-               'unsigned' => (bool) $decl['unsigned'],
-               'default'  => $val['data_default'],
-               'length'   => $val['data_length'],
-               'primary'  => (bool) $val['primary'],
-               'scale'    => $val['scale'] ?? null,
-            );
+            $descr[$val['column_name']] = [
+                'name'     => $val['column_name'],
+                'notnull'  => ($val['nullable'] === 'N'),
+                'ntype'    => $val['data_type'],
+                'type'     => $decl['type'][0],
+                'alltypes' => $decl['type'],
+                'fixed'    => (bool) $decl['fixed'],
+                'unsigned' => (bool) $decl['unsigned'],
+                'default'  => $val['data_default'],
+                'length'   => $val['data_length'],
+                'primary'  => (bool) $val['primary'],
+                'scale'    => $val['scale'] ?? null,
+            ];
         }
 
         return $descr;
@@ -170,7 +171,7 @@ class Doctrine_Import_Oracle extends Doctrine_Import
 
         $indexes = $this->conn->fetchColumn($query);
 
-        return array_map(array($this->conn->formatter, 'fixIndexName'), $indexes);
+        return array_map([$this->conn->formatter, 'fixIndexName'], $indexes);
     }
 
     /**
@@ -181,7 +182,7 @@ class Doctrine_Import_Oracle extends Doctrine_Import
      */
     public function listTableRelations($table)
     {
-        $relations = array();
+        $relations = [];
         $sql       = 'SELECT '
              . 'rcc.table_name AS referenced_table_name, '
              . 'lcc.column_name AS local_column_name, '
@@ -191,12 +192,12 @@ class Doctrine_Import_Oracle extends Doctrine_Import
              . 'JOIN user_cons_columns lcc ON ac.constraint_name = lcc.constraint_name '
              . "WHERE ac.constraint_type = 'R' AND ac.table_name = :tableName";
 
-        $results = $this->conn->fetchAssoc($sql, array(':tableName' => $table));
+        $results = $this->conn->fetchAssoc($sql, [':tableName' => $table]);
         foreach ($results as $result) {
             $result      = array_change_key_case($result, CASE_LOWER);
-            $relations[] = array('table'   => $result['referenced_table_name'],
-                                 'local'   => $result['local_column_name'],
-                                 'foreign' => $result['referenced_column_name']);
+            $relations[] = ['table'   => $result['referenced_table_name'],
+                'local'   => $result['local_column_name'],
+                'foreign' => $result['referenced_column_name']];
         }
         return $relations;
     }
@@ -221,7 +222,7 @@ class Doctrine_Import_Oracle extends Doctrine_Import
      */
     public function listTableTriggers($table)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -232,7 +233,7 @@ class Doctrine_Import_Oracle extends Doctrine_Import
      */
     public function listTableViews($table)
     {
-        return array();
+        return [];
     }
 
     /**

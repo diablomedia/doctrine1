@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Timestamp.php 3884 2008-02-22 18:26:35Z jwage $
  *

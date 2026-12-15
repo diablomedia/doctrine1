@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: PreOrderIterator.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -98,7 +99,7 @@ class Doctrine_Node_NestedSet_PreOrderIterator implements Iterator
 
         $q = $record->getTable()->createQuery();
 
-        $params = array($record->get('lft'), $record->get('rgt'));
+        $params = [$record->get('lft'), $record->get('rgt')];
         if (isset($opts['include_record']) && $opts['include_record']) {
             $query = $q->where("$componentName.lft >= ? AND $componentName.rgt <= ?", $params)->orderBy("$componentName.lft asc");
         } else {
@@ -202,7 +203,7 @@ class Doctrine_Node_NestedSet_PreOrderIterator implements Iterator
     /**
      * @return void
      */
-    private function updateLevel()
+    private function updateLevel(): void
     {
         if (! (isset($this->options['include_record']) && $this->options['include_record'] && $this->index == 0)) {
             /** @var Doctrine_Node_NestedSet $node */
@@ -216,7 +217,7 @@ class Doctrine_Node_NestedSet_PreOrderIterator implements Iterator
     /**
      * @return false|Doctrine_Record
      */
-    private function advanceIndex()
+    private function advanceIndex(): Doctrine_Record|false
     {
         $this->index++;
         $i = $this->index;

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1419TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
@@ -40,6 +42,7 @@ class Doctrine_Ticket_1419TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('u.Phonenumber p')
                 ->where('u.id = ?', 4)
                 ->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $user->Phonenumber[0]->phonenumber = '6155139185';
         $user->save();
         $user->free();
@@ -49,6 +52,7 @@ class Doctrine_Ticket_1419TestCase extends Doctrine_UnitTestCase
                 ->leftJoin('u.Phonenumber p')
                 ->where('u.id = ?', 4)
                 ->fetchOne();
+        self::assertInstanceOf(User::class, $user);
         $this->assertGreaterThan(0, $user->Phonenumber->getLast()->id);
         $this->assertEquals('6155139185', $user->Phonenumber->getLast()->phonenumber);
     }

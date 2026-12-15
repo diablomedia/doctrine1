@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,19 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
 {
+    /** @var int|string */
     protected $previous_group;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
+        $this->tables = self::USER_TABLES;
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         # Create an existing group
         $group       = new Group();
@@ -49,24 +53,21 @@ class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
         $this->previous_group = $group['id'];
     }
 
+    private function createUserFromArray(): User
+    {
+        $user                = new User();
+        $data                = $user->toArray();
+        $data['Phonenumber'] = [['phonenumber' => '555 321']];
+        $data['Email']       = ['address' => 'johndow@mail.com'];
+        $data['Group']       = [['name' => 'New Group'], ['_identifier' => $this->previous_group]];
+        $user->fromArray($data);
+
+        return $user;
+    }
+
     public function testFromArrayRecord(): void
     {
-        $user      = new User();
-        $userArray = $user->toArray();
-
-        # add a Phonenumber
-        $userArray['Phonenumber'][0]['phonenumber'] = '555 321';
-
-        # add an Email address
-        $userArray['Email']['address'] = 'johndow@mail.com';
-
-        # add group
-        $userArray['Group'][0]['name'] = 'New Group'; # This is a n-m relationship
-        # add a group which exists
-        $userArray['Group'][1]['_identifier'] = $this->previous_group; # This is a n-m relationship where the group was made in prepareData
-
-        $user->fromArray($userArray);
-
+        $user = $this->createUserFromArray();
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('New Group', $user->Group[0]->name);
@@ -75,44 +76,17 @@ class Doctrine_Record_FromArrayTestCase extends Doctrine_UnitTestCase
         $user->save();
     }
 
-    private function insertUser(): void
-    {
-        $user      = new User();
-        $userArray = $user->toArray();
-
-        # add a Phonenumber
-        $userArray['Phonenumber'][0]['phonenumber'] = '555 321';
-
-        # add an Email address
-        $userArray['Email']['address'] = 'johndow@mail.com';
-
-        # add group
-        $userArray['Group'][0]['name'] = 'New Group'; # This is a n-m relationship
-        # add a group which exists
-        $userArray['Group'][1]['_identifier'] = $this->previous_group; # This is a n-m relationship where the group was made in prepareData
-
-        $user->fromArray($userArray);
-        $user->save();
-        $this->conn->clear();
-    }
-
     public function testFromArrayAfterSaveRecord(): void
     {
-        $this->insertUser();
-        // This is fetching the user made in the previous test apparently
-        $user   = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber, u.Group')->fetchOne();
-        $groups = array();
+        $this->createUserFromArray()->save();
+        $this->conn->clear();
+        $user = Doctrine_Query::create()->from('User u, u.Email, u.Phonenumber, u.Group')->fetchOne();
+        self::assertInstanceOf(User::class, $user);
 
         $this->assertEquals(1, $user->Phonenumber->count());
         $this->assertEquals('555 321', $user->Phonenumber[0]->phonenumber);
         $this->assertEquals('johndow@mail.com', $user->Email->address);
-        $this->assertEquals(2, $user->Group->count());
-
-        // Order gets changed on fetch, need to check if both groups exist
-        foreach ($user->Group as $group) {
-            $groups[] = $group->name;
-        }
-        $this->assertTrue(in_array('Group One', $groups));
-        $this->assertTrue(in_array('New Group', $groups));
+        $this->assertEqualsCanonicalizing(['New Group', 'Group One'], array_column($user->Group->getData(), 'name'));
+        $this->assertCount(2, $this->conn->query('FROM Group'));
     }
 }

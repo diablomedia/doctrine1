@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: XcacheTestCase.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -44,7 +45,7 @@ class Doctrine_Cache_XcacheTestCase extends Doctrine_Cache_AbstractTestCase
         $this->assertInstanceOf(Doctrine_Cache_Driver::class, new Doctrine_Cache_Xcache());
     }
 
-    protected function _clearCache()
+    protected function _clearCache(): void
     {
         if (!extension_loaded('xcache')) {
             require_once __DIR__ . '/fixtures/xcache.php';
@@ -54,7 +55,7 @@ class Doctrine_Cache_XcacheTestCase extends Doctrine_Cache_AbstractTestCase
         }
     }
 
-    protected function _getCacheDriver()
+    protected function _getCacheDriver(): Doctrine_Cache_Driver
     {
         if (extension_loaded('xcache')) {
             return new Doctrine_Cache_Xcache();

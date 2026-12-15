@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,7 +34,9 @@
 #[\PHPUnit\Framework\Attributes\Group('driver')]
 class Doctrine_Connection_CustomTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_Connection */
     protected $_conn;
+    /** @var PDO|Doctrine_Adapter_Interface */
     protected $_dbh;
 
     public function setUp(): void
@@ -51,65 +54,69 @@ class Doctrine_Connection_CustomTestCase extends Doctrine_UnitTestCase
     }
 }
 
-class Doctrine_Connection_Test extends Doctrine_Connection_Common
-{
-}
+class Doctrine_Connection_Test extends Doctrine_Connection_Common {}
 
 class Doctrine_Adapter_Test implements Doctrine_Adapter_Interface
 {
-    public function __construct($dsn, $username, $password, $options)
-    {
-    }
-
     public function prepare($prepareString)
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function query($queryString)
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function quote($input)
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function exec($statement)
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function lastInsertId()
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function beginTransaction()
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function commit()
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function rollBack()
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function errorCode()
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function errorInfo()
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function getAttribute($attribute)
     {
+        throw new BadMethodCallException(__METHOD__);
     }
 
     public function setAttribute($attribute, $value)
     {
+        return true;
     }
 
-    public function sqliteCreateFunction()
-    {
-    }
+    public function sqliteCreateFunction(): void {}
 }

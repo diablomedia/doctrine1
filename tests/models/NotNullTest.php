@@ -1,4 +1,9 @@
 <?php
+
+/**
+ * @property string|null $name
+ * @property int|string|null $type
+ */
 class NotNullTest extends Doctrine_Record
 {
     public function setTableDefinition()

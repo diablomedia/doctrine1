@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 1345 2007-05-14 13:00:14Z meus $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 1345 $
  * @author      Konsta Vesterinen <kvesteri@cc.hut.fi>
  */
-class Doctrine_Connection_Profiler_Exception extends Doctrine_Exception
-{
-}
+class Doctrine_Connection_Profiler_Exception extends Doctrine_Exception {}

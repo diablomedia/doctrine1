@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Exception.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -35,7 +36,7 @@ class Doctrine_Validator_Exception extends Doctrine_Exception implements Countab
     /**
      * @var array $invalid
      */
-    private $invalid = array();
+    private $invalid = [];
 
     /**
      * @param array $invalid
@@ -74,7 +75,7 @@ class Doctrine_Validator_Exception extends Doctrine_Exception implements Countab
      *
      * @return string
      */
-    private function generateMessage()
+    private function generateMessage(): string
     {
         $message = '';
         foreach ($this->invalid as $record) {

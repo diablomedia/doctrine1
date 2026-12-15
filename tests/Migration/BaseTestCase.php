@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,9 +34,7 @@
 #[\PHPUnit\Framework\Attributes\Group('migration')]
 class Doctrine_Migration_BaseTestCase extends Doctrine_UnitTestCase
 {
-    public function setUp(): void
-    {
-    }
+    public function setUp(): void {}
 
     public function testIsAbstract(): void
     {
@@ -45,16 +44,16 @@ class Doctrine_Migration_BaseTestCase extends Doctrine_UnitTestCase
 
     public function testByDefaultHasNoDefaultTableOptions(): void
     {
-        $this->assertEquals(array(), Doctrine_Migration_Base::getDefaultTableOptions());
+        $this->assertEquals([], Doctrine_Migration_Base::getDefaultTableOptions());
     }
 
     public function testGetdefaulttableoptionsReturnsTheOptionsSetWithSetdefaulttableoptions(): void
     {
-        $fixtures = array(
-            array(array('charset' => 'utf8')),
-            array(array()),
-            array('type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'),
-        );
+        $fixtures = [
+            [['charset' => 'utf8']],
+            [[]],
+            ['type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'],
+        ];
 
         foreach ($fixtures as $fixture) {
             Doctrine_Migration_Base::setDefaultTableOptions($fixture);
@@ -64,28 +63,28 @@ class Doctrine_Migration_BaseTestCase extends Doctrine_UnitTestCase
 
     public function tearDown(): void
     {
-        Doctrine_Migration_Base::setDefaultTableOptions(array());
+        Doctrine_Migration_Base::setDefaultTableOptions([]);
     }
 
     public function testCreatetableMergesTheDefaultTableOptionsWithTheSpecifiedOptions(): void
     {
-        $fixtures = array(
-            array(
-                'default'  => array('type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'),
-                'user'     => array(),
-                'expected' => array('type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'),
-            ),
-            array(
-                'default'  => array('type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'),
-                'user'     => array('charset' => 'latin1', 'collate' => 'latin1_general_ci'),
-                'expected' => array('type' => 'INNODB', 'charset' => 'latin1', 'collate' => 'latin1_general_ci'),
-            ),
-        );
+        $fixtures = [
+            [
+                'default'  => ['type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'],
+                'user'     => [],
+                'expected' => ['type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'],
+            ],
+            [
+                'default'  => ['type' => 'INNODB', 'charset' => 'utf8', 'collate' => 'utf8_unicode_ci'],
+                'user'     => ['charset' => 'latin1', 'collate' => 'latin1_general_ci'],
+                'expected' => ['type' => 'INNODB', 'charset' => 'latin1', 'collate' => 'latin1_general_ci'],
+            ],
+        ];
 
         foreach ($fixtures as $fixture) {
             Doctrine_Migration_Base_TestCase_TestBase01::setDefaultTableOptions($fixture['default']);
             $migration = new Doctrine_Migration_Base_TestCase_TestBase01();
-            $migration->createTable('anything', array(), $fixture['user']);
+            $migration->createTable('anything', [], $fixture['user']);
             $this->assertEquals($fixture['expected'], $migration->mergedOptions);
         }
     }
@@ -93,9 +92,10 @@ class Doctrine_Migration_BaseTestCase extends Doctrine_UnitTestCase
 
 class Doctrine_Migration_Base_TestCase_TestBase01 extends Doctrine_Migration_Base
 {
-    public $mergedOptions = array();
+    /** @var array */
+    public $mergedOptions = [];
 
-    public function table($upDown, $tableName, array $fields = array(), array $options = array())
+    public function table($upDown, $tableName, array $fields = [], array $options = [])
     {
         $this->mergedOptions = $options;
     }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC28TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC28_Tree';
         parent::prepareTables();
@@ -45,30 +47,31 @@ class Doctrine_Ticket_DC28TestCase extends Doctrine_UnitTestCase
             ->select('a.id, t.lang')
             ->from('Ticket_DC28_Tree a')
             ->innerJoin('a.Translation t WITH t.name != ?', 'test')
-            ;
+        ;
         $q->execute();
         //echo $q->getSqlQuery().PHP_EOL;
 
         $this->assertEquals(
-            'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang ' .
-            'FROM ticket__d_c28__tree t ' .
-            'INNER JOIN ticket__d_c28__tree_translation t2 ' .
-            'ON t.id = t2.id AND (t2.name != ?)',
-            $q->getSqlQuery()
+            'SELECT t.id AS t__id, t2.id AS t2__id, t2.lang AS t2__lang '
+            . 'FROM ticket__d_c28__tree t '
+            . 'INNER JOIN ticket__d_c28__tree_translation t2 '
+            . 'ON t.id = t2.id AND (t2.name != ?)',
+            $q->getSqlQuery(),
         );
 
         //echo $q->getSqlQuery().PHP_EOL;
         $tree_table = Doctrine_Core::getTable('Ticket_DC28_Tree');
         $tree       = $tree_table->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
         $tree->setBaseQuery($q);
         //echo $q->getSqlQuery().PHP_EOL;
 
         $this->assertEquals(
-            'SELECT t.id AS t__id, t.lft AS t__lft, t.rgt AS t__rgt, t.level AS t__level, t2.id AS t2__id, t2.lang AS t2__lang ' .
-            'FROM ticket__d_c28__tree t ' .
-            'INNER JOIN ticket__d_c28__tree_translation t2 ' .
-            'ON t.id = t2.id AND (t2.name != ?)',
-            $q->getSqlQuery()
+            'SELECT t.id AS t__id, t.lft AS t__lft, t.rgt AS t__rgt, t.level AS t__level, t2.id AS t2__id, t2.lang AS t2__lang '
+            . 'FROM ticket__d_c28__tree t '
+            . 'INNER JOIN ticket__d_c28__tree_translation t2 '
+            . 'ON t.id = t2.id AND (t2.name != ?)',
+            $q->getSqlQuery(),
         );
 
     }
@@ -83,7 +86,7 @@ class Ticket_DC28_Tree extends Doctrine_Record
 
     public function setUp()
     {
-        $i18n = new Doctrine_Template_I18n(array('fields' => array(0 => 'name')));
+        $i18n = new Doctrine_Template_I18n(['fields' => [0 => 'name']]);
         $this->actAs($i18n);
         $this->actAs('NestedSet');
     }

@@ -1,34 +1,25 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
 #[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    // Each scenario uses a different mapping, sometimes for the same table.
+    public function prepareTables(string ...$models): void
     {
-        $this->tables[] = 'SluggableItem';
-        $this->tables[] = 'SluggableItem1';
-        $this->tables[] = 'SluggableItem2';
-        $this->tables[] = 'SluggableItem3';
-        $this->tables[] = 'SluggableItem4';
-        $this->tables[] = 'SluggableItem5';
-        $this->tables[] = 'SluggableItem6';
-        $this->tables[] = 'SluggableItem7';
-        $this->tables[] = 'SluggableItem8';
-        $this->tables[] = 'SluggableItem9';
-        $this->tables[] = 'SluggableItem10';
-        $this->tables[] = 'SluggableItem11';
-        $this->tables[] = 'SluggableItem12';
-        $this->tables[] = 'SluggableItem13';
-        $this->tables[] = 'SluggableItem14';
-        $this->tables[] = 'SluggableItem15';
-        $this->tables[] = 'SluggableItem16';
-        $this->tables[] = 'SluggableItem17';
-        parent::prepareTables();
+        $this->tables = $models;
+        if ($models) {
+            parent::prepareTables();
+        }
     }
+
+    public function prepareData(): void {}
 
     public function testSluggableWithNoFieldsNoGetUniqueSlugMethod(): void
     {
+        $this->prepareTables(SluggableItem::class);
         $item       = new SluggableItem();
         $item->name = 'My item';
         $item->save();
@@ -37,6 +28,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSSluggableWithNoFieldsOptionButGetUniqueSlugMethod(): void
     {
+        $this->prepareTables(SluggableItem1::class);
         $item       = new SluggableItem1();
         $item->name = 'My item';
         $item->save();
@@ -45,7 +37,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithFieldsOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem2::class);
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
@@ -57,12 +49,12 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
         $itemTable = Doctrine_Core::getTable('SluggableItem2');
         $this->assertIsArray($index = $itemTable->getIndex('my_item2_sluggable'));
         $this->assertEquals('unique', $index['type']);
-        $this->assertEquals(array('slug'), $index['fields']);
+        $this->assertEquals(['slug'], $index['fields']);
     }
 
     public function testSluggableUniqueSlugOnUpdate(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem2::class);
         $item       = new SluggableItem2();
         $item->name = 'My item';
         $item->save();
@@ -78,7 +70,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithMultipleFieldsOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem4::class);
         $item       = new SluggableItem4();
         $item->name = 'My item';
         $item->ref  = 'My ref';
@@ -93,7 +85,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithFieldsAndNonUniqueOptions(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem3::class);
         $item       = new SluggableItem3();
         $item->name = 'My item';
         $item->save();
@@ -106,7 +98,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithUniqueByOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem5::class);
         $item          = new SluggableItem5();
         $item->name    = 'My item';
         $item->user_id = 1;
@@ -125,12 +117,12 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
         $itemTable = Doctrine_Core::getTable('SluggableItem5');
         $this->assertIsArray($index = $itemTable->getIndex('my_item5_sluggable'));
         $this->assertEquals('unique', $index['type']);
-        $this->assertEquals(array('slug', 'user_id'), $index['fields']);
+        $this->assertEquals(['slug', 'user_id'], $index['fields']);
     }
 
     public function testSluggableWithUniqueByOptionAndNullValue(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem5::class);
         $item       = new SluggableItem5();
         $item->name = 'My item';
         $item->save();
@@ -148,7 +140,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithMultipleUniqueByOption(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem6::class);
         $item             = new SluggableItem6();
         $item->name       = 'My item';
         $item->user_id    = 1;
@@ -171,14 +163,14 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithFieldsOptionAndNoIndex(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem7::class);
         $itemTable = Doctrine_Core::getTable('SluggableItem7');
         $this->assertFalse($itemTable->getIndex('sluggable'));
     }
 
     public function testSluggableUniqueSlugOnUpdateWithOptioncanUpdateSlug(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem8::class);
         $item       = new SluggableItem8();
         $item->name = 'My item';
         $item->save();
@@ -200,18 +192,16 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithSoftDeleteFailWithSameSlug(): void
     {
+        $this->prepareTables(SluggableItem9::class);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
 
-        parent::prepareTables();
         $item0       = new SluggableItem9();
         $item0->name = 'test';
         $item0->save();
         $this->assertEquals('test', $item0->slug);
 
-        // Let's try to blow up Doctrine!
-        $item0->delete(); // muhaha! I don't actually delete it!
-
-        // We must have 0 as total of records
+        $item0->delete();
+        $this->conn->clear();
 
         $this->assertEquals(0, Doctrine_Query::create()->from('SluggableItem9')->count());
 
@@ -219,13 +209,14 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
         $item1->name = 'test';
         $item1->save();
         $this->assertEquals('test-1', $item1->slug);
-
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
+        $this->assertSame(['test', 'test-1'], $this->conn->fetchColumn('SELECT slug FROM my_item9 ORDER BY id'));
+        $this->conn->clear();
+        $this->assertSame('test-1', $this->conn->queryOne('FROM SluggableItem9')->slug);
     }
 
     public function testSluggableWithColumAggregationInheritance(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem10::class);
         $item       = new SluggableItem11();
         $item->name = 'My item';
         $item->save();
@@ -238,7 +229,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithColumAggregationInheritanceAndUniquByType(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem15::class);
         $item       = new SluggableItem16();
         $item->name = 'My item';
         $item->save();
@@ -250,7 +241,7 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 
     public function testSluggableWithConcreteInheritance(): void
     {
-        parent::prepareTables();
+        $this->prepareTables(SluggableItem2::class, SluggableItem13::class, SluggableItem14::class);
         $item       = new SluggableItem13();
         $item->name = 'My item';
         $item->save();
@@ -267,6 +258,10 @@ class Doctrine_SluggableTestCase extends Doctrine_UnitTestCase
 }
 
 // Model with no fields option and no getUniqueSlug, but __toString method
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -278,7 +273,7 @@ class SluggableItem extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique' => true));
+        $this->actAs('Sluggable', ['unique' => true]);
     }
 
     public function __toString()
@@ -288,6 +283,10 @@ class SluggableItem extends Doctrine_Record
 }
 
 // Model with no fields option but getUniqueSlug method
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem1 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -299,7 +298,7 @@ class SluggableItem1 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique' => true));
+        $this->actAs('Sluggable', ['unique' => true]);
     }
 
     public function __toString()
@@ -307,13 +306,17 @@ class SluggableItem1 extends Doctrine_Record
         return 'result-of-to-string';
     }
 
-    public function getUniqueSlug()
+    public function getUniqueSlug(): string
     {
         return 'result-of-to-get-unique-slug';
     }
 }
 
 // Model with fields option
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem2 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -325,12 +328,16 @@ class SluggableItem2 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique' => true,
-                                        'fields' => array('name')));
+        $this->actAs('Sluggable', ['unique' => true,
+            'fields' => ['name']]);
     }
 }
 
 // Model with fields option and non unique option
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem3 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -342,12 +349,17 @@ class SluggableItem3 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique' => false,
-                                        'fields' => array('name')));
+        $this->actAs('Sluggable', ['unique' => false,
+            'fields' => ['name']]);
     }
 }
 
 // Model with multiple fields option
+/**
+ * @property string|null $name
+ * @property string|null $ref
+ * @property string $slug
+ */
 class SluggableItem4 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -360,12 +372,17 @@ class SluggableItem4 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique' => true,
-                                        'fields' => array('name', 'ref')));
+        $this->actAs('Sluggable', ['unique' => true,
+            'fields' => ['name', 'ref']]);
     }
 }
 
 // Model with fields and  uniqueBy option
+/**
+ * @property string|null $name
+ * @property string $slug
+ * @property int|string|null $user_id
+ */
 class SluggableItem5 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -378,21 +395,27 @@ class SluggableItem5 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('fields'     => array('name'),
-                                          'uniqueBy' => array('user_id'),
-                                          'unique'   => true
-        ));
+        $this->actAs('Sluggable', ['fields'     => ['name'],
+            'uniqueBy' => ['user_id'],
+            'unique'   => true,
+        ]);
     }
 }
 
 // Model with fields and multiple uniqueBy option
+/**
+ * @property int|string|null $account_id
+ * @property string|null $name
+ * @property string $slug
+ * @property int|string|null $user_id
+ */
 class SluggableItem6 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('my_item6');
         // Make sure this works the same with a column that is not named id
-        $this->hasColumn('iid', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('iid', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 50);
         $this->hasColumn('user_id', 'string', 50);
         $this->hasColumn('account_id', 'string', 50);
@@ -401,10 +424,10 @@ class SluggableItem6 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('fields'     => array('name'),
-                                          'uniqueBy' => array('user_id', 'account_id'),
-                                          'unique'   => true
-        ));
+        $this->actAs('Sluggable', ['fields'     => ['name'],
+            'uniqueBy' => ['user_id', 'account_id'],
+            'unique'   => true,
+        ]);
     }
 }
 
@@ -420,13 +443,17 @@ class SluggableItem7 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('fields'      => array('name'),
-                                        'uniqueIndex' => false,
-                                        'unique'      => true));
+        $this->actAs('Sluggable', ['fields'      => ['name'],
+            'uniqueIndex' => false,
+            'unique'      => true]);
     }
 }
 
 // Model with fields option and canUpdateSlug option
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem8 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -438,13 +465,17 @@ class SluggableItem8 extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('Sluggable', array('unique'    => true,
-                                        'fields'    => array('name'),
-                                        'canUpdate' => true));
+        $this->actAs('Sluggable', ['unique'    => true,
+            'fields'    => ['name'],
+            'canUpdate' => true]);
     }
 }
 
 // Model usage with mixing of SoftDelete
+/**
+ * @property string|null $name
+ * @property string $slug
+ */
 class SluggableItem9 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -458,14 +489,17 @@ class SluggableItem9 extends Doctrine_Record
         parent::setUp();
 
         $this->actAs('SoftDelete');
-        $this->actAs('Sluggable', array('unique'      => true,
-                                        'uniqueIndex' => true,
-                                        'fields'      => array('name')));
+        $this->actAs('Sluggable', ['unique'      => true,
+            'uniqueIndex' => true,
+            'fields'      => ['name']]);
     }
 }
 
 // A fiew models using column aggerigation inheritance
 // That inherits form an abstract class
+/**
+ * @property string|null $name
+ */
 abstract class SluggableItem10Abstract extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -473,24 +507,25 @@ abstract class SluggableItem10Abstract extends Doctrine_Record
         $this->setTableName('my_item10');
         $this->hasColumn('name', 'string', 50);
         $this->hasColumn('type', 'integer', 1);
-        $this->setSubclasses(array('SluggableItem11' => array('type' => 0), 'SluggableItem12' => array('type' => 1)));
+        $this->setSubclasses(['SluggableItem11' => ['type' => 0], 'SluggableItem12' => ['type' => 1]]);
     }
     public function setUp()
     {
         parent::setUp();
 
-        $this->actAs('Sluggable', array('unique'  => true,
-                                    'uniqueIndex' => true,
-                                    'fields'      => array('name'),
-                                    ));
+        $this->actAs('Sluggable', ['unique'  => true,
+            'uniqueIndex' => true,
+            'fields'      => ['name'],
+        ]);
     }
 }
 
-class SluggableItem10 extends SluggableItem10Abstract
-{
-}
+class SluggableItem10 extends SluggableItem10Abstract {}
 
 // Two classes that extends SluggableItem10 using column aggregation
+/**
+ * @property string $slug
+ */
 class SluggableItem11 extends SluggableItem10
 {
     public function setUp()
@@ -499,6 +534,9 @@ class SluggableItem11 extends SluggableItem10
     }
 }
 
+/**
+ * @property string $slug
+ */
 class SluggableItem12 extends SluggableItem10
 {
     public function setUp()
@@ -508,6 +546,9 @@ class SluggableItem12 extends SluggableItem10
 }
 
 // Two classes extending SluggableItem2 using concrete inheritance
+/**
+ * @property string $slug
+ */
 class SluggableItem13 extends SluggableItem2
 {
     public function setTableDefinition()
@@ -518,6 +559,9 @@ class SluggableItem13 extends SluggableItem2
     }
 }
 
+/**
+ * @property string $slug
+ */
 class SluggableItem14 extends SluggableItem2
 {
     public function setTableDefinition()
@@ -529,6 +573,9 @@ class SluggableItem14 extends SluggableItem2
 }
 
 // A fiew models using column aggerigation inheritance and uniqueBy type
+/**
+ * @property string|null $name
+ */
 class SluggableItem15 extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -536,22 +583,25 @@ class SluggableItem15 extends Doctrine_Record
         $this->setTableName('my_item15');
         $this->hasColumn('name', 'string', 50);
         $this->hasColumn('type', 'integer', 1);
-        $this->setSubclasses(array('SluggableItem16' => array('type' => 0), 'SluggableItem17' => array('type' => 1)));
+        $this->setSubclasses(['SluggableItem16' => ['type' => 0], 'SluggableItem17' => ['type' => 1]]);
     }
 
     public function setUp()
     {
         parent::setUp();
 
-        $this->actAs('Sluggable', array('unique'  => true,
-                                    'uniqueIndex' => true,
-                                    'uniqueBy'    => array('type'),
-                                    'fields'      => array('name'),
-                                    ));
+        $this->actAs('Sluggable', ['unique'  => true,
+            'uniqueIndex' => true,
+            'uniqueBy'    => ['type'],
+            'fields'      => ['name'],
+        ]);
     }
 }
 
 // Two classes that extends SluggableItem15 using column aggregation
+/**
+ * @property string $slug
+ */
 class SluggableItem16 extends SluggableItem15
 {
     public function setUp()
@@ -560,6 +610,9 @@ class SluggableItem16 extends SluggableItem15
     }
 }
 
+/**
+ * @property string $slug
+ */
 class SluggableItem17 extends SluggableItem15
 {
     public function setUp()

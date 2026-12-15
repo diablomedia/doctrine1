@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,13 +38,38 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Entity', 'User', 'Group', 'GroupUser', 'Account', 'Album', 'Phonenumber', 'Email', 'Book');
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser', 'Account'];
 
         parent::prepareTables();
+    }
+
+    public function testLaterCommitDoesNotSnapshotRolledBackCollections(): void
+    {
+        $rolledBack            = new Doctrine_Collection('Account');
+        $rolledBack[0]->amount = 21;
+        $this->conn->beginTransaction();
+        $rolledBack->save($this->conn);
+        self::assertSame([21], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertTrue($this->conn->rollback());
+        self::assertSame([], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertCount(1, $rolledBack->getInsertDiff());
+
+        $committed            = new Doctrine_Collection('Account');
+        $committed[0]->amount = 42;
+        $this->conn->beginTransaction();
+        $committed->save($this->conn);
+        self::assertCount(1, $committed->getInsertDiff());
+        $this->conn->commit();
+
+        self::assertSame([42], $this->conn->fetchColumn('SELECT amount FROM account'));
+        self::assertCount(0, $committed->getInsertDiff());
+        self::assertCount(0, $rolledBack->getSnapshot());
+        self::assertCount(1, $rolledBack->getInsertDiff());
     }
 
     public function testDiffForSimpleCollection(): void
@@ -51,12 +77,14 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         $q = Doctrine_Query::create()->from('User u')->orderby('u.id');
 
         $coll = $q->execute();
+        self::assertInstanceOf(Doctrine_Collection::class, $coll);
         $this->assertCount(8, $coll);
 
+        // Keep the second user, who is still referenced by a group membership.
         unset($coll[0]);
-        unset($coll[1]);
+        unset($coll[2]);
 
-        $coll[]->name = 'new user';
+        $coll->offsetGet(null)->name = 'new user';
 
         $this->assertCount(7, $coll);
         $this->assertCount(8, $coll->getSnapshot());
@@ -112,7 +140,7 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $users = Doctrine_Query::create()->from('User u LEFT JOIN u.Group g')
-                 ->where('u.id = ' . $user->id)->execute();
+                 ->where('u.id = ' . $user->id)->orderBy('g.id')->execute();
 
         $this->assertEquals('PHP', $users[0]->Group[0]->name);
         $this->assertEquals('Web', $users[0]->Group[1]->name);

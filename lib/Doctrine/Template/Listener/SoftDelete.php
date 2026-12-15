@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -40,7 +41,7 @@ class Doctrine_Template_Listener_SoftDelete extends Doctrine_Record_Listener
      *
      * @var array
      */
-    protected $_options = array();
+    protected $_options = [];
 
     /**
      * __construct
@@ -121,7 +122,7 @@ class Doctrine_Template_Listener_SoftDelete extends Doctrine_Record_Listener
             } elseif ($this->_options['type'] == 'boolean') {
                 $query->set($field, $query->getConnection()->convertBooleans(true));
                 $query->addWhere(
-                    $field . ' = ' . $query->getConnection()->convertBooleans(false)
+                    $field . ' = ' . $query->getConnection()->convertBooleans(false),
                 );
             }
         }
@@ -150,7 +151,7 @@ class Doctrine_Template_Listener_SoftDelete extends Doctrine_Record_Listener
             } elseif ($this->_options['type'] == 'boolean') {
                 $query->addPendingJoinCondition(
                     $params['alias'],
-                    $field . ' = ' . $query->getConnection()->convertBooleans(false)
+                    $field . ' = ' . $query->getConnection()->convertBooleans(false),
                 );
             }
         }

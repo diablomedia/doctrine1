@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -43,7 +44,7 @@ class Doctrine_Ticket_1524TestCase extends Doctrine_UnitTestCase
 
 class MyValidator extends Doctrine_Validator
 {
-    public function validate($value)
+    public function validate(mixed $value): bool
     {
         return true;
     }

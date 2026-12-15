@@ -1,11 +1,12 @@
 <?php
 
 // Hydrated records provide the property and array access formerly offered by value holders.
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
 {
     public function testGetSet(): void
     {
-        $user = new User();
+        $user         = new User();
         $user['name'] = 'first';
         $this->assertSame('first', $user->name);
         $user->name = 'second';
@@ -17,14 +18,14 @@ class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query($this->connection);
         $q->from('User');
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_RECORD);
         $this->assertCount(8, $users);
     }
     public function testQueryWithOneToManyRelation(): void
     {
         $q = new Doctrine_Query($this->connection);
         $q->from('User.Phonenumber');
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_RECORD);
         $this->assertCount(8, $users);
         $this->assertInstanceOf(User::class, $users[0]);
         $this->assertInstanceOf(User::class, $users[3]);
@@ -47,8 +48,11 @@ class Doctrine_ValueHolderTestCase extends Doctrine_UnitTestCase
     public function testSave(): void
     {
         $row = Doctrine_Query::create()->from('User')->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($row);
         $row['name'] = 'changed';
         $this->assertFalse(is_callable([$row, 'save']));
-        $this->assertSame('zYne', $this->objTable->find($row['id'])->name);
+        $reloaded = $this->objTable->find($row['id']);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame('zYne', $reloaded->name);
     }
 }

@@ -4,15 +4,16 @@
  * @author Donald Ball
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Site', 'Variable', 'SiteVarvalue');
+        $this->tables = ['Site', 'Variable', 'SiteVarvalue'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $site              = new Site();
         $site->site_id     = 1;
@@ -62,7 +63,8 @@ class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
     public function testTicket(): void
     {
         $query = new Doctrine_Query();
-        $query = $query->from('Site s LEFT JOIN s.Variables v LEFT JOIN v.Values vv WITH vv.site_id = s.site_id');
+        $query = $query->from('Site s LEFT JOIN s.Variables v LEFT JOIN v.Values vv WITH vv.site_id = s.site_id')
+            ->orderBy('s.site_id, v.variable_id');
 
         $sites = $query->execute();
 
@@ -120,67 +122,74 @@ class Doctrine_Ticket_941TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $site_domain
+ * @property int|string|null $site_id
+ */
 abstract class BaseSite extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('_site');
-        $this->hasColumn('site_id', 'integer', 4, array('notnull' => true, 'primary' => true, 'autoincrement' => true));
-        $this->hasColumn('site_domain', 'string', 255, array('notnull' => true));
+        $this->hasColumn('site_id', 'integer', 4, ['notnull' => true, 'primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('site_domain', 'string', 255, ['notnull' => true]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasMany('Variable as Variables', array('refClass' => 'SiteVarvalue',
-                                                  'local'        => 'site_id',
-                                                  'foreign'      => 'variable_id'));
+        $this->hasMany('Variable as Variables', ['refClass' => 'SiteVarvalue',
+            'local'        => 'site_id',
+            'foreign'      => 'variable_id']);
     }
 }
+/**
+ * @property int|string|null $variable_id
+ * @property string|null $variable_name
+ */
 abstract class BaseVariable extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('_variable');
-        $this->hasColumn('variable_id', 'integer', 4, array('notnull' => true, 'primary' => true, 'autoincrement' => true));
-        $this->hasColumn('variable_name', 'string', 100, array('notnull' => true));
+        $this->hasColumn('variable_id', 'integer', 4, ['notnull' => true, 'primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('variable_name', 'string', 100, ['notnull' => true]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasMany('Site as Sites', array('refClass' => 'SiteVarvalue',
-                                          'local'        => 'variable_id',
-                                          'foreign'      => 'site_id'));
+        $this->hasMany('Site as Sites', ['refClass' => 'SiteVarvalue',
+            'local'        => 'variable_id',
+            'foreign'      => 'site_id']);
 
-        $this->hasMany('SiteVarvalue as Values', array('local' => 'variable_id',
-                                                    'foreign'  => 'variable_id'));
+        $this->hasMany('SiteVarvalue as Values', ['local' => 'variable_id',
+            'foreign'  => 'variable_id']);
     }
 }
+/**
+ * @property int|string|null $site_id
+ * @property int|string|null $variable_id
+ * @property string|null $varvalue_value
+ */
 abstract class BaseSiteVarvalue extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('_site_varvalue');
-        $this->hasColumn('varvalue_id', 'integer', 4, array('notnull' => true, 'primary' => true, 'autoincrement' => true));
-        $this->hasColumn('site_id', 'integer', 4, array('notnull' => true));
-        $this->hasColumn('variable_id', 'integer', 4, array('notnull' => true));
-        $this->hasColumn('varvalue_value', 'string', null, array('notnull' => true));
+        $this->hasColumn('varvalue_id', 'integer', 4, ['notnull' => true, 'primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('site_id', 'integer', 4, ['notnull' => true]);
+        $this->hasColumn('variable_id', 'integer', 4, ['notnull' => true]);
+        $this->hasColumn('varvalue_value', 'string', null, ['notnull' => true]);
     }
 
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('Variable as Variables', array('local' => 'variable_id',
-                                                 'foreign'   => 'variable_id'));
+        $this->hasOne('Variable as Variables', ['local' => 'variable_id',
+            'foreign'   => 'variable_id']);
     }
 }
-class Site extends BaseSite
-{
-}
-class Variable extends BaseVariable
-{
-}
-class SiteVarvalue extends BaseSiteVarvalue
-{
-}
+class Site extends BaseSite {}
+class Variable extends BaseVariable {}
+class SiteVarvalue extends BaseSiteVarvalue {}

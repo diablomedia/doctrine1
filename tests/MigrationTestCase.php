@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,20 +34,43 @@
 #[\PHPUnit\Framework\Attributes\Group('migration')]
 class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'MigrationPhonenumber';
-        $this->tables[] = 'MigrationUser';
-        $this->tables[] = 'MigrationProfile';
+        $this->tables = ['MigrationPhonenumber', 'MigrationUser', 'MigrationProfile'];
         parent::prepareTables();
     }
 
+    public function prepareData(): void {}
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testVersionPersistsAcrossMigrationInstances(): void
     {
         $first = new Doctrine_Migration('migration_classes');
         $first->setCurrentVersion(3);
         $second = new Doctrine_Migration('migration_classes');
         $this->assertEquals(3, $second->getCurrentVersion());
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testDryRunLeavesTheStoredVersionUnchanged(): void
+    {
+        $migration = new Doctrine_Migration('migration_classes');
+        // Versions 5 through 11 contain no schema changes.
+        $migration->setCurrentVersion(4);
+        $this->assertSame(11, $migration->migrateDryRun());
+        $this->assertSame(4, $migration->getCurrentVersion());
+        $this->assertSame(0, $this->conn->getTransactionLevel());
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testVersionsAdvanceAndRevertWithoutDuplicatingTheVersionRow(): void
+    {
+        $migration = new Doctrine_Migration('migration_classes');
+        $migration->setCurrentVersion(4);
+        $this->assertSame(11, $migration->migrate());
+        $this->assertSame(11, $migration->getCurrentVersion());
+        $this->assertSame(5, $migration->migrate(5));
+        $this->assertSame([5], $this->conn->fetchColumn('SELECT version FROM ' . $migration->getTableName()));
     }
 
     public function testMigration(): void
@@ -81,19 +105,19 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($this->conn->import->tableExists('migration_phonenumber'));
         $this->assertFalse($this->conn->import->tableExists('migration_user'));
         $this->assertFalse($this->conn->import->tableExists('migration_profile'));
-        $this->assertEquals(array(
-          1  => 'AddPhonenumber',
-          2  => 'AddUser',
-          3  => 'AddProfile',
-          4  => 'DropProfile',
-          5  => 'Test5',
-          6  => 'Test6',
-          7  => 'Test7',
-          8  => 'Test8',
-          9  => 'Test9',
-          10 => 'Test10',
-          11 => 'Test11',
-        ), $migration->getMigrationClasses());
+        $this->assertEquals([
+            1  => 'AddPhonenumber',
+            2  => 'AddUser',
+            3  => 'AddProfile',
+            4  => 'DropProfile',
+            5  => 'Test5',
+            6  => 'Test6',
+            7  => 'Test7',
+            8  => 'Test8',
+            9  => 'Test9',
+            10 => 'Test10',
+            11 => 'Test11',
+        ], $migration->getMigrationClasses());
     }
 
     public function testMigrationDefaultsToLatestVersion(): void
@@ -116,27 +140,67 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $migration->migrate(0);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testMigrateClearsErrors(): void
     {
         $migration = new Doctrine_Migration('migration_classes');
         $migration->setCurrentVersion(3);
-        try {
-            $migration->migrate(3);
-        } catch (Doctrine_Migration_Exception $e) {
-            $this->assertTrue($migration->hasErrors());
-            $this->assertEquals(1, $migration->getNumErrors());
-        }
+        $this->assertFalse($migration->migrateDryRun(3));
+        $this->assertTrue($migration->hasErrors());
+        $this->assertSame(1, $migration->getNumErrors());
 
         try {
             $migration->migrate(3);
+            $this->fail('Migrating to the current version should fail.');
         } catch (Doctrine_Migration_Exception $e) {
             $this->assertTrue($migration->hasErrors());
-            $this->assertEquals(1, $migration->getNumErrors());
+            $this->assertSame(1, $migration->getNumErrors());
+            $this->assertSame(3, $migration->getCurrentVersion());
+            $this->assertSame(0, $this->conn->getTransactionLevel());
         }
 
         $migration->clearErrors();
         $this->assertFalse($migration->hasErrors());
         $this->assertEquals(0, $migration->getNumErrors());
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testGeneratedMigrationReplaysSchemaChangesInBothDirections(): void
+    {
+        $builder = new Doctrine_Migration_Builder();
+        $column  = ['type' => 'string', 'length' => 32, 'notnull' => true, 'default' => 'pending'];
+        $index   = ['fields' => ['status']];
+        $up      = [
+            $builder->buildAddColumn('invoices', 'status', $column),
+            $builder->buildAddIndex('invoices', 'by_status', $index),
+        ];
+        $down = [
+            $builder->buildRemoveIndex('invoices', 'by_status', $index),
+            $builder->buildRemoveColumn('invoices', 'status', $column),
+        ];
+
+        $file = $this->fixtureDirectory() . '/AddInvoiceStatus.php';
+        file_put_contents($file, $builder->generateMigrationClass(
+            'add_invoice_status',
+            [],
+            implode(PHP_EOL, $up),
+            implode(PHP_EOL, $down),
+            true,
+        ));
+        require $file;
+
+        self::assertTrue(class_exists('AddInvoiceStatus', false));
+        $migration = new AddInvoiceStatus();
+        $migration->up();
+        $migration->down();
+
+        $expected = new class extends Doctrine_Migration_Base {};
+        $expected->addColumn('invoices', 'status', 'string', '32', ['notnull' => true, 'default' => 'pending']);
+        $expected->addIndex('invoices', 'by_status', $index);
+        $expected->removeIndex('invoices', 'by_status');
+        $expected->removeColumn('invoices', 'status');
+        self::assertSame($expected->getChanges(), $migration->getChanges());
     }
 
     public function testMigrationBuildersReuseTemplateWithDifferentClassNames(): void
@@ -150,13 +214,13 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
 
     public function testMigrationClassNameInflected(): void
     {
-        $tests = array('test-class-Name',
-                       'test_class_name',
-                       'test:class:name',
-                       'test(class)name',
-                       'test*class*name',
-                       'test class name',
-                       'test&class&name');
+        $tests = ['test-class-Name',
+            'test_class_name',
+            'test:class:name',
+            'test(class)name',
+            'test*class*name',
+            'test class name',
+            'test&class&name'];
 
         $builder = new Doctrine_Migration_Builder();
 

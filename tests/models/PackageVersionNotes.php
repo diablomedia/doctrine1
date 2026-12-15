@@ -1,4 +1,8 @@
 <?php
+
+/**
+ * @property string|null $description
+ */
 class PackageVersionNotes extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -8,8 +12,8 @@ class PackageVersionNotes extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasOne('PackageVersion', array(
-            'local' => 'package_version_id', 'foreign' => 'id'
-        ));
+        $this->hasOne('PackageVersion', [
+            'local' => 'package_version_id', 'foreign' => 'id',
+        ]);
     }
 }

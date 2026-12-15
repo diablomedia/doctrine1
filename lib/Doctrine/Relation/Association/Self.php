@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Self.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -95,30 +96,30 @@ class Doctrine_Relation_Association_Self extends Doctrine_Relation_Association
         $identifierColumnNames = $record->getTable()->getIdentifierColumnNames();
         $identifier            = array_pop($identifierColumnNames);
 
-        $sub = 'SELECT ' . $this->getForeign() .
-                   ' FROM ' . $assocTable .
-                   ' WHERE ' . $this->getLocal() .
-                   ' = ?';
+        $sub = 'SELECT ' . $this->getForeign()
+                   . ' FROM ' . $assocTable
+                   . ' WHERE ' . $this->getLocal()
+                   . ' = ?';
 
-        $sub2 = 'SELECT ' . $this->getLocal() .
-                  ' FROM ' . $assocTable .
-                  ' WHERE ' . $this->getForeign() .
-                  ' = ?';
+        $sub2 = 'SELECT ' . $this->getLocal()
+                  . ' FROM ' . $assocTable
+                  . ' WHERE ' . $this->getForeign()
+                  . ' = ?';
 
         $q->select('{' . $tableName . '.*}, {' . $assocTable . '.*}')
           ->from(
-              $tableName . ' INNER JOIN ' . $assocTable . ' ON ' .
-                 $tableName . '.' . $identifier . ' = ' . $assocTable . '.' . $this->getLocal() . ' OR ' .
-                 $tableName . '.' . $identifier . ' = ' . $assocTable . '.' . $this->getForeign()
+              $tableName . ' INNER JOIN ' . $assocTable . ' ON '
+                 . $tableName . '.' . $identifier . ' = ' . $assocTable . '.' . $this->getLocal() . ' OR '
+                 . $tableName . '.' . $identifier . ' = ' . $assocTable . '.' . $this->getForeign(),
           )
           ->where(
-              $tableName . '.' . $identifier . ' IN (' . $sub . ') OR ' .
-                  $tableName . '.' . $identifier . ' IN (' . $sub2 . ')'
+              $tableName . '.' . $identifier . ' IN (' . $sub . ') OR '
+                  . $tableName . '.' . $identifier . ' IN (' . $sub2 . ')',
           );
         $q->addComponent($tableName, $record->getTable()->getComponentName());
         $q->addComponent($assocTable, $record->getTable()->getComponentName() . '.' . $this->getAssociationFactory()->getComponentName());
         $q->orderBy((string) $this->getOrderByStatement($tableName, true));
 
-        return $q->execute(array($id, $id));
+        return $q->execute([$id, $id]);
     }
 }

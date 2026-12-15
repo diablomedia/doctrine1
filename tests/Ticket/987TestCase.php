@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_987TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_987_Person';
         parent::prepareTables();
@@ -42,7 +44,7 @@ class Doctrine_Ticket_987TestCase extends Doctrine_UnitTestCase
     public function testTest(): void
     {
         $person            = new Ticket_987_Person();
-        $person->gender    = 'male';
+        $person->gender    = 1;
         $person->firstname = 'jon';
         $person->lastname  = 'wage';
         $person->save();
@@ -66,17 +68,24 @@ class Doctrine_Ticket_987TestCase extends Doctrine_UnitTestCase
         $coll = $view->execute();
 
         $this->assertCount(1, $coll);
+        $this->assertSame('jon', $coll[0]->firstname);
+        $view->drop();
     }
 }
 
+/**
+ * @property string|null $firstname
+ * @property int|string|null $gender
+ * @property string|null $lastname
+ */
 class Ticket_987_Person extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('person');
-        $this->hasColumn('id', 'integer', 11, array('primary' => true, 'notnull' => true, 'autoincrement' => true));
-        $this->hasColumn('gender', 'integer', 1, array('notblank' => true, 'primary' => false, 'notnull' => true, 'autoincrement' => false));
-        $this->hasColumn('firstname', 'string', 30, array('notblank' => true, 'primary' => false, 'notnull' => true, 'autoincrement' => false));
-        $this->hasColumn('lastname', 'string', 30, array('notblank' => true, 'primary' => false, 'notnull' => true, 'autoincrement' => false));
+        $this->hasColumn('id', 'integer', 11, ['primary' => true, 'notnull' => true, 'autoincrement' => true]);
+        $this->hasColumn('gender', 'integer', 1, ['notblank' => true, 'primary' => false, 'notnull' => true, 'autoincrement' => false]);
+        $this->hasColumn('firstname', 'string', 30, ['notblank' => true, 'primary' => false, 'notnull' => true, 'autoincrement' => false]);
+        $this->hasColumn('lastname', 'string', 30, ['notblank' => true, 'primary' => false, 'notnull' => true, 'autoincrement' => false]);
     }
 }

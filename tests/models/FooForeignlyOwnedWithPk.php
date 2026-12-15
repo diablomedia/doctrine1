@@ -1,4 +1,5 @@
 <?php
+
 class FooForeignlyOwnedWithPk extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -7,6 +8,6 @@ class FooForeignlyOwnedWithPk extends Doctrine_Record
     }
     public function setUp()
     {
-        $this->hasOne('FooRecord', array('local' => 'id', 'foreign' => 'id'));
+        $this->hasOne('FooRecord', ['local' => 'id', 'foreign' => 'id']);
     }
 }

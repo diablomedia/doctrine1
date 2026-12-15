@@ -1,0 +1,1747 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Expression "\$coll\[0\]" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/AccessTestCase.php
+
+		-
+			message: '#^Call to an undefined method VersioningTest2\:\:revert\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/AuditLogTestCase.php
+
+		-
+			message: '#^Call to an undefined method VersioningTest3\:\:getAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/AuditLogTestCase.php
+
+		-
+			message: '#^Call to an undefined method VersioningTest\:\:revert\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/AuditLogTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$directory of static method Doctrine_Core\:\:loadModels\(\) expects array\<string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/BaseTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$data of method Doctrine_Cache_Driver\:\:save\(\) expects string, array\<string, list\<bool\|float\|int\|null\>\|string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Cache/DbTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$data of method Doctrine_Cache_Driver\:\:save\(\) expects string, array\<int, array\<string, string\>\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Cache/QuerySqliteTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$data of method Doctrine_Cache_Driver\:\:save\(\) expects string, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/CacheSqliteTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$data of method Doctrine_Cache_Driver\:\:save\(\) expects string, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/CacheSqliteTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$string of static method PHPUnit\\Framework\\Assert\:\:assertStringEndsWith\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/ClassTableInheritanceTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$className of method Doctrine_Cli\:\:registerTaskClass\(\) expects class\-string\<Doctrine_Task\>, class\-string\<\$this\(Doctrine_CliTestCase\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/CliTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$className of method Doctrine_Cli\:\:registerTaskClass\(\) expects class\-string\<Doctrine_Task\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/CliTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$taskName of method Doctrine_Cli\:\:taskNameIsRegistered\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/CliTestCase.php
+
+		-
+			message: '#^Property Doctrine_CliTestCase\:\:\$fixturesPath \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: tests/CliTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function spl_autoload_register expects \(callable\(string\)\: void\)\|null, array\{''Doctrine'', ''autoload''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/CliTestCase/cli-default.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function spl_autoload_register expects \(callable\(string\)\: void\)\|null, array\{''Doctrine'', ''autoload''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/CliTestCase/cli-with-custom-tasks.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function spl_autoload_register expects \(callable\(string\)\: void\)\|null, array\{''Doctrine'', ''autoload''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/CliTestCase/cli-without-autoregistered-custom-tasks.php
+
+		-
+			message: '#^Expression "\$coll\[0\]" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/CollectionTestCase.php
+
+		-
+			message: '#^Expression "\$coll\[0\]\-\>Group\[0\]" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/CollectionTestCase.php
+
+		-
+			message: '#^Expression "\$coll\[0\]\-\>Phonenumber\[1\]\-\>phonenumber" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/CollectionTestCase.php
+
+		-
+			message: '#^Cannot access constant class on Doctrine_Record\|false\.$#'
+			identifier: classConstant.nonObject
+			count: 1
+			path: tests/ColumnAggregationInheritanceTestCase.php
+
+		-
+			message: '#^Cannot access property \$id on Entity\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/ColumnAggregationInheritanceTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$name of method Doctrine_Manager\:\:openConnection\(\) expects string\|null, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Connection/CustomTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$string of static method PHPUnit\\Framework\\Assert\:\:assertStringEndsWith\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Connection/MssqlTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$ids of method Doctrine_Record\:\:unlink\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Connection/PersistenceGraphTestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Connection\:\:\$unknown\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/ConnectionTestCase.php
+
+		-
+			message: '#^Call to function is_int\(\) with int\<0, max\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/ConnectionTestCase.php
+
+		-
+			message: '#^Expression "\$this\-\>connection\-\>unknown" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/ConnectionTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$exception of method PHPUnit\\Framework\\TestCase\:\:expectException\(\) expects class\-string\<Throwable\>, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/ConnectionTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/ConnectionTransactionTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_DataDict_Mssql\|Doctrine_DataDict_Mysql\|Doctrine_DataDict_Oracle\|Doctrine_DataDict_Pgsql\|Doctrine_DataDict_Sqlite\:\:getCharsetFieldDeclaration\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/DataDict/MysqlTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_DataDict_Mssql\|Doctrine_DataDict_Mysql\|Doctrine_DataDict_Oracle\|Doctrine_DataDict_Pgsql\|Doctrine_DataDict_Sqlite\:\:getCollationFieldDeclaration\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/DataDict/MysqlTestCase.php
+
+		-
+			message: '#^Offset ''status'' might not exist on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/DataType/EnumTestCase.php
+
+		-
+			message: '#^Dead catch \- Doctrine_Record_Exception is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: tests/DataType/RoundTripTestCase.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: tests/DataType/RoundTripTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$name of method Doctrine_Export\:\:alterTable\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Export/MssqlTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$check of method Doctrine_Export\:\:alterTable\(\) expects bool, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Export/MssqlTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$name of method Doctrine_Export\:\:alterTable\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Export/MysqlTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$check of method Doctrine_Export\:\:alterTable\(\) expects bool, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Export/MysqlTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$name of method Doctrine_Export\:\:createTable\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/ExportTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$column of method Doctrine_Expression_Driver\:\:round\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$expression1 of method Doctrine_Expression_Driver\:\:mod\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$value1 of method Doctrine_Expression_Driver\:\:eq\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$value1 of method Doctrine_Expression_Driver\:\:gt\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$value1 of method Doctrine_Expression_Driver\:\:gte\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$value1 of method Doctrine_Expression_Driver\:\:lt\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$value1 of method Doctrine_Expression_Driver\:\:lte\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$value1 of method Doctrine_Expression_Driver\:\:neq\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$expression2 of method Doctrine_Expression_Driver\:\:mod\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$substr of method Doctrine_Expression_Driver\:\:locate\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value1 of method Doctrine_Expression_Driver\:\:between\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value2 of method Doctrine_Expression_Driver\:\:eq\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value2 of method Doctrine_Expression_Driver\:\:gt\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value2 of method Doctrine_Expression_Driver\:\:gte\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value2 of method Doctrine_Expression_Driver\:\:lt\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value2 of method Doctrine_Expression_Driver\:\:lte\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value2 of method Doctrine_Expression_Driver\:\:neq\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$values of method Doctrine_Expression_Driver\:\:in\(\) expects array\<string\>\|string, array\<int, int\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$value2 of method Doctrine_Expression_Driver\:\:between\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Expression/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function spl_autoload_register expects \(callable\(string\)\: void\)\|null, array\{''Doctrine'', ''extensionsAutoload''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/ExtensionTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$limit of method Doctrine_Hook\:\:hookLimit\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/HookTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$offset of method Doctrine_Hook\:\:hookOffset\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/HookTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$stmt of method Doctrine_Hydrator_ScalarDriver\:\:hydrateResultSet\(\) expects Doctrine_Connection_Statement, Doctrine_Adapter_Statement_Interface\|PDOStatement given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Hydrate/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$class of method Doctrine_Manager\:\:registerHydrator\(\) expects string, MyHydrator given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Hydrate/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$class of method Doctrine_Manager\:\:registerHydrator\(\) expects string, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Hydrate/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$hydrationMode of method Doctrine_Query_Abstract\:\:execute\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Hydrate/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$hydrationMode of class MyHydrator constructor expects int\|null, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Hydrate/DriverTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$stmt of method Doctrine_Hydrator_ScalarDriver\:\:hydrateResultSet\(\) expects Doctrine_Connection_Statement, Doctrine_Adapter_Statement_Interface\|PDOStatement given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Hydrate/ScalarTestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$lang\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/I18nTestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/I18nTestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/I18nTestCase.php
+
+		-
+			message: '#^Cannot access offset ''fields'' on array\|bool\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Import/BuilderTestCase.php
+
+		-
+			message: '#^Cannot access offset ''length'' on array\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Import/BuilderTestCase.php
+
+		-
+			message: '#^Cannot access offset ''scale'' on array\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Import/BuilderTestCase.php
+
+		-
+			message: '#^Cannot call method get\(\) on Doctrine_Overloadable\|Doctrine_Record_Listener_Interface\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: tests/Import/BuilderTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value of method Doctrine_Import_Schema\:\:setOption\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Import/BuilderTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value of method Doctrine_Import_Schema\:\:setOption\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Import/PluginHierarchyTestCase.php
+
+		-
+			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/InflectorTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Adapter_Interface\|PDO\:\:inTransaction\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Mysql/DriverTest.php
+
+		-
+			message: '#^Parameter \#1 \$lockedRecord of method Doctrine_Locking_Manager_Pessimistic\:\:getLockOwner\(\) expects Doctrine_Record, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Mysql/MysqlSessionTest.php
+
+		-
+			message: '#^Parameter \#1 \$record of method Doctrine_Locking_Manager_Pessimistic\:\:getLock\(\) expects Doctrine_Record, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Mysql/MysqlSessionTest.php
+
+		-
+			message: '#^Parameter \#1 \$record of method Doctrine_Locking_Manager_Pessimistic\:\:releaseLock\(\) expects Doctrine_Record, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Mysql/MysqlSessionTest.php
+
+		-
+			message: '#^Call to function is_int\(\) with int\<0, max\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: tests/ManagerTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$index of method Doctrine_Migration_Builder\:\:buildAddIndex\(\) expects string, array\<string, array\<int, string\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/MigrationTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$index of method Doctrine_Migration_Builder\:\:buildRemoveIndex\(\) expects string, array\<string, array\<int, string\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/MigrationTestCase.php
+
+		-
+			message: '#^Cannot call method delete\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/NestedSet/MultiRootTestCase.php
+
+		-
+			message: '#^Cannot call method getDescendants\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/NestedSet/MultiRootTestCase.php
+
+		-
+			message: '#^Cannot call method getNode\(\) on Doctrine_Record\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/NestedSet/MultiRootTestCase.php
+
+		-
+			message: '#^Cannot access offset ''lft'' on Doctrine_Record\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot access offset ''rgt'' on Doctrine_Record\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot call method getAncestors\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot call method getDescendants\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot call method getNode\(\) on Doctrine_Record\|false\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot call method getNumberChildren\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot call method hasParent\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: tests/NestedSet/SingleRootTestCase.php
+
+		-
+			message: '#^Cannot call method delete\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/NestedSet/TimestampableMultiRootTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$params of method Doctrine_Pager\:\:setCountQueryParams\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/PagerTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$lockedRecord of method Doctrine_Locking_Manager_Pessimistic\:\:getLockOwner\(\) expects Doctrine_Record, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/PessimisticLockingTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$record of method Doctrine_Locking_Manager_Pessimistic\:\:getLock\(\) expects Doctrine_Record, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/PessimisticLockingTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$record of method Doctrine_Locking_Manager_Pessimistic\:\:releaseLock\(\) expects Doctrine_Record, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/PessimisticLockingTestCase.php
+
+		-
+			message: '#^Cannot call method getData\(\) on array\|Doctrine_Collection\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Property/CollectionTest.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Doctrine_Validator\:\:validateLength\(\) expects string, array\<string, array\|string\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Property/ValidatorPropertyTest.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$Phonenumber\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Query/CacheTestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Query/CacheTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Query/ExpressionTestCase.php
+
+		-
+			message: '#^Cannot call method toArray\(\) on array\|Doctrine_Collection\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Query/FromTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$statement of method Doctrine_Connection\:\:fetchColumn\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Query/GroupingAndOrderingTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Query/GroupingAndOrderingTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$string of static method PHPUnit\\Framework\\Assert\:\:assertStringEndsWith\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Query/GroupingAndOrderingTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Query/HavingTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Query/IdentifierQuotingTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, array\|Doctrine_Collection given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Query/JoinConditionTestCase.php
+
+		-
+			message: '#^Expression "\$users\[0\]\-\>Phonenumber\[0\]" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 4
+			path: tests/Query/LimitTestCase.php
+
+		-
+			message: '#^Expression "\$users\[3\]\-\>Phonenumber\[0\]" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 2
+			path: tests/Query/LimitTestCase.php
+
+		-
+			message: '#^Expression "\$album\-\>Song\[0\]" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/Query/MultiJoinTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Expression_Driver\:\:random\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Query/OrderbyTestCase.php
+
+		-
+			message: '#^Cannot call method toArray\(\) on array\|Doctrine_Collection\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Query/RegistryTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$params of method Doctrine_Query_Abstract\:\:whereIn\(\) expects array\|bool\|float\|int\|string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Query/WhereTestCase.php
+
+		-
+			message: '#^Cannot access property \$nb on array\|Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/QueryTestCase.php
+
+		-
+			message: '#^Cannot access property \$total on array\|Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/QueryTestCase.php
+
+		-
+			message: '#^Access to an undefined property User\:\:\$unknown\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Record/FilterTestCase.php
+
+		-
+			message: '#^Expression "\$u\-\>unknown" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/Record/FilterTestCase.php
+
+		-
+			message: '#^Cannot access offset ''Phonenumber'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Record/FromArrayTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$datetime of function strtotime expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Record/HookTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$invoker of class Doctrine_Event constructor expects Doctrine_Connection\|Doctrine_Connection_Statement\|Doctrine_Connection_UnitOfWork\|Doctrine_Record\|Doctrine_Transaction\|null, \$this\(Doctrine_Record_ListenerChainTestCase\) given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Record/ListenerChainTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$methods of method PHPUnit\\Framework\\TestCase\:\:createPartialMock\(\) expects list\<non\-empty\-string\>, array\{string\} given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Record/ListenerChainTestCase.php
+
+		-
+			message: '#^Property TestObject\:\:\$test_field is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: tests/Record/SerializeUnserializeTestCase.php
+
+		-
+			message: '#^Cannot access offset ''Phonenumber'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Record/SynchronizeTestCase.php
+
+		-
+			message: '#^Cannot call method fetchAll\(\) on Doctrine_Adapter_Statement_Mock\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Record/ZeroValuesTestCase.php
+
+		-
+			message: '#^Access to an undefined property User\:\:\$unexistentColumnInThisClass\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Cannot access offset ''id'' on object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Cannot access offset ''name'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Cannot call method contains\(\) on array\|ArrayAccess\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Cannot call method fetch\(\) on Doctrine_Adapter_Statement_Mock\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Cannot call method getOid\(\) on int\|string\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Cannot call method toArray\(\) on array\|Doctrine_Record\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Dead catch \- Doctrine_Record_Exception is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Expression "\$user\-\>Phonenumber\[0\]\-\>phonenumber" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$state of static method Doctrine_Lib\:\:getRecordStateAsString\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$string of function md5 expects string, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$ids of method Doctrine_Record\:\:unlink\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: tests/RecordTestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Relation/AccessTestCase.php
+
+		-
+			message: '#^Cannot access property \$Relatives on array\|Doctrine_Collection\|Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Relation/CircularSavingTestCase.php
+
+		-
+			message: '#^Cannot access property \$name on Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Relation/ManyToMany2TestCase.php
+
+		-
+			message: '#^Property Entity\:\:\$Email \(Email\) does not accept Doctrine_Null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Relation/OneToOneTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Relation/OrderByTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 7
+			path: tests/RelationTestCase.php
+
+		-
+			message: '#^Result of method Doctrine_Search_Query\:\:query\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: tests/Search/QueryTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:batchUpdateIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:search\(\)\.$#'
+			identifier: method.notFound
+			count: 14
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Call to an undefined method SearchTest\:\:batchUpdateIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Cannot access offset ''id'' on array\|Doctrine_Record\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Cannot access offset ''keyword'' on array\|Doctrine_Record\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Cannot call method setOption\(\) on Doctrine_Record_Generator\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$text of method Doctrine_Search_Analyzer_Utf8\:\:analyze\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/SearchTestCase.php
+
+		-
+			message: '#^Cannot access property \$slug on Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/SluggableTestCase.php
+
+		-
+			message: '#^Call to an undefined method SoftDeleteTest\:\:hardDelete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/SoftDeleteTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$datetime of function strtotime expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/SoftDeleteTestCase.php
+
+		-
+			message: '#^Cannot access offset ''notnull'' on array\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Table/FieldMappingTestCase.php
+
+		-
+			message: '#^Cannot access offset ''primary'' on array\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Table/FieldMappingTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Doctrine_Table\:\:setColumnOption\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Table/FieldMappingTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Doctrine_Table\:\:setColumnOption\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Table/FieldMappingTestCase.php
+
+		-
+			message: '#^Cannot access property \$name on array\|Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Table/NamedQueryTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\|Doctrine_Collection\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Table/NamedQueryTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findByName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/TableTestCase.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Doctrine_Table\:\:setColumnOption\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/TableTestCase.php
+
+		-
+			message: '#^Call to an undefined method ConcreteUser\:\:foo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/TemplateTestCase.php
+
+		-
+			message: '#^Expression "\$user\-\>Group" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/TemplateTestCase.php
+
+		-
+			message: '#^Cannot call method getParent\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1099TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1113TestCase.php
+
+		-
+			message: '#^Cannot access property \$username on array\|Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Ticket/1116TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByClassifiedAlias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByDisjointAlias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByNoAlias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByTest\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByanother_Alias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneBydisjoint_alias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneBysomethingElse\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneBytableizedAlias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneBytableized_alias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneBytest\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with Ticket_1124_Record will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Ticket/1124TestCase.php
+
+		-
+			message: '#^Cannot call method getQuery\(\) on Doctrine_Event\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1125TestCase.php
+
+		-
+			message: '#^Parameter \#2 \$params of method Doctrine_Query_Abstract\:\:innerJoin\(\) expects array\|bool\|float\|int\|string, int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/1133TestCase.php
+
+		-
+			message: '#^Parameter \#3 \$length of method Doctrine_Record_Abstract\:\:hasColumn\(\) expects int\|null, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/1134TestCase.php
+
+		-
+			message: '#^Call to function is_object\(\) with gUser will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: tests/Ticket/1175TestCase.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: tests/Ticket/1195TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$string of function substr expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/1213TestCase.php
+
+		-
+			message: '#^Cannot call method createRoot\(\) on Doctrine_Tree\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1225TestCase.php
+
+		-
+			message: '#^Cannot call method moveAsFirstChildOf\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1225TestCase.php
+
+		-
+			message: '#^Cannot call method moveAsLastChildOf\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1225TestCase.php
+
+		-
+			message: '#^Cannot call method moveAsNextSiblingOf\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1225TestCase.php
+
+		-
+			message: '#^Cannot call method moveAsPrevSiblingOf\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1225TestCase.php
+
+		-
+			message: '#^Cannot call method get\(\) on Doctrine_Record\|false\.$#'
+			identifier: method.nonObject
+			count: 12
+			path: tests/Ticket/1228TestCase.php
+
+		-
+			message: '#^Cannot access offset 0 on array\|Doctrine_Collection\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/1230TestCase.php
+
+		-
+			message: '#^Expression "\$u\-\>email" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/Ticket/1277TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_1289_User\:\:getAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Ticket/1289TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 7
+			path: tests/Ticket/1323TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByIdentifier\(\)\.$#'
+			identifier: method.notFound
+			count: 12
+			path: tests/Ticket/1323b2TestCase.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with ''ArticleTitle'' and non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: tests/Ticket/1381TestCase.php
+
+		-
+			message: '#^Cannot access property \$id on Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Ticket/1419TestCase.php
+
+		-
+			message: '#^Cannot access property \$phonenumber on Doctrine_Record\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Ticket/1419TestCase.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Ticket/1436TestCase.php
+
+		-
+			message: '#^Variable \$group in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: tests/Ticket/1436TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1452TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$namespace of method Doctrine_Configurable\:\:getParams\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Ticket/1507TestCase.php
+
+		-
+			message: '#^Parameter \#2 \$namespace of method Doctrine_Configurable\:\:getParam\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Ticket/1507TestCase.php
+
+		-
+			message: '#^Cannot access offset ''extra'' on array\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/1527TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:getTestAccessor\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1562TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:getTestAccessor2\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1562TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_1562_User\:\:getTestAccessor\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1562TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_1562_User\:\:invalidMethod\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1562TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: tests/Ticket/1621TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Ticket/1622TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findByName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1623TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Ticket/1623TestCase.php
+
+		-
+			message: '#^Cannot call method add\(\) on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1623TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneById\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Ticket/1652TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_1725_User\:\:getAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/1725TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:search\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Ticket/1745TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$params of method Doctrine_Pager\:\:execute\(\) expects array, Doctrine_Connection given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/1762TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$string of method Doctrine_Ticket_1763TestCase\:\:_validateErrorString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/1763TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByNameAndLoginnameAndEmailId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Ticket/1808TestCase.php
+
+		-
+			message: '#^Cannot call method toArray\(\) on array\|Doctrine_Collection\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/1860TestCase.php
+
+		-
+			message: '#^Expression "\$this\-\>Profile" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/Ticket/1865TestCase.php
+
+		-
+			message: '#^Expression "\$user\-\>Profile" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: tests/Ticket/1865TestCase.php
+
+		-
+			message: '#^Cannot cast array\|Doctrine_Record\|false to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Ticket/1935TestCase.php
+
+		-
+			message: '#^Cannot access offset ''email_address'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/1940TestCase.php
+
+		-
+			message: '#^Cannot access offset ''password'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/1940TestCase.php
+
+		-
+			message: '#^Cannot access offset ''username'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/1940TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:batchUpdateIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/2007TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneById\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Ticket/2015TestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Ticket_2295_Record\:\:\$test\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Ticket/2295TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$array of method Doctrine_Record\:\:synchronizeWithArray\(\) expects array, array\<int\|string, mixed\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/2377TestCase.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: tests/Ticket/384TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Doctrine_Record\:\:hydrate\(\) expects array, array\|Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/576TestCase.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match_all expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Ticket/673TestCase.php
+
+		-
+			message: '#^Offset ''content'' might not exist on array\{title\: ''Test Record 1'', content\: ''Test Content 1''\}\|array\{title\: ''Test Record 2'', content\: ''Test Content 2''\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Ticket/749TestCase.php
+
+		-
+			message: '#^Offset ''title'' might not exist on array\{title\: ''Test Record 1'', content\: ''Test Content 1''\}\|array\{title\: ''Test Record 2'', content\: ''Test Content 2''\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Ticket/749TestCase.php
+
+		-
+			message: '#^Cannot call method leftJoin\(\) on Doctrine_Query_Abstract\|string\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/7745TestCase.php
+
+		-
+			message: '#^Cannot call method delete\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/838TestCase.php
+
+		-
+			message: '#^Cannot call method detach\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/838TestCase.php
+
+		-
+			message: '#^Cannot call method insertAsFirstChildOf\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/838TestCase.php
+
+		-
+			message: '#^Cannot access offset ''id'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/876TestCase.php
+
+		-
+			message: '#^Cannot access offset ''name'' on array\<int\|string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Ticket/876TestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/894TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$semester of method Doctrine_Ticket_966TestCase\:\:assertAllWeekdaysArePopulated\(\) expects array\|Semester, Doctrine_Record\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/966TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/AyoubTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$resultCacheHash of method Doctrine_Query_Abstract\:\:setResultCacheHash\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/DC112TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$datetime of function strtotime expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Ticket/DC169TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_DC171_User\:\:hardDelete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/DC171TestCase.php
+
+		-
+			message: '#^Cannot call method getDescendants\(\) on Doctrine_Node\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/DC236TestCase.php
+
+		-
+			message: '#^Cannot call method getNode\(\) on Doctrine_Record\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Ticket/DC236TestCase.php
+
+		-
+			message: '#^Access to an undefined property Ticket_Site\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Ticket/DC23bTestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findOneByName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/DC399TestCase.php
+
+		-
+			message: '#^Return type \(int\) of method Doctrine_Adapter_Statement_Mock@anonymous/tests/Ticket/DC521TestCase\.php\:96\:\:fetchColumn\(\) should be compatible with return type \(string\) of method Doctrine_Adapter_Statement_Interface\:\:fetchColumn\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: tests/Ticket/DC521TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_DC56_Location\:\:getDistanceQuery\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/DC56TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$string of function substr expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Ticket/DC57TestCase.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/DC585TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$name of method Doctrine_Record_Abstract\:\:setColumnOptions\(\) expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Ticket/DC63TestCase.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Doctrine_Record_Abstract\:\:setColumnOption\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/DC63TestCase.php
+
+		-
+			message: '#^Access to an undefined property Doctrine_Record\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Ticket/DC64TestCase.php
+
+		-
+			message: '#^Parameter \#2 \$ids of method Doctrine_Record\:\:link\(\) expects array, int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/DC69TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$object of function get_class expects object, array\|Doctrine_Collection given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/DC7TestCase.php
+
+		-
+			message: '#^Call to an undefined method Ticket_DC825_Model\:\:getAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/DC825TestCase.php
+
+		-
+			message: '#^Call to an undefined method Doctrine_Table\:\:findByUsernameAndFoo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Ticket/DC843TestCase.php
+
+		-
+			message: '#^Parameter \#1 \$directory of static method Doctrine_Core\:\:setModelsDirectory\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Ticket/DC95TestCase.php
+
+		-
+			message: '#^Access to an undefined property RateN\:\:\$CoverageCodeN\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Ticket/NjeroTestCase.php
+
+		-
+			message: '#^Access to an undefined property RateN\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Ticket/NjeroTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$d of method Doctrine_Query_Tokenizer\:\:quoteExplode\(\) expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/TokenizerTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$savepoint of method Doctrine_Transaction\:\:beginTransaction\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/TransactionTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$savepoint of method Doctrine_Transaction\:\:commit\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/TransactionTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$value of method Doctrine_Table\:\:validateField\(\) expects Doctrine_Record\|string, int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Validator/ForeignKeysTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int\|null, int\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Validator/PastTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$arg of method Doctrine_Validator_Driver\:\:setArg\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Validator/RangeTestCase.php
+
+		-
+			message: '#^Dead catch \- Doctrine_Validator_Exception is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: tests/ValidatorTestCase.php
+
+		-
+			message: '#^Offset ''address'' might not exist on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: tests/ValidatorTestCase.php
+
+		-
+			message: '#^Offset ''identifier'' might not exist on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: tests/ValidatorTestCase.php
+
+		-
+			message: '#^Offset ''name'' might not exist on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/ValidatorTestCase.php
+
+		-
+			message: '#^Offset ''password'' might not exist on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/ValidatorTestCase.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: tests/ValidatorTestCase.php
+
+		-
+			message: '#^Call to function is_callable\(\) with array\{array\<mixed\>, ''delete''\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/ValueHolderTestCase.php
+
+		-
+			message: '#^Call to function is_callable\(\) with array\{non\-empty\-array\<mixed\>, ''save''\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/ValueHolderTestCase.php
+
+		-
+			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/bootstrap.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function spl_autoload_register expects \(callable\(string\)\: void\)\|null, array\{''Doctrine'', ''autoload''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/bootstrap.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function spl_autoload_register expects \(callable\(string\)\: void\)\|null, array\{''Doctrine'', ''modelsAutoload''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/bootstrap.php
+
+		-
+			message: '#^Parameter \#3 \$length of method Doctrine_Record_Abstract\:\:hasColumn\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/models/SoftDeleteBCTest.php
+
+		-
+			message: '#^Parameter \#3 \$length of method Doctrine_Record_Abstract\:\:hasColumn\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/models/SoftDeleteTest.php
+
+		-
+			message: '#^Cannot call method add\(\) on Doctrine_Validator_ErrorStack\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: tests/models/User.php

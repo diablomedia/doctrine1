@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_632_User';
         $this->tables[] = 'Ticket_632_Group';
@@ -41,14 +43,14 @@ class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
-        $user                 = new Ticket_632_User();
-        $user->username       = 'jwage';
-        $user->password       = 'changeme';
-        $user->Groups[]->name = 'Group One';
-        $user->Groups[]->name = 'Group Two';
-        $user->Groups[]->name = 'Group Three';
+        $user                                = new Ticket_632_User();
+        $user->username                      = 'jwage';
+        $user->password                      = 'changeme';
+        $user->Groups->offsetGet(null)->name = 'Group One';
+        $user->Groups->offsetGet(null)->name = 'Group Two';
+        $user->Groups->offsetGet(null)->name = 'Group Three';
         $user->save();
     }
 
@@ -59,6 +61,7 @@ class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
             ->where('u.username = ?', 'jwage')
             ->limit(1)
             ->fetchOne();
+        self::assertInstanceOf(Ticket_632_User::class, $user);
         $this->assertEquals(3, $user->Groups->count());
         unset($user->Groups[2]);
         $this->assertEquals(2, $user->Groups->count());
@@ -70,6 +73,11 @@ class Doctrine_Ticket_632TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Groups
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_632_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -80,9 +88,9 @@ class Ticket_632_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_632_Group as Groups', array('local'    => 'user_id',
-                                                           'foreign'  => 'group_id',
-                                                           'refClass' => 'Ticket_632_UserGroup'));
+        $this->hasMany('Ticket_632_Group as Groups', ['local'    => 'user_id',
+            'foreign'  => 'group_id',
+            'refClass' => 'Ticket_632_UserGroup']);
     }
 }
 
@@ -95,9 +103,9 @@ class Ticket_632_Group extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_632_User as Users', array('local'    => 'group_id',
-                                                         'foreign'  => 'user_id',
-                                                         'refClass' => 'Ticket_632_UserGroup'));
+        $this->hasMany('Ticket_632_User as Users', ['local'    => 'group_id',
+            'foreign'  => 'user_id',
+            'refClass' => 'Ticket_632_UserGroup']);
     }
 }
 
@@ -105,16 +113,16 @@ class Ticket_632_UserGroup extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('user_id', 'integer', 4, array('primary' => true));
-        $this->hasColumn('group_id', 'integer', 4, array('primary' => true));
+        $this->hasColumn('user_id', 'integer', null, ['primary' => true]);
+        $this->hasColumn('group_id', 'integer', null, ['primary' => true]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Ticket_632_User as User', array('local'   => 'user_id',
-                                                       'foreign' => 'id'));
+        $this->hasOne('Ticket_632_User as User', ['local'   => 'user_id',
+            'foreign' => 'id']);
 
-        $this->hasOne('Ticket_632_Group as Group', array('local'   => 'group_id',
-                                                         'foreign' => 'id'));
+        $this->hasOne('Ticket_632_Group as Group', ['local'   => 'group_id',
+            'foreign' => 'id']);
     }
 }

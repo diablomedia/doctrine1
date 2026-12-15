@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_697TestCase
  *
@@ -11,15 +12,14 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_697TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('T697_Person', 'T697_User');
+        $this->tables = ['T697_Person', 'T697_User'];
         parent::prepareTables();
     }
 
@@ -38,6 +38,9 @@ class Doctrine_Ticket_697TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ */
 class T697_Person extends Doctrine_Record
 {
     public function setTableDefinition()

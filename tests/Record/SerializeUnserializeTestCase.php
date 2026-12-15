@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,28 +32,27 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'SerializeTest';
-        $this->tables[] = 'TestRecord';
+        $this->tables = ['SerializeTest', 'TestRecord'];
 
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
     public function testSerializeUnserialize(): void
     {
+        Doctrine_TestDatabase::prepareGzipColumn($this->conn->getTable('SerializeTest'), 'gziptest');
         $object                = new SerializeTest();
         $object->booltest      = true;
         $object->integertest   = 13;
         $object->floattest     = 0.13;
         $object->stringtest    = 'string';
-        $object->arraytest     = array(1, 2, 3);
+        $object->arraytest     = [1, 2, 3];
         $object->objecttest    = new TestObject(13);
         $object->enumtest      = 'java';
         $object->blobtest      = 'blobtest';
@@ -81,6 +81,24 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $this->assertSame($object_before->timestamptest, $object_after->timestamptest);
         $this->assertSame($object_before->timetest, $object_after->timetest);
         $this->assertSame($object_before->datetest, $object_after->datetest);
+    }
+
+    public function testReloadPreservesBinaryDataAndSerializedValues(): void
+    {
+        $record             = new SerializeTest();
+        $record->blobtest   = "\x00\xff\x80abc\x00";
+        $record->arraytest  = ['codes' => ['007', 7], 'enabled' => false, 'missing' => null];
+        $record->objecttest = new TestObject(13);
+        $record->enumtest   = 'java';
+        $record->save();
+        $this->conn->clear();
+
+        $loaded = $record->getTable()->find($record->id);
+        self::assertInstanceOf(SerializeTest::class, $loaded);
+        $this->assertSame($record->blobtest, $loaded->blobtest);
+        $this->assertSame($record->arraytest, $loaded->arraytest);
+        $this->assertEquals($record->objecttest, $loaded->objecttest);
+        $this->assertSame('java', $loaded->enumtest);
     }
 
     public function testNullGzipFieldSurvivesRecordSerialization(): void
@@ -121,9 +139,10 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
 
 class TestObject
 {
+    /** @var mixed */
     private $test_field;
 
-    public function __construct($value)
+    public function __construct(mixed $value)
     {
         $this->test_field = $value;
     }

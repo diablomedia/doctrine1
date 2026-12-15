@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: MaterializedPath.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -30,6 +31,4 @@
  * @version     $Revision: 7490 $
  * @author      Joe Simms <joe.simms@websites4.com>
  */
-abstract class Doctrine_Tree_MaterializedPath extends Doctrine_Tree implements Doctrine_Tree_Interface
-{
-}
+abstract class Doctrine_Tree_MaterializedPath extends Doctrine_Tree implements Doctrine_Tree_Interface {}

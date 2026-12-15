@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,29 +31,43 @@
  * @since       1.0
  * @version     $Revision$
  */
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ForeignKeyTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
-    public function prepareTables()
-    {
-    }
+    public function prepareData(): void {}
 
+    public function prepareTables(): void
+    {
+        $this->tables = ['ClientModel', 'ClientToAddressModel', 'AddressModel'];
+        parent::prepareTables();
+    }
 
     public function testExportingForeignKeysSupportsAssociationTables(): void
     {
-        $this->dbh  = new Doctrine_Adapter_Mock('mysql');
-        $this->conn = $this->manager->openConnection($this->dbh);
+        $this->conn->exec("INSERT INTO clients (id, short_name) VALUES (1, 'first'), (2, 'second')");
+        $this->conn->exec("INSERT INTO addresses (id, address1, address2, city, state, zip)
+            VALUES (1, 'Main', '', 'Denver', 'CO', '80202'), (2, 'Oak', '', 'Denver', 'CO', '80203')");
+        $this->conn->exec('INSERT INTO clients_to_addresses (client_id, address_id) VALUES (1, 1), (1, 2), (2, 2)');
+        $this->assertSame([1, 2], $this->conn->fetchColumn(
+            'SELECT address_id FROM clients_to_addresses WHERE client_id = 1 ORDER BY address_id',
+        ));
 
-        $sql = $this->conn->export->exportClassesSql(array('ClientModel', 'ClientToAddressModel', 'AddressModel'));
+        if ($this->conn instanceof Doctrine_Connection_Mysql) {
+            $this->conn->exec('DELETE FROM addresses WHERE id = 1');
+            $this->conn->exec('DELETE FROM clients WHERE id = 2');
+            $this->assertSame(
+                [['client_id' => 1, 'address_id' => 2]],
+                $this->conn->fetchAll('SELECT client_id, address_id FROM clients_to_addresses'),
+            );
 
-        $this->assertEquals(array(
-                                        0 => 'CREATE TABLE clients_to_addresses (client_id BIGINT, address_id BIGINT, PRIMARY KEY(client_id, address_id)) ENGINE = INNODB',
-                                        1 => 'CREATE TABLE clients (id INT UNSIGNED NOT NULL AUTO_INCREMENT, short_name VARCHAR(32) NOT NULL UNIQUE, PRIMARY KEY(id)) ENGINE = INNODB',
-                                        2 => 'CREATE TABLE addresses (id BIGINT AUTO_INCREMENT, address1 VARCHAR(255) NOT NULL, address2 VARCHAR(255) NOT NULL, city VARCHAR(255) NOT NULL, state VARCHAR(10) NOT NULL, zip VARCHAR(15) NOT NULL, PRIMARY KEY(id)) ENGINE = INNODB',
-                                        3 => 'ALTER TABLE clients_to_addresses ADD CONSTRAINT clients_to_addresses_client_id_clients_id FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE',
-                                        4 => 'ALTER TABLE clients_to_addresses ADD CONSTRAINT clients_to_addresses_address_id_addresses_id FOREIGN KEY (address_id) REFERENCES addresses(id) ON DELETE CASCADE',
-                                      ), $sql);
+            $sql = $this->conn->export->exportClassesSql($this->tables);
+            $this->assertSame([
+                'CREATE TABLE clients_to_addresses (client_id INT UNSIGNED, address_id BIGINT, PRIMARY KEY(client_id, address_id)) ENGINE = INNODB',
+                'CREATE TABLE clients (id INT UNSIGNED NOT NULL AUTO_INCREMENT, short_name VARCHAR(32) NOT NULL UNIQUE, PRIMARY KEY(id)) ENGINE = INNODB',
+                'CREATE TABLE addresses (id BIGINT AUTO_INCREMENT, address1 VARCHAR(255) NOT NULL, address2 VARCHAR(255) NOT NULL, city VARCHAR(255) NOT NULL, state VARCHAR(10) NOT NULL, zip VARCHAR(15) NOT NULL, PRIMARY KEY(id)) ENGINE = INNODB',
+                'ALTER TABLE clients_to_addresses ADD CONSTRAINT clients_to_addresses_client_id_clients_id FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE',
+                'ALTER TABLE clients_to_addresses ADD CONSTRAINT clients_to_addresses_address_id_addresses_id FOREIGN KEY (address_id) REFERENCES addresses(id) ON DELETE CASCADE',
+            ], $sql);
+        }
     }
 }

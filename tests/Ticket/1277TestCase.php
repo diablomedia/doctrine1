@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('T1277_User');
+        $this->tables = ['T1277_User'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user1           = new T1277_User();
         $user1->username = 'User1';
@@ -62,6 +64,7 @@ class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 
         $q = new Doctrine_Query();
         $u = $q->select('u.id')->from('T1277_User u')->where('u.id=1')->fetchOne();
+        self::assertInstanceOf(T1277_User::class, $u);
 
         $this->assertEquals(1, $u->id);
         $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
@@ -96,6 +99,7 @@ class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 
         $q = new Doctrine_Query();
         $u = $q->select('u.id')->from('T1277_User u')->where('u.id=1')->fetchOne();
+        self::assertInstanceOf(T1277_User::class, $u);
 
         $this->assertEquals(1, $u->id);
         $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
@@ -131,6 +135,7 @@ class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 
         $q = new Doctrine_Query();
         $u = $q->select('u.id')->from('T1277_User u')->where('u.id=1')->fetchOne();
+        self::assertInstanceOf(T1277_User::class, $u);
 
         $this->assertEquals(1, $u->id);
         $this->assertEquals(Doctrine_Record::STATE_PROXY, $u->state());
@@ -198,32 +203,37 @@ class Doctrine_Ticket_1277TestCase extends Doctrine_UnitTestCase
 //      ID  USERNAME    EMAIL
 //      #1  User1       NULL
 //      #2  User2       some@email
+/**
+ * @property string|null $email
+ * @property string $username
+ * @property int|string|null $id
+ */
 class T1277_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('t1277_users');
 
-        $this->hasColumns(array(
+        $this->hasColumns([
 
-            'id' => array(
-                    'type'          => 'integer',
-                    'length'        => 4,
-                    'notnull'       => true,
-                    'autoincrement' => true,
-                    'primary'       => true
-            ),
+            'id' => [
+                'type'          => 'integer',
+                'length'        => 4,
+                'notnull'       => true,
+                'autoincrement' => true,
+                'primary'       => true,
+            ],
 
-            'username' => array(
-                    'type'   => 'string',
-                    'length' => 50
-            ),
+            'username' => [
+                'type'   => 'string',
+                'length' => 50,
+            ],
 
-            'email' => array(
-                    'type'    => 'string',
-                    'length'  => 50,
-                    'default' => null,
-            ),
-        ));
+            'email' => [
+                'type'    => 'string',
+                'length'  => 50,
+                'default' => null,
+            ],
+        ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_749TestCase
  *
@@ -23,15 +24,16 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Parent749', 'Record749', 'RelatedRecord749');
+        $this->tables = ['Parent749', 'RelatedRecord749'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $record                       = new Record749();
         $record['title']              = 'Test Record 1';
@@ -46,14 +48,14 @@ class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
 
     public function testSelectDataFromSubclassAsCollection(): void
     {
-        $records = Doctrine_Query::create()->query('FROM Record749 r ORDER BY r.title', array());
+        $records = Doctrine_Query::create()->query('FROM Record749 r ORDER BY r.title', []);
 
         $this->verifyRecords($records);
     }
 
     public function testSelectDataFromParentClassAsCollection(): void
     {
-        $records = Doctrine_Query::create()->query('FROM Parent749 p ORDER BY p.title', array());
+        $records = Doctrine_Query::create()->query('FROM Parent749 p ORDER BY p.title', []);
         $this->verifyRecords($records);
     }
 
@@ -61,12 +63,12 @@ class Doctrine_Ticket_749TestCase extends Doctrine_UnitTestCase
      * This method is used by both tests, as the collection of records should
      * be identical for both of them if things are working properly.
      */
-    private function verifyRecords($records)
+    private function verifyRecords(Doctrine_Collection $records): void
     {
-        $expected_values = array(
-            array('title' => 'Test Record 1', 'content' => 'Test Content 1'),
-            array('title' => 'Test Record 2', 'content' => 'Test Content 2'),
-        );
+        $expected_values = [
+            ['title' => 'Test Record 1', 'content' => 'Test Content 1'],
+            ['title' => 'Test Record 2', 'content' => 'Test Content 2'],
+        ];
 
         foreach ($records as $record) {
             $this->assertInstanceOf(Record749::class, $record);
@@ -82,21 +84,19 @@ class Parent749 extends Doctrine_Record
     public function setTableDefinition()
     {
         $this->setTableName('mytable');
-        $this->hasColumn('id', 'integer', 4, array(
-      'primary'       => true,
-      'autoincrement' => true,
-      'notnull'       => true,
-    ));
+        $this->hasColumn('id', 'integer', 4, [
+            'primary'       => true,
+            'autoincrement' => true,
+            'notnull'       => true,
+        ]);
 
-        $this->hasColumn('title', 'string', 255, array());
-        $this->hasColumn('type', 'integer', 11, array());
+        $this->hasColumn('title', 'string', 255, []);
+        $this->hasColumn('type', 'integer', 11, []);
 
-        $this->setSubclasses(array('Record749' => array('type' => 1)));
+        $this->setSubclasses(['Record749' => ['type' => 1]]);
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }
 
 class Record749 extends Parent749
@@ -110,8 +110,8 @@ class Record749 extends Parent749
     public function setUp()
     {
         parent::setUp();
-        $this->hasOne('RelatedRecord749 as Related', array('local' => 'id',
-                                                    'foreign'      => 'record_id'));
+        $this->hasOne('RelatedRecord749 as Related', ['local' => 'id',
+            'foreign'      => 'record_id']);
     }
 }
 
@@ -119,20 +119,20 @@ class RelatedRecord749 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array(
-      'primary'       => true,
-      'autoincrement' => true,
-      'notnull'       => true,
-    ));
+        $this->hasColumn('id', 'integer', 4, [
+            'primary'       => true,
+            'autoincrement' => true,
+            'notnull'       => true,
+        ]);
 
-        $this->hasColumn('content', 'string', 255, array());
-        $this->hasColumn('record_id', 'integer', null, array('unique' => true,));
+        $this->hasColumn('content', 'string', 255, []);
+        $this->hasColumn('record_id', 'integer', 4, ['unique' => true,]);
     }
 
     public function setUp()
     {
-        $this->hasOne('Record749 as Record', array('local' => 'record_id',
-                                  'foreign'                => 'id',
-                                  'onDelete'               => 'cascade'));
+        $this->hasOne('Record749 as Record', ['local' => 'record_id',
+            'foreign'                => 'id',
+            'onDelete'               => 'cascade']);
     }
 }

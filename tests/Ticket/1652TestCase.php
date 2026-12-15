@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1652TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
+        $this->tables   = [];
         $this->tables[] = 'Ticket_1652_User';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $user       = new Ticket_1652_User();
         $user->id   = 1;
@@ -57,7 +59,7 @@ class Doctrine_Ticket_1652TestCase extends Doctrine_UnitTestCase
             //I only want my overridden Record->validate()-methods for validation
             Doctrine_Manager::getInstance()->setAttribute(
                 Doctrine_Core::ATTR_VALIDATE,
-                Doctrine_Core::VALIDATE_ALL & ~Doctrine_Core::VALIDATE_LENGTHS & ~Doctrine_Core::VALIDATE_CONSTRAINTS & ~Doctrine_Core::VALIDATE_TYPES
+                Doctrine_Core::VALIDATE_ALL & ~Doctrine_Core::VALIDATE_LENGTHS & ~Doctrine_Core::VALIDATE_CONSTRAINTS & ~Doctrine_Core::VALIDATE_TYPES,
             );
         }
 
@@ -79,11 +81,15 @@ class Doctrine_Ticket_1652TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class Ticket_1652_User extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', null, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', null, ['primary' => true, 'autoincrement' => true]);
         $this->hasColumn('name', 'string', 30);
     }
 
@@ -91,7 +97,6 @@ class Ticket_1652_User extends Doctrine_Record
     {
         if ($this->name == 'test') {
             $this->getErrorStack()->add('badName', 'No testnames allowed!');
-            return false;
         }
     }
 }

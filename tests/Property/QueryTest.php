@@ -6,6 +6,7 @@ use Eris\Generators;
 use Eris\TestTrait;
 use PHPUnit\Framework\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('database')]
 final class QueryTest extends TestCase
 {
     use TestTrait;
@@ -17,7 +18,8 @@ final class QueryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->connection = Doctrine_Manager::connection('sqlite::memory:');
+        $this->connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
+        Doctrine_TestDatabase::prepareTables($this->connection, []);
         $this->table = $this->connection->getTable(PropertyQueryItem::class);
         $this->table->export();
         foreach (self::STORED_IDS as $id) {
@@ -40,9 +42,11 @@ final class QueryTest extends TestCase
         // An empty list intentionally omits the predicate in Doctrine 1.
         $id = Generators::choose(0, 10);
         $this->forAll($id, Generators::seq($id))->then(function (int $first, array $rest): void {
-            $ids = [$first, ...$rest];
+            $ids      = [$first, ...$rest];
             $included = $this->orderedItems()->whereIn('item.id', $ids)->fetchArray();
+            self::assertIsArray($included);
             $excluded = $this->orderedItems()->whereNotIn('item.id', $ids)->fetchArray();
+            self::assertIsArray($excluded);
 
             self::assertSame(array_values(array_intersect(self::STORED_IDS, $ids)), array_column($included, 'id'));
             self::assertSame(array_values(array_diff(self::STORED_IDS, $ids)), array_column($excluded, 'id'));
@@ -55,9 +59,9 @@ final class QueryTest extends TestCase
             Generators::choose(0, 10),
             Generators::choose(0, 6),
             Generators::choose(1, 6),
-            Generators::bool()
+            Generators::bool(),
         )->then(function (int $minimum, int $offset, int $limit, bool $descending): void {
-            $ids = array_filter(self::STORED_IDS, static fn (int $id): bool => $id >= $minimum);
+            $ids = array_filter(self::STORED_IDS, static fn(int $id): bool => $id >= $minimum);
             if ($descending) {
                 $ids = array_reverse($ids);
             }
@@ -69,7 +73,7 @@ final class QueryTest extends TestCase
                 ->limit($limit);
 
             self::assertSame(count($ids), $query->count());
-            self::assertSame(array_slice($ids, $offset, $limit), array_column($query->fetchArray(), 'id'));
+            self::assertSame(array_slice($ids, $offset, $limit), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'));
         });
     }
 
@@ -78,12 +82,12 @@ final class QueryTest extends TestCase
         $this->forAll(Generators::choose(0, 10), Generators::choose(0, 10))
             ->then(function (int $lower, int $upper): void {
                 $original = $this->orderedItems()->where('item.id >= ?', $lower);
-                $copy = $original->copy()->andWhere('item.id <= ?', $upper);
+                $copy     = $original->copy()->andWhere('item.id <= ?', $upper);
 
-                $ids = array_filter(self::STORED_IDS, static fn (int $id): bool => $id >= $lower);
-                $bounded = array_filter($ids, static fn (int $id): bool => $id <= $upper);
-                self::assertSame(array_values($bounded), array_column($copy->fetchArray(), 'id'));
-                self::assertSame(array_values($ids), array_column($original->fetchArray(), 'id'));
+                $ids     = array_filter(self::STORED_IDS, static fn(int $id): bool => $id >= $lower);
+                $bounded = array_filter($ids, static fn(int $id): bool => $id <= $upper);
+                self::assertSame(array_values($bounded), Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
+                self::assertSame(array_values($ids), Doctrine_TestDatabase::resultColumn($original->fetchArray(), 'id'));
             });
     }
 
@@ -96,12 +100,12 @@ final class QueryTest extends TestCase
                     $this->connection->delete($this->table, ['id' => $removed]);
                     $this->connection->insert($this->table, ['id' => $added]);
                     $expected = [...array_diff(self::STORED_IDS, [$removed]), $added];
-                    self::assertSame($expected, array_column($this->orderedItems()->fetchArray(), 'id'));
+                    self::assertSame($expected, Doctrine_TestDatabase::resultColumn($this->orderedItems()->fetchArray(), 'id'));
                 } finally {
                     $this->connection->rollback();
                 }
 
-                self::assertSame(self::STORED_IDS, array_column($this->orderedItems()->fetchArray(), 'id'));
+                self::assertSame(self::STORED_IDS, Doctrine_TestDatabase::resultColumn($this->orderedItems()->fetchArray(), 'id'));
             });
     }
 
@@ -122,7 +126,8 @@ final class QueryTest extends TestCase
                     }
 
                     $query = $this->orderedItems()->leftJoin('item.Children child')->addOrderBy('child.id ASC');
-                    $rows = $query->fetchArray();
+                    $rows  = $query->fetchArray();
+                    self::assertIsArray($rows);
                     self::assertSame(count(self::STORED_IDS), $query->count());
                     self::assertSame(self::STORED_IDS, array_column($rows, 'id'));
                     foreach ($rows as $row) {

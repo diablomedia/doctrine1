@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -37,9 +38,9 @@ class Doctrine_Ticket_DC101TestCase extends Doctrine_UnitTestCase
     {
         $dbh = new Doctrine_Adapter_Mock('mysql');
 
-        $conn = Doctrine_Manager::getInstance()->connection($dbh, 'mysql', false);
+        $conn = Doctrine_Manager::getInstance()->connection($dbh, 'mysql');
 
-        $sql = $conn->export->exportSortedClassesSql(array('Ticket_DC101_User', 'Ticket_DC101_Profile'), false);
+        $sql = $conn->export->exportSortedClassesSql(['Ticket_DC101_User', 'Ticket_DC101_Profile'], false);
         $this->assertEquals('ALTER TABLE ticket__d_c101__profile ADD CONSTRAINT user_id_fk FOREIGN KEY (user_id) REFERENCES ticket__d_c101__user(id)', $sql[2]);
     }
 }
@@ -53,10 +54,10 @@ class Ticket_DC101_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC101_Profile as Profile', array(
+        $this->hasOne('Ticket_DC101_Profile as Profile', [
             'local'   => 'id',
-            'foreign' => 'user_id'
-        ));
+            'foreign' => 'user_id',
+        ]);
     }
 }
 
@@ -70,10 +71,10 @@ class Ticket_DC101_Profile extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_DC101_User as User', array(
+        $this->hasOne('Ticket_DC101_User as User', [
             'local'          => 'user_id',
             'foreign'        => 'id',
-            'foreignKeyName' => 'user_id_fk'
-        ));
+            'foreignKeyName' => 'user_id_fk',
+        ]);
     }
 }

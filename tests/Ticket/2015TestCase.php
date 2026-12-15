@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $deer        = new mkAnimal();
         $deer->title = 'Cervus Elaphus';
@@ -53,41 +55,39 @@ class Doctrine_Ticket_2015TestCase extends Doctrine_UnitTestCase
         $this->assertInstanceOf(mkPlant::class, $plant);
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array(
-            'mkNode',
-            'mkOrganism',
-            'mkAnimal'
-        );
-
+        $this->tables = ['mkNode'];
         parent::prepareTables();
     }
 }
 
+/**
+ * @property string|null $title
+ */
 class mkNode extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('mk_node');
-        $this->hasColumn('id', 'integer', 4, array('type' => 'integer', 'autoincrement' => true, 'primary' => true, 'length' => 4));
+        $this->hasColumn('id', 'integer', 4, ['type' => 'integer', 'autoincrement' => true, 'primary' => true, 'length' => 4]);
         $this->hasColumn('title', 'string', 255);
         $this->hasColumn('type', 'string', 50);
         $this->hasColumn('sub_type', 'string', 50);
 
-        $this->setSubclasses(array(
-            'mkOrganism' => array(
-                'type' => 'organism'
-            ),
-            'mkAnimal' => array(
+        $this->setSubclasses([
+            'mkOrganism' => [
+                'type' => 'organism',
+            ],
+            'mkAnimal' => [
                 'type'     => 'organism',
-                'sub_type' => 'animal'
-            ),
-            'mkPlant' => array(
+                'sub_type' => 'animal',
+            ],
+            'mkPlant' => [
                 'type'     => 'organism',
-                'sub_type' => 'plant'
-            )
-        ));
+                'sub_type' => 'plant',
+            ],
+        ]);
     }
 }
 
@@ -97,23 +97,19 @@ class mkOrganism extends mkNode
     {
         parent::setTableDefinition();
 
-        $this->setSubclasses(array(
-            'mkAnimal' => array(
+        $this->setSubclasses([
+            'mkAnimal' => [
                 'type'     => 'organism',
-                'sub_type' => 'animal'
-            ),
-            'mkPlant' => array(
+                'sub_type' => 'animal',
+            ],
+            'mkPlant' => [
                 'type'     => 'organism',
-                'sub_type' => 'plant'
-            )
-        ));
+                'sub_type' => 'plant',
+            ],
+        ]);
     }
 }
 
-class mkAnimal extends mkOrganism
-{
-}
+class mkAnimal extends mkOrganism {}
 
-class mkPlant extends mkOrganism
-{
-}
+class mkPlant extends mkOrganism {}

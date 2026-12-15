@@ -1,12 +1,16 @@
 <?php
+
+/**
+ * @property Doctrine_Collection $Song
+ */
 class Album extends Doctrine_Record
 {
     public function setUp()
     {
-        $this->hasMany('Song', array('local' => 'id', 'foreign' => 'album_id'));
-        $this->hasOne('User', array('local'    => 'user_id',
-                                    'foreign'  => 'id',
-                                    'onDelete' => 'CASCADE'));
+        $this->hasMany('Song', ['local' => 'id', 'foreign' => 'album_id']);
+        $this->hasOne('User', ['local'    => 'user_id',
+            'foreign'  => 'id',
+            'onDelete' => 'CASCADE']);
     }
     public function setTableDefinition()
     {

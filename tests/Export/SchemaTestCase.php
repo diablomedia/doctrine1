@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,28 +35,29 @@
 class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'export';
+    protected const MODULE      = 'export';
 
-    public $tables = array('Entity',
-                      'EntityReference',
-                      'EntityAddress',
-                      'Email',
-                      'Phonenumber',
-                      'Groupuser',
-                      'Group',
-                      'User',
-                      'Album',
-                      'Song',
-                      'Element',
-                      'TestError',
-                      'Description',
-                      'Address',
-                      'Account',
-                      'Task',
-                      'Resource',
-                      'Assignment',
-                      'ResourceType',
-                      'ResourceReference');
+    /** @var array */
+    public $tables = ['Entity',
+        'EntityReference',
+        'EntityAddress',
+        'Email',
+        'Phonenumber',
+        'Groupuser',
+        'Group',
+        'User',
+        'Album',
+        'Song',
+        'Element',
+        'TestError',
+        'Description',
+        'Address',
+        'Account',
+        'Task',
+        'Resource',
+        'Assignment',
+        'ResourceType',
+        'ResourceReference'];
 
     public function testYmlExport(): void
     {

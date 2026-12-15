@@ -1,4 +1,10 @@
 <?php
+
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Children
+ * @property string|null $name
+ */
 class ForeignKeyTest extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -10,14 +16,14 @@ class ForeignKeyTest extends Doctrine_Record
 
         $this->hasOne(
             'ForeignKeyTest as Parent',
-            array('local'               => 'parent_id',
-                             'foreign'  => 'id',
-                             'onDelete' => 'CASCADE',
-                             'onUpdate' => 'RESTRICT')
+            ['local'               => 'parent_id',
+                'foreign'  => 'id',
+                'onDelete' => 'CASCADE',
+                'onUpdate' => 'RESTRICT'],
         );
 
-        $this->hasMany('ForeignKeyTest as Children', array(
-                'local' => 'id', 'foreign' => 'parent_id', 'cascade' => array('delete')));
+        $this->hasMany('ForeignKeyTest as Children', [
+            'local' => 'id', 'foreign' => 'parent_id', 'cascade' => ['delete']]);
 
         $this->option('type', 'INNODB');
     }

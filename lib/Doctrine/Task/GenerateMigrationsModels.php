@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: GenerateMigrationsModels.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,13 +41,13 @@ class Doctrine_Task_GenerateMigrationsModels extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('migrations_path'  => 'Specify the path to your migration classes folder.',
-                                           'models_path' => 'Specify the path to your doctrine models folder.');
+    public $requiredArguments = ['migrations_path'  => 'Specify the path to your migration classes folder.',
+        'models_path' => 'Specify the path to your doctrine models folder.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array();
+    public $optionalArguments = [];
 
     public function execute()
     {

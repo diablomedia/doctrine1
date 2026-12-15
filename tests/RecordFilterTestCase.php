@@ -1,13 +1,13 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_RecordFilterTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('RecordFilterTest');
+        $this->tables = ['RecordFilterTest'];
 
         parent::prepareTables();
     }
@@ -17,7 +17,7 @@ class Doctrine_RecordFilterTestCase extends Doctrine_UnitTestCase
         $orig = Doctrine_Manager::getInstance()->getAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE);
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
 
-        $e           = new RecordFilterTest;
+        $e           = new RecordFilterTest();
         $e->name     = 'something';
         $e->password = '123';
 
@@ -48,6 +48,7 @@ class Doctrine_RecordFilterTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $e = $e->getTable()->find($e->id);
+        self::assertInstanceOf(RecordFilterTest::class, $e);
 
         $this->assertEquals(1, $e->id);
         $this->assertEquals('SOMETHING', $e->name);

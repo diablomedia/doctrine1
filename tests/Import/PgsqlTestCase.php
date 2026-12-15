@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,7 +35,7 @@
 class Doctrine_Import_PgsqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Pgsql';
-    protected const MODULE = 'import';
+    protected const MODULE      = 'import';
 
     public function testListSequencesExecutesSql(): void
     {

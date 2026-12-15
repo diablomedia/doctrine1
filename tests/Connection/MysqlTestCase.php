@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -43,161 +44,161 @@ class Doctrine_Connection_MysqlTestCase extends Doctrine_UnitTestCase
 
     public function testNotLockedErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1100, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1100, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NOT_LOCKED, $this->exc->getPortableCode());
     }
 
     public function testNotFoundErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1091, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1091, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NOT_FOUND, $this->exc->getPortableCode());
     }
 
     public function testSyntaxErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1064, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1064, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_SYNTAX, $this->exc->getPortableCode());
     }
 
     public function testNoSuchDbErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1049, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1049, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHDB, $this->exc->getPortableCode());
     }
 
     public function testNoSuchFieldErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1054, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1054, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHFIELD, $this->exc->getPortableCode());
     }
 
     public function testNoSuchTableErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1051, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1051, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
     public function testNoSuchTableErrorIsSupported2(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1146, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1146, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NOSUCHTABLE, $this->exc->getPortableCode());
     }
 
     public function testConstraintErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1048, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1048, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testConstraintErrorIsSupported2(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1216, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1216, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testConstraintErrorIsSupported3(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1217, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1217, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CONSTRAINT, $this->exc->getPortableCode());
     }
 
     public function testNoDbSelectedErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1046, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1046, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_NODBSELECTED, $this->exc->getPortableCode());
     }
 
     public function testAccessViolationErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1142, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1142, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ACCESS_VIOLATION, $this->exc->getPortableCode());
     }
 
     public function testAccessViolationErrorIsSupported2(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1044, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1044, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ACCESS_VIOLATION, $this->exc->getPortableCode());
     }
 
     public function testCannotDropErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1008, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1008, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CANNOT_DROP, $this->exc->getPortableCode());
     }
 
     public function testCannotCreateErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1004, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1004, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CANNOT_CREATE, $this->exc->getPortableCode());
     }
 
     public function testCannotCreateErrorIsSupported2(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1005, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1005, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CANNOT_CREATE, $this->exc->getPortableCode());
     }
 
     public function testCannotCreateErrorIsSupported3(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1006, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1006, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_CANNOT_CREATE, $this->exc->getPortableCode());
     }
 
     public function testAlreadyExistsErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1007, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1007, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
     public function testAlreadyExistsErrorIsSupported2(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1022, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1022, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
     public function testAlreadyExistsErrorIsSupported3(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1050, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1050, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
     public function testAlreadyExistsErrorIsSupported4(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1061, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1061, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
     public function testAlreadyExistsErrorIsSupported5(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1062, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1062, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_ALREADY_EXISTS, $this->exc->getPortableCode());
     }
 
     public function testValueCountOnRowErrorIsSupported(): void
     {
-        $this->assertTrue($this->exc->processErrorInfo(array(0, 1136, '')));
+        $this->assertTrue($this->exc->processErrorInfo([0, 1136, '']));
 
         $this->assertEquals(Doctrine_Core::ERR_VALUE_COUNT_ON_ROW, $this->exc->getPortableCode());
     }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1452TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Model_Product';
         parent::prepareTables();
@@ -44,7 +46,7 @@ class Doctrine_Ticket_1452TestCase extends Doctrine_UnitTestCase
         $name        = 'New York';
         $description = 'En dansk beskrivelse';
 
-        $item                                 = new Model_Product;
+        $item                                 = new Model_Product();
         $item->name                           = $name;
         $item->Translation['DK']->description = $description;
         $item->Translation['EN']->description = 'Some english description';
@@ -56,6 +58,11 @@ class Doctrine_Ticket_1452TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Translation
+ * @property string|null $name
+ */
 class Model_Product extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -67,6 +74,6 @@ class Model_Product extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('I18n', array('fields' => array('description')));
+        $this->actAs('I18n', ['fields' => ['description']]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,17 +32,17 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('event_listener')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
 {
+    /** @var Doctrine_EventListener_TestLogger */
     private $logger;
 
 
-    public function prepareData()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('EventListenerTest');
+        $this->tables = ['EventListenerTest'];
         parent::prepareTables();
     }
 
@@ -49,7 +50,7 @@ class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
     {
         $this->logger = new Doctrine_EventListener_TestLogger();
 
-        $e = new EventListenerTest;
+        $e = new EventListenerTest();
 
         $e->getTable()->setListener($this->logger);
 
@@ -183,21 +184,24 @@ class Doctrine_EventListenerTestCase extends Doctrine_UnitTestCase
 
 class Doctrine_EventListener_TestLogger implements Doctrine_Overloadable, Countable
 {
-    private $messages = array();
+    /** @var array */
+    private $messages = [];
 
     public function __call($m, $a)
     {
         $this->messages[] = $m;
+
+        return null;
     }
-    public function pop()
+    public function pop(): mixed
     {
         return array_pop($this->messages);
     }
-    public function clear()
+    public function clear(): void
     {
-        $this->messages = array();
+        $this->messages = [];
     }
-    public function getAll()
+    public function getAll(): array
     {
         return $this->messages;
     }

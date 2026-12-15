@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Script to test the output from Doctrine_Cli
  *
@@ -6,9 +7,9 @@
  */
 
 require_once(dirname(__FILE__, 3) . '/lib/Doctrine.php');
-spl_autoload_register(array('Doctrine', 'autoload'));
+spl_autoload_register(['Doctrine', 'autoload']);
 
 require_once(dirname(__FILE__) . '/TestTask02.php');
 
 $cli = new Doctrine_Cli();
-$cli->run($_SERVER['argv']);
+$cli->run($_SERVER['argv'] ?? []);

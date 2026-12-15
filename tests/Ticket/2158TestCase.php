@@ -1,18 +1,20 @@
 <?php
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2158TestCase extends Doctrine_UnitTestCase
 {
+    /** @var T2158_Model1 */
     protected $myModel;
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T2158_Model1';
         $this->tables[] = 'T2158_Model2';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $this->myModel = new T2158_Model1();
         $this->myModel->save();
@@ -43,19 +45,17 @@ class T2158_Model1 extends Doctrine_Record
 
 class T2158_Model2 extends Doctrine_Record
 {
-    public function setTableDefinition()
-    {
-    }
+    public function setTableDefinition() {}
 
 
     public function setUp()
     {
         $this->hasMany(
             'T2158_Model1 as Relation',
-            array(
+            [
                 'local'   => 'id',
-                'foreign' => 'm2_id'
-            )
+                'foreign' => 'm2_id',
+            ],
         );
     }
 }

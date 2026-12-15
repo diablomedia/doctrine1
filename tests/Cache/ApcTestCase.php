@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -44,7 +45,7 @@ class Doctrine_Cache_ApcTestCase extends Doctrine_Cache_AbstractTestCase
         $this->assertInstanceOf(Doctrine_Cache_Driver::class, new Doctrine_Cache_Apc());
     }
 
-    protected function _clearCache()
+    protected function _clearCache(): void
     {
         if (!extension_loaded('apc')) {
             require_once __DIR__ . '/fixtures/apc.php';
@@ -52,7 +53,7 @@ class Doctrine_Cache_ApcTestCase extends Doctrine_Cache_AbstractTestCase
         apc_clear_cache('user');
     }
 
-    protected function _getCacheDriver()
+    protected function _getCacheDriver(): Doctrine_Cache_Driver
     {
         if (extension_loaded('apc')) {
             return new Doctrine_Cache_Apc();

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1121TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1121_User';
         $this->tables[] = 'Ticket_1121_Profile';
@@ -69,8 +71,8 @@ class Ticket_1121_User extends Doctrine_Record
     public function setUp()
     {
         $this->actAs('SoftDelete');
-        $this->hasOne('Ticket_1121_Profile as Profile', array('local'   => 'profile_id',
-                                                              'foreign' => 'id'));
+        $this->hasOne('Ticket_1121_Profile as Profile', ['local'   => 'profile_id',
+            'foreign' => 'id']);
     }
 }
 
@@ -85,7 +87,7 @@ class Ticket_1121_Profile extends Doctrine_Record
     public function setUp()
     {
         $this->actAs('SoftDelete');
-        $this->hasOne('Ticket_1121_User as User', array('local'   => 'id',
-                                                        'foreign' => 'profile_id'));
+        $this->hasOne('Ticket_1121_User as User', ['local'   => 'id',
+            'foreign' => 'profile_id']);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1230TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1230_Category';
         parent::prepareTables();
@@ -43,6 +45,7 @@ class Doctrine_Ticket_1230TestCase extends Doctrine_UnitTestCase
     {
         $categoriesTable      = Doctrine_Core::getTable('Ticket_1230_Category');
         $categoriesTreeObject = $categoriesTable->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $categoriesTreeObject);
 
         $category       = new Ticket_1230_Category();
         $category->name = 'Testing';
@@ -61,6 +64,9 @@ class Doctrine_Ticket_1230TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $name
+ */
 class Ticket_1230_Category extends Doctrine_Record
 {
     public function setTableDefinition()

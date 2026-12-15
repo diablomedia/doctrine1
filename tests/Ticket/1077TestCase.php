@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1077TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1077_User';
         $this->tables[] = 'Ticket_1077_Phonenumber';
@@ -84,8 +86,14 @@ class Doctrine_Ticket_1077TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Phonenumbers
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1077_User extends Doctrine_Record
 {
+    /** @var ?Doctrine_Collection */
     public $phonenumbersTest = null;
 
     public function setTableDefinition()
@@ -96,42 +104,42 @@ class Ticket_1077_User extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1077_Phonenumber as Phonenumbers', array('local'   => 'id',
-                                                                        'foreign' => 'user_id'));
+        $this->hasMany('Ticket_1077_Phonenumber as Phonenumbers', ['local'   => 'id',
+            'foreign' => 'user_id']);
     }
 
-    public function usernameAccessor()
+    public function usernameAccessor(): ?string
     {
         return $this->_get('username');
     }
 
-    public function usernameMutator($value)
+    public function usernameMutator(string $value): void
     {
         $this->_set('username', $value);
     }
 
-    public function getPhonenumbers()
+    public function getPhonenumbers(): void
     {
         throw new Exception('Testing that getPhonenumbers() is invoked');
     }
 
-    public function setPhonenumbers($phonenumbers)
+    public function setPhonenumbers(Doctrine_Collection $phonenumbers): mixed
     {
         $this->phonenumbersTest = $phonenumbers;
         return $this->_set('Phonenumbers', $phonenumbers);
     }
 
-    public function getUsername($load = true)
+    public function getUsername(bool $load = true): string
     {
         return 'Username: ' . $this->_get('username', $load);
     }
 
-    public function setPassword($password)
+    public function setPassword(string $password): mixed
     {
         return $this->_set('password', md5($password));
     }
 
-    public function getPassword($load = true)
+    public function getPassword(bool $load = true): ?string
     {
         return $this->_get('password', $load);
     }
@@ -147,7 +155,7 @@ class Ticket_1077_Phonenumber extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1077_User as User', array('local'   => 'user_id',
-                                                        'foreign' => 'id'));
+        $this->hasOne('Ticket_1077_User as User', ['local'   => 'user_id',
+            'foreign' => 'id']);
     }
 }

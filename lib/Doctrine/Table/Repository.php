@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Repository.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -44,7 +45,7 @@ class Doctrine_Table_Repository implements Countable, IteratorAggregate
      * an array of all records
      * keys representing record object identifiers
      */
-    private $registry = array();
+    private $registry = [];
 
     /**
      * constructor

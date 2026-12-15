@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,26 +32,27 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1417TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
         $user       = new User();
         $user->name = 'jwagejon';
-        $this->assertEquals(array('name' => 'jwagejon'), $user->getModified());
-        $this->assertEquals(array('name' => null), $user->getModified(true));
+        $this->assertEquals(['name' => 'jwagejon'], $user->getModified());
+        $this->assertEquals(['name' => null], $user->getModified(true));
         $user->save();
-        $this->assertEquals(array(), $user->getModified());
-        $this->assertEquals(array(), $user->getModified(true));
-        $this->assertEquals(array('name' => 'jwagejon', 'type' => 0), $user->getLastModified());
-        $this->assertEquals(array('name' => null, 'type' => null), $user->getLastModified(true));
+        $this->assertEquals([], $user->getModified());
+        $this->assertEquals([], $user->getModified(true));
+        $this->assertEquals(['name' => 'jwagejon', 'type' => 0], $user->getLastModified());
+        $this->assertEquals(['name' => null, 'type' => null], $user->getLastModified(true));
         $user->name = 'jon';
-        $this->assertEquals(array('name' => 'jon'), $user->getModified());
-        $this->assertEquals(array('name' => 'jwagejon'), $user->getModified(true));
+        $this->assertEquals(['name' => 'jon'], $user->getModified());
+        $this->assertEquals(['name' => 'jwagejon'], $user->getModified(true));
         $user->save();
-        $this->assertEquals(array(), $user->getModified());
-        $this->assertEquals(array(), $user->getModified(true));
-        $this->assertEquals(array('name' => 'jon'), $user->getLastModified());
-        $this->assertEquals(array('name' => 'jwagejon'), $user->getLastModified(true));
+        $this->assertEquals([], $user->getModified());
+        $this->assertEquals([], $user->getModified(true));
+        $this->assertEquals(['name' => 'jon'], $user->getLastModified());
+        $this->assertEquals(['name' => 'jwagejon'], $user->getLastModified(true));
     }
 }

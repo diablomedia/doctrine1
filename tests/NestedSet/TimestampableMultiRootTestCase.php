@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,17 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('nestedset')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_NestedSet_TimestampableMultiRootTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'NestedSet_Timestampable_MultiRootNode';
         parent::prepareTables();
     }
 
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
 
     public function testSavingNewRecordWithRootIdWorks(): void
@@ -58,6 +58,7 @@ class Doctrine_NestedSet_TimestampableMultiRootTestCase extends Doctrine_UnitTes
         $node2->root_id  = 42;
         //try {
         $treeMngr = $this->conn->getTable('NestedSet_Timestampable_MultiRootNode')->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $treeMngr);
         $treeMngr->createRoot($node);
         $this->assertEquals(1, $node['lft']);
         $this->assertEquals(2, $node['rgt']);

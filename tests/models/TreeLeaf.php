@@ -1,4 +1,10 @@
 <?php
+
+/**
+ * @property Doctrine_Collection $Children
+ * @property TreeLeaf $Parent
+ * @property string|null $name
+ */
 class TreeLeaf extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -9,12 +15,12 @@ class TreeLeaf extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('TreeLeaf as Parent', array(
-            'local' => 'parent_id', 'foreign' => 'id'
-        ));
+        $this->hasOne('TreeLeaf as Parent', [
+            'local' => 'parent_id', 'foreign' => 'id',
+        ]);
 
-        $this->hasMany('TreeLeaf as Children', array(
-            'local' => 'id', 'foreign' => 'parent_id'
-        ));
+        $this->hasMany('TreeLeaf as Children', [
+            'local' => 'id', 'foreign' => 'parent_id',
+        ]);
     }
 }

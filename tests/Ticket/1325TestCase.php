@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1325TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1325_TableName_NoAlias';
         $this->tables[] = 'Ticket_1325_TableName_Aliased';
@@ -48,7 +50,8 @@ class Doctrine_Ticket_1325TestCase extends Doctrine_UnitTestCase
 
         $res = Doctrine_Query::create()
             ->from('Ticket_1325_TableName_NoAlias')
-            ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+            ->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($res);
 
         $now  = time();
         $time = strtotime($res['event_date']);
@@ -63,7 +66,8 @@ class Doctrine_Ticket_1325TestCase extends Doctrine_UnitTestCase
 
         $res = Doctrine_Query::create()
             ->from('Ticket_1325_TableName_Aliased')
-            ->fetchOne(array(), Doctrine_Core::HYDRATE_ARRAY);
+            ->fetchOne([], Doctrine_Core::HYDRATE_ARRAY);
+        self::assertIsArray($res);
 
         $now  = time();
         $time = strtotime($res['eventDate']);
@@ -71,28 +75,34 @@ class Doctrine_Ticket_1325TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ */
 class Ticket_1325_TableName_NoAlias extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
     }
 
     public function setUp()
     {
-        $this->actAs(new Doctrine_Template_Timestampable(array('created' => array('name' => 'event_date', 'type' => 'timestamp'), 'updated' => array('disabled' => true))));
+        $this->actAs(new Doctrine_Template_Timestampable(['created' => ['name' => 'event_date', 'type' => 'timestamp'], 'updated' => ['disabled' => true]]));
     }
 }
 
+/**
+ * @property int|string|null $id
+ */
 class Ticket_1325_TableName_Aliased extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
     }
 
     public function setUp()
     {
-        $this->actAs(new Doctrine_Template_Timestampable(array('created' => array('name' => 'event_date', 'alias' => 'eventDate', 'type' => 'timestamp'), 'updated' => array('disabled' => true))));
+        $this->actAs(new Doctrine_Template_Timestampable(['created' => ['name' => 'event_date', 'alias' => 'eventDate', 'type' => 'timestamp'], 'updated' => ['disabled' => true]]));
     }
 }

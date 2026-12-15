@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: WordLike.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -46,7 +47,7 @@ class Doctrine_Hook_WordLike extends Doctrine_Hook_Parser_Complex
      */
     public function parseSingle($alias, $field, $value)
     {
-        $a = array();
+        $a = [];
 
         if (strpos($value, "'") !== false) {
             $value = $this->_tokenizer->bracketTrim($value, "'", "'");

@@ -1,4 +1,10 @@
 <?php
+
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Version
+ * @property string|null $description
+ */
 class Package extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -8,6 +14,6 @@ class Package extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('PackageVersion as Version', array('local' => 'id', 'foreign' => 'package_id', 'onDelete' => 'CASCADE'));
+        $this->hasMany('PackageVersion as Version', ['local' => 'id', 'foreign' => 'package_id', 'onDelete' => 'CASCADE']);
     }
 }

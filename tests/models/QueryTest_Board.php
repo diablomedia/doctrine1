@@ -1,4 +1,12 @@
 <?php
+
+/**
+ * @property int|string|null $categoryId
+ * @property QueryTest_Entry|null $lastEntry
+ * @property string|null $name
+ * @property int|string|null $position
+ * @property int|string|null $lastEntryId
+ */
 class QueryTest_Board extends Doctrine_Record
 {
     /**
@@ -6,30 +14,29 @@ class QueryTest_Board extends Doctrine_Record
      */
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary', 'autoincrement', 'notnull'));
+        $this->hasColumn('id', 'integer', 4, ['primary', 'autoincrement', 'notnull']);
         $this->hasColumn(
             'categoryId as categoryId',
             'integer',
             4,
-            array('notnull')
+            ['notnull'],
         );
         $this->hasColumn(
             'name as name',
             'string',
             100,
-            array('notnull', 'unique')
+            ['notnull', 'unique'],
         );
         $this->hasColumn(
             'lastEntryId as lastEntryId',
             'integer',
             4,
-            array('default' => 0)
         );
         $this->hasColumn(
             'position as position',
             'integer',
             4,
-            array('default' => 0, 'notnull')
+            ['default' => 0, 'notnull'],
         );
     }
 
@@ -38,11 +45,11 @@ class QueryTest_Board extends Doctrine_Record
      */
     public function setUp()
     {
-        $this->hasOne('QueryTest_Category as category', array(
-            'local' => 'categoryId', 'foreign' => 'id'
-        ));
-        $this->hasOne('QueryTest_Entry as lastEntry', array(
-            'local' => 'lastEntryId', 'foreign' => 'id', 'onDelete' => 'CASCADE'
-        ));
+        $this->hasOne('QueryTest_Category as category', [
+            'local' => 'categoryId', 'foreign' => 'id',
+        ]);
+        $this->hasOne('QueryTest_Entry as lastEntry', [
+            'local' => 'lastEntryId', 'foreign' => 'id', 'onDelete' => 'CASCADE',
+        ]);
     }
 }

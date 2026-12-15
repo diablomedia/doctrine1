@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,8 +32,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('core')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
+        parent::prepareTables();
+    }
+
     public function testFetchArraySupportsOneToManyRelations(): void
     {
         $q = new Doctrine_Query();
@@ -40,7 +48,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p')->where("u.name = 'zYne'");
         ;
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertTrue(is_array($users));
 
@@ -52,7 +60,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertTrue(is_array($users));
 
@@ -64,7 +72,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p')->where("u.name = 'Jean Reno'");
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertTrue(is_array($users));
 
@@ -75,9 +83,9 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
 
-        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e');
+        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e')->orderBy('u.id');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertCount(8, $users);
         $this->assertEquals('zYne@example.com', $users[0]['Email']['address']);
@@ -88,7 +96,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 
         $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e')->where("u.name = 'zYne'");
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_ARRAY);
 
         $this->assertCount(1, $users);
         $this->assertEquals('zYne@example.com', $users[0]['Email']['address']);
@@ -98,9 +106,9 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
 
-        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e');
+        $q->select('u.*, e.*')->from('User u')->innerJoin('u.Email e')->orderBy('u.id');
 
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_RECORD);
         $count = count($this->conn);
 
         $this->assertCount(8, $users);
@@ -125,7 +133,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
 
         $q->select('u.*, p.*')->from('User u')->innerJoin('u.Phonenumber p');
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_RECORD);
         $count = count($this->conn);
 
         $this->assertCount(8, $users);
@@ -142,7 +150,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
 
         $q->select('u.*')->from('User u');
-        $users = $q->execute(array(), Doctrine_Core::HYDRATE_RECORD);
+        $users = $q->execute([], Doctrine_Core::HYDRATE_RECORD);
         $count = $this->conn->count();
 
         $this->assertCount(8, $users);
@@ -161,7 +169,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 
         $q = new Doctrine_Query();
         $q->select('u.*')->from('User u')->where('u.id = ?');
-        $users = $q->execute(array($u->id), Doctrine_Core::HYDRATE_ARRAY);
+        $users = $q->execute([$u->id], Doctrine_Core::HYDRATE_ARRAY);
         $this->assertEquals(null, $users[0]['created']);
     }
 
@@ -174,7 +182,7 @@ class Doctrine_Hydrate_FetchModeTestCase extends Doctrine_UnitTestCase
 
         $q = new Doctrine_Query();
         $q->select('COUNT(u.id) num')->from('User u')->where('u.id = ?');
-        $res = $q->execute(array($u->id), Doctrine_Core::HYDRATE_NONE);
+        $res = $q->execute([$u->id], Doctrine_Core::HYDRATE_NONE);
         $this->assertEquals(1, $res[0][0]);
     }
 }

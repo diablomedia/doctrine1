@@ -13,21 +13,21 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_626DTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('T626D_Student1');
+        $this->tables = ['T626D_Student1'];
         parent::prepareTables();
     }
 
-    protected function newStudent($cls, $id, $name)
+    /** @param class-string<T626D_Student1> $cls */
+    protected function newStudent(string $cls, int|string $id, string $name): Doctrine_Record
     {
-        $u       = new $cls;
+        $u       = new $cls();
         $u->id   = $id;
         $u->name = $name;
         $u->save();
@@ -44,13 +44,17 @@ class Doctrine_Ticket_626DTestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property string|null $name
+ */
 class T626D_Student1 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('T626D_Student_record_1');
 
-        $this->hasColumn('s_id as id', 'varchar', 30, array(  'primary' => true,));
-        $this->hasColumn('s_name as name', 'varchar', 50, array());
+        $this->hasColumn('s_id as id', 'varchar', 30, [  'primary' => true,]);
+        $this->hasColumn('s_name as name', 'varchar', 50, []);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_832TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $manager = Doctrine_Manager::getInstance();
         $manager->setImpl('Ticket_832_UserTemplate', 'Ticket_832_User')
@@ -62,7 +64,7 @@ class Ticket_832_UserTemplate extends Doctrine_Template
     }
     public function setUp()
     {
-        $this->hasMany('Ticket_832_EmailTemplate as Email', array('local' => 'id', 'foreign' => 'user_id'));
+        $this->hasMany('Ticket_832_EmailTemplate as Email', ['local' => 'id', 'foreign' => 'user_id']);
     }
 }
 
@@ -75,12 +77,21 @@ class Ticket_832_EmailTemplate extends Doctrine_Template
     }
     public function setUp()
     {
-        $this->hasOne('Ticket_832_UserTemplate as User', array('local' => 'user_id', 'foreign' => 'id'));
+        $this->hasOne('Ticket_832_UserTemplate as User', ['local' => 'user_id', 'foreign' => 'id']);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string $name
+ */
 class Ticket_832_User extends Doctrine_Record
 {
+    public function setTableDefinition(): void
+    {
+        $this->setTableName('ticket_832_user');
+    }
+
     public function setUp()
     {
         $this->actAs('Ticket_832_UserTemplate');
@@ -89,6 +100,11 @@ class Ticket_832_User extends Doctrine_Record
 
 class Ticket_832_Email extends Doctrine_Record
 {
+    public function setTableDefinition(): void
+    {
+        $this->setTableName('ticket_832_email');
+    }
+
     public function setUp()
     {
         $this->actAs('Ticket_832_EmailTemplate');

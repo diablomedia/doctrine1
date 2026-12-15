@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: LoadData.php 2761 2007-10-07 23:42:29Z zYne $
  *
@@ -40,13 +41,13 @@ class Doctrine_Task_LoadData extends Doctrine_Task
     /**
      * @var array
      */
-    public $requiredArguments = array('data_fixtures_path' => 'Specify the complete path to load the yaml data fixtures files from.',
-                                           'models_path'   => 'Specify path to your Doctrine_Record definitions.');
+    public $requiredArguments = ['data_fixtures_path' => 'Specify the complete path to load the yaml data fixtures files from.',
+        'models_path'   => 'Specify path to your Doctrine_Record definitions.'];
 
     /**
      * @var array
      */
-    public $optionalArguments = array('append' => 'Whether or not to append the data');
+    public $optionalArguments = ['append' => 'Whether or not to append the data'];
 
     /**
      * @return void

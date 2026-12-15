@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,19 +32,18 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('event_listener')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_EventListener_ChainTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void {}
+    public function prepareTables(): void
     {
-    }
-    public function prepareTables()
-    {
-        $this->tables = array('EventListenerChainTest');
+        $this->tables = ['EventListenerChainTest'];
         parent::prepareTables();
     }
     public function testAccessorInvokerChain(): void
     {
-        $e       = new EventListenerChainTest;
+        $e       = new EventListenerChainTest();
         $e->name = 'something';
         $this->assertSame('something', $e->name);
     }

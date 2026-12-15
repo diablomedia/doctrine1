@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,14 +35,16 @@
 class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'import';
+    protected const MODULE      = 'import';
 
+    /** @var Doctrine_Import_Schema */
     public $buildSchema;
+    /** @var array */
     public $schema;
 
     public function testYmlImport(): void
     {
-        $path = dirname(__FILE__) . '/import_builder_test';
+        $path = $this->fixtureDirectory() . '/models';
 
         $import = new Doctrine_Import_Schema();
         $import->importSchema('schema.yml', 'yml', $path);
@@ -55,8 +58,6 @@ class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
         }
 
         $this->assertEquals('test_col_alias', Doctrine_Core::getTable('AliasTest')->getFieldName('test_col'));
-
-        Doctrine_Lib::removeDirectories($path);
     }
 
     public function testBuildSchema(): void
@@ -95,10 +96,10 @@ class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
 
     }
 
-    protected function _verifyMultiDirectionalRelationship($class, $relationAlias, $relation)
+    protected function _verifyMultiDirectionalRelationship(string $class, string $relationAlias, array $relation): bool
     {
         $foreignClass = $relation['class'];
-        $foreignAlias = isset($relation['foreignAlias']) ? $relation['foreignAlias']:$class;
+        $foreignAlias = $relation['foreignAlias'] ?? $class;
 
         $foreignClassRelations = $this->schema[$foreignClass]['relations'];
 

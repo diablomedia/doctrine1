@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_2190TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_2190_Article';
         parent::prepareTables();
@@ -70,6 +72,11 @@ class Doctrine_Ticket_2190TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $body
+ * @property string|null $name
+ * @property string $slug
+ */
 class Ticket_2190_Article extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -80,6 +87,6 @@ class Ticket_2190_Article extends Doctrine_Record
 
     public function setUp()
     {
-        $this->actAs('Sluggable', array('indexName' => 'ticket_2190_slug_idx', 'fields' => array('body')));
+        $this->actAs('Sluggable', ['indexName' => 'ticket_2190_slug_idx', 'fields' => ['body']]);
     }
 }

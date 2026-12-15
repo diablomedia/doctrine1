@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,22 +32,23 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1449TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1449_Document';
         $this->tables[] = 'Ticket_1449_Attachment';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
-        $document                      = new Ticket_1449_Document();
-        $document->name                = 'test';
-        $document->Attachments[]->name = 'test 1';
-        $document->Attachments[]->name = 'test 2';
-        $document->Attachments[]->name = 'test 3';
+        $document                                     = new Ticket_1449_Document();
+        $document->name                               = 'test';
+        $document->Attachments->offsetGet(null)->name = 'test 1';
+        $document->Attachments->offsetGet(null)->name = 'test 2';
+        $document->Attachments->offsetGet(null)->name = 'test 3';
         $document->save();
     }
 
@@ -58,6 +60,7 @@ class Doctrine_Ticket_1449TestCase extends Doctrine_UnitTestCase
             ->leftJoin('d.Attachments a')
             ->limit(1)
             ->fetchOne();
+        self::assertInstanceOf(Ticket_1449_Document::class, $document);
         $this->assertEquals(4, $document->state());
         foreach ($document->Attachments as $attachment) {
             $this->assertEquals(4, $attachment->state());
@@ -65,6 +68,10 @@ class Doctrine_Ticket_1449TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property Doctrine_Collection $Attachments
+ * @property string|null $name
+ */
 class Ticket_1449_Document extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -75,8 +82,8 @@ class Ticket_1449_Document extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('Ticket_1449_Attachment as Attachments', array('local'   => 'id',
-                                                                      'foreign' => 'document_id'));
+        $this->hasMany('Ticket_1449_Attachment as Attachments', ['local'   => 'id',
+            'foreign' => 'document_id']);
     }
 }
 
@@ -90,7 +97,7 @@ class Ticket_1449_Attachment extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('Ticket_1449_Document as Document', array('local'   => 'document_id',
-                                                                'foreign' => 'id'));
+        $this->hasOne('Ticket_1449_Document as Document', ['local'   => 'document_id',
+            'foreign' => 'id']);
     }
 }

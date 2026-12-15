@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,38 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC69TestCase extends Doctrine_UnitTestCase
 {
-    public function testTest(): void
+    public function prepareTables(): void
     {
-        $user = Doctrine::getTable('User')
-            ->createQuery('u')
-            ->limit(1)
-            ->fetchOne();
-        $user->link('Email', 4);
+        $this->tables = ['Email', 'Entity'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void {}
+
+    public function testLinkReplacesTheEmailOnSave(): void
+    {
+        $user                 = new User();
+        $user->name           = 'Ada';
+        $user->Email->address = 'old@example.com';
         $user->save();
-        $this->assertEquals(4, $user->Email->id);
+        $replacement          = new Email();
+        $replacement->address = 'new@example.com';
+        $replacement->save();
+        $this->conn->clear();
+
+        $user = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $user);
+        $user->link('Email', $replacement->id);
+        $user->save();
+        $this->assertEquals($replacement->id, $user->Email->id);
+        $this->conn->clear();
+
+        $reloaded = $this->objTable->find($user->id);
+        self::assertInstanceOf(User::class, $reloaded);
+        $this->assertSame((int) $replacement->id, $reloaded->email_id);
+        $this->assertSame('new@example.com', $reloaded->Email->address);
     }
 }

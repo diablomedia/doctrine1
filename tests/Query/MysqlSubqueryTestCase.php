@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -35,8 +36,8 @@ class Doctrine_Query_MysqlSubqueryTestCase extends Doctrine_UnitTestCase
 {
     public function setUp(): void
     {
-        $this->dbh  = new Doctrine_Adapter_Mock('mysql');
-        $this->conn = Doctrine_Manager::getInstance()->openConnection($this->dbh);
+        $this->adapter = new Doctrine_Adapter_Mock('mysql');
+        $this->conn    = Doctrine_Manager::getInstance()->openConnection($this->adapter);
     }
 
     public function testGetLimitSubquerSupportsOrderByWithAggregateValues(): void
@@ -50,9 +51,9 @@ class Doctrine_Query_MysqlSubqueryTestCase extends Doctrine_UnitTestCase
 
         $q->execute();
 
-        $this->dbh->pop();
+        $this->adapter->pop();
 
-        $this->assertEquals('SELECT DISTINCT e2.id, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY a2__0 LIMIT 5', $this->dbh->pop());
+        $this->assertEquals('SELECT DISTINCT e2.id, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY a2__0 LIMIT 5', $this->adapter->pop());
     }
 
     public function testGetLimitSubquerySupportsOrderByWithAggregateValuesAndDescKeyword(): void
@@ -66,9 +67,9 @@ class Doctrine_Query_MysqlSubqueryTestCase extends Doctrine_UnitTestCase
 
         $q->execute();
 
-        $this->dbh->pop();
+        $this->adapter->pop();
 
-        $this->assertEquals('SELECT DISTINCT e2.id, e2.name, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY a2__0 DESC, e2.name LIMIT 5', $this->dbh->pop());
+        $this->assertEquals('SELECT DISTINCT e2.id, e2.name, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY a2__0 DESC, e2.name LIMIT 5', $this->adapter->pop());
     }
 
     public function testGetLimitSubquerySupportsOrderByWithAggregateValuesAndColumns(): void
@@ -82,9 +83,9 @@ class Doctrine_Query_MysqlSubqueryTestCase extends Doctrine_UnitTestCase
 
         $q->execute();
 
-        $this->dbh->pop();
+        $this->adapter->pop();
 
-        $this->assertEquals('SELECT DISTINCT e2.id, e2.name, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY a2__0, e2.name LIMIT 5', $this->dbh->pop());
+        $this->assertEquals('SELECT DISTINCT e2.id, e2.name, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id ORDER BY a2__0, e2.name LIMIT 5', $this->adapter->pop());
     }
 
     public function testGetLimitSubquerySupportsOrderByAndHavingWithAggregateValues(): void
@@ -99,9 +100,9 @@ class Doctrine_Query_MysqlSubqueryTestCase extends Doctrine_UnitTestCase
 
         $q->execute();
 
-        $this->dbh->pop();
+        $this->adapter->pop();
 
-        $this->assertEquals('SELECT DISTINCT e2.id, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id HAVING a2__0 > 0 ORDER BY a2__0 DESC LIMIT 5', $this->dbh->pop());
+        $this->assertEquals('SELECT DISTINCT e2.id, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id HAVING a2__0 > 0 ORDER BY a2__0 DESC LIMIT 5', $this->adapter->pop());
     }
 
     public function testGetLimitSubquerySupportsHavingWithAggregateValues(): void
@@ -115,8 +116,8 @@ class Doctrine_Query_MysqlSubqueryTestCase extends Doctrine_UnitTestCase
 
         $q->execute();
 
-        $this->dbh->pop();
+        $this->adapter->pop();
 
-        $this->assertEquals('SELECT DISTINCT e2.id, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id HAVING a2__0 > 0 LIMIT 5', $this->dbh->pop());
+        $this->assertEquals('SELECT DISTINCT e2.id, COUNT(DISTINCT a2.id) AS a2__0 FROM entity e2 LEFT JOIN album a2 ON e2.id = a2.user_id WHERE (e2.type = 0) GROUP BY e2.id HAVING a2__0 > 0 LIMIT 5', $this->adapter->pop());
     }
 }

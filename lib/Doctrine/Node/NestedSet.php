@@ -1,4 +1,5 @@
 <?php
+
 /*
  *    $Id: NestedSet.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -140,7 +141,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     public function getSiblings($includeNode = false)
     {
         $parent   = $this->getParent();
-        $siblings = array();
+        $siblings = [];
         if ($parent && $parent->exists()) {
             foreach ($parent->getNode()->getChildren() as $child) {
                 if ($this->isEqualTo($child) && !$includeNode) {
@@ -226,7 +227,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     {
         $baseAlias = $this->_tree->getBaseAlias();
         $q         = $this->_tree->getBaseQuery();
-        $params    = array($this->record->get('lft'), $this->record->get('rgt'));
+        $params    = [$this->record->get('lft'), $this->record->get('rgt')];
 
         if ($includeNode) {
             $q->addWhere("$baseAlias.lft >= ? AND $baseAlias.rgt <= ?", $params)->addOrderBy("$baseAlias.lft asc");
@@ -257,7 +258,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     {
         $baseAlias = $this->_tree->getBaseAlias();
         $q         = $this->_tree->getBaseQuery();
-        $q->addWhere("$baseAlias.lft < ? AND $baseAlias.rgt > ?", array($this->getLeftValue(), $this->getRightValue()))
+        $q->addWhere("$baseAlias.lft < ? AND $baseAlias.rgt > ?", [$this->getLeftValue(), $this->getRightValue()])
           ->addWhere("$baseAlias.level >= ?", $this->record['level'] - 1)
           ->addOrderBy("$baseAlias.rgt asc");
         $q      = $this->_tree->returnQueryWithRootId($q, $this->getRootValue());
@@ -287,7 +288,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     {
         $baseAlias = $this->_tree->getBaseAlias();
         $q         = $this->_tree->getBaseQuery();
-        $q->addWhere("$baseAlias.lft < ? AND $baseAlias.rgt > ?", array($this->getLeftValue(), $this->getRightValue()))
+        $q->addWhere("$baseAlias.lft < ? AND $baseAlias.rgt > ?", [$this->getLeftValue(), $this->getRightValue()])
                 ->addOrderBy("$baseAlias.lft asc");
         if ($depth !== null) {
             $q->addWhere("$baseAlias.level >= ?", $this->record['level'] - $depth);
@@ -309,7 +310,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      */
     public function getPath($seperator = ' > ', $includeNode = false)
     {
-        $path      = array();
+        $path      = [];
         $ancestors = $this->getAncestors();
         if ($ancestors) {
             foreach ($ancestors as $ancestor) {
@@ -363,8 +364,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
 
         // cannot insert as parent of itself
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot insert node as parent of itself');
         }
@@ -389,7 +390,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
             $q->set("$componentName.lft", "$componentName.lft + 1");
             $q->set("$componentName.rgt", "$componentName.rgt + 1");
             $q->set("$componentName.level", "$componentName.level + 1");
-            $q->where("$componentName.lft >= ? AND $componentName.rgt <= ?", array($newLeft, $newRight));
+            $q->where("$componentName.lft >= ? AND $componentName.rgt <= ?", [$newLeft, $newRight]);
             $q = $this->_tree->returnQueryWithRootId($q, $newRoot);
             $q->execute();
 
@@ -419,8 +420,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
         }
         // cannot insert as sibling of itself
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot insert node as previous sibling of itself');
         }
@@ -463,8 +464,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
         }
         // cannot insert as sibling of itself
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot insert node as next sibling of itself');
         }
@@ -506,8 +507,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
         }
         // cannot insert as child of itself
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot insert node as first child of itself');
         }
@@ -550,8 +551,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
         }
         // cannot insert as child of itself
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot insert node as last child of itself');
         }
@@ -590,9 +591,9 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @todo Better exception handling/wrapping
      *
-     * @return bool
+     * @return true
      */
-    private function _moveBetweenTrees(Doctrine_Record $dest, $newLeftValue, $moveType)
+    private function _moveBetweenTrees(Doctrine_Record $dest, int $newLeftValue, string $moveType): true
     {
         $conn = $this->record->getTable()->getConnection();
 
@@ -654,7 +655,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
                 ->set($componentName . '.rgt', $componentName . '.rgt + ?', $diff)
                 ->set($componentName . '.level', $componentName . '.level + ?', $levelDiff)
                 ->set($componentName . '.' . $rootColName, '?', $newRoot)
-                ->where($componentName . '.lft > ? AND ' . $componentName . '.rgt < ?', array($oldLft, $oldRgt));
+                ->where($componentName . '.lft > ? AND ' . $componentName . '.rgt < ?', [$oldLft, $oldRgt]);
             $q = $this->_tree->returnQueryWithRootId($q, $oldRoot);
             $q->execute();
 
@@ -679,8 +680,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     public function moveAsPrevSiblingOf(Doctrine_Record $dest)
     {
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot move node as previous sibling of itself');
         }
@@ -705,8 +706,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     public function moveAsNextSiblingOf(Doctrine_Record $dest)
     {
         if (
-            $dest === $this->record ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot move node as next sibling of itself');
         }
@@ -731,8 +732,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     public function moveAsFirstChildOf(Doctrine_Record $dest)
     {
         if (
-            $dest === $this->record || $this->isAncestorOf($dest) ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record || $this->isAncestorOf($dest)
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot move node as first child of itself or into a descendant');
         }
@@ -757,8 +758,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     public function moveAsLastChildOf(Doctrine_Record $dest)
     {
         if (
-            $dest === $this->record || $this->isAncestorOf($dest) ||
-            ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
+            $dest === $this->record || $this->isAncestorOf($dest)
+            || ($dest->exists() && $this->record->exists() && $dest->identifier() === $this->record->identifier())
         ) {
             throw new Doctrine_Tree_Exception('Cannot move node as last child of itself or into a descendant');
         }
@@ -780,7 +781,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      * Makes this node a root node. Only used in multiple-root trees.
      *
      * @todo Exception handling/wrapping
-     * @param int $newRootId
+     * @param int|string $newRootId
      *
      * @return bool
      */
@@ -808,11 +809,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
             $q             = Doctrine_Core::getTable($componentName)
                 ->createQuery()
                 ->update()
-                ->set($componentName . '.lft', $componentName . '.lft + ?', array($diff))
-                ->set($componentName . '.rgt', $componentName . '.rgt + ?', array($diff))
-                ->set($componentName . '.level', $componentName . '.level - ?', array($oldLevel))
-                ->set($componentName . '.' . $rootColName, '?', array($newRoot))
-                ->where($componentName . '.lft > ? AND ' . $componentName . '.rgt < ?', array($oldLft, $oldRgt));
+                ->set($componentName . '.lft', $componentName . '.lft + ?', [$diff])
+                ->set($componentName . '.rgt', $componentName . '.rgt + ?', [$diff])
+                ->set($componentName . '.level', $componentName . '.level - ?', [$oldLevel])
+                ->set($componentName . '.' . $rootColName, '?', [$newRoot])
+                ->where($componentName . '.lft > ? AND ' . $componentName . '.rgt < ?', [$oldLft, $oldRgt]);
             $q = $this->_tree->returnQueryWithRootId($q, $oldRoot);
             $q->execute();
 
@@ -875,9 +876,9 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      */
     public function isEqualTo(Doctrine_Record $subj)
     {
-        return (($this->getLeftValue() == $subj->getNode()->getLeftValue()) &&
-                ($this->getRightValue() == $subj->getNode()->getRightValue()) &&
-                ($this->getRootValue() == $subj->getNode()->getRootValue())
+        return (($this->getLeftValue() == $subj->getNode()->getLeftValue())
+                && ($this->getRightValue() == $subj->getNode()->getRightValue())
+                && ($this->getRootValue() == $subj->getNode()->getRootValue())
         );
     }
 
@@ -888,9 +889,9 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      */
     public function isDescendantOf(Doctrine_Record $subj)
     {
-        return (($this->getLeftValue() > $subj->getNode()->getLeftValue()) &&
-                ($this->getRightValue() < $subj->getNode()->getRightValue()) &&
-                ($this->getRootValue() == $subj->getNode()->getRootValue()));
+        return (($this->getLeftValue() > $subj->getNode()->getLeftValue())
+                && ($this->getRightValue() < $subj->getNode()->getRightValue())
+                && ($this->getRootValue() == $subj->getNode()->getRootValue()));
     }
 
     /**
@@ -900,9 +901,9 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      */
     public function isDescendantOfOrEqualTo(Doctrine_Record $subj)
     {
-        return (($this->getLeftValue() >= $subj->getNode()->getLeftValue()) &&
-                ($this->getRightValue() <= $subj->getNode()->getRightValue()) &&
-                ($this->getRootValue() == $subj->getNode()->getRootValue()));
+        return (($this->getLeftValue() >= $subj->getNode()->getLeftValue())
+                && ($this->getRightValue() <= $subj->getNode()->getRightValue())
+                && ($this->getRootValue() == $subj->getNode()->getRootValue()));
     }
 
     /**
@@ -912,9 +913,9 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      */
     public function isAncestorOf(Doctrine_Record $subj)
     {
-        return (($subj->getNode()->getLeftValue() > $this->getLeftValue()) &&
-                ($subj->getNode()->getRightValue() < $this->getRightValue()) &&
-                ($subj->getNode()->getRootValue() == $this->getRootValue()));
+        return (($subj->getNode()->getLeftValue() > $this->getLeftValue())
+                && ($subj->getNode()->getRightValue() < $this->getRightValue())
+                && ($subj->getNode()->getRootValue() == $this->getRootValue()));
     }
 
     /**
@@ -965,7 +966,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
             $baseAlias     = $this->_tree->getBaseAlias();
             $componentName = $this->_tree->getBaseComponent();
 
-            $q = $q->addWhere("$baseAlias.lft >= ? AND $baseAlias.rgt <= ?", array($this->getLeftValue(), $this->getRightValue()));
+            $q = $q->addWhere("$baseAlias.lft >= ? AND $baseAlias.rgt <= ?", [$this->getLeftValue(), $this->getRightValue()]);
 
             $q = $this->_tree->returnQueryWithRootId($q, $oldRoot);
 
@@ -991,11 +992,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @param int     $destLeft     node left value
      * @param int        $destRight    node right value
-     * @param int $destRoot
+     * @param int|string $destRoot
      *
      * @return void
      */
-    private function insertNode($destLeft = 0, $destRight = 0, $destRoot = 1)
+    private function insertNode(int $destLeft = 0, int $destRight = 0, int|string $destRoot = 1): void
     {
         $this->setLeftValue($destLeft);
         $this->setRightValue($destRight);
@@ -1013,7 +1014,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @return true
      */
-    private function updateNode($destLeft, $levelDiff)
+    private function updateNode(int $destLeft, int $levelDiff): true
     {
         $componentName = $this->_tree->getBaseComponent();
         $left          = $this->getLeftValue();
@@ -1038,8 +1039,8 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
             $q = Doctrine_Core::getTable($componentName)
                 ->createQuery()
                 ->update()
-                ->set($componentName . '.level', $componentName . '.level + ?', array($levelDiff))
-                ->where($componentName . '.lft > ? AND ' . $componentName . '.rgt < ?', array($left, $right));
+                ->set($componentName . '.level', $componentName . '.level + ?', [$levelDiff])
+                ->where($componentName . '.lft > ? AND ' . $componentName . '.rgt < ?', [$left, $right]);
             $q = $this->_tree->returnQueryWithRootId($q, $rootId);
             $q->execute();
 
@@ -1069,11 +1070,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      *
      * @param int $first         First node to be shifted
      * @param int $delta         Value to be shifted by, can be negative
-     * @param int $rootId
+     * @param int|string $rootId
      *
      * @return void
      */
-    private function shiftRlValues($first, $delta, $rootId = 1)
+    private function shiftRlValues(int $first, int $delta, int|string $rootId = 1): void
     {
         // shift left columns
         $componentName = $this->_tree->getBaseComponent();
@@ -1111,11 +1112,11 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
      * @param int $first     First node to be shifted (L value)
      * @param int $last     Last node to be shifted (L value)
      * @param int $delta         Value to be shifted by, can be negative
-     * @param int $rootId
+     * @param int|string $rootId
      *
      * @return void
      */
-    private function shiftRlRange($first, $last, $delta, $rootId = 1)
+    private function shiftRlRange(int $first, int $last, int $delta, int|string $rootId = 1): void
     {
         $componentName = $this->_tree->getBaseComponent();
 
@@ -1129,7 +1130,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
 
         // shift left column values
         $qLeft = $qLeft->set($componentName . '.lft', $componentName . '.lft + ?', $delta)
-                       ->where($componentName . '.lft >= ? AND ' . $componentName . '.lft <= ?', array($first, $last));
+                       ->where($componentName . '.lft >= ? AND ' . $componentName . '.lft <= ?', [$first, $last]);
 
         $qLeft = $this->_tree->returnQueryWithRootId($qLeft, $rootId);
 
@@ -1137,7 +1138,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
 
         // shift right column values
         $qRight = $qRight->set($componentName . '.rgt', $componentName . '.rgt + ?', $delta)
-                        ->where($componentName . '.rgt >= ? AND ' . $componentName . '.rgt <= ?', array($first, $last));
+                        ->where($componentName . '.rgt >= ? AND ' . $componentName . '.rgt <= ?', [$first, $last]);
 
         $qRight = $this->_tree->returnQueryWithRootId($qRight, $rootId);
 
@@ -1199,7 +1200,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
             $baseAlias     = $this->_tree->getBaseAlias();
             $componentName = $this->_tree->getBaseComponent();
             $q             = $this->_tree->getBaseQuery();
-            $q             = $q->addWhere("$baseAlias.lft < ? AND $baseAlias.rgt > ?", array($this->getLeftValue(), $this->getRightValue()));
+            $q             = $q->addWhere("$baseAlias.lft < ? AND $baseAlias.rgt > ?", [$this->getLeftValue(), $this->getRightValue()]);
 
             $q = $this->_tree->returnQueryWithRootId($q, $this->getRootValue());
 
@@ -1212,7 +1213,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
 
     /**
      * get records root id value
-     * @return int
+     * @return int|string
      */
     public function getRootValue()
     {
@@ -1225,7 +1226,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
     /**
      * sets records root id value
      *
-     * @param int $value
+     * @param int|string $value
      *
      * @return void
      */

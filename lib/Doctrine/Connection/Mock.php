@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Mock.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -44,7 +45,5 @@ class Doctrine_Connection_Mock extends Doctrine_Connection_Common
      * @param Doctrine_Manager $manager
      * @param PDO|Doctrine_Adapter_Interface $adapter     database handler
      */
-    public function __construct(Doctrine_Manager $manager, $adapter)
-    {
-    }
+    public function __construct(Doctrine_Manager $manager, $adapter) {}
 }

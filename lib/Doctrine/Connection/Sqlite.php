@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Sqlite.php 7490 2010-03-29 19:53:27Z jwage $
  *
@@ -51,33 +52,33 @@ class Doctrine_Connection_Sqlite extends Doctrine_Connection_Common
      */
     public function __construct(Doctrine_Manager $manager, $adapter)
     {
-        $this->supported = array('sequences'     => 'emulated',
-                          'indexes'              => true,
-                          'affected_rows'        => true,
-                          'summary_functions'    => true,
-                          'order_by_text'        => true,
-                          'current_id'           => 'emulated',
-                          'limit_queries'        => true,
-                          'LOBs'                 => true,
-                          'replace'              => true,
-                          'transactions'         => true,
-                          'savepoints'           => false,
-                          'sub_selects'          => true,
-                          'auto_increment'       => true,
-                          'primary_key'          => true,
-                          'result_introspection' => false, // not implemented
-                          'prepared_statements'  => 'emulated',
-                          'identifier_quoting'   => true,
-                          'pattern_escaping'     => false,
-                          );
+        $this->supported = ['sequences'     => 'emulated',
+            'indexes'              => true,
+            'affected_rows'        => true,
+            'summary_functions'    => true,
+            'order_by_text'        => true,
+            'current_id'           => 'emulated',
+            'limit_queries'        => true,
+            'LOBs'                 => true,
+            'replace'              => true,
+            'transactions'         => true,
+            'savepoints'           => false,
+            'sub_selects'          => true,
+            'auto_increment'       => true,
+            'primary_key'          => true,
+            'result_introspection' => false, // not implemented
+            'prepared_statements'  => 'emulated',
+            'identifier_quoting'   => true,
+            'pattern_escaping'     => false,
+        ];
         parent::__construct($manager, $adapter);
 
         if ($this->isConnected) {
-            $this->registerFunction('mod', array('Doctrine_Expression_Sqlite', 'modImpl'), 2);
-            $this->registerFunction('concat', array('Doctrine_Expression_Sqlite', 'concatImpl'));
+            $this->registerFunction('mod', ['Doctrine_Expression_Sqlite', 'modImpl'], 2);
+            $this->registerFunction('concat', ['Doctrine_Expression_Sqlite', 'concatImpl']);
             $this->registerFunction('md5', 'md5', 1);
-            $this->registerFunction('now', array('Doctrine_Expression_Sqlite', 'nowImpl'), 0);
-            $this->registerFunction('regexp', array('Doctrine_Expression_Sqlite', 'regexpImpl'), 2);
+            $this->registerFunction('now', ['Doctrine_Expression_Sqlite', 'nowImpl'], 0);
+            $this->registerFunction('regexp', ['Doctrine_Expression_Sqlite', 'regexpImpl'], 2);
         }
     }
 
@@ -105,11 +106,11 @@ class Doctrine_Connection_Sqlite extends Doctrine_Connection_Common
 
         parent::connect();
 
-        $this->registerFunction('mod', array('Doctrine_Expression_Sqlite', 'modImpl'), 2);
-        $this->registerFunction('concat', array('Doctrine_Expression_Sqlite', 'concatImpl'));
+        $this->registerFunction('mod', ['Doctrine_Expression_Sqlite', 'modImpl'], 2);
+        $this->registerFunction('concat', ['Doctrine_Expression_Sqlite', 'concatImpl']);
         $this->registerFunction('md5', 'md5', 1);
-        $this->registerFunction('now', array('Doctrine_Expression_Sqlite', 'nowImpl'), 0);
-        $this->registerFunction('regexp', array('Doctrine_Expression_Sqlite', 'regexpImpl'), 2);
+        $this->registerFunction('now', ['Doctrine_Expression_Sqlite', 'nowImpl'], 0);
+        $this->registerFunction('regexp', ['Doctrine_Expression_Sqlite', 'regexpImpl'], 2);
     }
 
     /**

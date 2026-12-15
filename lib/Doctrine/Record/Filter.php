@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Record.php 1298 2007-05-01 19:26:03Z zYne $
  *
@@ -57,9 +58,7 @@ abstract class Doctrine_Record_Filter
     /**
      * @return void
      */
-    public function init()
-    {
-    }
+    public function init() {}
 
     /**
      * filterSet

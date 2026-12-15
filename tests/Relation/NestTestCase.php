@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,31 +32,30 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('NestTest', 'NestReference', 'Entity', 'EntityReference');
+        $this->tables = ['NestTest', 'NestReference', 'Email', 'Entity', 'EntityReference'];
 
         parent::prepareTables();
     }
 
     private function insertTree(): void
     {
-        $nest                                 = new NestTest();
-        $nest->name                           = 'n 1';
-        $nest->Parents[0]->name               = 'p 1';
-        $nest->Parents[1]->name               = 'p 2';
-        $nest->Parents[2]->name               = 'p 3';
-        $nest->Children[0]->name              = 'c 1';
-        $nest->Children[0]->Children[0]->name = 'c c 1';
-        $nest->Children[0]->Children[1]->name = 'c c 2';
-        $nest->Children[1]->name              = 'c 2';
-        $nest->Children[1]->Parents[]->name   = 'n 2';
+        $nest                                              = new NestTest();
+        $nest->name                                        = 'n 1';
+        $nest->Parents[0]->name                            = 'p 1';
+        $nest->Parents[1]->name                            = 'p 2';
+        $nest->Parents[2]->name                            = 'p 3';
+        $nest->Children[0]->name                           = 'c 1';
+        $nest->Children[0]->Children[0]->name              = 'c c 1';
+        $nest->Children[0]->Children[1]->name              = 'c c 2';
+        $nest->Children[1]->name                           = 'c 2';
+        $nest->Children[1]->Parents->offsetGet(null)->name = 'n 2';
         $nest->save();
 
         $this->connection->clear();
@@ -102,8 +102,8 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
 
     public function testNestRelationsFetchingData(): void
     {
-        $e       = new Entity();
-        $e->name = 'Entity test';
+        $e                  = new Entity();
+        $e->name            = 'Entity test';
         $e->Entity[0]->name = 'Friend 1';
         $e->Entity[1]->name = 'Friend 2';
 
@@ -116,6 +116,7 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
 
         $e = $this->conn->queryOne('FROM Entity e LEFT JOIN e.Entity e2 LEFT JOIN e2.Entity e3 WHERE (e.id = 1) ORDER BY e.name, e2.name, e3.name');
+        self::assertInstanceOf(Entity::class, $e);
         $this->assertEquals(Doctrine_Record::STATE_CLEAN, $e->state());
 
         $this->assertInstanceOf(Entity::class, $e->Entity[0]);
@@ -128,7 +129,7 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Friend 1 1', $e->Entity[0]->Entity[1]->name);
         $this->assertEquals('Friend 1 2', $e->Entity[0]->Entity[2]->name);
 
-        $this->assertEquals('Entity test', $e->Entity[0]->Entity[0]->name);
+        $this->assertSame($e, $e->Entity[1]->Entity[0]);
         $this->assertEquals('Friend 2 1', $e->Entity[1]->Entity[1]->name);
         $this->assertEquals('Friend 2 2', $e->Entity[1]->Entity[2]->name);
 
@@ -140,13 +141,6 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $result = $this->conn->execute('SELECT * FROM entity_reference')->fetchAll(PDO::FETCH_ASSOC);
 
         $this->assertCount(6, $result);
-
-        //$stmt = $this->dbh->prepare($q);
-
-        //$stmt->execute(array(18));
-        //$result = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        //print_r($result);
 
         $this->connection->clear();
 
@@ -207,13 +201,15 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
     public function testNestRelationsSaving(): void
     {
         $this->insertTree();
-        $this->assertCount(9, $this->conn->query("FROM NestTest"));
+        $this->assertCount(9, $this->conn->query('FROM NestTest'));
+        $this->assertSame(8, $this->conn->fetchOne('SELECT COUNT(*) FROM nest_reference'));
     }
 
     public function testNestRelationsLoading(): void
     {
         $this->insertTree();
         $nest = $this->conn->queryOne('FROM NestTest n WHERE n.id = 1');
+        self::assertInstanceOf(NestTest::class, $nest);
 
         $this->assertEquals(3, $nest->Parents->count());
         $this->assertEquals(2, $nest->Children->count());
@@ -227,8 +223,13 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
     {
         $this->insertTree();
         $nest = $this->conn->queryOne('FROM NestTest n WHERE n.id = 1');
+        self::assertInstanceOf(NestTest::class, $nest);
 
         $this->assertEquals(5, $nest->Relatives->count());
+        $this->assertEqualsCanonicalizing(
+            ['p 1', 'p 2', 'p 3', 'c 1', 'c 2'],
+            array_column($nest->Relatives->toArray(false), 'name'),
+        );
     }
 
     public function testNestRelationsQuerying(): void
@@ -243,6 +244,7 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $n = $q->execute();
 
         $this->assertEquals(3, $n[0]->Parents->count());
+        $this->assertEqualsCanonicalizing(['p 1', 'p 2', 'p 3'], array_column($n[0]->Parents->toArray(false), 'name'));
     }
 
     public function testNestRelationsQuerying2(): void
@@ -257,6 +259,7 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $n = $q->execute();
 
         $this->assertEquals(2, $n[0]->Children->count());
+        $this->assertEqualsCanonicalizing(['c 1', 'c 2'], array_column($n[0]->Children->toArray(false), 'name'));
     }
 
     public function testEqualNestRelationsQuerying(): void
@@ -273,5 +276,6 @@ class Doctrine_Relation_NestTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT n.id AS n__id, n.name AS n__name, n2.id AS n2__id, n2.name AS n2__name FROM nest_test n INNER JOIN nest_reference n3 ON (n.id = n3.child_id OR n.id = n3.parent_id) INNER JOIN nest_test n2 ON (n2.id = n3.parent_id OR n2.id = n3.child_id) AND n2.id != n.id WHERE (n.id = 1)', $q->getSqlQuery());
 
         $this->assertEquals(5, $n[0]->Relatives->count());
+        $this->assertEqualsCanonicalizing(['p 1', 'p 2', 'p 3', 'c 1', 'c 2'], array_column($n[0]->Relatives->toArray(false), 'name'));
     }
 }

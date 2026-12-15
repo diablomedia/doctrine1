@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,20 +32,21 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1254TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'RelX';
         $this->tables[] = 'RelY';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         Doctrine_Manager::getInstance()->getCurrentConnection()->beginTransaction();
 
-        $cats = array('cat1', 'cat2');
+        $cats = ['cat1', 'cat2'];
         $now  = time();
 
         for ($i = 0; $i < 10; $i++) {
@@ -85,32 +87,39 @@ class Doctrine_Ticket_1254TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $category
+ * @property string|null $name
+ */
 class RelX extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('rel_x');
-        $this->hasColumn('name', 'string', 25, array());
-        $this->hasColumn('category', 'string', 25, array());
-        $this->hasColumn('created_at', 'timestamp', null, array());
+        $this->hasColumn('name', 'string', 25, []);
+        $this->hasColumn('category', 'string', 25, []);
+        $this->hasColumn('created_at', 'timestamp', null, []);
     }
 
     public function setUp()
     {
-        $this->HasMany('RelY as y', array('local' => 'id', 'foreign' => 'rel_x_id'));
+        $this->HasMany('RelY as y', ['local' => 'id', 'foreign' => 'rel_x_id']);
     }
 }
 
+/**
+ * @property string|null $name
+ * @property int|string|null $rel_x_id
+ */
 class RelY extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('rel_y');
-        $this->hasColumn('name', 'string', 25, array());
-        $this->hasColumn('rel_x_id', 'integer', 10, array());
+        $this->hasColumn('name', 'string', 25, []);
+        $this->hasColumn('rel_x_id', 'integer', 10, []);
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }

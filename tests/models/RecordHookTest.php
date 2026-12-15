@@ -1,11 +1,16 @@
 <?php
+
+/**
+ * @property string|null $name
+ */
 class RecordHookTest extends Doctrine_Record
 {
-    protected $_messages = array();
+    /** @var array */
+    protected $_messages = [];
 
     public function setTableDefinition()
     {
-        $this->hasColumn('name', 'string', null, array('primary' => true));
+        $this->hasColumn('name', 'string', 100, ['primary' => true]);
     }
     public function preSave($event)
     {
@@ -39,7 +44,7 @@ class RecordHookTest extends Doctrine_Record
     {
         $this->_messages[] = __FUNCTION__;
     }
-    public function pop()
+    public function pop(): mixed
     {
         return array_pop($this->_messages);
     }

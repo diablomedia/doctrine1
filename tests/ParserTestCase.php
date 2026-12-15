@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -43,10 +44,10 @@ class Doctrine_ParserTestCase extends Doctrine_UnitTestCase
     public function testFacadeLoadAndDump(): void
     {
         $file = $this->fixtureDirectory() . '/test.yml';
-        Doctrine_Parser::dump(array('test' => 'good job', 'test2' => true, array('testing' => false)), 'yml', $file);
+        Doctrine_Parser::dump(['test' => 'good job', 'test2' => true, ['testing' => false]], 'yml', $file);
         $array = Doctrine_Parser::load($file, 'yml');
 
-        $this->assertEquals(array('test' => 'good job', 'test2' => true, array('testing' => false)), $array);
+        $this->assertEquals(['test' => 'good job', 'test2' => true, ['testing' => false]], $array);
     }
 
     public function testParserSupportsEmbeddingPhpSyntax(): void
@@ -62,13 +63,13 @@ w00t: not now
 
         $array = $parser->loadData($data);
 
-        $this->assertEquals(array('test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'), $array);
+        $this->assertEquals(['test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'], $array);
     }
 
     public function testParserWritingToDisk(): void
     {
         $parser = Doctrine_Parser::getParser('Yml');
-        $file = $this->fixtureDirectory() . '/test.yml';
+        $file   = $this->fixtureDirectory() . '/test.yml';
         $parser->doDump('test', $file);
 
         $this->assertEquals('test', file_get_contents($file));
@@ -86,13 +87,13 @@ w00t: not now
     {
         $xml = '<data><user><name>Alice</name><role>admin</role><role>editor</role><role>author</role></user><empty/></data>';
 
-        $this->assertEquals(array(
-            'user' => array(
+        $this->assertEquals([
+            'user' => [
                 'name' => 'Alice',
-                'role' => array('admin', 'editor', 'author'),
-            ),
+                'role' => ['admin', 'editor', 'author'],
+            ],
             'empty' => '',
-        ), Doctrine_Parser::load($xml, 'xml'));
+        ], Doctrine_Parser::load($xml, 'xml'));
     }
 
     public function testLoadFromString(): void
@@ -106,6 +107,6 @@ w00t: not now
 
         $array = Doctrine_Parser::load($yml, 'yml');
 
-        $this->assertEquals(array('test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'), $array);
+        $this->assertEquals(['test' => 'good job', 'test2' => true, 'testing' => false, 'w00t' => 'not now'], $array);
     }
 }

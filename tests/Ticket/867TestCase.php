@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_867TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'T867_Section';
         parent::prepareTables();
@@ -58,14 +60,19 @@ class Doctrine_Ticket_867TestCase extends Doctrine_UnitTestCase
 }
 
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Translation
+ * @property string|null $name
+ */
 class T867_Section extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('section');
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'autoincrement' => true));
-        $this->hasColumn('name', 'string', 60, array('notnull' => true));
-        $this->hasColumn('title', 'string', 60, array('notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'autoincrement' => true]);
+        $this->hasColumn('name', 'string', 60, ['notnull' => true]);
+        $this->hasColumn('title', 'string', 60, ['notnull' => true]);
         $this->hasColumn('summary', 'string', 255);
 
         $this->option('type', 'INNODB');
@@ -76,6 +83,6 @@ class T867_Section extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $this->actAs('I18n', array('fields' => array(  0 => 'title',   1 => 'summary', ), 'className' => '%CLASS%_i18n'));
+        $this->actAs('I18n', ['fields' => [  0 => 'title',   1 => 'summary', ], 'className' => '%CLASS%_i18n']);
     }
 }

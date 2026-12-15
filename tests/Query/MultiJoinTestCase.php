@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,23 +32,25 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'Book';
-        $this->tables[] = 'Author';
+        $this->tables = ['Email', 'Entity', 'Phonenumber', 'Groupuser', 'Album', 'Song', 'Book', 'Author'];
         parent::prepareTables();
     }
-    public function prepareData()
+    public function prepareData(): void
     {
         parent::prepareData();
         $query = new Doctrine_Query($this->connection);
 
         $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
 
 
         $album = $this->connection->create('Album');
+        self::assertInstanceOf(Album::class, $album);
         $album->Song[0];
 
         $user->Album[0]->name = 'Damage Done';
@@ -71,6 +74,7 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
 
         $user = $this->connection->getTable('User')->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $user->Album[0]->name           = 'Clayman';
         $user->Album[1]->name           = 'Colony';
@@ -78,7 +82,8 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
         $user->Album[1]->Song[1]->title = 'Ordinary Story';
 
         $user->save();
-        $user                           = $this->connection->getTable('User')->find(4);
+        $user = $this->connection->getTable('User')->find(4);
+        self::assertInstanceOf(User::class, $user);
         $user->Book[0]->name            = 'The Prince';
         $user->Book[0]->Author[0]->name = 'Niccolo Machiavelli';
         $user->Book[0]->Author[1]->name = 'Someone';
@@ -89,7 +94,8 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
         $user->save();
 
-        $user                           = $this->connection->getTable('User')->find(5);
+        $user = $this->connection->getTable('User')->find(5);
+        self::assertInstanceOf(User::class, $user);
         $user->Book[0]->name            = 'Zadig';
         $user->Book[0]->Author[0]->name = 'Voltaire';
         $user->Book[0]->Author[1]->name = 'Someone';
@@ -103,13 +109,16 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
     public function testInitializeData(): void
     {
-        $user = $this->objTable->find(4);
-
-        $this->assertCount(3, $user->Album[0]->Song);
-        $this->assertCount(4, $user->Album[1]->Song);
-        $user = $this->connection->getTable('User')->find(5);
-        $this->assertCount(0, $user->Album[0]->Song);
-        $this->assertCount(2, $user->Album[1]->Song);
+        foreach ([4 => ['Damage Done' => 3, 'Haven' => 4], 5 => ['Clayman' => 0, 'Colony' => 2]] as $id => $expected) {
+            $reloaded = $this->objTable->find($id);
+            self::assertInstanceOf(User::class, $reloaded);
+            $albums = $reloaded->Album;
+            $this->assertCount(count($expected), $albums);
+            foreach ($albums as $album) {
+                $this->assertArrayHasKey($album->name, $expected);
+                $this->assertCount($expected[$album->name], $album->Song);
+            }
+        }
     }
     public function testMultipleOneToManyFetching(): void
     {
@@ -117,8 +126,9 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
         $query = new Doctrine_Query();
 
-        $users = $query->query('FROM User.Album.Song, User.Phonenumber WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title');
+        $users = $query->query('FROM User.Album.Song, User.Phonenumber WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title, User.Phonenumber.id');
 
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertCount(2, $users);
 
         $this->assertEquals(4, $users[0]->id);
@@ -156,6 +166,7 @@ class Doctrine_Query_MultiJoinTestCase extends Doctrine_UnitTestCase
 
         $users = $query->query('FROM User.Album.Song, User.Book.Author WHERE User.id IN (4,5) ORDER BY User.id, User.Album.name, User.Album.Song.title, User.Book.name, User.Book.Author.name');
 
+        self::assertInstanceOf(Doctrine_Collection::class, $users);
         $this->assertCount(2, $users);
 
         $this->assertEquals(4, $users[0]->id);

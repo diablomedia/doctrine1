@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,9 +32,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1385TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_1385_User1';
         $this->tables[] = 'Ticket_1385_User2';
@@ -67,32 +69,47 @@ class Doctrine_Ticket_1385TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $email_address
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1385_User1 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('email_address', 'string', 255, array('email' => array('check_mx' => false)));
+        $this->hasColumn('email_address', 'string', 255, ['email' => ['check_mx' => false]]);
     }
 }
 
+/**
+ * @property string|null $email_address
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1385_User2 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('email_address', 'string', 255, array('email' => array('check_mx' => true)));
+        $this->hasColumn('email_address', 'string', 255, ['email' => ['check_mx' => true]]);
     }
 }
 
+/**
+ * @property string|null $email_address
+ * @property string|null $password
+ * @property string|null $username
+ */
 class Ticket_1385_User3 extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->hasColumn('username', 'string', 255);
         $this->hasColumn('password', 'string', 255);
-        $this->hasColumn('email_address', 'string', 255, array('email'));
+        $this->hasColumn('email_address', 'string', 255, ['email']);
     }
 }

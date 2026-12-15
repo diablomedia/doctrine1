@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Doctrine_Ticket_NjeroTestCase
  *
@@ -12,13 +13,12 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_NjeroTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
-    {
-    }
+    public function prepareData(): void {}
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'CoverageCodeN';
         $this->tables[] = 'PolicyCodeN';
@@ -70,9 +70,10 @@ class Doctrine_Ticket_NjeroTestCase extends Doctrine_UnitTestCase
         # this test passes, but there is another issue just not reflected in this test yet, see "in my app" note below
 
         $q->from('PolicyN p, p.RateN r, r.PolicyCodeN y, r.CoverageCodeN c, r.LiabilityCodeN l')
-        ->where('(p.id = ?)', array('1'));
+        ->where('(p.id = ?)', ['1']);
 
         $p = $q->execute()->getFirst();
+        self::assertInstanceOf(PolicyN::class, $p);
 
         $this->assertEquals(1, $p->rate_id);
         $this->assertEquals(1, $p->RateN->id);
@@ -85,7 +86,7 @@ class Doctrine_Ticket_NjeroTestCase extends Doctrine_UnitTestCase
         $c3 = $p->RateN->coverage_code;
 
         $this->assertEquals($c, $c2); # fail
-      $this->assertEquals($c, $c3); # in my app this fails as well, but I can't reproduce this
-      #echo "Values " . serialize(array($c, $c2, $c3));
+        $this->assertEquals($c, $c3); # in my app this fails as well, but I can't reproduce this
+        #echo "Values " . serialize(array($c, $c2, $c3));
     }
 }

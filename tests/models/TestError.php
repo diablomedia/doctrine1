@@ -1,10 +1,17 @@
 <?php
+
+/**
+ * @property Doctrine_Collection $Description
+ * @property int|string|null $code
+ * @property string|null $file_md5
+ * @property string|null $message
+ */
 class TestError extends Doctrine_Record
 {
     public function setUp()
     {
-        $this->hasMany('Description', array('local'   => 'file_md5',
-                                            'foreign' => 'file_md5'));
+        $this->hasMany('Description', ['local'   => 'file_md5',
+            'foreign' => 'file_md5']);
     }
     public function setTableDefinition()
     {

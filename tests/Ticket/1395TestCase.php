@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables   = array();
-        $this->tables[] = 'T1395_MyModel';
+        $this->tables = ['T1395_MyModel'];
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $myModel             = new T1395_MyModel();
         $myModel->dt_created = '2005-10-01';
@@ -48,20 +49,26 @@ class Doctrine_Ticket_1395TestCase extends Doctrine_UnitTestCase
         $myModel->save();
     }
 
-    public function testTicket(): void
+    public function testHydrationListenerAddsFieldsToRecordWithZeroId(): void
     {
         $myModel = $this->conn->getTable('T1395_MyModel')->find(0);
-        $this->assertTrue(isset($myModel->dt_created));
+        self::assertInstanceOf(T1395_MyModel::class, $myModel);
+        $this->assertSame('2005-10-01', $myModel->dt_created);
+        $this->assertSame('Oct 01, 2005', $myModel->dt_created_tx);
         $this->assertTrue(isset($myModel->days_old)); // This is a calculated field from within the T1395_Listener::preHydrate
-        $this->assertTrue(isset($myModel->dt_created_tx)); // This is a calculated field from within the T1395_Listener::preHydrate
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property string|null $dt_created
+ * @property string|null $dt_created_tx
+ */
 class T1395_MyModel extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary' => true, 'notnull' => true));
+        $this->hasColumn('id', 'integer', 4, ['primary' => true, 'notnull' => true]);
         $this->hasColumn('dt_created', 'date');
     }
 
@@ -86,7 +93,7 @@ class T1395_Listener extends Doctrine_Record_Listener
         $event->data = $data;
     }
 
-    public static function addSomeData(&$data)
+    public static function addSomeData(array &$data): void
     {
         $data['dt_created_tx'] = date('M d, Y', strtotime($data['dt_created']));
     }

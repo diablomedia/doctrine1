@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1467TestCase extends Doctrine_UnitTestCase
 {
     public function testTicket(): void
@@ -57,17 +59,17 @@ class T1467_Item extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('T1467_Picture as Pictures', array(
+        $this->hasMany('T1467_Picture as Pictures', [
             'refClass' => 'T1467_ItemPicture',
             'local'    => 'item_id',
-            'foreign'  => 'picture_id'
-        ));
+            'foreign'  => 'picture_id',
+        ]);
 
-        $this->hasMany('T1467_Puzzle as Puzzles', array(
+        $this->hasMany('T1467_Puzzle as Puzzles', [
             'refClass' => 'T1467_ItemPuzzle',
             'local'    => 'item_id',
-            'foreign'  => 'puzzle_id'
-        ));
+            'foreign'  => 'puzzle_id',
+        ]);
     }
 }
 
@@ -81,11 +83,11 @@ class T1467_Picture extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('T1467_Item as Items', array(
+        $this->hasMany('T1467_Item as Items', [
             'refClass' => 'T1467_ItemPicture',
             'local'    => 'picture_id',
-            'foreign'  => 'item_id'
-        ));
+            'foreign'  => 'item_id',
+        ]);
     }
 }
 
@@ -99,11 +101,11 @@ class T1467_Puzzle extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasMany('T1467_Item as Items', array(
+        $this->hasMany('T1467_Item as Items', [
             'refClass' => 'T1467_ItemPicture',
             'local'    => 'puzzle_id',
-            'foreign'  => 'item_id'
-        ));
+            'foreign'  => 'item_id',
+        ]);
     }
 }
 
@@ -112,8 +114,8 @@ class T1467_ItemPicture extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('item_id', 'integer', null, array('primary' => true));
-        $this->hasColumn('picture_id', 'integer', null, array('primary' => true));
+        $this->hasColumn('item_id', 'integer', null, ['primary' => true]);
+        $this->hasColumn('picture_id', 'integer', null, ['primary' => true]);
     }
 }
 
@@ -122,7 +124,7 @@ class T1467_ItemPuzzle extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('item_id', 'integer', null, array('primary' => true));
-        $this->hasColumn('puzzle_id', 'integer', null, array('primary' => true));
+        $this->hasColumn('item_id', 'integer', null, ['primary' => true]);
+        $this->hasColumn('puzzle_id', 'integer', null, ['primary' => true]);
     }
 }

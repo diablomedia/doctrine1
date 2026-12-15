@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -19,6 +20,8 @@
  * <http://www.doctrine-project.org>.
  */
 
+require_once __DIR__ . '/TestDatabase.php';
+
 /**
  * Doctrine_UnitTestCase
  *
@@ -32,39 +35,59 @@
  */
 abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
 {
+    // Minimum schema required by the default prepareData() fixture.
+    protected const USER_TABLES = ['Email', 'Entity', 'Phonenumber', 'Groupuser'];
+
     protected const MOCK_DRIVER = null;
-    protected const MODULE = null;
+    protected const MODULE      = null;
 
     private string $workingDirectory;
     private ?string $fixtureDirectory = null;
+    /** @var Doctrine_Query */
     protected $query;
+    /** @var Doctrine_Manager */
     protected $manager;
+    /** @var Doctrine_Connection */
     protected $connection;
+    /** @var Doctrine_Table */
     protected $objTable;
+    /** @var PDO|Doctrine_Adapter_Mock */
     protected $dbh;
+    /** @var Doctrine_EventListener_Interface */
     protected $listener;
+    /** @var Doctrine_Import */
     protected $import;
+    /** @var Doctrine_Sequence */
     protected $sequence;
+    /** @var Doctrine_Connection_Exception */
     protected $exc;
 
+    /** @var Doctrine_Collection */
     protected $users;
-    protected $tables = array();
+    /** @var array */
+    protected $tables = [];
+    /** @var Doctrine_Connection_UnitOfWork */
     protected $unitOfWork;
 
     /**
      * @var Doctrine_Connection
      */
     protected $conn;
+    /** @var Doctrine_Adapter_Mock */
     protected $adapter;
+    /** @var Doctrine_Export */
     protected $export;
+    /** @var Doctrine_Expression_Driver */
     protected $expr;
+    /** @var Doctrine_DataDict_Mysql|Doctrine_DataDict_Mssql|Doctrine_DataDict_Oracle|Doctrine_DataDict_Pgsql|Doctrine_DataDict_Sqlite */
     protected $dataDict;
+    /** @var Doctrine_Transaction */
     protected $transaction;
 
     #[PHPUnit\Framework\Attributes\Before]
     protected function enterTestDirectory(): void
     {
-        $this->workingDirectory = getcwd();
+        $this->workingDirectory = getcwd() ?: throw new RuntimeException('Cannot determine the test working directory.');
         chdir(dirname(__DIR__));
     }
 
@@ -72,13 +95,21 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
     {
         if ($this->fixtureDirectory === null) {
             $directory = sys_get_temp_dir() . '/doctrine-fixtures-' . bin2hex(random_bytes(8));
-            if (!mkdir($directory, 0700)) {
+            if (!mkdir($directory, 0o700)) {
                 throw new RuntimeException('Could not create fixture directory ' . $directory);
             }
             $this->fixtureDirectory = $directory;
         }
 
         return $this->fixtureDirectory;
+    }
+
+    protected function readFixture(string $path): string
+    {
+        $contents = file_get_contents($path);
+        self::assertIsString($contents, "Could not read fixture $path");
+
+        return $contents;
     }
 
     protected function writeYamlFixture(string $yaml): string
@@ -97,54 +128,49 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         }
     }
 
+    private function isDatabaseTest(): bool
+    {
+        $groups = $this->groups();
+        if ($groups !== []) {
+            return in_array('database', $groups, true);
+        }
+
+        // PHPUnit recreates isolated tests without the groups assigned during discovery.
+        $class = new ReflectionClass($this);
+        foreach ([$class, $class->getMethod($this->name())] as $target) {
+            foreach ($target->getAttributes(PHPUnit\Framework\Attributes\Group::class) as $group) {
+                if ($group->newInstance()->name() === 'database') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->manager = Doctrine_Manager::getInstance();
         $this->manager->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
 
-        $this->tables = array_merge(
-            $this->tables,
-            array(
-                'entity',
-                'entityReference',
-                'email',
-                'phonenumber',
-                'groupuser',
-                'album',
-                'song',
-                'element',
-                'testerror',
-                'description',
-                'address',
-                'account',
-                'task',
-                'resource',
-                'assignment',
-                'resourceType',
-                'resourceReference',
-            )
-        );
+        $this->tables = array_merge($this->tables, self::USER_TABLES);
 
         if (static::MOCK_DRIVER === null) {
-            $pdo = class_exists(Pdo\Sqlite::class) ? Pdo\Sqlite::class : PDO::class;
-            $this->dbh = new $pdo('sqlite::memory:');
-            if (method_exists($this->dbh, 'createFunction')) {
-                $this->dbh->createFunction('trim', 'trim', 1);
-            } else {
-                $this->dbh->sqliteCreateFunction('trim', 'trim', 1);
-            }
+            $this->dbh = Doctrine_TestDatabase::connect($this->isDatabaseTest() ? Doctrine_TestDatabase::driver() : 'sqlite');
         } else {
             $this->dbh = $this->adapter = new Doctrine_Adapter_Mock(static::MOCK_DRIVER);
             $exception = 'Doctrine_Connection_' . static::MOCK_DRIVER . '_Exception';
-            $this->exc = new $exception();
+            $exception = new $exception();
+            self::assertInstanceOf(Doctrine_Connection_Exception::class, $exception);
+            $this->exc = $exception;
         }
 
-        $this->conn = $this->connection = $this->manager->openConnection($this->dbh, static::MOCK_DRIVER ?? 'main');
+        $this->conn     = $this->connection = $this->manager->openConnection($this->dbh, static::MOCK_DRIVER ?? 'main');
         $this->listener = new Doctrine_EventListener();
         $this->manager->setAttribute(Doctrine_Core::ATTR_LISTENER, $this->listener);
         if (static::MODULE !== null) {
-            $module = static::MODULE;
+            $module        = static::MODULE;
             $this->$module = $this->connection->$module;
         }
         $this->unitOfWork = $this->connection->unitOfWork;
@@ -164,18 +190,13 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         $this->conn->setAttribute(Doctrine_Core::ATTR_USE_NATIVE_ENUM, false);
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        foreach ($this->tables as $name) {
-            $name  = ucwords($name);
-            $table = $this->connection->getTable($name);
-            $this->conn->exec('DROP TABLE IF EXISTS ' . $table->getTableName());
-        }
-        $this->conn->export->exportClasses($this->tables);
+        Doctrine_TestDatabase::prepareTables($this->conn, $this->tables);
         $this->objTable = $this->connection->getTable('User');
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $groups = new Doctrine_Collection($this->connection->getTable('Group'));
 
@@ -232,25 +253,25 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         $this->users->save();
     }
 
-    public function getConnection()
+    public function getConnection(): Doctrine_Connection
     {
         return $this->connection;
     }
 
-    public function assertDeclarationType($type, $type2)
+    public function assertDeclarationType(string $type, string|array $type2): void
     {
         $dec = $this->getDeclaration($type);
 
         if (! is_array($type2)) {
-            $type2 = array($type2);
+            $type2 = [$type2];
         }
 
         $this->assertEquals($type2, $dec['type']);
     }
 
-    public function getDeclaration($type)
+    public function getDeclaration(string $type): array
     {
-        return $this->dataDict->getPortableDeclaration(array('type' => $type, 'name' => 'colname', 'length' => 1, 'fixed' => true));
+        return $this->dataDict->getPortableDeclaration(['type' => $type, 'name' => 'colname', 'length' => 1, 'fixed' => true]);
     }
 
     #[PHPUnit\Framework\Attributes\After]

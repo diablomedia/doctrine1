@@ -1,4 +1,5 @@
 <?php
+
 class ORM_TestItem extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -10,8 +11,8 @@ class ORM_TestItem extends Doctrine_Record
 
     public function setUp()
     {
-        $this->hasOne('ORM_TestEntry', array(
-            'local' => 'id', 'foreign' => 'itemID'
-        ));
+        $this->hasOne('ORM_TestEntry', [
+            'local' => 'id', 'foreign' => 'itemID',
+        ]);
     }
 }

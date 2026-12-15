@@ -18,21 +18,17 @@
  */
 
 #[\PHPUnit\Framework\Attributes\Group('record')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_InheritanceTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array_merge($this->tables, array('SymfonyRecord'));
+        $this->tables = ['SymfonyRecord'];
         parent::prepareTables();
     }
-    public function prepareData()
-    {
-        parent::prepareData();
-    }
 
-    protected function setUp(): void
+    public function prepareData(): void
     {
-        parent::setUp();
         $record         = new SymfonyRecord();
         $record['name'] = 'Test me';
         $record->save();
@@ -48,7 +44,7 @@ class Doctrine_Record_InheritanceTestCase extends Doctrine_UnitTestCase
         // load our record
         $record = Doctrine_Query::create()->query(
             'SELECT * FROM SymfonyRecord r',
-            array()
+            [],
         )->getFirst();
 
         // did we get a record object?

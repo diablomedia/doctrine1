@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,8 +32,28 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = ['Email', 'Entity', 'Phonenumber'];
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        foreach (['Clara' => 1, 'Ada' => 2, 'Ben' => 0, 'Dan' => 1] as $name => $count) {
+            $user            = new User();
+            $user->name      = $name;
+            $user->loginname = $name === 'Ben' ? 'Zed' : null;
+            for ($i = 0; $i < $count; ++$i) {
+                $user->Phonenumber[$i]->phonenumber = '555-000' . $i;
+            }
+            $user->save();
+        }
+    }
+
     public function testOrderByRandomIsSupported(): void
     {
         $q = new Doctrine_Query();
@@ -41,7 +62,16 @@ class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
           ->from('User u')
           ->orderby('rand DESC');
 
-        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, ((RANDOM() + 2147483648) / 4294967296) AS e__0 FROM entity e WHERE (e.type = 0) ORDER BY e__0 DESC', $q->getSqlQuery());
+        $random = $this->conn->expression->random();
+        $this->assertSame("SELECT e.id AS e__id, e.name AS e__name, $random AS e__0 FROM entity e WHERE (e.type = 0) ORDER BY e__0 DESC", $q->getSqlQuery());
+        $rows = $q->fetchArray();
+        self::assertIsArray($rows);
+        $this->assertEqualsCanonicalizing(['Clara', 'Ada', 'Ben', 'Dan'], array_column($rows, 'name'));
+        $values = array_column($rows, 'rand');
+        $this->assertCount(4, $values);
+        $sorted = $values;
+        rsort($sorted, SORT_NUMERIC);
+        $this->assertSame($sorted, $values);
     }
 
     public function testOrderByAggregateValueIsSupported(): void
@@ -54,6 +84,10 @@ class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
           ->orderby('count DESC');
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, COUNT(p.phonenumber) AS p__0 FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.type = 0) ORDER BY p__0 DESC', $q->getSqlQuery());
+        $rows = $q->groupBy('u.id, u.name')->addOrderBy('u.name ASC')->fetchArray();
+        self::assertIsArray($rows);
+        $this->assertSame(['Ada', 'Clara', 'Dan', 'Ben'], array_column($rows, 'name'));
+        $this->assertSame([2, 1, 1, 0], array_column($rows, 'count'));
     }
 
     // ticket #681
@@ -64,8 +98,17 @@ class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
         $q->select('u.name')
           ->from('User u')
           ->orderby('COALESCE(u.id, u.name) DESC');
-        // nonsense results expected, but query is syntatically ok.
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY COALESCE(e.id, e.name) DESC', $q->getSqlQuery());
+        $this->assertSame([4, 3, 2, 1], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
+    }
+
+    public function testOrderByFallsBackToNameForNullLogins(): void
+    {
+        $rows = $this->query->select('u.name')->from('User u')
+            ->orderBy('COALESCE(u.loginname, u.name) ASC')->fetchArray();
+        self::assertIsArray($rows);
+
+        $this->assertSame(['Ada', 'Clara', 'Dan', 'Ben'], array_column($rows, 'name'));
     }
 
     public function testOrderByWithMultipleCoalesce(): void
@@ -75,8 +118,8 @@ class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
         $q->select('u.name')
           ->from('User u')
           ->orderby('COALESCE(u.id, u.name) DESC, COALESCE(u.name, u.id) ASC');
-        // nonsense results expected, but query is syntatically ok.
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY COALESCE(e.id, e.name) DESC, COALESCE(e.name, e.id) ASC', $q->getSqlQuery());
+        $this->assertSame([4, 3, 2, 1], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 
     public function testOrderByWithDifferentOrdering(): void
@@ -86,7 +129,7 @@ class Doctrine_Query_OrderbyTestCase extends Doctrine_UnitTestCase
         $q->select('u.name')
           ->from('User u')
           ->orderby('u.id ASC, u.name DESC');
-        // nonsense results expected, but query is syntatically ok.
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 0) ORDER BY e.id ASC, e.name DESC', $q->getSqlQuery());
+        $this->assertSame([1, 2, 3, 4], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
 }

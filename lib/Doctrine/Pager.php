@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -77,7 +78,7 @@ class Doctrine_Pager
      */
     protected $_countExecuted;
 
-
+    private mixed $lastCountParams = null;
 
     /**
      * __construct
@@ -107,12 +108,13 @@ class Doctrine_Pager
      * @param array $params  Optional parameters to Doctrine_Query::execute
      * @return void
      */
-    protected function _initialize($params = array())
+    protected function _initialize($params = [])
     {
         // retrieve the number of items found
-        $countQuery = $this->getCountQuery();
-        $count      = $countQuery->count($this->getCountQueryParams($params));
+        $countParams = $this->getCountQueryParams($params);
+        $count       = $this->getCountQuery()->count($countParams);
 
+        $this->lastCountParams = $countParams;
         $this->_setNumResults($count);
         $this->_setCountExecuted(true);
 
@@ -130,7 +132,7 @@ class Doctrine_Pager
     {
         // Define new total of pages
         $this->_setLastPage(
-            (int) max(1, ceil($this->getNumResults() / $this->getMaxPerPage()))
+            (int) max(1, ceil($this->getNumResults() / $this->getMaxPerPage())),
         );
         $offset = ($this->getPage() - 1) * $this->getMaxPerPage();
 
@@ -192,7 +194,7 @@ class Doctrine_Pager
      *                           Default is a blank array
      * @return Doctrine_Pager_Range Pager Range
      */
-    public function getRange($rangeStyle, $options = array())
+    public function getRange($rangeStyle, $options = [])
     {
         /**
          * @psalm-var class-string $class
@@ -217,7 +219,7 @@ class Doctrine_Pager
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot retrieve the number of results of a not yet executed Pager query'
+            'Cannot retrieve the number of results of a not yet executed Pager query',
         );
     }
 
@@ -260,7 +262,7 @@ class Doctrine_Pager
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot retrieve the last page number of a not yet executed Pager query'
+            'Cannot retrieve the last page number of a not yet executed Pager query',
         );
     }
 
@@ -307,7 +309,7 @@ class Doctrine_Pager
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot retrieve the last page number of a not yet executed Pager query'
+            'Cannot retrieve the last page number of a not yet executed Pager query',
         );
     }
 
@@ -325,7 +327,7 @@ class Doctrine_Pager
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot retrieve the previous page number of a not yet executed Pager query'
+            'Cannot retrieve the previous page number of a not yet executed Pager query',
         );
     }
 
@@ -367,7 +369,7 @@ class Doctrine_Pager
         }
 
         throw new Doctrine_Pager_Exception(
-            'Cannot know if it is necessary to paginate a not yet executed Pager query'
+            'Cannot know if it is necessary to paginate a not yet executed Pager query',
         );
     }
 
@@ -528,7 +530,7 @@ class Doctrine_Pager
      * @param array $defaultParams
      * @return array     Doctrine_Query counter params
      */
-    public function getCountQueryParams($defaultParams = array())
+    public function getCountQueryParams($defaultParams = [])
     {
         return ($this->_countQueryParams !== null) ? $this->_countQueryParams : $defaultParams;
     }
@@ -543,13 +545,13 @@ class Doctrine_Pager
      * @param boolean  $append   Optional argument that append the query param instead of overriding the existent ones.
      * @return void
      */
-    public function setCountQueryParams($params = array(), $append = false)
+    public function setCountQueryParams($params = [], $append = false)
     {
         if ($append && is_array($this->_countQueryParams)) {
             $this->_countQueryParams = array_merge($this->_countQueryParams, $params);
         } else {
             if ($params !== null && !is_array($params)) {
-                $params = array($params);
+                $params = [$params];
             }
 
             $this->_countQueryParams = $params;
@@ -557,6 +559,11 @@ class Doctrine_Pager
 
         $this->_setExecuted(false);
         $this->_setCountExecuted(false);
+    }
+
+    private function needsCount(mixed $params): bool
+    {
+        return ! $this->getCountExecuted() || $this->getCountQueryParams($params) !== $this->lastCountParams;
     }
 
     /**
@@ -568,9 +575,9 @@ class Doctrine_Pager
      * @param int $hydrationMode        Hydration Mode of Doctrine_Query::execute returned ResultSet.
      * @return Doctrine_Collection|array  The root collection
      */
-    public function execute($params = array(), $hydrationMode = null)
+    public function execute($params = [], $hydrationMode = null)
     {
-        if (!$this->getCountExecuted()) {
+        if ($this->needsCount($params)) {
             $this->_initialize($params);
         } else {
             $this->_adjustOffset();
@@ -585,9 +592,9 @@ class Doctrine_Pager
      * @param array $params
      * @return void
      */
-    public function executeCount($params = array())
+    public function executeCount($params = [])
     {
-        if (!$this->getCountExecuted()) {
+        if ($this->needsCount($params)) {
             $this->_initialize($params);
         }
     }

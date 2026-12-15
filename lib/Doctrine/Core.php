@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: Doctrine.php 6483 2009-10-12 17:29:18Z jwage $
  *
@@ -488,7 +489,7 @@ class Doctrine_Core
      *
      * @var array
      */
-    private static $_loadedModelFiles = array();
+    private static $_loadedModelFiles = [];
 
     /**
      * Path to the models directory
@@ -618,7 +619,7 @@ class Doctrine_Core
     /**
      * Recursively load all models from a directory or array of directories
      *
-     * @param string   $directory      Path to directory of models or array of directory paths
+     * @param string|string[] $directory Path to directory of models or array of directory paths
      * @param integer  $modelLoading   Pass value of Doctrine_Core::ATTR_MODEL_LOADING to force a certain style of model loading
      *                                  Allowed Doctrine_Core::MODEL_LOADING_AGGRESSIVE(default) or Doctrine_Core::MODEL_LOADING_CONSERVATIVE
      * @param string  $classPrefix     The class prefix of the models to load. This is useful if the class name and file name are not the same
@@ -632,7 +633,7 @@ class Doctrine_Core
         $modelLoading = $modelLoading === null ? $manager->getAttribute(Doctrine_Core::ATTR_MODEL_LOADING) : $modelLoading;
         $classPrefix  = $classPrefix  === null ? $manager->getAttribute(Doctrine_Core::ATTR_MODEL_CLASS_PREFIX) : $classPrefix;
 
-        $loadedModels = array();
+        $loadedModels = [];
 
         if ($directory !== null) {
             foreach ((array) $directory as $dir) {
@@ -643,7 +644,7 @@ class Doctrine_Core
 
                 $it = new RecursiveIteratorIterator(
                     new RecursiveDirectoryIterator($dir),
-                    RecursiveIteratorIterator::LEAVES_ONLY
+                    RecursiveIteratorIterator::LEAVES_ONLY,
                 );
 
                 foreach ($it as $file) {
@@ -767,7 +768,7 @@ class Doctrine_Core
      */
     public static function filterInvalidModels($classes)
     {
-        $validModels = array();
+        $validModels = [];
 
         foreach ((array) $classes as $name) {
             if (self::isValidModelClass($name) && ! in_array($name, $validModels)) {
@@ -838,7 +839,7 @@ class Doctrine_Core
      * @return array
      * @throws Exception
      */
-    public static function generateModelsFromDb($directory, array $connections = array(), array $options = array())
+    public static function generateModelsFromDb($directory, array $connections = [], array $options = [])
     {
         return Doctrine_Manager::connection()->import->importSchema($directory, $connections, $options);
     }
@@ -852,7 +853,7 @@ class Doctrine_Core
      * @param array  $options Array of options
      * @return int|false|string
      */
-    public static function generateYamlFromDb($yamlPath, array $connections = array(), array $options = array())
+    public static function generateYamlFromDb($yamlPath, array $connections = [], array $options = [])
     {
         $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'tmp_doctrine_models';
 
@@ -865,7 +866,7 @@ class Doctrine_Core
 
         $export = new Doctrine_Export_Schema();
 
-        $result = $export->exportSchema($yamlPath, 'yml', $directory, array(), Doctrine_Core::MODEL_LOADING_AGGRESSIVE);
+        $result = $export->exportSchema($yamlPath, 'yml', $directory, [], Doctrine_Core::MODEL_LOADING_AGGRESSIVE);
 
         Doctrine_Lib::removeDirectories($directory);
 
@@ -880,7 +881,7 @@ class Doctrine_Core
      * @param array  $options Array of options to pass to the schema importer
      * @return void
      */
-    public static function generateModelsFromYaml($yamlPath, $directory, $options = array())
+    public static function generateModelsFromYaml($yamlPath, $directory, $options = [])
     {
         $import = new Doctrine_Import_Schema();
         $import->setOptions($options);
@@ -961,7 +962,7 @@ class Doctrine_Core
      * @param array $specifiedConnections Array of connections you wish to create the database for
      * @return void
      */
-    public static function createDatabases($specifiedConnections = array())
+    public static function createDatabases($specifiedConnections = [])
     {
         Doctrine_Manager::getInstance()->createDatabases($specifiedConnections);
     }
@@ -972,7 +973,7 @@ class Doctrine_Core
      * @param array $specifiedConnections Array of connections you wish to drop the database for
      * @return void
      */
-    public static function dropDatabases($specifiedConnections = array())
+    public static function dropDatabases($specifiedConnections = [])
     {
         Doctrine_Manager::getInstance()->dropDatabases($specifiedConnections);
     }
@@ -988,7 +989,7 @@ class Doctrine_Core
     {
         $data = new Doctrine_Data();
 
-        return $data->exportData($yamlPath, 'yml', array(), $individualFiles);
+        return $data->exportData($yamlPath, 'yml', [], $individualFiles);
     }
 
     /**
@@ -1003,7 +1004,7 @@ class Doctrine_Core
     {
         $data = new Doctrine_Data();
 
-        $data->importData($yamlPath, 'yml', array(), $append);
+        $data->importData($yamlPath, 'yml', [], $append);
     }
 
     /**
@@ -1101,7 +1102,7 @@ class Doctrine_Core
      * @throws Doctrine_Exception
      * @return string
      */
-    public static function compile($target = null, $includedDrivers = array())
+    public static function compile($target = null, $includedDrivers = [])
     {
         return Doctrine_Compiler::compile($target, $includedDrivers);
     }
@@ -1199,7 +1200,7 @@ class Doctrine_Core
      */
     public static function dump($var, $output = true, $indent = '')
     {
-        $ret = array();
+        $ret = [];
         switch (gettype($var)) {
             case 'array':
                 $ret[] = 'Array(';

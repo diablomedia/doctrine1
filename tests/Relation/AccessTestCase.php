@@ -1,8 +1,10 @@
 <?php
+
 #[\PHPUnit\Framework\Attributes\Group('relation')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $this->conn->clear();
         $o1       = new File_Owner();
@@ -19,67 +21,17 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 
         $o1->Data_File->filename = 'file4';
 
-        // multiple left join branches test
-        $us          = array();
-        $us[1]       = new MyUser();
-        $us[1]->name = 'user1';
-        $this->connection->flush();
-        // OneThings
-        $onethings_gs = array(
-            array(6,1)
-        );
-        $count = 1;
-        foreach ($onethings_gs as $onething_g) {
-            for ($i = $count;$i < $count + $onething_g[0];$i++) {
-                $d       = new MyOneThing();
-                $d->name = 'onething' . $i;
-                if ($onething_g[1]) {
-                    $us[$onething_g[1]]->MyOneThing->add($d);
-                }
-            }
-            $count += $onething_g[0];
-        }
-        // OtherThings
-        for ($i = 0;$i < 6;$i++) {
-            $o       = new MyOtherThing();
-            $o->name = 'otherthing' . $i;
-            $us[1]->MyOtherThing->add($o);
-        }
-        // UserOneThings
-        /* Doctrine assigns the foreign keys automatically
-        $one_id_gs = array(
-                    array(array(2,3,6,5,1), 1)
-                    );
-        foreach($one_id_gs as $one_ids) {
-            foreach($one_ids[0] as $oid) {
-                $od = new MyUserOneThing();
-                $od->one_thing_id = $oid;
-                $od->user_id = $one_ids[1];
-            }
-        }
-        // UserOtherThings
-        $oth_id_gs = array(
-                    array(array(5,4), 1)
-                    );
-        foreach($oth_id_gs as $oth_ids) {
-            foreach($oth_ids[0] as $oid) {
-                $uo = new MyUserOtherThing();
-                $uo->other_thing_id = $oid;
-                $uo->user_id = $oth_ids[1];
-            }
-        }
-         */
         $this->connection->flush();
         $this->connection->clear();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables = array('Data_File', 'File_Owner','MyUser',
+        $this->tables = ['Data_File', 'File_Owner','MyUser',
             'MyOneThing',
             'MyUserOneThing',
             'MyOtherThing',
-            'MyUserOtherThing');
+            'MyUserOtherThing'];
         parent::prepareTables();
     }
 
@@ -100,8 +52,10 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 
         $this->assertTrue(count($owner2) == 1);
 
-        $check  = $check[0];
+        $check = $check[0];
+        self::assertInstanceOf(File_Owner::class, $check);
         $owner1 = $owner1[0];
+        self::assertInstanceOf(File_Owner::class, $owner1);
         $owner2 = $owner2[0];
         $this->assertEquals('owner1', $owner1->name);
         $this->assertEquals(1, $owner1->id);
@@ -126,6 +80,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
             ->from('File_Owner o')
             ->where('o.name = ?', 'owner1')
             ->fetchOne();
+        self::assertInstanceOf(File_Owner::class, $owner);
 
         $this->assertFalse($owner->hasReference('Data_File'));
         $queryCount = $this->connection->count();
@@ -167,6 +122,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
             ->from('Data_File f')
             ->where('f.filename = ?', 'file4')
             ->fetchOne();
+        self::assertInstanceOf(Data_File::class, $file);
 
         $this->assertFalse($file->hasReference('File_Owner'));
         $queryCount = $this->connection->count();
@@ -205,7 +161,9 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(count($file2) == 1);
 
         $check = $check[0];
+        self::assertInstanceOf(Data_File::class, $check);
         $file1 = $file1[0];
+        self::assertInstanceOf(Data_File::class, $file1);
         $file2 = $file2[0];
 
         $check2 = $this->connection->query('FROM Data_File WHERE Data_File.id = ' . $file1->get('id'));
@@ -221,75 +179,55 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
 
     public function testMultipleLeftJoinBranches(): void
     {
-        $query  = 'FROM MyUserOtherThing';
-        $other  = $this->connection->query($query);
-        $check1 = array();
-        foreach ($other as $oth) {
-            if (! isset($check1[$oth->other_thing_id])) {
-                $check1[$oth->other_thing_id] = array();
-            }
-            $check1[$oth->other_thing_id][$oth->id] = $oth;
+        $user       = new MyUser();
+        $user->name = 'user1';
+        for ($i = 0; $i < 6; ++$i) {
+            $user->MyOneThing[$i]->name   = 'one' . $i;
+            $user->MyOtherThing[$i]->name = 'other' . $i;
         }
-        $query  = 'FROM MyUserOneThing';
-        $ones   = $this->connection->query($query);
-        $check2 = array();
-        foreach ($ones as $one) {
-            if (! isset($check2[$one->one_thing_id])) {
-                $check2[$one->one_thing_id] = array();
-            }
-            $check2[$one->one_thing_id][$one->id] = $one;
-        }
+        $user->save();
 
-        $query = 'FROM MyUser a1,
-            a1.MyOneThing a2,
-            a2.MyUserOneThing a3,
-            a1.MyOtherThing a4,
-            a4.MyUserOtherThing a5';
-        $users = $this->connection->query($query);
-        foreach ($users as $u) {
-            $this->assertEquals(6, $u->MyOtherThing->count(), 'incorrect count of MyOtherThing');
-            foreach ($u->MyOtherThing as $o) {
-                $in_check                = array_key_exists($o->id, $check1);
-                $wanted_user_thing_count = $in_check ? count($check1[$o->id]) : 0;
-                $this->assertEquals($wanted_user_thing_count, $o->MyUserOtherThing->count(), 'incorrect count of MyUserOtherThing on MyOtherThing');
-                foreach ($o->MyUserOtherThing as $uo) {
-                    $this->assertEquals($uo->other_thing_id, $o->id, 'incorrectly assigned MyOtherThing.id on MyUserOtherThing');
-                    if ($in_check) {
-                        $wanted_user_thing_exists = array_key_exists($uo->id, $check1[$o->id]);
-                        $this->assertTrue($wanted_user_thing_exists, 'MyUserOtherThing incorrectly assigned to MyOtherThing.');
-                        if ($wanted_user_thing_exists) {
-                            $this->assertEquals($uo->other_thing_id, $check1[$o->id][$uo->id]->user_id, 'incorrect value of MyUserOtherThing.user_id');
-                            $this->assertEquals($uo->other_thing_id, $check1[$o->id][$uo->id]->other_thing_id, 'incorrect value of MyUserOtherThing.other_thing_id');
-                        }
-                    }
+        // Each branch has both matched and unmatched rows in the same result.
+        foreach ([0, 1, 2, 4, 5] as $index) {
+            $user->MyOneThing[$index]->MyUserOneThing[0]->user_id = $user->id;
+        }
+        foreach ([3, 4] as $index) {
+            $user->MyOtherThing[$index]->MyUserOtherThing[0]->user_id = $user->id;
+        }
+        $user->save();
+
+        foreach ([
+            'FROM MyUser u, u.MyOneThing a, a.MyUserOneThing b, u.MyOtherThing c, c.MyUserOtherThing d',
+            'FROM MyUser u, u.MyOtherThing c, c.MyUserOtherThing d, u.MyOneThing a, a.MyUserOneThing b',
+        ] as $dql) {
+            $this->conn->clear();
+            $users = $this->conn->query($dql);
+            $this->assertCount(1, $users);
+            $loaded     = $users[0];
+            $queryCount = $this->conn->count();
+
+            $this->assertCount(6, $loaded->MyOneThing);
+            $this->assertCount(6, $loaded->MyOtherThing);
+            $one = [];
+            foreach ($loaded->MyOneThing as $thing) {
+                foreach ($thing->MyUserOneThing as $link) {
+                    $this->assertSame($thing->id, $link->one_thing_id);
+                    $this->assertSame($loaded->id, $link->user_id);
+                    $one[] = $thing->name;
                 }
             }
-        }
+            $this->assertEqualsCanonicalizing(['one0', 'one1', 'one2', 'one4', 'one5'], $one);
 
-        $query = 'FROM MyUser a1,
-            a1.MyOtherThing a2,
-            a2.MyUserOtherThing a3,
-            a1.MyOneThing a4,
-            a4.MyUserOneThing a5';
-        $users = $this->connection->query($query);
-        foreach ($users as $u) {
-            $this->assertEquals(6, $u->MyOneThing->count(), 'incorrect count of MyOneThing');
-            foreach ($u->MyOneThing as $o) {
-                $in_check                = array_key_exists($o->id, $check2);
-                $wanted_user_thing_count = $in_check ? count($check2[$o->id]) : 0;
-                $this->assertEquals($wanted_user_thing_count, $o->MyUserOneThing->count(), 'incorrect count of MyUserOneThing on MyOneThing');
-                foreach ($o->MyUserOneThing as $uo) {
-                    $this->assertEquals($uo->one_thing_id, $o->id, 'incorrectly assigned MyOneThing.id on MyUserOneThing');
-                    if ($in_check) {
-                        $wanted_user_thing_exists = array_key_exists($uo->id, $check2[$o->id]);
-                        $this->assertTrue($wanted_user_thing_exists, 'MyUserOneThing incorrectly assigned to MyOneThing.');
-                        if ($wanted_user_thing_exists) {
-                            $this->assertEquals($uo->one_thing_id, $check2[$o->id][$uo->id]->user_id, 'incorrect value of MyUserOneThing.user_id');
-                            $this->assertEquals($uo->one_thing_id, $check2[$o->id][$uo->id]->one_thing_id, 'incorrect value of MyUserOneThing.one_thing_id');
-                        }
-                    }
+            $other = [];
+            foreach ($loaded->MyOtherThing as $thing) {
+                foreach ($thing->MyUserOtherThing as $link) {
+                    $this->assertSame($thing->id, $link->other_thing_id);
+                    $this->assertSame($loaded->id, $link->user_id);
+                    $other[] = $thing->name;
                 }
             }
+            $this->assertEqualsCanonicalizing(['other3', 'other4'], $other);
+            $this->assertSame($queryCount, $this->conn->count());
         }
     }
 }

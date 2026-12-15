@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -33,9 +34,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Photo';
         $this->tables[] = 'Tag';
@@ -62,11 +64,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->from('Photo')->where('Photo.Tag.id = ?')->orderby('Photo.id DESC')->limit(100);
 
-        $photos = $q->execute(array(1));
+        $photos = $q->execute([1]);
         $this->assertCount(3, $photos);
-        $this->assertEquals(
-            'SELECT p.id AS p__id, p.name AS p__name FROM photo p LEFT JOIN phototag p2 ON (p.id = p2.photo_id) LEFT JOIN tag t ON t.id = p2.tag_id WHERE p.id IN (SELECT DISTINCT p3.id FROM photo p3 LEFT JOIN phototag p4 ON (p3.id = p4.photo_id) LEFT JOIN tag t2 ON t2.id = p4.tag_id WHERE t2.id = ? ORDER BY p3.id DESC LIMIT 100) AND (t.id = ?) ORDER BY p.id DESC',
-            $q->getSqlQuery()
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'p.id IN (3, 2, 1)'
+            : 'p.id IN (SELECT DISTINCT p3.id FROM photo p3 LEFT JOIN phototag p4 ON (p3.id = p4.photo_id) LEFT JOIN tag t2 ON t2.id = p4.tag_id WHERE t2.id = ? ORDER BY p3.id DESC LIMIT 100)';
+        $this->assertSame(
+            'SELECT p.id AS p__id, p.name AS p__name FROM photo p LEFT JOIN phototag p2 ON (p.id = p2.photo_id) LEFT JOIN tag t ON t.id = p2.tag_id WHERE ' . $page . ' AND (t.id = ?) ORDER BY p.id DESC',
+            $q->getSqlQuery([1]),
         );
     }
 
@@ -92,13 +97,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     public function testLimitWithOneToManyLeftJoin(): void
     {
         $q = new Doctrine_Query();
-        $q->select('u.id, p.*')->from('User u, u.Phonenumber p')->limit(5);
+        $q->select('u.id, p.*')->from('User u, u.Phonenumber p')->orderBy('u.id ASC')->limit(5);
 
-        $sql = $q->getSqlQuery();
-
-        $this->assertEquals(
-            'SELECT e.id AS e__id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE (e2.type = 0) LIMIT 5) AND (e.type = 0)',
-            $q->getSqlQuery()
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (4, 5, 6, 7, 8)'
+            : 'e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE (e2.type = 0) ORDER BY e2.id ASC LIMIT 5)';
+        $this->assertSame(
+            'SELECT e.id AS e__id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . ' AND (e.type = 0) ORDER BY e.id ASC',
+            $q->getSqlQuery(),
         );
 
         $users = $q->execute();
@@ -119,7 +125,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     public function testLimitWithOneToManyLeftJoinAndCondition(): void
     {
         $q = new Doctrine_Query();
-        $q->select('User.name')->from('User')->where("User.Phonenumber.phonenumber LIKE '%123%'")->limit(5);
+        $q->select('User.name')->from('User')->where("User.Phonenumber.phonenumber LIKE '%123%'")->orderBy('User.id ASC')->limit(5);
 
         $users = $q->execute();
 
@@ -131,9 +137,12 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('Sylvester Stallone', $users[3]->name);
         $this->assertEquals('Jean Reno', $users[4]->name);
 
-        $this->assertEquals(
-            "SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE p2.phonenumber LIKE '%123%' AND (e2.type = 0) LIMIT 5) AND (p.phonenumber LIKE '%123%' AND (e.type = 0))",
-            $q->getSqlQuery()
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (4, 5, 6, 8, 10)'
+            : "e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE p2.phonenumber LIKE '%123%' AND (e2.type = 0) ORDER BY e2.id ASC LIMIT 5)";
+        $this->assertSame(
+            'SELECT e.id AS e__id, e.name AS e__name FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . " AND (p.phonenumber LIKE '%123%' AND (e.type = 0)) ORDER BY e.id ASC",
+            $q->getSqlQuery(),
         );
     }
 
@@ -141,8 +150,9 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     public function testLimitWithOneToManyLeftJoinAndOrderBy(): void
     {
         $q = new Doctrine_Query();
-        $q->select('User.name')->distinct()->from('User')->where("User.Phonenumber.phonenumber LIKE '%123%'")->orderby('User.Email.address')->limit(5);
-
+        $q->select('u.name, e.address')->distinct()->from('User u')
+            ->leftJoin('u.Email e')->leftJoin('u.Phonenumber p')
+            ->where("p.phonenumber LIKE '%123%'")->orderBy('e.address')->limit(5);
 
         $users = $q->execute();
 
@@ -159,10 +169,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
         $q->select('u.id, p.*')->from('User u INNER JOIN u.Phonenumber p');
-        $q->limit(5);
-
-
-        $sql = $q->getSqlQuery();
+        $q->orderBy('u.id ASC')->limit(5);
 
         $users = $q->execute();
         $count = $this->conn->count();
@@ -179,9 +186,12 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $users[3]->Phonenumber[0];
         $this->assertEquals($count, $this->conn->count());
 
-        $this->assertEquals(
-            'SELECT e.id AS e__id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e INNER JOIN phonenumber p ON e.id = p.entity_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 INNER JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE (e2.type = 0) LIMIT 5 OFFSET 2) AND (e.type = 0)',
-            $q->getSqlQuery()
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (6, 7, 8, 9, 10)'
+            : 'e.id IN (SELECT DISTINCT e2.id FROM entity e2 INNER JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE (e2.type = 0) ORDER BY e2.id ASC LIMIT 5 OFFSET 2)';
+        $this->assertSame(
+            'SELECT e.id AS e__id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e INNER JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . ' AND (e.type = 0) ORDER BY e.id ASC',
+            $q->getSqlQuery(),
         );
     }
 
@@ -189,8 +199,8 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
         $q->select('u.id, p.id')->from('User u LEFT JOIN u.Phonenumber p');
-        $q->where('u.name = ?', array('zYne'));
-        $q->limit(5);
+        $q->where('u.name = ?', ['zYne']);
+        $q->orderBy('u.id ASC')->limit(5);
         $users = $q->execute();
 
         $this->assertCount(1, $users);
@@ -198,17 +208,21 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $users[0]->Phonenumber[0];
         $this->assertEquals($count, $this->conn->count());
 
-        $this->assertEquals(
-            'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE e2.name = ? AND (e2.type = 0) LIMIT 5) AND (e.name = ? AND (e.type = 0))',
-            $q->getSqlQuery()
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (4)'
+            : 'e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE e2.name = ? AND (e2.type = 0) ORDER BY e2.id ASC LIMIT 5)';
+        $this->assertSame(
+            'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . ' AND (e.name = ? AND (e.type = 0)) ORDER BY e.id ASC',
+            $q->getSqlQuery(),
         );
 
         $q = new Doctrine_Query();
         $q->select('u.id, p.id')->from('User u LEFT JOIN u.Phonenumber p');
         $q->where('u.name LIKE ? OR u.name LIKE ?');
-        $q->limit(5);
+        $q->orderBy('u.id ASC')->limit(5);
 
-        $users = $q->execute(array('%zYne%', '%Arnold%'));
+        $params = ['%zYne%', '%Arnold%'];
+        $users  = $q->execute($params);
         $this->assertCount(2, $users);
 
 
@@ -216,12 +230,12 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $users[0]->Phonenumber[0];
         $this->assertEquals($count, $this->conn->count());
 
-        $this->assertEquals(
-            'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON'
-        . ' e.id = p.entity_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2'
-        . ' ON e2.id = p2.entity_id WHERE (e2.name LIKE ? OR e2.name LIKE ?) AND (e2.type = 0) LIMIT 5) AND '
-        . '(e.name LIKE ? OR e.name LIKE ?) AND (e.type = 0)',
-            $q->getSqlQuery()
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (4, 5)'
+            : 'e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE (e2.name LIKE ? OR e2.name LIKE ?) AND (e2.type = 0) ORDER BY e2.id ASC LIMIT 5)';
+        $this->assertSame(
+            'SELECT e.id AS e__id, p.id AS p__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . ' AND (e.name LIKE ? OR e.name LIKE ?) AND (e.type = 0) ORDER BY e.id ASC',
+            $q->getSqlQuery($params),
         );
     }
 
@@ -229,12 +243,18 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     {
         $q = new Doctrine_Query();
         $q->from('User.Phonenumber');
-        $q->where('User.name = ?', array('zYne'));
+        $q->where('User.name = ?', ['zYne']);
         $q->limit(5);
 
         $users = $q->execute();
 
-        $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE e2.name = ? AND (e2.type = 0) LIMIT 5) AND (e.name = ? AND (e.type = 0))', $q->getSqlQuery());
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'e.id IN (4)'
+            : 'e.id IN (SELECT DISTINCT e2.id FROM entity e2 LEFT JOIN phonenumber p2 ON e2.id = p2.entity_id WHERE e2.name = ? AND (e2.type = 0) LIMIT 5)';
+        $this->assertSame(
+            'SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id, p.id AS p__id, p.phonenumber AS p__phonenumber, p.entity_id AS p__entity_id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE ' . $page . ' AND (e.name = ? AND (e.type = 0))',
+            $q->getSqlQuery(),
+        );
 
         $this->assertCount(1, $users);
         //$this->connection->flush();
@@ -249,12 +269,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $this->assertCount(5, $users);
 
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $user->Group[1]->name = 'Tough guys inc.';
 
         $user->Group[2]->name = 'Terminators';
 
         $user2 = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $user2);
         //$user2->Group = $user->Group;
         $user2->Group   = new Doctrine_Collection('Group');
         $user2->Group[] = $user->Group[0];
@@ -262,6 +284,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $user2->Group[] = $user->Group[2];
 
         $user3 = $this->objTable->find(6);
+        self::assertInstanceOf(User::class, $user3);
         //$user3->Group = $user->Group;
         $user3->Group   = new Doctrine_Collection('Group');
         $user3->Group[] = $user->Group[0];
@@ -281,14 +304,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $q = new Doctrine_Query();
         $q->from('User')->where('User.Group.id = ?')->orderby('User.id ASC')->limit(5);
 
-        $users = $q->execute(array($user->Group[1]->id));
+        $users = $q->execute([$user->Group[1]->id]);
 
         $this->assertCount(3, $users);
 
         $this->connection->clear();
         $q = new Doctrine_Query();
         $q->from('User')->where('User.Group.id = ?')->orderby('User.id DESC');
-        $users = $q->execute(array($user->Group[1]->id));
+        $users = $q->execute([$user->Group[1]->id]);
 
         $this->assertCount(3, $users);
     }
@@ -296,12 +319,14 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
     public function testLimitAttribute(): void
     {
         $user = $this->objTable->find(5);
+        self::assertInstanceOf(User::class, $user);
 
         $user->Group[1]->name = 'Tough guys inc.';
 
         $user->Group[2]->name = 'Terminators';
 
         $user2 = $this->objTable->find(4);
+        self::assertInstanceOf(User::class, $user2);
         //$user2->Group = $user->Group;
         $user2->Group   = new Doctrine_Collection('Group');
         $user2->Group[] = $user->Group[0];
@@ -309,6 +334,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $user2->Group[] = $user->Group[2];
 
         $user3 = $this->objTable->find(6);
+        self::assertInstanceOf(User::class, $user3);
         //$user3->Group = $user->Group;
         $user3->Group   = new Doctrine_Collection('Group');
         $user3->Group[] = $user->Group[0];
@@ -320,7 +346,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $this->connection->clear();
         $q = new Doctrine_Query();
         $q->from('User')->where('User.Group.name = ?')->orderby('User.id DESC')->limit(5);
-        $users = $q->execute(array('Tough guys inc.'));
+        $users = $q->execute(['Tough guys inc.']);
 
         $this->assertCount(3, $users);
 
@@ -343,7 +369,13 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
           ->leftJoin('p.Tag t')
           ->orderby('t.id DESC')->limit(10);
 
-        $this->assertEquals('SELECT p.id AS p__id, p.name AS p__name, t.id AS t__id, t.tag AS t__tag FROM photo p LEFT JOIN phototag p2 ON (p.id = p2.photo_id) LEFT JOIN tag t ON t.id = p2.tag_id WHERE p.id IN (SELECT DISTINCT p3.id FROM photo p3 LEFT JOIN phototag p4 ON (p3.id = p4.photo_id) LEFT JOIN tag t2 ON t2.id = p4.tag_id ORDER BY t2.id DESC LIMIT 10) ORDER BY t.id DESC', $q->getSqlQuery());
+        $page = $this->conn instanceof Doctrine_Connection_Mysql
+            ? 'p.id IS NULL'
+            : 'p.id IN (SELECT DISTINCT p3.id FROM photo p3 LEFT JOIN phototag p4 ON (p3.id = p4.photo_id) LEFT JOIN tag t2 ON t2.id = p4.tag_id ORDER BY t2.id DESC LIMIT 10)';
+        $this->assertSame(
+            'SELECT p.id AS p__id, p.name AS p__name, t.id AS t__id, t.tag AS t__tag FROM photo p LEFT JOIN phototag p2 ON (p.id = p2.photo_id) LEFT JOIN tag t ON t.id = p2.tag_id WHERE ' . $page . ' ORDER BY t.id DESC',
+            $q->getSqlQuery(),
+        );
     }
 
     public function testLimitSubqueryNotNeededIfSelectSingleFieldDistinct(): void
@@ -353,7 +385,7 @@ class Doctrine_Query_LimitTestCase extends Doctrine_UnitTestCase
         $q->where('u.name = ?');
         $q->limit(5);
 
-        $users = $q->execute(array('zYne'));
+        $users = $q->execute(['zYne']);
         $this->assertCount(1, $users);
 
         $this->assertEquals('SELECT DISTINCT e.id AS e__id FROM entity e LEFT JOIN phonenumber p ON e.id = p.entity_id WHERE (e.name = ? AND (e.type = 0)) LIMIT 5', $q->getSqlQuery());

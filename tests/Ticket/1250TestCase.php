@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -30,9 +31,10 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1250TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Doctrine_Ticket_1250_i18n';
         parent::prepareTables();
@@ -54,6 +56,10 @@ class Doctrine_Ticket_1250TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property Doctrine_Collection $Translation
+ */
 class Doctrine_Ticket_1250_i18n extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -66,7 +72,7 @@ class Doctrine_Ticket_1250_i18n extends Doctrine_Record
     public function setUp()
     {
         parent::setUp();
-        $i18n0 = new Doctrine_Template_I18n(array('length' => 5, 'fields' => array(0 => 'title', 1 => 'content')));
+        $i18n0 = new Doctrine_Template_I18n(['length' => 5, 'fields' => [0 => 'title', 1 => 'content']]);
         $this->actAs($i18n0);
     }
 }

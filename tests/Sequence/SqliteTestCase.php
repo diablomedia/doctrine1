@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -34,7 +35,7 @@
 class Doctrine_Sequence_SqliteTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'sequence';
+    protected const MODULE      = 'sequence';
 
     public function testCurrIdExecutesSql(): void
     {

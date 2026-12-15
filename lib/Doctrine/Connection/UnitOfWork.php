@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id: UnitOfWork.php 7684 2010-08-24 16:34:16Z jwage $
  *
@@ -96,7 +97,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
                         break;
                 }
 
-                $aliasesUnlinkInDb = array();
+                $aliasesUnlinkInDb = [];
 
                 if ($isValid) {
                     // NOTE: what about referential integrity issues?
@@ -106,7 +107,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
 
                     foreach ($record->getPendingUnlinks() as $alias => $ids) {
                         if ($ids === false) {
-                            $record->unlinkInDb($alias, array());
+                            $record->unlinkInDb($alias, []);
                             $aliasesUnlinkInDb[] = $alias;
                         } elseif ($ids) {
                             $record->unlinkInDb($alias, array_keys($ids));
@@ -170,7 +171,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      */
     public function delete(Doctrine_Record $record)
     {
-        $deletions = array();
+        $deletions = [];
         $this->_collectDeletions($record, $deletions);
         return $this->_executeDeletions($deletions);
     }
@@ -183,7 +184,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _collectDeletions(Doctrine_Record $record, array &$deletions)
+    private function _collectDeletions(Doctrine_Record $record, array &$deletions): void
     {
         if (! $record->exists()) {
             return;
@@ -200,10 +201,10 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param array $deletions  Map of the records to delete. Keys=Oids Values=Records.
      * @return true
      */
-    private function _executeDeletions(array $deletions)
+    private function _executeDeletions(array $deletions): true
     {
         // collect class names
-        $classNames = array();
+        $classNames = [];
         foreach ($deletions as $record) {
             $classNames[] = $record->getTable()->getComponentName();
         }
@@ -221,8 +222,8 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
                 $table     = $this->conn->getTable($className);
 
                 // collect identifiers
-                $identifierMaps = array();
-                $deletedRecords = array();
+                $identifierMaps = [];
+                $deletedRecords = [];
                 foreach ($deletions as $oid => $record) {
                     if ($record->getTable()->getComponentName() == $className) {
                         $veto = $this->_preDelete($record);
@@ -239,8 +240,8 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
                 }
 
                 // extract query parameters (only the identifier values are of interest)
-                $params      = array();
-                $columnNames = array();
+                $params      = [];
+                $columnNames = [];
                 foreach ($identifierMaps as $idMap) {
                     foreach ($idMap as $fieldName => $value) {
                         $params[]      = $value;
@@ -294,7 +295,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param integer $numRecords  The number of records that are going to be deleted.
      * @return string  The SQL condition "pk = ? OR pk = ? OR pk = ? ..."
      */
-    private function _buildSqlSingleKeyCondition($columnNames, $numRecords)
+    private function _buildSqlSingleKeyCondition(array $columnNames, int $numRecords): string
     {
         $idColumn = $this->conn->quoteIdentifier($columnNames[0]);
         return implode(' OR ', array_fill(0, $numRecords, "$idColumn = ?"));
@@ -307,7 +308,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param integer $numRecords  The number of records that are going to be deleted.
      * @return string  The SQL condition "(pk1 = ? AND pk2 = ?) OR (pk1 = ? AND pk2 = ?) ..."
      */
-    private function _buildSqlCompositeKeyCondition($columnNames, $numRecords)
+    private function _buildSqlCompositeKeyCondition(array $columnNames, int $numRecords): string
     {
         $singleCondition = '';
         foreach ($columnNames as $columnName) {
@@ -374,7 +375,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      */
     public function saveRelatedForeignKeys(Doctrine_Record $record)
     {
-        $saveLater = array();
+        $saveLater = [];
         foreach ($record->getReferences() as $k => $v) {
             $rel = $record->getTable()->getRelation($k);
             if ($rel instanceof Doctrine_Relation_ForeignKey) {
@@ -462,7 +463,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
                            . ' WHERE ' . $rel->getForeignRefColumnName() . ' = ?'
                            . ' AND ' . $rel->getLocalRefColumnName() . ' = ?';
 
-                    $this->conn->execute($query, array($r->getIncremented(), $record->getIncremented()));
+                    $this->conn->execute($query, [$r->getIncremented(), $record->getIncremented()]);
                 }
 
                 foreach ($v->getInsertDiff() as $r) {
@@ -480,15 +481,15 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
     /**
      * Invokes preDelete event listeners.
      *
-     * @return boolean  Whether a listener has used it's veto (don't delete!).
+     * @return bool Whether a listener vetoed deletion.
      */
-    private function _preDelete(Doctrine_Record $record)
+    private function _preDelete(Doctrine_Record $record): bool
     {
         $event = new Doctrine_Event($record, Doctrine_Event::RECORD_DELETE);
         $record->preDelete($event);
         $record->getTable()->getRecordListener()->preDelete($event);
 
-        return $event->skipOperation;
+        return (bool) $event->skipOperation;
     }
 
     /**
@@ -496,7 +497,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _postDelete(Doctrine_Record $record)
+    private function _postDelete(Doctrine_Record $record): void
     {
         $event = new Doctrine_Event($record, Doctrine_Event::RECORD_DELETE);
         $record->postDelete($event);
@@ -670,14 +671,14 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * 'correct' order. Basically this means that the records of those
      * components can be saved safely in the order specified by the returned array.
      *
-     * @param array|Doctrine_Table[] $tables     an array of Doctrine_Table objects or component names
+     * @param array<Doctrine_Table|string> $tables     an array of Doctrine_Table objects or component names
      * @return array            an array of component names in flushing order
      */
     public function buildFlushTree(array $tables)
     {
         // determine classes to order. only necessary because the $tables param
         // can contain strings or table objects...
-        $classesToOrder = array();
+        $classesToOrder = [];
         foreach ($tables as $table) {
             if (! ($table instanceof Doctrine_Table)) {
                 $table = $this->conn->getTable($table);
@@ -694,7 +695,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
         /**
          * @var array<int, string> $flushList
          */
-        $flushList = array();
+        $flushList = [];
         foreach ($classesToOrder as $class) {
             $table        = $this->conn->getTable($class);
             $currentClass = $table->getComponentName();
@@ -824,7 +825,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      * @param Doctrine_Record $record
      * @return void
      */
-    private function _deleteCTIParents(Doctrine_Table $table, $record)
+    private function _deleteCTIParents(Doctrine_Table $table, Doctrine_Record $record): void
     {
         if ($table->getOption('joinedParents')) {
             foreach (array_reverse($table->getOption('joinedParents')) as $parent) {
@@ -840,7 +841,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _insertCTIRecord(Doctrine_Table $table, Doctrine_Record $record)
+    private function _insertCTIRecord(Doctrine_Table $table, Doctrine_Record $record): void
     {
         $dataSet   = $this->_formatDataSet($record);
         $component = $table->getComponentName();
@@ -871,7 +872,7 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return void
      */
-    private function _updateCTIRecord(Doctrine_Table $table, Doctrine_Record $record)
+    private function _updateCTIRecord(Doctrine_Table $table, Doctrine_Record $record): void
     {
         $identifier = $record->identifier();
         $dataSet    = $this->_formatDataSet($record);
@@ -907,20 +908,20 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
      *
      * @return array[]
      */
-    private function _formatDataSet(Doctrine_Record $record)
+    private function _formatDataSet(Doctrine_Record $record): array
     {
         $table     = $record->getTable();
-        $dataSet   = array();
+        $dataSet   = [];
         $component = $table->getComponentName();
         $array     = $record->getPrepared();
 
         foreach ($table->getColumns() as $columnName => $definition) {
             if (! isset($dataSet[$component])) {
-                $dataSet[$component] = array();
+                $dataSet[$component] = [];
             }
 
             if (isset($definition['owner']) && ! isset($dataSet[$definition['owner']])) {
-                $dataSet[$definition['owner']] = array();
+                $dataSet[$definition['owner']] = [];
             }
 
             $fieldName = $table->getFieldName($columnName);
@@ -975,8 +976,8 @@ class Doctrine_Connection_UnitOfWork extends Doctrine_Connection_Module
         $identifier = $table->getIdentifier();
         $seq        = $table->sequenceName;
 
-        if (empty($seq) && !is_array($identifier) &&
-            $table->getIdentifierType() != Doctrine_Core::IDENTIFIER_NATURAL) {
+        if (empty($seq) && !is_array($identifier)
+            && $table->getIdentifierType() != Doctrine_Core::IDENTIFIER_NATURAL) {
             $id = false;
             if ($record->$identifier == null) {
                 if (($driver = strtolower($this->conn->getDriverName())) == 'pgsql') {

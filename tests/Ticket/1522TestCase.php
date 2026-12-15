@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,16 +32,20 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_1522TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
         $user = new Ticket_1522_User();
-        $user->fromArray(array('username' => 'jwage', 'encrypted_password' => 'changeme'));
-        $this->assertEquals(array('id' => null, 'username' => 'jwage', 'password' => md5('changeme'), 'use_encrypted_password' => true), $user->toArray());
+        $user->fromArray(['username' => 'jwage', 'encrypted_password' => 'changeme']);
+        $this->assertEquals(['id' => null, 'username' => 'jwage', 'password' => md5('changeme'), 'use_encrypted_password' => true], $user->toArray());
     }
 }
 
+/**
+ * @property bool|null $use_encrypted_password
+ */
 class Ticket_1522_User extends Doctrine_Record
 {
     public function setTableDefinition()
@@ -50,7 +55,7 @@ class Ticket_1522_User extends Doctrine_Record
         $this->hasColumn('use_encrypted_password', 'boolean');
     }
 
-    public function setEncryptedPassword($value)
+    public function setEncryptedPassword(string $value): mixed
     {
         $this->use_encrypted_password = true;
         return $this->_set('password', md5($value));

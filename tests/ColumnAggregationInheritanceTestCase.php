@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -32,11 +33,19 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('inheritance')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCase
 {
+    /** @var ?Entity */
     protected $otherEntity = null;
 
-    public function prepareData()
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
+    public function prepareData(): void
     {
         parent::prepareData();
         //we create a test entity that is not a user and not a group
@@ -50,18 +59,18 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
     public function testQueriedClassReturnedIfNoSubclassMatch(): void
     {
         $q           = new Doctrine_Query();
-        $entityOther = $q->from('Entity')->where('id = ?')->execute(array($this->otherEntity->id))->getFirst();
-        $this->assertInstanceOf(Entity::class, $entityOther);
+        $entityOther = $q->from('Entity')->where('id = ?')->execute([$this->otherEntity->id])->getFirst();
+        $this->assertSame(Entity::class, $entityOther::class);
     }
 
     public function testSubclassReturnedIfInheritanceMatches(): void
     {
         $q     = new Doctrine_Query();
-        $group = $q->from('Entity')->where('id=?')->execute(array(1))->getFirst();
+        $group = $q->from('Entity')->where('id=?')->execute([1])->getFirst();
         $this->assertInstanceOf(Group::class, $group);
 
         $q    = new Doctrine_Query();
-        $user = $q->from('Entity')->where('id=?')->execute(array(5))->getFirst();
+        $user = $q->from('Entity')->where('id=?')->execute([5])->getFirst();
         $this->assertInstanceOf(User::class, $user);
     }
 
@@ -70,6 +79,10 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
         $q = new Doctrine_Query();
         $q->select('g.name')->from('Group g');
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name FROM entity e WHERE (e.type = 1)', $q->getSqlQuery());
+        $this->assertEqualsCanonicalizing(
+            ['Drama Actors', 'Quality Actors', 'Action Actors'],
+            Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'name'),
+        );
     }
 
     public function testSubclassFieldSetWhenCreatingNewSubclassedRecord(): void
@@ -80,5 +93,10 @@ class Doctrine_ColumnAggregationInheritanceTestCase extends Doctrine_UnitTestCas
 
         $child->save();
         $this->assertEquals('0', $child->type);
+
+        $this->conn->clear();
+        $entity = $this->conn->getTable('Entity')->find($child->id);
+        $this->assertInstanceOf(User::class, $entity);
+        $this->assertSame('Pedro', $entity->name);
     }
 }

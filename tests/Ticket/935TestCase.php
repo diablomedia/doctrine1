@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,18 +32,20 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_935TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareData()
+    public function prepareData(): void
     {
         $d     = new EnumUpdateBug();
         $d->id = 1;
         $d->save();
     }
 
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'EnumUpdateBug';
+        $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, true);
         parent::prepareTables();
     }
 
@@ -60,22 +63,25 @@ class Doctrine_Ticket_935TestCase extends Doctrine_UnitTestCase
                  ->from('EnumUpdateBug a')
                  ->where('a.id = 1')
                  ->fetchOne();
+        self::assertInstanceOf(EnumUpdateBug::class, $row);
 
         $this->assertEquals(5, $row->bla_id);
     }
 }
 
+/**
+ * @property int|string|null $id
+ * @property int|string|null $bla_id
+ */
 class EnumUpdateBug extends Doctrine_Record
 {
     public function setTableDefinition()
     {
         $this->setTableName('enumupdatebug');
-        $this->hasColumn('id', 'integer', 3, array('autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true));
-        $this->hasColumn('bla_id', 'integer', 2, array('unsigned' => true));
-        $this->hasColumn('separator', 'enum', 1, array('values' => array(  0 => 'comma',   1 => 'pipe', )));
+        $this->hasColumn('id', 'integer', 3, ['autoincrement' => true, 'unsigned' => true, 'primary' => true, 'notnull' => true]);
+        $this->hasColumn('bla_id', 'integer', 2, ['unsigned' => true]);
+        $this->hasColumn('separator', 'enum', 1, ['values' => [  0 => 'comma',   1 => 'pipe', ]]);
     }
 
-    public function setUp()
-    {
-    }
+    public function setUp() {}
 }

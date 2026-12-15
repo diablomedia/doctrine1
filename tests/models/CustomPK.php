@@ -1,4 +1,8 @@
 <?php
+
+/**
+ * @property string|null $name
+ */
 class CustomPK extends Doctrine_Record
 {
     public function setTableDefinition()

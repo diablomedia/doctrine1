@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,8 +32,15 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('query')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Query_CopyTestCase extends Doctrine_UnitTestCase
 {
+    public function prepareTables(): void
+    {
+        $this->tables = self::USER_TABLES;
+        parent::prepareTables();
+    }
+
     public function testQueryCopy(): void
     {
         $q = new Doctrine_Query();
@@ -44,5 +52,33 @@ class Doctrine_Query_CopyTestCase extends Doctrine_UnitTestCase
         $this->assertEquals($q->getSqlQuery(), $q2->getSqlQuery());
 
         $this->assertEquals('SELECT e.id AS e__id, e.name AS e__name, e.loginname AS e__loginname, e.password AS e__password, e.type AS e__type, e.created AS e__created, e.updated AS e__updated, e.email_id AS e__email_id FROM entity e WHERE (e.type = 0)', $q->getSqlQuery());
+        $this->assertNotSame($q, $q2);
+        $this->assertCount(8, $q->fetchArray());
+        $this->assertSame(['zYne'], Doctrine_TestDatabase::resultColumn($q2->where('u.id = ?', 4)->fetchArray(), 'name'));
+        $this->assertCount(8, $q->fetchArray());
+    }
+
+    public function testCopyOfExecutedQueryKeepsIndependentBindingsAndPagination(): void
+    {
+        $base = $this->query->from('User u')->where('u.id >= ?', 5)->orderBy('u.id')->limit(2);
+        $this->assertSame([5, 6], Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
+
+        $copy = $base->copy()->andWhere('u.id < ?', 9)->offset(1);
+        $this->assertSame([6, 7], Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
+        $this->assertSame([5, 9], $copy->getFlattenedParams());
+        $this->assertSame([5], $base->getFlattenedParams());
+        $this->assertSame([5, 6], Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
+    }
+
+    public function testCopyOfQueryWithSubqueryDoesNotShareParameters(): void
+    {
+        $base = $this->query->from('User u')->where('u.id >= ?', 5)
+            ->andWhere('u.id IN (SELECT p.entity_id FROM Phonenumber p)')->orderBy('u.id');
+        $this->assertSame(range(5, 11), Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
+
+        $copy = $base->copy()->andWhere('u.id < ?', 8);
+        $this->assertSame([5, 6, 7], Doctrine_TestDatabase::resultColumn($copy->fetchArray(), 'id'));
+        $this->assertSame([5], $base->getFlattenedParams());
+        $this->assertSame(range(5, 11), Doctrine_TestDatabase::resultColumn($base->fetchArray(), 'id'));
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,31 +32,100 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('import')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_ImportTestCase extends Doctrine_UnitTestCase
 {
-    protected const MOCK_DRIVER = 'Sqlite';
-    protected const MODULE = 'import';
-
-    public function prepareTables()
+    public function prepareTables(): void
     {
-    }
-    public function prepareData()
-    {
+        $this->tables = [];
+        parent::prepareTables();
     }
 
+    public function prepareData(): void
+    {
+        $this->conn->export->createTable('import_test_user', [
+            'id'        => ['type' => 'integer', 'primary' => true, 'autoincrement' => true],
+            'name'      => ['type' => 'string', 'length' => 64, 'notnull' => true],
+            'score'     => ['type' => 'integer', 'default' => 0],
+            'last_seen' => ['type' => 'timestamp'],
+        ]);
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testImport(): void
     {
-        $pdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
-        $this->dbh = new $pdoClass('sqlite::memory:');
+        $path    = $this->fixtureDirectory() . '/models';
+        $classes = $this->conn->import->importSchema($path, [$this->conn->getName()]);
 
-        $this->dbh->exec('CREATE TABLE import_test_user (id INTEGER PRIMARY KEY, name TEXT)');
+        $this->assertSame(['ImportTestUser'], $classes);
+        $this->assertFileExists($path . '/ImportTestUser.php');
+        $this->assertFileExists($path . '/generated/BaseImportTestUser.php');
 
-        $this->conn = Doctrine_Manager::connection($this->dbh, 'tmp123');
+        require $path . '/generated/BaseImportTestUser.php';
+        require $path . '/ImportTestUser.php';
+        self::assertTrue(class_exists('ImportTestUser', false));
+        $user       = new ImportTestUser();
+        $user->name = "O'Neil";
+        $user->save();
+        $this->conn->clear();
 
-        $this->conn->import->importSchema('Import/_files', array('tmp123'));
+        $loaded = $user->getTable()->find($user->id);
+        $this->assertSame("O'Neil", $loaded->name);
+        $this->assertSame(0, $loaded->score);
+        $this->assertNull($loaded->last_seen);
+    }
 
-        $this->assertTrue(file_exists('Import/_files/ImportTestUser.php'));
-        $this->assertTrue(file_exists('Import/_files/generated/BaseImportTestUser.php'));
-        Doctrine_Lib::removeDirectories('Import/_files');
+    public function testImportIgnoresConnectionsOutsideTheSelection(): void
+    {
+        $path = $this->fixtureDirectory() . '/models';
+        $this->assertSame([], $this->conn->import->importSchema($path, ['other_connection']));
+        $this->assertDirectoryDoesNotExist($path);
+    }
+
+    public function testColumnMetadataDistinguishesKeysDefaultsAndNullability(): void
+    {
+        $columns = $this->conn->import->listTableColumns('import_test_user');
+
+        $this->assertSame(['id', 'name', 'score', 'last_seen'], array_keys($columns));
+        $this->assertTrue($columns['id']['primary']);
+        $this->assertTrue($columns['id']['autoincrement']);
+        $this->assertSame('integer', $columns['id']['type']);
+        $this->assertTrue($columns['name']['notnull']);
+        $this->assertFalse($columns['name']['primary']);
+        $this->assertFalse($columns['score']['autoincrement']);
+        $this->assertSame('timestamp', $columns['last_seen']['type']);
+        $this->assertFalse($columns['last_seen']['notnull']);
+        $this->assertNull($columns['last_seen']['default']);
+        $this->assertSame('0', (string) $columns['score']['default']);
+    }
+
+    public static function columnTypes(): iterable
+    {
+        yield 'tiny integer' => ['TINYINT', 'integer'];
+        yield 'small integer' => ['SMALLINT', 'integer'];
+        yield 'medium integer' => ['MEDIUMINT', 'integer'];
+        yield 'large integer' => ['BIGINT', 'integer'];
+        yield 'exact decimal' => ['DECIMAL(10, 2)', 'decimal'];
+        yield 'floating point' => ['DOUBLE', 'float'];
+        yield 'date' => ['DATE', 'date'];
+        yield 'time' => ['TIME', 'time'];
+        yield 'date and time' => ['DATETIME', 'timestamp'];
+        yield 'calendar year' => ['YEAR', 'integer'];
+        yield 'tiny binary data' => ['TINYBLOB', 'blob'];
+        yield 'binary data' => ['BLOB', 'blob'];
+        yield 'medium binary data' => ['MEDIUMBLOB', 'blob'];
+        yield 'large binary data' => ['LONGBLOB', 'blob'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('columnTypes')]
+    public function testImportMapsNativeColumnTypes(string $native, string $portable): void
+    {
+        $this->conn->exec("CREATE TABLE import_types (amount $native NOT NULL)");
+        $columns = $this->conn->import->listTableColumns('import_types');
+
+        $this->assertSame('amount', $columns['amount']['name']);
+        $this->assertSame($portable, $columns['amount']['type']);
+        $this->assertTrue($columns['amount']['notnull']);
+        $this->assertFalse($columns['amount']['primary']);
     }
 }

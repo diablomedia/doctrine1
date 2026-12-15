@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -101,8 +102,8 @@ class Doctrine_AuditLog_Listener extends Doctrine_Record_Listener
             $event->getInvoker()->set($name, null);
 
             if ($this->_auditLog->getOption('deleteVersions')) {
-                $conditions = array();
-                $values     = array();
+                $conditions = [];
+                $values     = [];
                 $q          = Doctrine_Core::getTable($className)
                     ->createQuery('obj')
                     ->delete();

@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,15 +32,16 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('tickets')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Ticket_DC74TestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
         $this->tables[] = 'Ticket_DC74_Test';
         parent::prepareTables();
     }
 
-    public function prepareData()
+    public function prepareData(): void
     {
         $r        = new Ticket_DC74_Test();
         $r->test1 = 'test1';
@@ -57,6 +59,7 @@ class Doctrine_Ticket_DC74TestCase extends Doctrine_UnitTestCase
             ->select('id, test1')
             ->from('Ticket_DC74_Test')
             ->fetchOne();
+        self::assertInstanceOf(Ticket_DC74_Test::class, $r1);
 
         // so we have object in PROXY state
         $this->assertEquals(Doctrine_Record::STATE_PROXY, $r1->state());
@@ -73,11 +76,15 @@ class Doctrine_Ticket_DC74TestCase extends Doctrine_UnitTestCase
     }
 }
 
+/**
+ * @property string|null $test1
+ * @property string|null $test2
+ */
 class Ticket_DC74_Test extends Doctrine_Record
 {
     public function setTableDefinition()
     {
-        $this->hasColumn('id', 'integer', 4, array('primary', 'notnull', 'autoincrement'));
+        $this->hasColumn('id', 'integer', 4, ['primary', 'notnull', 'autoincrement']);
         $this->hasColumn('test1', 'string', 255);
         $this->hasColumn('test2', 'string', 255);
     }

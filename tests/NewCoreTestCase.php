@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,6 +32,7 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('unsorted')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_NewCoreTestCase extends Doctrine_UnitTestCase
 {
     public function testFromParser(): void
@@ -39,11 +41,11 @@ class Doctrine_NewCoreTestCase extends Doctrine_UnitTestCase
 
         $q->load('User u', true);
 
-        $this->assertEquals(array('entity e'), $q->getSqlQueryPart('from'));
+        $this->assertEquals(['entity e'], $q->getSqlQueryPart('from'));
         $this->assertCount(1, $q->getQueryComponents());
 
         $q->load('u.Phonenumber p', false);
 
-        $this->assertEquals(array('entity e', 'p' => 'LEFT JOIN phonenumber p ON e.id = p.entity_id'), $q->getSqlQueryPart('from'));
+        $this->assertEquals(['entity e', 'p' => 'LEFT JOIN phonenumber p ON e.id = p.entity_id'], $q->getSqlQueryPart('from'));
     }
 }

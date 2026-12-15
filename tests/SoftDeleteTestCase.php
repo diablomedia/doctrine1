@@ -1,4 +1,5 @@
 <?php
+
 /*
  *  $Id$
  *
@@ -31,33 +32,56 @@
  * @version     $Revision$
  */
 #[\PHPUnit\Framework\Attributes\Group('behaviors')]
+#[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
 {
-    public function prepareTables()
+    public function prepareTables(): void
     {
-        $this->tables[] = 'SoftDeleteTest';
+        $this->tables = ['SoftDeleteTest'];
         parent::prepareTables();
+    }
+
+    public function prepareData(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
     }
 
     public function testDoctrineRecordDeleteSetsFlag(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $test            = new SoftDeleteTest();
         $test->name      = 'test';
         $test->something = 'test';
         $test->save();
         $test->delete();
         $this->assertTrue(strtotime($test->deleted_at) > 0);
+        $this->assertSame($test->deleted_at, $this->conn->fetchOne('SELECT deleted_at FROM soft_delete_test'));
         $test->free();
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
+        $this->conn->clear();
+        $this->assertCount(0, $this->conn->query('FROM SoftDeleteTest'));
+    }
+
+    public function testHardDeleteRemovesOnlyTheRequestedRow(): void
+    {
+        $table = $this->conn->getTable('SoftDeleteTest');
+        $first = $table->create(['name' => 'first', 'something' => 'a']);
+        self::assertInstanceOf(SoftDeleteTest::class, $first);
+        $first->save();
+        $second = $table->create(['name' => 'second', 'something' => 'b']);
+        $second->save();
+
+        $first->hardDelete();
+        $second->delete();
+        $this->conn->clear();
+
+        $this->assertSame(['second'], $this->conn->fetchColumn('SELECT name FROM soft_delete_test'));
+        $this->assertCount(0, $this->conn->query('FROM SoftDeleteTest'));
     }
 
     public function testDoctrineQueryIsFilteredWithDeleteFlagCondition(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $q = Doctrine_Query::create()
                     ->from('SoftDeleteTest s')
-                    ->where('s.name = ?', array('test'));
+                    ->where('s.name = ?', ['test']);
 
         $this->assertEquals('SELECT s.name AS s__name, s.something AS s__something, s.deleted_at AS s__deleted_at FROM soft_delete_test s WHERE (s.name = ? AND (s.deleted_at IS NULL))', $q->getSqlQuery());
         $params = $q->getFlattenedParams();
@@ -66,12 +90,10 @@ class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
 
         $test = $q->fetchOne();
         $this->assertFalse($test);
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 
     public function testTicket1132(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
         $test            = new SoftDeleteTest();
         $test->name      = 'test1';
         $test->something = 'test2';
@@ -82,22 +104,23 @@ class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
                 ->addWhere('s.name = ?')
                 ->addWhere('s.something = ?');
 
-        $results = $q->execute(array('test1', 'test2'));
+        $results = $q->execute(['test1', 'test2']);
         $this->assertEquals('SELECT s.name AS s__name, s.something AS s__something, s.deleted_at AS s__deleted_at FROM soft_delete_test s WHERE (s.name = ? AND s.something = ? AND (s.deleted_at IS NULL))', $q->getSqlQuery());
-        $this->assertEquals(array('test1', 'test2'), $q->getFlattenedParams(array('test1', 'test2')));
+        $this->assertEquals(['test1', 'test2'], $q->getFlattenedParams(['test1', 'test2']));
         $this->assertCount(1, $results);
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 
     // Test Doctrine_Query::count() applies dql hooks
     public function testTicket1170(): void
     {
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, true);
+        $table = $this->conn->getTable('SoftDeleteTest');
+        $table->create(['name' => 'test1', 'something' => 'test2'])->save();
+        $table->create(['name' => 'keep', 'something' => 'other'])->save();
+        $this->conn->clear();
 
-        Doctrine_Query::create()
-            ->delete()
-            ->from('SoftDeleteTest s')
-            ->execute();
+        Doctrine_Query::create()->delete('SoftDeleteTest s')->where('s.name = ?', 'test1')->execute();
+        $this->assertSame(['test1'], $this->conn->fetchColumn('SELECT name FROM soft_delete_test WHERE deleted_at IS NOT NULL'));
+        $this->assertSame(['keep'], array_column($this->conn->query('FROM SoftDeleteTest')->getData(), 'name'));
 
         $q = Doctrine_Query::create()
                 ->from('SoftDeleteTest s')
@@ -106,7 +129,5 @@ class Doctrine_SoftDeleteTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('SELECT COUNT(*) AS num_results FROM soft_delete_test s WHERE s.name = ? AND s.something = ? AND (s.deleted_at IS NULL)', $q->getCountSqlQuery());
         $this->assertEquals(0, $q->count());
-
-        Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }
 }

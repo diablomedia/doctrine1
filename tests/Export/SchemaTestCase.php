@@ -59,6 +59,23 @@ class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
         'ResourceType',
         'ResourceReference'];
 
+    public function testYmlExportWithColumnAliasRoundTrips(): void
+    {
+        $export = new Doctrine_Export_Schema();
+        Doctrine_Core::getTable('ColumnAliasTest');
+        $yaml = Doctrine_Parser::dump($export->buildSchema(null, ['ColumnAliasTest']), 'yml');
+
+        $this->assertStringContainsString("name: 'another_column as anotherField'", $yaml);
+        $this->assertStringNotContainsString('alias: anotherField', $yaml);
+
+        $parsed = (new Doctrine_Import_Schema())->buildSchema($yaml, 'yml');
+        $this->assertSame(
+            'another_column as anotherField',
+            $parsed['ColumnAliasTest']['columns']['another_column']['name'],
+        );
+        $this->assertSame('column1 as alias1', $parsed['ColumnAliasTest']['columns']['column1']['name']);
+    }
+
     public function testYmlExport(): void
     {
         $export = new Doctrine_Export_Schema();

@@ -39,6 +39,6 @@ class Doctrine_Db_ProfilerTestCase extends Doctrine_UnitTestCase
 
     private function openProfiledConnection(): Doctrine_Connection
     {
-        return Doctrine_Manager::connection(Doctrine_TestDatabase::dsn(Doctrine_TestDatabase::driver()));
+        return Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
     }
 }

@@ -177,10 +177,6 @@
       <code><![CDATA[public function preInsert(Doctrine_Event $event)]]></code>
       <code><![CDATA[public function preUpdate(Doctrine_Event $event)]]></code>
     </MissingOverrideAttribute>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $class()]]></code>
       <code><![CDATA[new $class()]]></code>
@@ -253,9 +249,6 @@
       <code><![CDATA[$lifeTime]]></code>
       <code><![CDATA[$lifeTime]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedUnserialize>
-      <code><![CDATA[unserialize($this->_hex2bin($result[0][0]))]]></code>
-    </TaintedUnserialize>
   </file>
   <file src="lib/Doctrine/Cache/Driver.php">
     <MissingOverrideAttribute>
@@ -359,9 +352,6 @@
     <MissingTemplateParam>
       <code><![CDATA[IteratorAggregate]]></code>
     </MissingTemplateParam>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Collection/Exception.php">
     <ClassMustBeFinal>
@@ -504,29 +494,6 @@
       <code><![CDATA[$query]]></code>
       <code><![CDATA[strpos($str, '.')]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$tableClass]]></code>
-      <code><![CDATA[$tableClass]]></code>
-    </TaintedCallable>
-    <TaintedSql>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$statement]]></code>
-      <code><![CDATA[$statement]]></code>
-      <code><![CDATA[$statement]]></code>
-      <code><![CDATA[$statement]]></code>
-      <code><![CDATA[$statement]]></code>
-    </TaintedSql>
     <UndefinedMagicMethod>
       <code><![CDATA[postConnect]]></code>
       <code><![CDATA[postError]]></code>
@@ -738,9 +705,6 @@
     <RiskyTruthyFalsyComparison>
       <code><![CDATA[$fields]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$parent]]></code>
-    </TaintedCallable>
     <UndefinedMagicMethod>
       <code><![CDATA[postDelete]]></code>
       <code><![CDATA[preDelete]]></code>
@@ -763,20 +727,6 @@
     <RiskyTruthyFalsyComparison>
       <code><![CDATA[! self::$_path]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-    </TaintedCallable>
-    <TaintedHtml>
-      <code><![CDATA[print implode("\n", $ret)]]></code>
-    </TaintedHtml>
-    <TaintedInclude>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$loadedModels[$className]]]></code>
-    </TaintedInclude>
-    <TaintedTextWithQuotes>
-      <code><![CDATA[print implode("\n", $ret)]]></code>
-    </TaintedTextWithQuotes>
   </file>
   <file src="lib/Doctrine/Data.php">
     <RiskyTruthyFalsyComparison>
@@ -800,14 +750,6 @@
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_Data_Import]]></code>
     </ClassMustBeFinal>
-    <TaintedCallable>
-      <code><![CDATA[$className]]></code>
-      <code><![CDATA[$func]]></code>
-      <code><![CDATA[$func]]></code>
-    </TaintedCallable>
-    <TaintedUnserialize>
-      <code><![CDATA[unserialize($value)]]></code>
-    </TaintedUnserialize>
     <UnsafeInstantiation>
       <code><![CDATA[new $className()]]></code>
     </UnsafeInstantiation>
@@ -937,14 +879,6 @@
     <RiskyTruthyFalsyComparison>
       <code><![CDATA[preg_grep('/CREATE ([^ ]* )?INDEX/', [$query])]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$name]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $name()]]></code>
     </UnsafeInstantiation>
@@ -997,9 +931,6 @@
     <NonInvariantDocblockPropertyType>
       <code><![CDATA[$conn]]></code>
     </NonInvariantDocblockPropertyType>
-    <TaintedCallable>
-      <code><![CDATA[$method]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Export/Oracle.php">
     <ClassMustBeFinal>
@@ -1073,17 +1004,11 @@
       <code><![CDATA[public function getAdvancedForeignKeyOptions(array $definition)]]></code>
       <code><![CDATA[public function getIndexFieldDeclarationList(array $fields)]]></code>
     </MissingOverrideAttribute>
-    <TaintedFile>
-      <code><![CDATA[unlink($database)]]></code>
-    </TaintedFile>
   </file>
   <file src="lib/Doctrine/Expression.php">
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_Expression]]></code>
     </ClassMustBeFinal>
-    <TaintedCallable>
-      <code><![CDATA[[$this->getConnection()->expression, $name]]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Expression/Exception.php">
     <ClassMustBeFinal>
@@ -1165,12 +1090,6 @@
       <code><![CDATA[public function setTableDefinition()]]></code>
       <code><![CDATA[public function setUp()]]></code>
     </MissingOverrideAttribute>
-    <TaintedFile>
-      <code><![CDATA[file_get_contents(parent::get('url'))]]></code>
-    </TaintedFile>
-    <TaintedSSRF>
-      <code><![CDATA[file_get_contents(parent::get('url'))]]></code>
-    </TaintedSSRF>
   </file>
   <file src="lib/Doctrine/File/Index.php">
     <ClassMustBeFinal>
@@ -1375,15 +1294,6 @@
       <code><![CDATA[stripos($name, ' as ')]]></code>
       <code><![CDATA[strpos($name, ' as')]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$name]]></code>
-      <code><![CDATA[$this->_baseClassName]]></code>
-    </TaintedCallable>
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($writePath, $code)]]></code>
-      <code><![CDATA[file_put_contents($writePath, $code)]]></code>
-      <code><![CDATA[file_put_contents($writePath, $content)]]></code>
-    </TaintedFile>
   </file>
   <file src="lib/Doctrine/Import/Builder/Exception.php">
     <ClassMustBeFinal>
@@ -1511,19 +1421,6 @@
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$args[0]]]></code>
     </PossiblyUndefinedArrayOffset>
-    <TaintedFile>
-      <code><![CDATA[copy($source, $dest)]]></code>
-      <code><![CDATA[copy($source, $dest)]]></code>
-      <code><![CDATA[dir($source)]]></code>
-      <code><![CDATA[mkdir($dest)]]></code>
-      <code><![CDATA[mkdir(trim($path), $mode, true)]]></code>
-      <code><![CDATA[rmdir($folderPath)]]></code>
-      <code><![CDATA[scandir($folderPath)]]></code>
-      <code><![CDATA[unlink($value)]]></code>
-    </TaintedFile>
-    <TaintedSSRF>
-      <code><![CDATA[copy($source, $dest)]]></code>
-    </TaintedSSRF>
   </file>
   <file src="lib/Doctrine/Locator.php">
     <ClassMustBeFinal>
@@ -1539,10 +1436,6 @@
     <MissingTemplateParam>
       <code><![CDATA[IteratorAggregate]]></code>
     </MissingTemplateParam>
-    <TaintedCallable>
-      <code><![CDATA[$className]]></code>
-      <code><![CDATA[$className]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Locator/Exception.php">
     <ClassMustBeFinal>
@@ -1588,11 +1481,6 @@
       <code><![CDATA[$directory]]></code>
       <code><![CDATA[$path]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$className]]></code>
-      <code><![CDATA[$funcName]]></code>
-      <code><![CDATA[$name]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $className()]]></code>
     </UnsafeInstantiation>
@@ -1601,12 +1489,6 @@
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_Migration_Builder]]></code>
     </ClassMustBeFinal>
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($path, $class)]]></code>
-    </TaintedFile>
-    <TaintedInclude>
-      <code><![CDATA[$path]]></code>
-    </TaintedInclude>
   </file>
   <file src="lib/Doctrine/Migration/Diff.php">
     <ClassMustBeFinal>
@@ -1615,11 +1497,6 @@
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$pathInfo['extension']]]></code>
     </PossiblyUndefinedArrayOffset>
-    <TaintedFile>
-      <code><![CDATA[$item . DIRECTORY_SEPARATOR . '*']]></code>
-      <code><![CDATA[mkdir($tmpPath, 0o777, true)]]></code>
-      <code><![CDATA[unlink($file)]]></code>
-    </TaintedFile>
     <WeakHash>
       <code><![CDATA[md5($this->_from . $this->_to)]]></code>
     </WeakHash>
@@ -1641,10 +1518,6 @@
     <MissingTemplateParam>
       <code><![CDATA[IteratorAggregate]]></code>
     </MissingTemplateParam>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$iteratorClass]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $class($record, $options)]]></code>
     </UnsafeInstantiation>
@@ -1834,19 +1707,6 @@
     <InvalidFalsableReturnType>
       <code><![CDATA[string]]></code>
     </InvalidFalsableReturnType>
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($path, $data)]]></code>
-      <code><![CDATA[file_put_contents($path, $data)]]></code>
-      <code><![CDATA[file_put_contents($path, $data)]]></code>
-      <code><![CDATA[file_put_contents($path, $data)]]></code>
-      <code><![CDATA[file_put_contents($path, $data)]]></code>
-    </TaintedFile>
-    <TaintedInclude>
-      <code><![CDATA[$path]]></code>
-      <code><![CDATA[$path]]></code>
-      <code><![CDATA[$path]]></code>
-      <code><![CDATA[$path]]></code>
-    </TaintedInclude>
   </file>
   <file src="lib/Doctrine/Parser/Exception.php">
     <ClassMustBeFinal>
@@ -1916,14 +1776,6 @@
       <code><![CDATA[empty($fieldSql)]]></code>
       <code><![CDATA[empty($string)]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[[$this->_conn->expression, $name]]]></code>
-    </TaintedCallable>
-    <TaintedUnserialize>
-      <code><![CDATA[unserialize($cached)]]></code>
-    </TaintedUnserialize>
   </file>
   <file src="lib/Doctrine/Query/Abstract.php">
     <InvalidReturnStatement>
@@ -1933,16 +1785,6 @@
       <code><![CDATA[! $callback]]></code>
       <code><![CDATA[$select]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-    </TaintedCallable>
-    <TaintedUnserialize>
-      <code><![CDATA[unserialize($cached)]]></code>
-      <code><![CDATA[unserialize($cached)]]></code>
-      <code><![CDATA[unserialize($cached)]]></code>
-      <code><![CDATA[unserialize($cached)]]></code>
-    </TaintedUnserialize>
     <UnsupportedPropertyReferenceUsage>
       <code><![CDATA[$this->_params          = & $query->_params]]></code>
       <code><![CDATA[$this->_queryComponents = & $query->_queryComponents]]></code>
@@ -1957,9 +1799,6 @@
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_Query_Check]]></code>
     </ClassMustBeFinal>
-    <TaintedCallable>
-      <code><![CDATA[$func]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Query/Condition.php">
     <PossiblyUndefinedArrayOffset>
@@ -2134,799 +1973,6 @@
       <code><![CDATA[$oldStrToTime]]></code>
       <code><![CDATA[$record]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$accessor]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$modelClassName]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[$mutator]]></code>
-      <code><![CDATA[[$template, $method]]]></code>
-      <code><![CDATA[[$template, $method]]]></code>
-      <code><![CDATA[[$template, $method]]]></code>
-      <code><![CDATA[[$template, $method]]]></code>
-    </TaintedCallable>
     <UndefinedInterfaceMethod>
       <code><![CDATA[postValidate]]></code>
       <code><![CDATA[preValidate]]></code>
@@ -2964,13 +2010,6 @@
       <code><![CDATA[public function __get($option)]]></code>
       <code><![CDATA[public function __isset($option)]]></code>
     </MissingOverrideAttribute>
-    <TaintedEval>
-      <code><![CDATA[$def]]></code>
-      <code><![CDATA[$def]]></code>
-      <code><![CDATA[$def]]></code>
-      <code><![CDATA[$def]]></code>
-      <code><![CDATA[$def]]></code>
-    </TaintedEval>
     <UnsafeInstantiation>
       <code><![CDATA[new $tableClass($this->_options['className'], $conn)]]></code>
     </UnsafeInstantiation>
@@ -3141,15 +2180,6 @@
       <code><![CDATA[public function buildTable()]]></code>
       <code><![CDATA[public function setTableDefinition()]]></code>
     </MissingOverrideAttribute>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$this->_options['analyzer']]]></code>
-      <code><![CDATA[$this->_options['analyzer']]]></code>
-    </TaintedCallable>
     <TooManyArguments>
       <code><![CDATA[getColumnName]]></code>
       <code><![CDATA[getColumnName]]></code>
@@ -3201,9 +2231,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function buildRelation() {}]]></code>
     </MissingOverrideAttribute>
-    <TaintedCallable>
-      <code><![CDATA[$tableClass]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $tableClass('File', $conn)]]></code>
     </UnsafeInstantiation>
@@ -3358,15 +2385,6 @@
       <code><![CDATA[stripos($name, ' as ')]]></code>
       <code><![CDATA[strpos($name, ' as ')]]></code>
     </RiskyTruthyFalsyComparison>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$name]]></code>
-      <code><![CDATA[$parent]]></code>
-      <code><![CDATA[$recordName]]></code>
-      <code><![CDATA[$recordName]]></code>
-      <code><![CDATA[$recordName]]></code>
-      <code><![CDATA[$this->_options['name']]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $class()]]></code>
       <code><![CDATA[new $name($this)]]></code>
@@ -3681,15 +2699,6 @@
       <code><![CDATA[public function preInsert(Doctrine_Event $event)]]></code>
       <code><![CDATA[public function preUpdate(Doctrine_Event $event)]]></code>
     </MissingOverrideAttribute>
-    <TaintedCallable>
-      <code><![CDATA[$parentTable[$i]]]></code>
-      <code><![CDATA[$parentTable[$i]]]></code>
-      <code><![CDATA[$this->_options['builder']]]></code>
-      <code><![CDATA[$this->_options['builder']]]></code>
-      <code><![CDATA[$this->_options['builder']]]></code>
-      <code><![CDATA[$this->_options['builder']]]></code>
-      <code><![CDATA[$this->_options['provider']]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Template/Listener/SoftDelete.php">
     <ClassMustBeFinal>
@@ -3773,9 +2782,6 @@
     <NonInvariantDocblockPropertyType>
       <code><![CDATA[$_plugin]]></code>
     </NonInvariantDocblockPropertyType>
-    <TaintedCallable>
-      <code><![CDATA[$listener]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Transaction/Exception.php">
     <ClassMustBeFinal>
@@ -3841,9 +2847,6 @@
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Doctrine/Tree.php">
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-    </TaintedCallable>
     <UnsafeInstantiation>
       <code><![CDATA[new $class($table, $options)]]></code>
     </UnsafeInstantiation>
@@ -3877,10 +2880,6 @@
     <InvalidArgument>
       <code><![CDATA[$value ?? 0]]></code>
     </InvalidArgument>
-    <TaintedCallable>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[$name]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Doctrine/Validator/Country.php">
     <ClassMustBeFinal>
@@ -4006,10 +3005,6 @@
     <ClassMustBeFinal>
       <code><![CDATA[Doctrine_Validator_Unique]]></code>
     </ClassMustBeFinal>
-    <TaintedSql>
-      <code><![CDATA[$sql]]></code>
-      <code><![CDATA[$sql]]></code>
-    </TaintedSql>
   </file>
   <file src="lib/Doctrine/Validator/Unsigned.php">
     <ClassMustBeFinal>
@@ -4099,9 +3094,6 @@
     <MissingParentCall>
       <code><![CDATA[setUp]]></code>
     </MissingParentCall>
-    <TaintedInclude>
-      <code><![CDATA[$this->getFixturesPath() . '/TestTask02.php']]></code>
-    </TaintedInclude>
     <UndefinedClass>
       <code><![CDATA['anything']]></code>
     </UndefinedClass>
@@ -4126,12 +3118,6 @@
     <RiskyTruthyFalsyComparison>
       <code><![CDATA[getenv('DOCTRINE_TEST_DRIVER')]]></code>
     </RiskyTruthyFalsyComparison>
-  </file>
-  <file src="tests/Data/ImportTestCase.php">
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($directory . '/test1.yml', "User:\n  User_1:\n    name: jwage400\n")]]></code>
-      <code><![CDATA[file_put_contents($directory . '/test2.yml', "User:\n  User_2:\n    name: jwage500\n")]]></code>
-    </TaintedFile>
   </file>
   <file src="tests/DataType/RoundTripTestCase.php">
     <RedundantCast>
@@ -4243,15 +3229,6 @@
     <InvalidArgument>
       <code><![CDATA[true]]></code>
     </InvalidArgument>
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($file, "<?php\n" . $builder->buildDefinition($definition))]]></code>
-      <code><![CDATA[file_put_contents($file, "<?php\n" . $builder->buildDefinition($definition))]]></code>
-      <code><![CDATA[file_put_contents($file, "\n// Local customization\n", FILE_APPEND)]]></code>
-    </TaintedFile>
-    <TaintedInclude>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-    </TaintedInclude>
     <UndefinedInterfaceMethod>
       <code><![CDATA[get]]></code>
       <code><![CDATA[get]]></code>
@@ -4267,12 +3244,6 @@
     <InvalidArgument>
       <code><![CDATA[true]]></code>
     </InvalidArgument>
-  </file>
-  <file src="tests/ImportTestCase.php">
-    <TaintedInclude>
-      <code><![CDATA[$path . '/ImportTestUser.php']]></code>
-      <code><![CDATA[$path . '/generated/BaseImportTestUser.php']]></code>
-    </TaintedInclude>
   </file>
   <file src="tests/Integration/Mysql/DriverTest.php">
     <CliOnlyCall>
@@ -4308,11 +3279,6 @@
     <CliOnlyCall>
       <code><![CDATA[tearDown]]></code>
     </CliOnlyCall>
-    <TaintedFile>
-      <code><![CDATA[unlink($file)]]></code>
-      <code><![CDATA[unlink($this->conn1_database)]]></code>
-      <code><![CDATA[unlink($this->conn2_database)]]></code>
-    </TaintedFile>
   </file>
   <file src="tests/Migration/BaseTestCase.php">
     <CliOnlyCall>
@@ -4328,18 +3294,6 @@
       <code><![CDATA[$index]]></code>
       <code><![CDATA[$index]]></code>
     </InvalidArgument>
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($file, $builder->generateMigrationClass(
-            'add_invoice_status',
-            [],
-            implode(PHP_EOL, $up),
-            implode(PHP_EOL, $down),
-            true,
-        ))]]></code>
-    </TaintedFile>
-    <TaintedInclude>
-      <code><![CDATA[$file]]></code>
-    </TaintedInclude>
   </file>
   <file src="tests/NestedSet/HydrationTestCase.php">
     <UndefinedMethod>
@@ -4380,14 +3334,6 @@
       <code><![CDATA[20]]></code>
     </InvalidArgument>
   </file>
-  <file src="tests/ParserTestCase.php">
-    <TaintedFile>
-      <code><![CDATA[file_get_contents($file)]]></code>
-    </TaintedFile>
-    <TaintedSSRF>
-      <code><![CDATA[file_get_contents($file)]]></code>
-    </TaintedSSRF>
-  </file>
   <file src="tests/PessimisticLockingTestCase.php">
     <CliOnlyCall>
       <code><![CDATA[setUp]]></code>
@@ -4403,11 +3349,6 @@
     <CliOnlyCall>
       <code><![CDATA[setUp]]></code>
     </CliOnlyCall>
-  </file>
-  <file src="tests/Property/DataFixturePropertyTest.php">
-    <TaintedFile>
-      <code><![CDATA[mkdir($path)]]></code>
-    </TaintedFile>
   </file>
   <file src="tests/Property/FlushOrderPropertyTest.php">
     <CliOnlyCall>
@@ -4588,14 +3529,6 @@
       <code><![CDATA[findOneByName]]></code>
     </UndefinedMagicMethod>
   </file>
-  <file src="tests/Search/IndexerTestCase.php">
-    <TaintedFile>
-      <code><![CDATA[file_put_contents($path, 'nestedkeyword')]]></code>
-      <code><![CDATA[file_put_contents($path, 'newkeyword')]]></code>
-      <code><![CDATA[file_put_contents($path, 'oldkeyword')]]></code>
-      <code><![CDATA[mkdir($directory . '/nested')]]></code>
-    </TaintedFile>
-  </file>
   <file src="tests/Search/QueryTestCase.php">
     <AssignmentToVoid>
       <code><![CDATA[$result]]></code>
@@ -4650,22 +3583,6 @@
     <InvalidStringClass>
       <code><![CDATA[new $exception()]]></code>
     </InvalidStringClass>
-    <TaintedFile>
-      <code><![CDATA[file_get_contents($path)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-      <code><![CDATA[file_put_contents($file, $yaml)]]></code>
-    </TaintedFile>
-    <TaintedSSRF>
-      <code><![CDATA[file_get_contents($path)]]></code>
-    </TaintedSSRF>
   </file>
   <file src="tests/Support/ProfilerTests.php">
     <CliOnlyCall>
@@ -4849,12 +3766,6 @@
       <code><![CDATA[md5($value)]]></code>
       <code><![CDATA[md5('changeme')]]></code>
     </WeakHash>
-  </file>
-  <file src="tests/Ticket/1527TestCase.php">
-    <TaintedInclude>
-      <code><![CDATA[$path . '/Ticket_1527_User.php']]></code>
-      <code><![CDATA[$path . '/generated/BaseTicket_1527_User.php']]></code>
-    </TaintedInclude>
   </file>
   <file src="tests/Ticket/1562TestCase.php">
     <UndefinedMagicMethod>

@@ -32,6 +32,13 @@ Use `composer test-parallel -- --processes=2` to change the worker count or `com
 
 PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `tests/Property/*Test.php`. Use `Doctrine_UnitTestCase` for the shared Doctrine fixtures or `PHPUnit\Framework\TestCase` for standalone tests. Each database test gets a fresh connection. To reproduce a property failure, use the `ERIS_SEED` printed by Eris.
 
+The SQL binding properties check the SQL template before PDO prepares it, verify the parameters before execution, then check the stored or returned rows. Every seed runs the full set of delimiter cases and randomized combinations of quotes, backslashes, comment markers, and statement separators. Text after a separator is an inert marker. The alias property checks how each driver quotes identifier delimiters. To replay both with the same generated inputs, run the following commands.
+
+```sh
+ERIS_SEED=391 composer test-properties -- --filter 'SqlBindingPropertyTest|testQuotedAliasesPreserve'
+ERIS_SEED=391 composer test-mysql -- --filter 'SqlBindingPropertyTest|testQuotedAliasesPreserve'
+```
+
 When a test writes files, use `$this->fixtureDirectory()` for a temporary directory or `$this->writeYamlFixture($yaml)` for a YAML file. These helpers on `Doctrine_UnitTestCase` isolate files per test and clean them up automatically. Each worker has its own PHP state, so exercise cache reuse within a single test.
 
 ### Static analysis and formatting

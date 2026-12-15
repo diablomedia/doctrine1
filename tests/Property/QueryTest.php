@@ -3,38 +3,71 @@
 declare(strict_types=1);
 
 use Eris\Generators;
-use Eris\TestTrait;
-use PHPUnit\Framework\TestCase;
 
 #[\PHPUnit\Framework\Attributes\Group('database')]
-final class QueryTest extends TestCase
+final class QueryTest extends QueryPropertyTestBase
 {
-    use TestTrait;
-
-    private const STORED_IDS = [1, 3, 4, 6, 9];
-
-    private Doctrine_Connection $connection;
-    private Doctrine_Table $table;
-
-    protected function setUp(): void
-    {
-        $this->connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
-        Doctrine_TestDatabase::prepareTables($this->connection, []);
-        $this->table = $this->connection->getTable(PropertyQueryItem::class);
-        $this->table->export();
-        foreach (self::STORED_IDS as $id) {
-            $this->connection->insert($this->table, ['id' => $id]);
-        }
-    }
-
-    protected function tearDown(): void
-    {
-        Doctrine_Manager::getInstance()->closeConnection($this->connection);
-    }
-
     private function orderedItems(): Doctrine_Query
     {
         return $this->table->createQuery('item')->orderBy('item.id ASC');
+    }
+
+    public function testEditingACompiledQueryMatchesRebuildingItsFilters(): void
+    {
+        $steps = [];
+        foreach (['where', 'andWhere', 'orWhere'] as $method) {
+            foreach ([0, ...self::STORED_IDS, 10] as $value) {
+                $steps[] = [$method, $value];
+            }
+        }
+        $this->forAll(Generators::seq(Generators::elements($steps)))->withMaxSize(16)
+            ->then(function (array $operations): void {
+                $query = $this->orderedItems()->where('item.id >= ?', 0);
+                $ranges = [[0, 10]];
+                $history = json_encode($operations, JSON_THROW_ON_ERROR);
+                foreach ($operations as $step => [$method, $value]) {
+                    // AND binds to the latest range. A new WHERE discards every earlier range.
+                    if ($method === 'where') {
+                        $query->where('item.id >= ?', $value);
+                        $ranges = [[$value, 10]];
+                    } elseif ($method === 'orWhere') {
+                        $query->orWhere('item.id >= ?', $value);
+                        $ranges[] = [$value, 10];
+                    } else {
+                        $query->andWhere('item.id <= ?', $value);
+                        $last = array_key_last($ranges);
+                        $ranges[$last][1] = min($ranges[$last][1], $value);
+                    }
+
+                    $rebuilt = $this->orderedItems();
+                    $matches = [];
+                    foreach ($ranges as [$min, $max]) {
+                        $rebuilt->orWhere('item.id BETWEEN ? AND ?', [$min, $max]);
+                        $matches += array_filter(self::STORED_IDS, static fn(int $id): bool => $id >= $min && $id <= $max);
+                    }
+                    ksort($matches);
+                    $context = "Step $step in $history";
+                    self::assertSame(array_values($matches), Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'id'), $context);
+                    self::assertSame(array_values($matches), Doctrine_TestDatabase::resultColumn($rebuilt->fetchArray(), 'id'), $context);
+                }
+            });
+    }
+
+    public function testRebindingListsOfDifferentSizesMatchesWhereIn(): void
+    {
+        $id = Generators::elements([0, ...self::STORED_IDS, 10]);
+        $this->forAll($id, Generators::seq($id), $id)->withMaxSize(12)
+            ->then(function (int $first, array $rest, int $excluded): void {
+                $parsed = Doctrine_Query::create($this->connection)->parseDqlQuery(
+                    'SELECT item.id FROM PropertyQueryItem item WHERE item.id IN ? AND item.id <> ? ORDER BY item.id',
+                );
+                foreach ([[$first], [$first, ...$rest, $first], [$excluded]] as $ids) {
+                    $built = $this->orderedItems()->whereIn('item.id', $ids)->andWhere('item.id <> ?', $excluded);
+                    $expected = array_values(array_diff(array_intersect(self::STORED_IDS, $ids), [$excluded]));
+                    self::assertSame($expected, Doctrine_TestDatabase::resultColumn($built->fetchArray(), 'id'));
+                    self::assertSame($expected, Doctrine_TestDatabase::resultColumn($parsed->fetchArray([$ids, $excluded]), 'id'));
+                }
+            });
     }
 
     public function testWhereInAndWhereNotInPartitionTheStoredRows(): void
@@ -137,28 +170,5 @@ final class QueryTest extends TestCase
                     $this->connection->rollback();
                 }
             });
-    }
-}
-
-final class PropertyQueryItem extends Doctrine_Record
-{
-    public function setTableDefinition(): void
-    {
-        $this->setTableName('property_query_items');
-        $this->hasColumn('id', 'integer', null, ['primary' => true]);
-    }
-
-    public function setUp(): void
-    {
-        $this->hasMany('PropertyQueryChild as Children', ['local' => 'id', 'foreign' => 'item_id']);
-    }
-}
-
-final class PropertyQueryChild extends Doctrine_Record
-{
-    public function setTableDefinition(): void
-    {
-        $this->hasColumn('id', 'integer', null, ['primary' => true]);
-        $this->hasColumn('item_id', 'integer');
     }
 }

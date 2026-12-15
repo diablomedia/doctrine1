@@ -33,6 +33,11 @@
  */
 class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
 {
+    public function testGetPathDefaultsToTheCanonicalLibraryDirectory(): void
+    {
+        $this->assertSame(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib', Doctrine_Core::getPath());
+    }
+
     public function testAggressiveModelLoading(): void
     {
         $path = realpath('ModelLoadingTest/Aggressive');
@@ -106,8 +111,12 @@ class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testGetConnectionByTableName(): void
     {
+        // Table-name lookup only searches models that have already been loaded.
+        $this->conn->getTable(Tag::class);
         $connectionBefore = Doctrine_Core::getConnectionByTableName('tag');
 
         Doctrine_Manager::connection(Doctrine_TestDatabase::connect(), 'test_memory');

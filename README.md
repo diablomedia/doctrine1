@@ -32,6 +32,13 @@ Use `composer test-parallel -- --processes=2` to change the worker count or `com
 
 PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `tests/Property/*Test.php`. Use `Doctrine_UnitTestCase` for the shared Doctrine fixtures or `PHPUnit\Framework\TestCase` for standalone tests. Each database test gets a fresh connection. To reproduce a property failure, use the `ERIS_SEED` printed by Eris.
 
+The SQL binding properties check the SQL template before PDO prepares it, verify the parameters before execution, then check the stored or returned rows. Every seed runs the full set of delimiter cases and randomized combinations of quotes, backslashes, comment markers, and statement separators. Text after a separator is an inert marker. The alias property checks how each driver quotes identifier delimiters. To replay both with the same generated inputs, run the following commands.
+
+```sh
+ERIS_SEED=391 composer test-properties -- --filter 'SqlBindingPropertyTest|testQuotedAliasesPreserve'
+ERIS_SEED=391 composer test-mysql -- --filter 'SqlBindingPropertyTest|testQuotedAliasesPreserve'
+```
+
 When a test writes files, use `$this->fixtureDirectory()` for a temporary directory or `$this->writeYamlFixture($yaml)` for a YAML file. These helpers on `Doctrine_UnitTestCase` isolate files per test and clean them up automatically. Each worker has its own PHP state, so exercise cache reuse within a single test.
 
 ### Static analysis and formatting
@@ -133,6 +140,8 @@ Timeouts count as escaped. If a score looks suspicious, rerun a single mutation 
 
 ## Development checks
 
-Development checks use Psalm 6 or Psalm 7.0.5. PHP 8.6 requires Psalm 7; the 7.0 maintenance line is used because Psalm 7.11 crashes on PHP 8.6 when its analyzer reads the deprecated `SORT_LOCALE_STRING` constant.
+The PHP build matrix uses Psalm 7.40.0 for both current and lowest dependencies. Psalm requires 64-bit PHP 8.2.27+, 8.3.16+, 8.4.3+, 8.5 or 8.6. The library's runtime requirements are unchanged.
+
+The shared Psalm baseline includes findings from both dependency sets, including security diagnostics. Run `composer psalm -- --ignore-baseline` to review all findings. When upgrading Psalm, compare both dependency sets before updating `psalm-baseline.xml`. Regenerating it with current dependencies alone can drop entries needed by `--prefer-lowest`.
 
 GitHub Actions security checks use Zizmor 1.32.0. Run them locally with `uvx zizmor==1.32.0 .` (or add `--offline` to skip audits that require a GitHub API token).

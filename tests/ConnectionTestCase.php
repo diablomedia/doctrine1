@@ -223,7 +223,10 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($user->exists());
     }
 
+    // Earlier tests can load UserTable before the connection first looks it up.
     #[Group('database')]
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testGetTable(): void
     {
         $table = $this->connection->getTable('Group');

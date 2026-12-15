@@ -170,7 +170,7 @@ class Doctrine_Migration
      */
     public function loadMigrationClassesFromDirectory($directory = null)
     {
-        $directory = $directory ? $directory : $this->_migrationClassesDirectory;
+        $directory = $directory ?: $this->_migrationClassesDirectory;
 
         $classesToLoad = [];
         $classes       = get_declared_classes();

@@ -538,7 +538,7 @@ class Doctrine_DataDict_Pgsql extends Doctrine_DataDict
                 break;
             case 'enum':
                 $type[] = 'enum';
-                $length = $length ? $length : 255;
+                $length = $length ?: 255;
                 if ($default) {
                     $default = preg_replace('/\'(\w+)\'.*/', '${1}', $default);
                 }

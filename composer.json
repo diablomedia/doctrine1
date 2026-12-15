@@ -26,6 +26,22 @@
             "lib/Doctrine.php"
         ]
     },
+    "autoload-dev": {
+        "classmap": [
+            "tests/Property/",
+            "tests/Support/",
+            "tests/Ticket/950TestCase.php",
+            "tests/Ticket/963TestCase.php",
+            "tests/Ticket/1123TestCase.php",
+            "tests/Ticket/1160TestCase.php",
+            "tests/Ticket/1604TestCase.php",
+            "tests/Ticket/DC101TestCase.php",
+            "tests/models/"
+        ],
+        "exclude-from-classmap": [
+            "/tests/models/export/"
+        ]
+    },
     "replace": {
         "doctrine/doctrine1": "*"
     },
@@ -48,7 +64,7 @@
         "friendsofphp/php-cs-fixer": "^3.95.23",
         "nikic/php-parser": "^5.8.0",
         "phpstan/phpstan": "2.4.0",
-        "vimeo/psalm": "^6.16.1 || ~7.0.5",
+        "vimeo/psalm": "7.40.0",
         "giorgiosironi/eris": "^1.3",
         "phpunit/phpunit": "^11.5",
         "brianium/paratest": "^7.8.6",

@@ -79,7 +79,7 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
      */
     protected function loadPhpFixture($basename): void
     {
-        require_once(dirname(__FILE__) . '/TaskTestCase/' . $basename);
+        require_once(__DIR__ . '/TaskTestCase/' . $basename);
     }
 
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]

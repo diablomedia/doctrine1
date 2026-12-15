@@ -553,7 +553,7 @@ class Doctrine_Core
     public static function getPath()
     {
         if (! self::$_path) {
-            self::$_path = realpath(dirname(__FILE__) . '/..');
+            self::$_path = realpath(__DIR__ . '/..');
         }
 
         return self::$_path;

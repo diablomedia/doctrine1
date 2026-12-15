@@ -47,8 +47,8 @@ class Doctrine_Migration_DiffTestCase extends Doctrine_UnitTestCase
 
     public function testTest(): void
     {
-        $from           = dirname(__FILE__) . '/Diff/schema/from.yml';
-        $to             = dirname(__FILE__) . '/Diff/schema/to.yml';
+        $from           = __DIR__ . '/Diff/schema/from.yml';
+        $to             = __DIR__ . '/Diff/schema/to.yml';
         $migrationsPath = sys_get_temp_dir() . '/doctrine-migrations-' . bin2hex(random_bytes(8));
         Doctrine_Lib::makeDirectories($migrationsPath);
 

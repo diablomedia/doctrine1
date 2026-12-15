@@ -40,7 +40,7 @@ class Doctrine_ExtensionTestCase extends Doctrine_UnitTestCase
 
     public function prepareTables(): void
     {
-        Doctrine_Core::setExtensionsPath(dirname(__FILE__) . '/Extension');
+        Doctrine_Core::setExtensionsPath(__DIR__ . '/Extension');
         spl_autoload_register(['Doctrine', 'extensionsAutoload']);
 
         Doctrine_Manager::getInstance()

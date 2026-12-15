@@ -11,7 +11,7 @@ spl_autoload_register(['Doctrine', 'autoload']);
 
 $cli = new Doctrine_Cli();
 
-require_once(dirname(__FILE__) . '/TestTask02.php');
+require_once(__DIR__ . '/TestTask02.php');
 
 //Either...:
 $cli->registerTaskClass('Doctrine_Cli_TestCase_TestTask02');

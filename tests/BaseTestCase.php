@@ -33,6 +33,11 @@
  */
 class Doctrine_BaseTestCase extends Doctrine_UnitTestCase
 {
+    public function testGetPathDefaultsToTheCanonicalLibraryDirectory(): void
+    {
+        $this->assertSame(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib', Doctrine_Core::getPath());
+    }
+
     public function testAggressiveModelLoading(): void
     {
         $path = realpath('ModelLoadingTest/Aggressive');

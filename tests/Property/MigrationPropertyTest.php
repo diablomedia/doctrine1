@@ -75,11 +75,13 @@ final class MigrationPropertyTest extends Doctrine_UnitTestCase
                 self::assertSame(['item_code', 'spec_owner_id'], $options['indexes']['by_code']['fields']);
                 self::assertSame($up['created_foreign_keys']['spec_item'], $options['foreignKeys']);
                 self::assertCount(1, $options['foreignKeys']);
-                $key = array_values($options['foreignKeys'])[0];
-                self::assertSame('spec_owner_id', $key['local']);
-                self::assertSame('spec_owner', $key['foreignTable']);
-                self::assertSame('id', $key['foreign']);
-                self::assertSame($onDelete, $key['onDelete']);
+                foreach ($options['foreignKeys'] as $foreignKey) {
+                    self::assertIsArray($foreignKey);
+                    self::assertSame('spec_owner_id', $foreignKey['local']);
+                    self::assertSame('spec_owner', $foreignKey['foreignTable']);
+                    self::assertSame('id', $foreignKey['foreign']);
+                    self::assertSame($onDelete, $foreignKey['onDelete']);
+                }
             });
     }
 

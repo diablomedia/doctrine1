@@ -2843,10 +2843,13 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
     protected function _resolveFindByFieldName($name)
     {
         $fieldName = Doctrine_Inflector::tableize($name);
+        $fieldAlias = lcfirst($name);
         if ($this->hasColumn($name) || $this->hasField($name)) {
             return $this->getFieldName($this->getColumnName($name));
         } elseif ($this->hasColumn($fieldName) || $this->hasField($fieldName)) {
             return $this->getFieldName($this->getColumnName($fieldName));
+        } elseif ($this->hasField($fieldAlias)) {
+            return $this->getFieldName($this->getColumnName($fieldAlias));
         } else {
             return false;
         }

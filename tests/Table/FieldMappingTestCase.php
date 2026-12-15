@@ -62,6 +62,21 @@ final class Doctrine_Table_FieldMappingTestCase extends Doctrine_UnitTestCase
         $table->buildFindByWhere('BookIdAndUnknown');
     }
 
+    public function testFinderResolvesCamelCaseFieldAlias(): void
+    {
+        $table = $this->conn->getTable('ColumnAliasTest');
+        self::assertSame('dctrn_find.anotherField = ?', $table->buildFindByWhere('AnotherField'));
+        self::assertSame(
+            'dctrn_find.anotherField = ? AND dctrn_find.bookId = ?',
+            $table->buildFindByWhere('AnotherFieldAndBookId'),
+        );
+
+        $table->create(['anotherField' => 'value', 'bookId' => 7])->save();
+        $found = $table->findOneByAnotherField('value');
+        self::assertInstanceOf(ColumnAliasTest::class, $found);
+        self::assertSame('value', $found->anotherField);
+    }
+
     public function testHydrationKeepsLargeIntegersAndDecodesStructuredFields(): void
     {
         $table = $this->conn->getTable('ColumnAliasTest');

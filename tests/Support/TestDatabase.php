@@ -103,7 +103,7 @@ final class Doctrine_TestDatabase
             }
         } else {
             foreach ($models as $name) {
-                $table = $conn->getTable(ucwords($name));
+                $table = $conn->getTable($name);
                 $conn->exec('DROP TABLE IF EXISTS ' . $table->getTableName());
             }
             $conn->export->exportClasses($models);

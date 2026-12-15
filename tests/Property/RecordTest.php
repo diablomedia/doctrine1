@@ -3,31 +3,111 @@
 declare(strict_types=1);
 
 use Eris\Generators;
-use Eris\TestTrait;
-use PHPUnit\Framework\TestCase;
-
-require_once __DIR__ . '/../models/SerializeTest.php';
 
 #[\PHPUnit\Framework\Attributes\Group('database')]
-final class RecordTest extends TestCase
+final class RecordTest extends RecordPropertyTestBase
 {
-    use TestTrait;
-
-    private Doctrine_Table $table;
-
-    protected function setUp(): void
+    public function testEquivalentNumbersStayCleanButStringFormattingMatters(): void
     {
-        $connection = Doctrine_Manager::connection(Doctrine_TestDatabase::connect());
-        Doctrine_TestDatabase::prepareTables($connection, []);
-        $this->table = $connection->getTable(SerializeTest::class);
-        $this->table->setColumn('payload', 'json');
-        $this->table->export();
-        Doctrine_TestDatabase::prepareGzipColumn($this->table, 'gziptest');
+        $this->forAll(DoctrineGenerators::paddedInteger())->then(function (string $digits): void {
+            $this->withNewRecord(static function (SerializeTest $record) use ($digits): void {
+                $number              = (int) $digits;
+                $record->integertest = $number;
+                $record->stringtest  = (string) $number;
+                $record->save();
+
+                $record->integertest = $digits;
+                self::assertSame($number, $record->integertest);
+                self::assertFalse($record->isModified());
+
+                $record->stringtest = $digits;
+                self::assertSame(['stringtest' => (string) $number], $record->getModified(true));
+                self::assertSame(['stringtest' => $digits], $record->getModified());
+            });
+        });
     }
 
-    protected function tearDown(): void
+    public function testDecimalFormattingDoesNotHideChangesInTheThirdDecimalPlace(): void
     {
-        Doctrine_Manager::getInstance()->closeConnection($this->table->getConnection());
+        $this->forAll(DoctrineGenerators::decimal())->then(function (string $value): void {
+            $this->withNewRecord(static function (SerializeTest $record) use ($value): void {
+                $record->set('amount', $value);
+                $record->save();
+                $record->set('amount', '0' . $value . '0');
+                self::assertFalse($record->isModified());
+
+                $changed = number_format((float) $value + 0.001, 3, '.', '');
+                $record->set('amount', $changed);
+                self::assertSame(['amount' => $value], $record->getModified(true));
+                self::assertSame(['amount' => $changed], $record->getModified());
+            });
+        });
+    }
+
+    public function testBooleanColumnsDistinguishNullFromBothBooleanValues(): void
+    {
+        $this->forAll(Generators::bool())->then(function (bool $flag): void {
+            $this->withNewRecord(static function (SerializeTest $record) use ($flag): void {
+                $record->booltest = $flag;
+                $record->save();
+                $record->set('booltest', (string) (int) $flag);
+                self::assertFalse($record->isModified());
+
+                $record->booltest = null;
+                self::assertSame(['booltest' => $flag], $record->getModified(true));
+                self::assertSame(['booltest' => null], $record->getModified());
+                $record->save();
+                $record->refresh();
+                self::assertNull($record->booltest);
+                $record->booltest = $flag;
+                self::assertTrue($record->isModified());
+            });
+        });
+    }
+
+    public function testOnlyTheFirstSaveAssignsAnIdentity(): void
+    {
+        $this->forAll(Generators::nat(), Generators::bool())->then(function (int $number, bool $flag): void {
+            $this->withNewRecord(static function (SerializeTest $record) use ($number, $flag): void {
+                self::assertSame(Doctrine_Record::STATE_TCLEAN, $record->state());
+                $record->integertest = $number;
+                $record->booltest    = $flag;
+                self::assertSame(Doctrine_Record::STATE_TDIRTY, $record->state());
+                self::assertFalse($record->exists());
+                $record->save();
+                $id = $record->id;
+                self::assertNotNull($id);
+                self::assertTrue($record->exists());
+                self::assertSame(Doctrine_Record::STATE_CLEAN, $record->state());
+
+                $record->save();
+                self::assertSame($id, $record->id);
+                self::assertSame([], $record->getModified());
+                self::assertSame(1, $record->getTable()->count());
+            });
+        });
+    }
+
+    public function testRefreshDiscardsUnsavedEditsAndRestoresCleanState(): void
+    {
+        $this->forAll(Generators::nat(), Generators::pos(), Generators::bool())
+            ->then(function (int $number, int $delta, bool $flag): void {
+                $this->withNewRecord(static function (SerializeTest $record) use ($number, $delta, $flag): void {
+                    $record->integertest = $number;
+                    $record->booltest    = $flag;
+                    $record->save();
+                    $record->integertest = $number + $delta;
+                    $record->booltest    = ! $flag;
+                    self::assertSame(Doctrine_Record::STATE_DIRTY, $record->state());
+                    self::assertSame(['integertest' => $number, 'booltest' => $flag], $record->getModified(true));
+
+                    $record->refresh();
+                    self::assertSame($number, $record->integertest);
+                    self::assertSame($flag, $record->booltest);
+                    self::assertSame(Doctrine_Record::STATE_CLEAN, $record->state());
+                    self::assertSame([], $record->getModified());
+                });
+            });
     }
 
     public function testJsonObjectsAndListsSurvivePersistenceAndRecordSerialization(): void

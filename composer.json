@@ -26,6 +26,22 @@
             "lib/Doctrine.php"
         ]
     },
+    "autoload-dev": {
+        "classmap": [
+            "tests/Property/",
+            "tests/Support/",
+            "tests/Ticket/950TestCase.php",
+            "tests/Ticket/963TestCase.php",
+            "tests/Ticket/1123TestCase.php",
+            "tests/Ticket/1160TestCase.php",
+            "tests/Ticket/1604TestCase.php",
+            "tests/Ticket/DC101TestCase.php",
+            "tests/models/"
+        ],
+        "exclude-from-classmap": [
+            "/tests/models/export/"
+        ]
+    },
     "replace": {
         "doctrine/doctrine1": "*"
     },

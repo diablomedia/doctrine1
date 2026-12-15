@@ -86,6 +86,19 @@ final class DatabaseSchemaPropertyTest extends WritePropertyTestBase
             });
     }
 
+    public function testQuotedAliasesPreserveSpacesAndIdentifierDelimiters(): void
+    {
+        $this->forAll(DoctrineGenerators::fieldStem(), Generators::elements(' ', '"', '`', '""', '``'), DoctrineGenerators::boundText())
+            ->withMaxSize(10)->then(function (string $stem, string $separator, string $value): void {
+                $name = $stem . $separator . 'label';
+                $alias = $this->conn->quoteIdentifier($name, false);
+                self::assertSame(
+                    [$name => $value, 'control' => 'fixed'],
+                    $this->conn->fetchRow("SELECT ? AS $alias, ? AS control", [$value, 'fixed']),
+                );
+            });
+    }
+
     public function testCompositeUniquenessAppliesOnlyToCompleteRepeatedPairs(): void
     {
         $this->withTable([

@@ -7,6 +7,13 @@ use Eris\Generators;
 
 final class DoctrineGenerators
 {
+    // Keep the text after a statement separator inert, even if binding regresses.
+    public const SQL_DELIMITER_CASES = [
+        "'", '"', "''", '""', "\\'", '\\"', '\\', "O'Neil\\",
+        "'); [marker]", '"); [marker]', "a;b", "a\0b", "a\r\nb",
+        'note -- draft', 'note #1', 'note /* draft */', ':id; ?',
+    ];
+
     /**
      * Keep each operation atomic. Shrinking a sequence of nested tuples in Eris
      * would build a Cartesian product of the shrink candidates for every step.
@@ -122,6 +129,35 @@ final class DoctrineGenerators
                 Generators::bool(),
             ),
         );
+    }
+
+    /** @return Generator<string> */
+    public static function sqlDelimiterText(): Generator
+    {
+        // Exercise odd and even runs of backslashes immediately before a delimiter.
+        return Generators::map(
+            static fn(array $parts): string => implode('', $parts),
+            Generators::tuple(
+                Generators::elements('', 'Ada', 'é', '本'),
+                Generators::map(static fn(int $count): string => str_repeat('\\', $count), Generators::choose(0, 3)),
+                Generators::elements(self::SQL_DELIMITER_CASES),
+                Generators::elements('', "'", '"', '\\', "\n", ' end'),
+            ),
+        );
+    }
+
+    /** @return Generator<string> */
+    public static function boundText(): Generator
+    {
+        $text = Generators::map(
+            static fn(array $fragments): string => implode('', $fragments),
+            Generators::seq(Generators::elements([
+                'Ada', '0', '00', 'é', '本', ' ', "\t", "\n", "'", '"',
+                '\\', '?', ':id', '%', '_', '(', ')', ',', '.', '=',
+            ])),
+        );
+
+        return Generators::oneOf($text, self::sqlDelimiterText());
     }
 
     /** @return Generator<string> */

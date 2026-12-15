@@ -133,6 +133,8 @@ Timeouts count as escaped. If a score looks suspicious, rerun a single mutation 
 
 ## Development checks
 
-Development checks use Psalm 6 or Psalm 7.0.5. PHP 8.6 requires Psalm 7; the 7.0 maintenance line is used because Psalm 7.11 crashes on PHP 8.6 when its analyzer reads the deprecated `SORT_LOCALE_STRING` constant.
+The PHP build matrix uses Psalm 7.40.0 for both current and lowest dependencies. Psalm requires 64-bit PHP 8.2.27+, 8.3.16+, 8.4.3+, 8.5 or 8.6. The library's runtime requirements are unchanged.
+
+The shared Psalm baseline includes findings from both dependency sets, including security diagnostics. Run `composer psalm -- --ignore-baseline` to review all findings. When upgrading Psalm, compare both dependency sets before updating `psalm-baseline.xml`. Regenerating it with current dependencies alone can drop entries needed by `--prefer-lowest`.
 
 GitHub Actions security checks use Zizmor 1.32.0. Run them locally with `uvx zizmor==1.32.0 .` (or add `--offline` to skip audits that require a GitHub API token).

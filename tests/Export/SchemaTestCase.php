@@ -31,6 +31,18 @@
  * @since       1.0
  * @version     $Revision$
  */
+class SchemaAliasExportModel extends Doctrine_Record
+{
+    public function setTableDefinition(): void
+    {
+        $this->hasColumn('item_code as code', 'string', 32);
+    }
+
+    public function setUp(): void
+    {
+    }
+}
+
 #[\PHPUnit\Framework\Attributes\Group('export')]
 class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
 {
@@ -62,18 +74,43 @@ class Doctrine_Export_SchemaTestCase extends Doctrine_UnitTestCase
     public function testYmlExportWithColumnAliasRoundTrips(): void
     {
         $export = new Doctrine_Export_Schema();
-        Doctrine_Core::getTable('ColumnAliasTest');
-        $yaml = Doctrine_Parser::dump($export->buildSchema(null, ['ColumnAliasTest']), 'yml');
+        Doctrine_Core::getTable('SchemaAliasExportModel');
+        $yaml = Doctrine_Parser::dump($export->buildSchema(null, ['SchemaAliasExportModel']), 'yml');
 
-        $this->assertStringContainsString("name: 'another_column as anotherField'", $yaml);
-        $this->assertStringNotContainsString('alias: anotherField', $yaml);
+        $this->assertStringContainsString("name: 'item_code as code'", $yaml);
+        $this->assertStringNotContainsString('alias: code', $yaml);
 
         $parsed = (new Doctrine_Import_Schema())->buildSchema($yaml, 'yml');
         $this->assertSame(
-            'another_column as anotherField',
-            $parsed['ColumnAliasTest']['columns']['another_column']['name'],
+            'item_code as code',
+            $parsed['SchemaAliasExportModel']['columns']['item_code']['name'],
         );
-        $this->assertSame('column1 as alias1', $parsed['ColumnAliasTest']['columns']['column1']['name']);
+
+        $dir = sys_get_temp_dir() . '/doctrine_schema_alias_' . uniqid('', true);
+        mkdir($dir);
+        try {
+            (new Doctrine_Import_Schema())->importSchema($yaml, 'yml', $dir, ['SchemaAliasExportModel']);
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+            );
+            $generated = '';
+            foreach ($files as $file) {
+                $generated .= file_get_contents($file->getPathname());
+            }
+            $this->assertStringContainsString(
+                "\$this->hasColumn('item_code as code'",
+                $generated,
+            );
+        } finally {
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($files as $file) {
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+            rmdir($dir);
+        }
     }
 
     public function testYmlExport(): void

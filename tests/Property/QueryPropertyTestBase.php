@@ -27,7 +27,8 @@ abstract class QueryPropertyTestBase extends TestCase
 
     protected function tearDown(): void
     {
-        Doctrine_Manager::getInstance()->closeConnection($this->connection);
+        // Clear component bindings as well as any secondary sessions opened by cache tests.
+        Doctrine_Manager::resetInstance();
     }
 }
 

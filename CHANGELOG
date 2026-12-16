@@ -1,3 +1,14 @@
+Unreleased (next major)
+-----------------------
+     * Assigning a collection to a many-to-many relation now replaces the
+       saved links on save(), including links omitted by a filtered join.
+       An empty collection clears all links. Related records are preserved.
+       For additions only, append to the relation or use link().
+       Assignment on an existing owner can read the current membership,
+       even when automatic reference loading is disabled. The owner keeps
+       its own collection, so later edits to the source collection do not
+       change its membership. See #411.
+
 3.1.0
 -----
      * Improved docblock annotations throughout library

@@ -1344,7 +1344,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         // FIX #DC-26: Include limitSubquerySql as major relevance in conditions
         $emptyWhere = empty($this->_sqlParts['where']);
 
-        if (! ($emptyWhere && $limitSubquerySql == '')) {
+        if (! $emptyWhere || $limitSubquerySql != '') {
             $where = implode(' ', $this->_sqlParts['where']);
             $where = ($where == '' || (substr($where, 0, 1) === '(' && substr($where, -1) === ')'))
                 ? $where : '(' . $where . ')';

@@ -448,7 +448,7 @@ class Doctrine_DataDict_Pgsql extends Doctrine_DataDict
      */
     public function getPortableDeclaration(array $field)
     {
-        $length = (isset($field['length'])) ? $field['length'] : null;
+        $length = $field['length'] ?? null;
         if ($length == '-1' && isset($field['atttypmod'])) {
             $length = $field['atttypmod'] - 4;
         }

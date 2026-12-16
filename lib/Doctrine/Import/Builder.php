@@ -1016,7 +1016,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         $className = $definition['className'];
         $extends   = $definition['inheritance']['extends'] ?? $this->_baseClassName;
 
-        if (! (isset($definition['no_definition']) && $definition['no_definition'] === true)) {
+        if (! isset($definition['no_definition']) || $definition['no_definition'] !== true) {
             $tableDefinitionCode = $this->buildTableDefinition($definition);
             $setUpCode           = $this->buildSetUp($definition);
         } else {

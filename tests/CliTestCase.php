@@ -305,6 +305,7 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
 
         $this->assertFalse(isset($registeredTasks['Doctrine_Cli_TestCase_InvalidClassNameForATask']));
         $this->assertFalse(isset($registeredTasks['Doctrine_Task_TaskDeclaredInAnIncFile']));
+        self::assertFalse(class_exists('Doctrine_Task_TaskDeclaredInAnIncFile', false));
     }
 
     /*

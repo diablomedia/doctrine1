@@ -105,6 +105,20 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertSame(2, $pager->getLastPage());
     }
 
+    public function testCustomCountQueryWithEmptyParametersOverridesTheMainQuery(): void
+    {
+        $pager = $this->pager();
+        self::assertSame($pager->getQuery(), $pager->getCountQuery());
+        self::assertSame([10], $pager->getCountQueryParams([10]));
+
+        $count = $this->conn->getTable('Account')->createQuery('a')->where('a.amount > 30');
+        $pager->setCountQuery($count, []);
+        self::assertSame($count, $pager->getCountQuery());
+        self::assertSame([], $pager->getCountQueryParams([10]));
+        $pager->executeCount([10]);
+        self::assertSame(2, $pager->getNumResults());
+    }
+
     public function testExplicitCountParametersTakePrecedenceOverExecutionParameters(): void
     {
         $pager = $this->pager();

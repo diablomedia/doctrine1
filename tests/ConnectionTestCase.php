@@ -101,6 +101,30 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
     }
 
     #[Group('database')]
+    #[\PHPUnit\Framework\Attributes\TestWith([PDOException::class])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Adapter_Exception::class])]
+    public function testSuppressedDriverErrorsStillNotifyListeners(string $exceptionClass): void
+    {
+        $statement = $this->conn->prepare('SELECT 1');
+        self::assertInstanceOf(Doctrine_Connection_Statement::class, $statement);
+        $this->conn->setAttribute(Doctrine_Core::ATTR_THROW_EXCEPTIONS, false);
+        $listener = $this->createMock(Doctrine_EventListener::class);
+        foreach (['prePrepare', 'preQuery', 'preExec', 'preStmtExecute'] as $hook) {
+            $error = $exceptionClass === PDOException::class ? new PDOException($hook) : new Doctrine_Adapter_Exception($hook);
+            $error->errorInfo = ['HY000', 1, $hook];
+            $listener->expects(self::once())->method($hook)->willThrowException($error);
+        }
+        $listener->expects(self::exactly(4))->method('preError');
+        $listener->expects(self::exactly(4))->method('postError');
+        $this->conn->setListener($listener);
+
+        self::assertNull($this->conn->prepare('SELECT 1'));
+        $this->conn->execute('SELECT 1');
+        $this->conn->exec('SELECT 1');
+        self::assertFalse($statement->execute());
+    }
+
+    #[Group('database')]
     public function testFailedStatementIsWrappedByDriver(): void
     {
         $listener = $this->createMock(Doctrine_EventListener::class);

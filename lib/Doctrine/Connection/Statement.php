@@ -276,8 +276,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
             $this->_conn->getListener()->postStmtExecute($event);
 
             return $result;
-        } catch (PDOException $e) {
-        } catch (Doctrine_Adapter_Exception $e) {
+        } catch (PDOException|Doctrine_Adapter_Exception $e) {
         }
 
         $this->_conn->rethrowException($e, $this);

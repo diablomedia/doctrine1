@@ -35,6 +35,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
 {
+    public function testGeneratorOptionAccessPreservesFalseAndDefaultsToNull(): void
+    {
+        $generator = new Doctrine_Search(['batchUpdates' => false]);
+        self::assertFalse($generator->__get('batchUpdates'));
+        self::assertNull($generator->__get('unknown'));
+    }
+
     public function testGeneratorComponentBinding(): void
     {
         $bound = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'test_tmp_conn', false);

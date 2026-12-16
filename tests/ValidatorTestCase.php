@@ -47,6 +47,14 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testDriverArgumentsDistinguishZeroFromMissing(): void
+    {
+        $driver = new Doctrine_Validator_Driver();
+        $driver->setArg('min', 0);
+        self::assertSame(0, $driver->__get('min'));
+        self::assertNull($driver->__get('max'));
+    }
+
     public function testCreditCardRejectsAnIncorrectCheckDigit(): void
     {
         $validator = new Doctrine_Validator_Creditcard();

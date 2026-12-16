@@ -2456,11 +2456,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function reference($name)
     {
-        if (isset($this->_references[$name])) {
-            return $this->_references[$name];
-        }
-
-        return null;
+        return $this->_references[$name] ?? null;
     }
 
     /**

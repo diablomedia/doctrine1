@@ -97,10 +97,8 @@ jobs:
           composer phpstan
           # Revolt 1.1.0's IoPollDriver can pass negative timeouts on PHP 8.6.
           REVOLT_DRIVER='Revolt\EventLoop\Driver\StreamSelectDriver' composer psalm -- --shepherd
-      - name: Code Style Check
+      - name: PHP CS Fixer and Rector
         run: composer style-check
-      - name: Rector Check
-        run: composer rector-check
       - name: Test
         run: composer test-parallel-with-coverage
       - name: Upload Coverage

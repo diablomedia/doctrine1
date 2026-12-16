@@ -244,12 +244,6 @@ $ignoreErrors[] = [
     'path'       => __DIR__ . '/lib/Doctrine/Connection.php',
 ];
 $ignoreErrors[] = [
-    'message'    => '#^Method Doctrine_Connection\\:\\:prepare\\(\\) should return Doctrine_Connection_Statement\\|null but return statement is missing\\.$#',
-    'identifier' => 'return.missing',
-    'count'      => 1,
-    'path'       => __DIR__ . '/lib/Doctrine/Connection.php',
-];
-$ignoreErrors[] = [
     'message'    => '#^Parameter \\#2 \\$stmt of class Doctrine_Connection_Statement constructor expects Doctrine_Adapter_Statement_Interface\\|PDOStatement, Doctrine_Adapter_Statement_Interface\\|PDOStatement\\|false given\\.$#',
     'identifier' => 'argument.type',
     'count'      => 1,

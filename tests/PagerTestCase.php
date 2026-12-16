@@ -35,6 +35,20 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertSame('page_number: 2', $layout->processPage(['page_number' => 2]));
     }
 
+    public function testDisplayPrintsTheLayoutUnlessAskedToReturnIt(): void
+    {
+        $pager = $this->pager();
+        $pager->execute([10]);
+        $layout = new Doctrine_Pager_Layout($pager, $pager->getRange('sliding', ['chunk' => 2]), '/page/{%page_number}');
+        $layout->setTemplate('{%page_number}');
+        $layout->setSelectedTemplate('[{%page_number}]');
+        $layout->setSeparatorTemplate(' | ');
+
+        $this->expectOutputString('[1] | 2');
+        self::assertSame('[1] | 2', $layout->display([], true));
+        self::assertNull($layout->display());
+    }
+
     public function testSlidingRangeIncludesBothEndsAndExcludesOtherPages(): void
     {
         $pager = $this->pager();

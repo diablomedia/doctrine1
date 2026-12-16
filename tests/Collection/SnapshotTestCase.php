@@ -72,6 +72,21 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         self::assertCount(1, $rolledBack->getInsertDiff());
     }
 
+    public function testDiffDistinguishesUnsavedRecordsWithIdenticalValues(): void
+    {
+        $table = $this->conn->getTable('Account');
+        $original = $table->create(['amount' => 42]);
+        $replacement = $table->create(['amount' => 42]);
+
+        $collection = new Doctrine_Collection($table);
+        $collection->set(0, $original);
+        $collection->takeSnapshot();
+        $collection->set(0, $replacement);
+
+        self::assertSame([$original], $collection->getDeleteDiff());
+        self::assertSame([$replacement], $collection->getInsertDiff());
+    }
+
     public function testDiffForSimpleCollection(): void
     {
         $q = Doctrine_Query::create()->from('User u')->orderby('u.id');

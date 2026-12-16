@@ -95,7 +95,7 @@ class Doctrine_Connection_Sqlite extends Doctrine_Connection_Common
      * initializes database functions missing in sqlite
      *
      * @see Doctrine_Expression
-     * @return void|false
+     * @return false|null
      */
     public function connect()
     {
@@ -109,6 +109,7 @@ class Doctrine_Connection_Sqlite extends Doctrine_Connection_Common
         $this->registerFunction('concat', ['Doctrine_Expression_Sqlite', 'concatImpl']);
         $this->registerFunction('md5', 'md5', 1);
         $this->registerFunction('now', ['Doctrine_Expression_Sqlite', 'nowImpl'], 0);
+        return null;
     }
 
     /**

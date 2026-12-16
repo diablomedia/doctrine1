@@ -2250,10 +2250,12 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function exists()
     {
-        return ($this->_state !== Doctrine_Record::STATE_TCLEAN
-                && $this->_state !== Doctrine_Record::STATE_TDIRTY
-                && $this->_state !== Doctrine_Record::STATE_TLOCKED
-                && $this->_state !== null);
+        return ! in_array($this->_state, [
+            Doctrine_Record::STATE_TCLEAN,
+            Doctrine_Record::STATE_TDIRTY,
+            Doctrine_Record::STATE_TLOCKED,
+            null,
+        ], true);
     }
 
     /**

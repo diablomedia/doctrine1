@@ -42,6 +42,21 @@ class Doctrine_Query_CacheTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testQueryCacheAcceptsBooleanFlagsAndNull(): void
+    {
+        foreach ([true, false, null] as $driver) {
+            self::assertSame($this->query, $this->query->useQueryCache($driver));
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\TestWith([0])]
+    #[\PHPUnit\Framework\Attributes\TestWith([1])]
+    public function testQueryCacheRejectsIntegersThatCompareEqualToBooleans(mixed $driver): void
+    {
+        $this->expectException(Doctrine_Query_Exception::class);
+        $this->query->useQueryCache($driver);
+    }
+
     public function testQueryCacheAddsQueryIntoCache(): void
     {
         $cache = $this->_getCacheDriver();

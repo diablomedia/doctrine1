@@ -516,7 +516,7 @@ abstract class Doctrine_Connection extends Doctrine_Configurable implements Coun
         if (extension_loaded('pdo')) {
             if (in_array($e[0], self::getAvailableDrivers())) {
                 try {
-                    if ($e[0] === 'sqlite' && class_exists('Pdo\\Sqlite')) {
+                    if ($e[0] === 'sqlite' && class_exists(\Pdo\Sqlite::class)) {
                         $this->dbh = new Pdo\Sqlite(
                             $this->options['dsn'],
                             $this->options['username'],

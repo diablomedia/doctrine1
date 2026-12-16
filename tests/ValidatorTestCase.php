@@ -113,6 +113,14 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         $this->assertTrue(Doctrine_Validator::isValidType($var, 'object'));
     }
 
+    public function testLengthValidationSkipsTypesWithoutACharacterLimit(): void
+    {
+        foreach (['timestamp' => '2026-01-01 00:00:00', 'integer' => '123', 'enum' => 'active', 'set' => 'a,b'] as $type => $value) {
+            self::assertTrue(Doctrine_Validator::validateLength($value, $type, 1), $type);
+            self::assertFalse(Doctrine_Validator::validateLength($value, 'string', 1), $type);
+        }
+    }
+
     public function testValidateLengthForDecimalValues(): void
     {
         $this->assertTrue(Doctrine_Validator::validateLength('123.45', 'decimal', 5));

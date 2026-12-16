@@ -24,6 +24,17 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         return new Doctrine_Pager($query, 1, 2);
     }
 
+    public function testSlidingRangeIncludesBothEndsAndExcludesOtherPages(): void
+    {
+        $pager = $this->pager();
+        $pager->execute([10]);
+        $range = $pager->getRange('sliding', ['chunk' => 2]);
+
+        self::assertTrue($range->isInRange(1));
+        self::assertTrue($range->isInRange(2));
+        self::assertFalse($range->isInRange(3));
+    }
+
     public function testChangedFilterRecountsAndClampsTheCurrentPage(): void
     {
         $pager = $this->pager();

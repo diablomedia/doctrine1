@@ -589,7 +589,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
             // Remove null and empty array values
             foreach ($options as $key => $value) {
-                if (is_null($value) || (is_array($value) && empty($value))) {
+                if (is_null($value) || ($value === [])) {
                     unset($options[$key]);
                 }
             }
@@ -856,7 +856,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
                     $optionPHP = $this->varExport($realOptions);
                     $build .= $this->emitAssign($level, $template, $optionPHP);
-                    if ($level == 0) {
+                    if ($level === 0) {
                         $emittedActAs[] = $this->emitActAs($level, $template);
                     } else {
                         $build .= $this->emitAddChild($level, $currentParent, $template);
@@ -866,7 +866,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
                     $build .= $this->innerBuildActAs($leftActAs, $level, $template, $emittedActAs);
                 } else {
                     $build .= $this->emitAssign($level, $template, null);
-                    if ($level == 0) {
+                    if ($level === 0) {
                         $emittedActAs[] = $this->emitActAs($level, $template);
                     } else {
                         $build .= $this->emitAddChild($level, $currentParent, $template);
@@ -876,7 +876,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
             }
         } else {
             $build .= $this->emitAssign($level, $actAs, null);
-            if ($level == 0) {
+            if ($level === 0) {
                 $emittedActAs[] = $this->emitActAs($level, $actAs);
             } else {
                 $build .= $this->emitAddChild($level, $currentParent, $actAs);
@@ -1016,7 +1016,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         $className = $definition['className'];
         $extends   = $definition['inheritance']['extends'] ?? $this->_baseClassName;
 
-        if (! (isset($definition['no_definition']) && $definition['no_definition'] === true)) {
+        if (! isset($definition['no_definition']) || $definition['no_definition'] !== true) {
             $tableDefinitionCode = $this->buildTableDefinition($definition);
             $setUpCode           = $this->buildSetUp($definition);
         } else {
@@ -1060,7 +1060,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
         $definition['topLevelClassName'] = $definition['className'];
 
         if ($this->generateBaseClasses()) {
-            $definition['is_package'] = (isset($definition['package']) && $definition['package']) ? true : false;
+            $definition['is_package'] = isset($definition['package']) && $definition['package'];
 
             if ($definition['is_package']) {
                 $e                          = explode('.', trim($definition['package']));
@@ -1267,7 +1267,7 @@ class Doctrine_Import_Builder extends Doctrine_Builder
 
         $fileName = $this->_getFileName($originalClassName, $definition);
 
-        $packagesPath = $this->_packagesPath ? $this->_packagesPath : $this->_path;
+        $packagesPath = $this->_packagesPath ?: $this->_path;
 
         // If this is a main class that either extends from Base or Package class
         if (isset($definition['is_main_class']) && $definition['is_main_class']) {

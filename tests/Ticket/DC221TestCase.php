@@ -36,8 +36,8 @@ class Doctrine_Ticket_DC221TestCase extends Doctrine_UnitTestCase
 {
     public function testTest(): void
     {
-        $migration1 = new Doctrine_Migration(dirname(__FILE__) . '/DC221');
-        $migration2 = new Doctrine_Migration(dirname(__FILE__) . '/DC221');
+        $migration1 = new Doctrine_Migration(__DIR__ . '/DC221');
+        $migration2 = new Doctrine_Migration(__DIR__ . '/DC221');
         $this->assertEquals($migration1->getMigrationClasses(), $migration2->getMigrationClasses());
     }
 }

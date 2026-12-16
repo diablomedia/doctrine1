@@ -79,7 +79,7 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
      */
     protected function loadPhpFixture($basename): void
     {
-        require_once(dirname(__FILE__) . '/TaskTestCase/' . $basename);
+        require_once(__DIR__ . '/TaskTestCase/' . $basename);
     }
 
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
@@ -118,7 +118,7 @@ class Doctrine_TaskTestCase extends Doctrine_UnitTestCase
             try {
                 new $classWithInvalidTaskName();
             } catch (InvalidArgumentException $e) {
-                if ($e->getMessage() == "The task name \"{$invalidTaskName}\", in {$classWithInvalidTaskName}, is invalid") {
+                if ($e->getMessage() === "The task name \"{$invalidTaskName}\", in {$classWithInvalidTaskName}, is invalid") {
                     $numPasses++;
                 }
             }

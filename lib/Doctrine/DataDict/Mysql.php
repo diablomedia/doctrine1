@@ -180,7 +180,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                 }
 
                 $length = ($field['length'] <= $this->conn->varchar_max_length) ? $field['length'] : false;
-                $fixed  = (isset($field['fixed'])) ? $field['fixed'] : false;
+                $fixed  = $field['fixed'] ?? false;
 
                 return $fixed ? ($length ? 'CHAR(' . $length . ')' : 'CHAR(255)')
                     : ($length ? 'VARCHAR(' . $length . ')' : 'TEXT');
@@ -361,7 +361,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                         $value  = str_replace('\'\'', '\'', $value);
                         $length = max($length, strlen($value));
                     }
-                    if ($dbType === 'enum' && $length == '1' && count($matches[1]) == 2) {
+                    if ($dbType === 'enum' && $length == '1' && count($matches[1]) === 2) {
                         $type[] = 'boolean';
                         if (preg_match('/^(is|has)/', $field['name'])) {
                             $type = array_reverse($type);
@@ -438,7 +438,7 @@ class Doctrine_DataDict_Mysql extends Doctrine_DataDict
                 $length = $field['length'] ?? null;
         }
 
-        $length = ((int) $length == 0) ? null : (int) $length;
+        $length = ((int) $length === 0) ? null : (int) $length;
         $def    = ['type' => $type, 'length' => $length, 'unsigned' => $unsigned, 'fixed' => $fixed];
         if ($values !== null) {
             $def['values'] = $values;

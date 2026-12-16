@@ -44,6 +44,26 @@ class Doctrine_Record_StateTestCase extends Doctrine_UnitTestCase
 
     public function prepareData(): void {}
 
+    public function testExistsDistinguishesTransientAndPersistentStates(): void
+    {
+        $user = new User();
+        foreach ([Doctrine_Record::STATE_TCLEAN, Doctrine_Record::STATE_TDIRTY, Doctrine_Record::STATE_TLOCKED] as $state) {
+            $user->state($state);
+            self::assertFalse($user->exists(), "State $state");
+        }
+
+        foreach ([Doctrine_Record::STATE_CLEAN, Doctrine_Record::STATE_DIRTY, Doctrine_Record::STATE_PROXY, Doctrine_Record::STATE_LOCKED] as $state) {
+            $user->state($state);
+            self::assertTrue($user->exists(), "State $state");
+        }
+    }
+
+    public function testRecordWithoutAnInitialStateDoesNotExist(): void
+    {
+        $user = (new ReflectionClass(User::class))->newInstanceWithoutConstructor();
+        self::assertFalse($user->exists());
+    }
+
     public function testAssigningAutoincId(): void
     {
         $user = new User();

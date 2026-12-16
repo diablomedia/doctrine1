@@ -47,9 +47,6 @@ class Doctrine_Validator_Range extends Doctrine_Validator_Driver
         if (isset($this->args[0]) && $value < $this->args[0]) {
             return false;
         }
-        if (isset($this->args[1]) && $value > $this->args[1]) {
-            return false;
-        }
-        return true;
+        return ! isset($this->args[1]) || ! ($value > $this->args[1]);
     }
 }

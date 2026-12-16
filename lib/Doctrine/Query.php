@@ -434,7 +434,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
      */
     public function contains($dql)
     {
-        return stripos($this->getDql(), $dql) === false ? false : true;
+        return stripos($this->getDql(), $dql) !== false;
     }
 
     /**
@@ -651,7 +651,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
                 }
 
                 // Fix for http://www.doctrine-project.org/jira/browse/DC-706
-                if ($pos !== false && substr($expression, 0, 1) !== "'" && substr($expression, 0, $pos) == '') {
+                if ($pos !== false && substr($expression, 0, 1) !== "'" && substr($expression, 0, $pos) === '') {
                     $_queryComponents = $this->_queryComponents;
                     reset($_queryComponents);
                     $componentAlias = (string) key($_queryComponents);
@@ -882,12 +882,12 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         $trimmed = trim($this->_tokenizer->bracketTrim($subquery));
 
         // check for possible subqueries
-        if (substr($trimmed, 0, 4) == 'FROM' || substr($trimmed, 0, 6) == 'SELECT') {
+        if (substr($trimmed, 0, 4) === 'FROM' || substr($trimmed, 0, 6) === 'SELECT') {
             // parse subquery
             $q       = $this->createSubquery()->parseDqlQuery($trimmed);
             $trimmed = $q->getSqlQuery();
             $q->free();
-        } elseif (substr($trimmed, 0, 4) == 'SQL:') {
+        } elseif (substr($trimmed, 0, 4) === 'SQL:') {
             $trimmed = substr($trimmed, 4);
         } else {
             $e = $this->_tokenizer->sqlExplode($trimmed, ',');
@@ -1344,9 +1344,9 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         // FIX #DC-26: Include limitSubquerySql as major relevance in conditions
         $emptyWhere = empty($this->_sqlParts['where']);
 
-        if (! ($emptyWhere && $limitSubquerySql == '')) {
+        if (! $emptyWhere || $limitSubquerySql !== '') {
             $where = implode(' ', $this->_sqlParts['where']);
-            $where = ($where == '' || (substr($where, 0, 1) === '(' && substr($where, -1) === ')'))
+            $where = ($where === '' || (substr($where, 0, 1) === '(' && substr($where, -1) === ')'))
                 ? $where : '(' . $where . ')';
 
             $q .= ' WHERE ' . $limitSubquerySql . $where;
@@ -1449,12 +1449,12 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         // Technically this isn't required for mysql <= 5.6, but mysql 5.7 with an sql_mode option enabled
         // (only_full_group_by, which is enabled by default in 5.7) will throw SQL errors if this isn't done,
         // so easier to just enable for all of mysql.
-        if ($driverName == 'mysql' || $driverName == 'pgsql' || $driverName == 'oracle' || $driverName == 'oci' || $driverName == 'mssql' || $driverName == 'odbc') {
+        if (in_array($driverName, ['mysql', 'pgsql', 'oracle', 'oci', 'mssql', 'odbc'])) {
             foreach ($this->_sqlParts['orderby'] as $part) {
                 // Remove identifier quoting if it exists
                 $e = $this->_tokenizer->bracketExplode($part, ' ');
                 foreach ($e as $f) {
-                    if ($f == 0 || (int) $f % 2 == 0) {
+                    if ($f == 0 || (int) $f % 2 === 0) {
                         $partOriginal = str_replace(',', '', trim($f));
                         $callback /**
                          * @param string $e
@@ -1802,7 +1802,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
 
                 $table = $this->loadRoot($name, $componentAlias);
             } else {
-                $join = ($delimeter == ':') ? 'INNER JOIN ' : 'LEFT JOIN ';
+                $join = ($delimeter === ':') ? 'INNER JOIN ' : 'LEFT JOIN ';
 
                 $relation   = $table->getRelation($name);
                 $localTable = $table;
@@ -1947,9 +1947,9 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
         if (isset($mapWith)) {
             $terms = explode('.', $mapWith);
 
-            if (count($terms) == 1) {
+            if (count($terms) === 1) {
                 $indexBy = $terms[0];
-            } elseif (count($terms) == 2) {
+            } elseif (count($terms) === 2) {
                 $column  = true;
                 $indexBy = $terms[1];
             }

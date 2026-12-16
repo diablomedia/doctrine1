@@ -77,6 +77,15 @@ final class Doctrine_Table_FieldMappingTestCase extends Doctrine_UnitTestCase
         self::assertSame('value', $found->anotherField);
     }
 
+    public function testMethodOwnerIsRecordedOnlyForTheNamedMethod(): void
+    {
+        $table = $this->conn->getTable('ColumnAliasTest');
+        self::assertFalse($table->getMethodOwner('formatTitle'));
+        $table->setMethodOwner('formatTitle', UserTemplate::class);
+        self::assertSame(UserTemplate::class, $table->getMethodOwner('formatTitle'));
+        self::assertFalse($table->getMethodOwner('formatName'));
+    }
+
     public function testHydrationKeepsLargeIntegersAndDecodesStructuredFields(): void
     {
         $table = $this->conn->getTable('ColumnAliasTest');

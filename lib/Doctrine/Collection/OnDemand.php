@@ -83,7 +83,7 @@ class Doctrine_Collection_OnDemand implements Iterator
         $record = $this->_hydrator->hydrateResultSet($this->_stmt);
         if ($record instanceof Doctrine_Collection) {
             $this->_current = $record->getFirst();
-        } elseif (is_array($record) && count($record) == 0) {
+        } elseif (is_array($record) && count($record) === 0) {
             $this->_current = null;
         } elseif (is_array($record) && isset($record[0])) {
             $this->_current = $record[0];
@@ -140,9 +140,6 @@ class Doctrine_Collection_OnDemand implements Iterator
     #[\ReturnTypeWillChange]
     public function valid()
     {
-        if (! is_null($this->_current) && $this->_current !== false) {
-            return true;
-        }
-        return false;
+        return ! is_null($this->_current) && $this->_current !== false;
     }
 }

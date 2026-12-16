@@ -59,7 +59,7 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
     protected function getFixturesPath()
     {
         if (! isset($this->fixturesPath)) {
-            $this->fixturesPath = dirname(__FILE__) . '/CliTestCase';
+            $this->fixturesPath = __DIR__ . '/CliTestCase';
         }
 
         return $this->fixturesPath;
@@ -68,6 +68,17 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
     public function setUp(): void {}
 
     public function tearDown(): void {}
+
+    public function testColorFormatterDisablesColorsForNonTerminalStreams(): void
+    {
+        $stream = fopen('php://memory', 'w+');
+        self::assertIsResource($stream);
+        try {
+            self::assertFalse((new Doctrine_Cli_AnsiColorFormatter())->supportsColors($stream));
+        } finally {
+            fclose($stream);
+        }
+    }
 
     public function testTheNameOfTheTaskBaseClassNameIsStoredInAClassConstant(): void
     {
@@ -180,6 +191,18 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
         $registeredTask = ['Doctrine_Task_CreateDb' => 'anything'];
         $cli->setRegisteredTasks($registeredTask);
         $this->assertEquals($registeredTask, $cli->getRegisteredTasks());
+    }
+
+    public function testPrintTasksMatchesNumericNamesLikeTaskRegistration(): void
+    {
+        $cli            = new Doctrine_Cli_TestCase_PassiveCli([], new Doctrine_Cli_Formatter());
+        $task           = new Doctrine_Cli_TestCase_TestTask01();
+        $task->taskName = '007';
+        $cli->setRegisteredTasks([$task::class => $task]);
+
+        self::assertTrue($cli->taskNameIsRegistered('7'));
+        $this->expectOutputRegex('/\b007\b/');
+        $cli->printTasks('7');
     }
 
     public function testTaskclassisregisteredReturnsTrueIfTheSpecifiedClassIsRegistered(): void
@@ -305,6 +328,7 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
 
         $this->assertFalse(isset($registeredTasks['Doctrine_Cli_TestCase_InvalidClassNameForATask']));
         $this->assertFalse(isset($registeredTasks['Doctrine_Task_TaskDeclaredInAnIncFile']));
+        self::assertFalse(class_exists('Doctrine_Task_TaskDeclaredInAnIncFile', false));
     }
 
     /*
@@ -336,6 +360,20 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
     {
         $cli = new Doctrine_Cli_TestCase_PassiveCli02();
         $this->assertEquals('Doctrine_Task_TaskName', $cli->_getTaskClassFromArgs(['scriptName', 'task-name']));
+    }
+
+    #[\PHPUnit\Framework\Attributes\TestWith([['doctrine'], "doctrine sample\n"])]
+    #[\PHPUnit\Framework\Attributes\TestWith([['doctrine', 'help'], "doctrine sample - Sample task\n\n"])]
+    public function testOnlyExplicitHelpIncludesTaskDescriptions(array $arguments, string $listing): void
+    {
+        $task = new Doctrine_Cli_TestCase_EmptyTask();
+        $task->taskName = 'sample';
+        $task->description = 'Sample task';
+        $cli = new Doctrine_Cli_TestCase_PassiveCli([], new Doctrine_Cli_Formatter());
+        $cli->setRegisteredTasks([$task]);
+
+        $this->expectOutputString("Doctrine Command Line Interface\n\n" . $listing);
+        $cli->run($arguments);
     }
 
     public function testRunByDefaultDoesNotThrowExceptions(): void

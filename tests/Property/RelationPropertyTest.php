@@ -3,13 +3,10 @@
 declare(strict_types=1);
 
 use Eris\Generators;
-use Eris\TestTrait;
 
 #[\PHPUnit\Framework\Attributes\Group('database')]
-final class RelationPropertyTest extends Doctrine_UnitTestCase
+final class RelationPropertyTest extends WritePropertyTestBase
 {
-    use TestTrait;
-
     private const USERS = [1, 3];
     private const GROUPS = [5, 7, 9];
     private const PHONES = [2 => 1, 4 => 1, 6 => 3];
@@ -28,25 +25,195 @@ final class RelationPropertyTest extends Doctrine_UnitTestCase
         }
     }
 
-    // Roll back each example, including the smaller examples Eris retries on failure.
-    private function isolated(callable $check): Closure
-    {
-        return function (...$args) use ($check): void {
-            $this->conn->beginTransaction();
-            try {
-                $check(...$args);
-            } finally {
-                $this->conn->rollback();
-                $this->conn->clear();
-            }
-        };
-    }
-
     private function user(int $id): User
     {
         $user = $this->objTable->find($id);
         self::assertInstanceOf(User::class, $user);
         return $user;
+    }
+
+    public function testRefreshRestoresScalarsAndReloadsMembershipOnlyWhenDeep(): void
+    {
+        $this->forAll(Generators::elements(self::USERS), Generators::bool(), Generators::bool(), DoctrineGenerators::paddedInteger())
+            ->then($this->isolated(function (int $owner, bool $deep, bool $overwrite, string $name): void {
+                $this->objTable->setAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE, $overwrite);
+                $user = $this->user($owner);
+                $other = $this->user(4 - $owner);
+                $other->name = 'pending';
+                $user->name = 'discard';
+                $before = $user->Phonenumber->getPrimaryKeys();
+                sort($before);
+                $moved = $before[0];
+                $this->conn->exec('UPDATE phonenumber SET entity_id = ? WHERE id = ?', [$other->id, $moved]);
+                $this->conn->exec('UPDATE entity SET name = ? WHERE id = ?', [$name, $owner]);
+
+                self::assertSame($user, $user->refresh($deep));
+                self::assertSame($name, $user->name);
+                self::assertSame([], $user->getModified());
+                self::assertSame(Doctrine_Record::STATE_CLEAN, $user->state());
+                self::assertSame($overwrite, $this->objTable->getAttribute(Doctrine_Core::ATTR_HYDRATE_OVERWRITE));
+                self::assertEqualsCanonicalizing($deep ? array_slice($before, 1) : $before, $user->Phonenumber->getPrimaryKeys());
+                self::assertSame(['name' => 'pending'], $other->getModified());
+            }));
+    }
+
+    public function testTargetedRefreshLeavesOtherLoadedRelationshipsAndLocalEditsAlone(): void
+    {
+        $this->forAll(Generators::elements(self::USERS), Generators::elements(self::GROUPS), Generators::bool())
+            ->then($this->isolated(function (int $owner, int $group, bool $phonesFirst): void {
+                $user = $this->user($owner);
+                $user->name = 'pending';
+                $phones = $user->Phonenumber->getPrimaryKeys();
+                self::assertSame([], $user->Group->getPrimaryKeys());
+                $this->conn->exec('DELETE FROM phonenumber WHERE entity_id = ?', [$owner]);
+                $this->conn->exec('INSERT INTO groupuser (user_id, group_id) VALUES (?, ?)', [$owner, $group]);
+
+                $user->refreshRelated($phonesFirst ? 'Phonenumber' : 'Group');
+                self::assertSame($phonesFirst ? [] : $phones, $user->Phonenumber->getPrimaryKeys());
+                self::assertSame($phonesFirst ? [] : [$group], $user->Group->getPrimaryKeys());
+                $user->refreshRelated($phonesFirst ? 'Group' : 'Phonenumber');
+                self::assertSame([], $user->Phonenumber->getPrimaryKeys());
+                self::assertSame([$group], $user->Group->getPrimaryKeys());
+                self::assertSame(['name' => 'pending'], $user->getModified());
+            }));
+    }
+
+    public function testRefreshingAnEmailReferenceFollowsTheCurrentForeignKey(): void
+    {
+        $this->forAll(Generators::elements(self::USERS), Generators::bool())
+            ->then($this->isolated(function (int $id, bool $reverse): void {
+                foreach ([11, 12] as $key) {
+                    $this->conn->insert($this->conn->getTable(Email::class), ['id' => $key, 'address' => "$key@example.org"]);
+                }
+                $user = $this->user($id);
+                foreach ($reverse ? [12, null, 11] : [11, 12, null] as $key) {
+                    $user->email_id = $key;
+                    $user->refreshRelated('Email');
+                    self::assertSame($key !== null, $user->hasReference('Email'));
+                    if ($key !== null) {
+                        self::assertSame($key, $user->Email->id);
+                        self::assertSame("$key@example.org", $user->Email->address);
+                    }
+                }
+            }));
+    }
+
+    public function testFromArrayPreservesOmittedPhonesAndHonorsShallowUpdates(): void
+    {
+        $this->forAll(Generators::elements(self::USERS), Generators::bool(), Generators::bool(), DoctrineGenerators::paddedInteger())
+            ->then($this->isolated(function (int $owner, bool $deep, bool $includePhone, string $number): void {
+                $user = $this->user($owner);
+                $collection = $user->Phonenumber;
+                $phones = $collection->getPrimaryKeys();
+                $data = ['name' => "Edited $number"];
+                $expected = [2 => '002', 4 => '004', 6 => '006'];
+                if ($includePhone) {
+                    $data['Phonenumber'] = [['phonenumber' => $number]];
+                    if ($deep) {
+                        $expected[$phones[0]] = $number;
+                    }
+                }
+                $user->fromArray($data, $deep);
+                self::assertSame($collection, $user->Phonenumber);
+                $user->save();
+                $this->conn->clear();
+                self::assertSame($data['name'], $this->user($owner)->name);
+                self::assertSame(self::PHONES, $this->phoneOwners());
+                $rows = $this->conn->fetchAll('SELECT id, phonenumber FROM phonenumber ORDER BY id');
+                self::assertSame($expected, array_column($rows, 'phonenumber', 'id'));
+            }));
+    }
+
+    public function testExplicitIdentifiersRefreshFieldsAndProcessFollowingRelations(): void
+    {
+        $this->forAll(Generators::elements(self::USERS), Generators::bool(), Generators::elements(self::GROUPS))
+            ->then($this->isolated(function (int $id, bool $named, int $group): void {
+                $data = ['_identifier' => $named ? ['id' => $id] : $id, 'name' => 'unsaved', 'Group' => [$group]];
+                foreach (['fromArray', 'synchronizeWithArray'] as $method) {
+                    $user = new User();
+                    $user->$method($data);
+                    self::assertSame(['id' => $id], $user->identifier());
+                    self::assertSame("User $id", $user->name);
+                    self::assertSame(Doctrine_Record::STATE_CLEAN, $user->state());
+                    self::assertSame([], $user->getModified());
+                    self::assertSame([$group], $user->Group->getPrimaryKeys());
+                    $this->assertMemberships([], $method);
+                }
+            }));
+    }
+
+    public function testFromArrayReplacesGroupIdsAndSynchronizationRemovesOmittedLinks(): void
+    {
+        $this->forAll(Generators::elements(self::GROUPS), Generators::seq(Generators::elements(self::GROUPS)), DoctrineGenerators::paddedInteger())
+            ->withMaxSize(8)->then($this->isolated(function (int $first, array $rest, string $name): void {
+                $user = $this->user(1);
+                $user->link('Group', [5, 7], true);
+                $this->user(3)->link('Group', [7, 9], true);
+                $groups = [$first, ...$rest];
+                $user->fromArray(['Group' => $groups]);
+                $user->save();
+                $expected = [1 => array_fill_keys($groups, true), 3 => [7 => true, 9 => true]];
+                $this->assertMemberships($expected, $name);
+                $user->synchronizeWithArray(['name' => $name, 'unmapped_field' => 'ignored']);
+                $user->save();
+                $this->conn->clear();
+                self::assertSame($name, $this->user(1)->name);
+                self::assertSame('User 3', $this->user(3)->name);
+                $this->assertMemberships([3 => [7 => true, 9 => true]], $name);
+                self::assertSame(self::GROUPS, $this->conn->fetchColumn('SELECT id FROM entity WHERE type = 1 ORDER BY id'));
+            }));
+    }
+
+    public function testSynchronizingPhoneEditsTwiceKeepsTheSameRows(): void
+    {
+        $this->forAll(Generators::elements(self::USERS), Generators::bool(), Generators::bool(), DoctrineGenerators::paddedInteger())
+            ->then($this->isolated(function (int $owner, bool $keepFirst, bool $append, string $number): void {
+                $user = $this->user($owner);
+                $phones = $user->Phonenumber->getPrimaryKeys();
+                $expected = array_filter(self::PHONES, static fn(int $id): bool => $id !== $owner);
+                $data = [];
+                if ($keepFirst) {
+                    $data['Phonenumber'][0] = ['phonenumber' => $number];
+                    $expected[$phones[0]] = $owner;
+                }
+                if ($append) {
+                    // Leave gaps so the new entry cannot overwrite an existing child.
+                    $data['Phonenumber'][3] = ['phonenumber' => "9$number"];
+                }
+                $user->synchronizeWithArray($data);
+                $user->save();
+                if ($append) {
+                    $expected[(int) $user->Phonenumber[3]->id] = $owner;
+                }
+                ksort($expected);
+                self::assertSame($expected, $this->phoneOwners());
+                $sql = 'SELECT id, phonenumber FROM phonenumber WHERE entity_id = ? ORDER BY id';
+                $stored = $this->conn->fetchAll($sql, [$owner]);
+                $numbers = [...($keepFirst ? [$number] : []), ...($append ? ["9$number"] : [])];
+                self::assertSame($numbers, array_column($stored, 'phonenumber'));
+
+                $user->synchronizeWithArray($data);
+                $user->save();
+                self::assertSame($stored, $this->conn->fetchAll($sql, [$owner]));
+                self::assertSame($expected, $this->phoneOwners());
+            }));
+    }
+
+    public function testSynchronizingGroupIdsReplacesOnlyTheSelectedMemberships(): void
+    {
+        $this->forAll(Generators::seq(Generators::elements(self::GROUPS)))->withMaxSize(10)
+            ->then($this->isolated(function (array $groups): void {
+                $user = $this->user(1);
+                $user->link('Group', [5, 7], true);
+                $this->user(3)->link('Group', [7, 9], true);
+                $expected = [1 => array_fill_keys($groups, true), 3 => [7 => true, 9 => true]];
+                foreach ([$groups, array_reverse($groups)] as $order) {
+                    $user->synchronizeWithArray(['Group' => $order]);
+                    $user->save();
+                    $this->assertMemberships($expected, json_encode($order, JSON_THROW_ON_ERROR));
+                }
+                self::assertSame(self::GROUPS, $this->conn->fetchColumn('SELECT id FROM entity WHERE type = 1 ORDER BY id'));
+            }));
     }
 
     public function testSavingTheParentPersistsEmailAndPhonesWithoutDuplicatingThem(): void

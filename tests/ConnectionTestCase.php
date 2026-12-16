@@ -47,6 +47,25 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->conn->exec("INSERT INTO entity (id, name) VALUES (1, 'zYne'), (2, 'John')");
     }
 
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_COLUMN, true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_FUNC, true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_CLASS, true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_ASSOC, false])]
+    public function testSetFetchModeForwardsOnlyTheArgumentsSupportedByTheMode(int $mode, bool $withOptions): void
+    {
+        $expected = $withOptions ? [$mode, 'value', [42]] : [$mode];
+        $driver = $this->createMock(PDOStatement::class);
+        $driver->expects(self::once())->method('setFetchMode')->willReturnCallback(
+            static function (mixed ...$arguments) use ($expected): bool {
+                self::assertSame($expected, $arguments);
+                return true;
+            },
+        );
+
+        $statement = new Doctrine_Connection_Statement($this->conn, $driver);
+        self::assertTrue($statement->setFetchMode($mode, 'value', [42]));
+    }
+
     #[Group('database')]
     public function testPortableStatementsConvertEmptyParametersToNull(): void
     {
@@ -362,7 +381,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 
         $conn->connect();
 
-        $expectedPdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
+        $expectedPdoClass = class_exists(\Pdo\Sqlite::class) ? \Pdo\Sqlite::class : PDO::class;
         $this->assertTrue($conn->getDbh() instanceof $expectedPdoClass);
         $conn->close();
         unlink('foo.sq3');

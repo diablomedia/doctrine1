@@ -46,6 +46,28 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
         return new ReflectionClass($name);
     }
 
+    public function testNestedBehaviorNameIsAttachedToItsParent(): void
+    {
+        $builder = new Doctrine_Import_Builder();
+        $code = $builder->buildActAs(['I18n' => ['actAs' => 'Timestampable']]);
+
+        self::assertStringContainsString('$i18n0->addChild($timestampable1);', $code);
+        self::assertStringContainsString('$this->actAs($i18n0);', $code);
+        self::assertStringNotContainsString('$this->actAs($timestampable1);', $code);
+    }
+
+    public function testOnlyExplicitTrueSuppressesTheTableDefinition(): void
+    {
+        $builder = new Doctrine_Import_Builder();
+        $model = ['className' => 'Invoice', 'columns' => ['amount' => ['type' => 'integer', 'length' => 4]]];
+        foreach ([false, 1] as $flag) {
+            $code = $builder->buildDefinition($model + ['no_definition' => $flag]);
+            self::assertStringContainsString('function setTableDefinition()', $code);
+        }
+        $code = $builder->buildDefinition($model + ['no_definition' => true]);
+        self::assertStringNotContainsString('function setTableDefinition()', $code);
+    }
+
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testGeneratedRecordPreservesSchemaAndFieldAliases(): void
     {

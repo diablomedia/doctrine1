@@ -135,7 +135,7 @@ abstract class Doctrine_Template extends Doctrine_Record_Abstract
      */
     public function hasPlugin()
     {
-        return isset($this->_plugin) ? true : false;
+        return isset($this->_plugin);
     }
 
     /**

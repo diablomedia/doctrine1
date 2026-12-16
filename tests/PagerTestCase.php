@@ -24,6 +24,28 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         return new Doctrine_Pager($query, 1, 2);
     }
 
+    public function testLayoutDistinguishesMaskAliasesFromLiteralValues(): void
+    {
+        $pager = $this->pager();
+        $layout = new Doctrine_Pager_Layout($pager, $pager->getRange('sliding', ['chunk' => 2]), '/page/{%page_number}');
+        $layout->setTemplate('{%label}: {%number}');
+        $layout->addMaskReplacement('number', 'page_number');
+        $layout->addMaskReplacement('label', 'page_number', true);
+
+        self::assertSame('page_number: 2', $layout->processPage(['page_number' => 2]));
+    }
+
+    public function testSlidingRangeIncludesBothEndsAndExcludesOtherPages(): void
+    {
+        $pager = $this->pager();
+        $pager->execute([10]);
+        $range = $pager->getRange('sliding', ['chunk' => 2]);
+
+        self::assertTrue($range->isInRange(1));
+        self::assertTrue($range->isInRange(2));
+        self::assertFalse($range->isInRange(3));
+    }
+
     public function testChangedFilterRecountsAndClampsTheCurrentPage(): void
     {
         $pager = $this->pager();
@@ -81,6 +103,20 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertTrue($pager->getCountExecuted());
         $pager->execute();
         self::assertSame(2, $pager->getLastPage());
+    }
+
+    public function testCustomCountQueryWithEmptyParametersOverridesTheMainQuery(): void
+    {
+        $pager = $this->pager();
+        self::assertSame($pager->getQuery(), $pager->getCountQuery());
+        self::assertSame([10], $pager->getCountQueryParams([10]));
+
+        $count = $this->conn->getTable('Account')->createQuery('a')->where('a.amount > 30');
+        $pager->setCountQuery($count, []);
+        self::assertSame($count, $pager->getCountQuery());
+        self::assertSame([], $pager->getCountQueryParams([10]));
+        $pager->executeCount([10]);
+        self::assertSame(2, $pager->getNumResults());
     }
 
     public function testExplicitCountParametersTakePrecedenceOverExecutionParameters(): void

@@ -57,12 +57,12 @@ class Doctrine_Ticket_1876TestCase extends Doctrine_UnitTestCase
             $recipe = new T1876_Recipe();
 
             $recipe->name                                     = 'test ' . $i;
-            $recipe->company_id                               = ($i % 3 == 0) ? 1 : 2;
+            $recipe->company_id                               = ($i % 3 === 0) ? 1 : 2;
             $recipe->RecipeIngredients->offsetGet(null)->name = 'test';
 
             $recipe->save();
 
-            if ($i % 2 == 0) {
+            if ($i % 2 === 0) {
                 $recipe->delete();
             }
         }

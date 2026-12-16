@@ -206,14 +206,32 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(4, $users[0]->id);
     }
 
+    public function testTreeDetectionFollowsTheConfiguredImplementation(): void
+    {
+        $table = new Doctrine_Table('TreeExample', $this->conn);
+        self::assertFalse($table->isTree());
+        $table->setOption('treeImpl', 'NestedSet');
+        self::assertTrue($table->isTree());
+    }
+
     public function testGetProxy(): void
     {
         $user = $this->objTable->getProxy(4);
         $this->assertInstanceOf(User::class, $user);
         $this->assertSame(Doctrine_Record::STATE_PROXY, $user->state());
+        self::assertTrue($user->isInProxyState());
         $this->assertSame('zYne', $user->name);
         $this->assertSame(Doctrine_Record::STATE_CLEAN, $user->state());
+        self::assertFalse($user->isInProxyState());
         $this->assertFalse($this->objTable->getProxy(123));
+    }
+
+    public function testEquivalentNumericFieldNamesDoNotAddAnAliasOption(): void
+    {
+        $table = new Doctrine_Table('Test', $this->conn);
+        $table->setColumn('007 as 7', 'string', 20);
+
+        self::assertArrayNotHasKey('alias', $table->getColumns()['007']);
     }
 
     public function testGetColumns(): void

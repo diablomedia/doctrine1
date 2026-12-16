@@ -49,6 +49,9 @@ class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
 
 
         $this->assertSame($bound, $i->getTable()->getConnection());
+        self::assertFalse($i->getTable()->isGenerator());
+        self::assertTrue($i->Translation->getTable()->isGenerator());
+        self::assertTrue($i->getTable()->getTemplate('I18n')->hasPlugin());
         $this->assertTrue($i->id > 0);
         $this->assertEquals('en test', $i->Translation['EN']->title);
         $this->assertEquals('fr test', $i->Translation['FR']->title);

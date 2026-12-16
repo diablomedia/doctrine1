@@ -1,5 +1,6 @@
 <?php
 
+use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\Property\FixClassCaseSensitivityVarDocblockRector;
 use Rector\Config\RectorConfig;
 
@@ -15,7 +16,13 @@ return RectorConfig::configure()
         FixClassCaseSensitivityVarDocblockRector::class => [
             __DIR__ . '/lib/Doctrine/Adapter/Statement/Oracle.php',
         ],
+        // Numeric strings such as '007' and '7' compare by value in these APIs.
+        UseIdenticalOverEqualWithSameTypeRector::class => [
+            __DIR__ . '/lib/Doctrine/Cli.php',
+            __DIR__ . '/lib/Doctrine/Table.php',
+            __DIR__ . '/lib/Doctrine/Validator.php',
+        ],
     ])
     ->withComposerBased(phpunit: true)
-    ->withPhpLevel(0)
-    ->withCodeQualityLevel(2);
+    ->withPhpLevel(25)
+    ->withCodeQualityLevel(27);

@@ -49,16 +49,6 @@ final class Doctrine_TestDatabase
         return ["mysql:host=127.0.0.1;port=$port;dbname=doctrine_test;charset=utf8mb4", 'doctrine', $password];
     }
 
-    public static function dsn(string $driver): string
-    {
-        if ($driver === 'sqlite') {
-            return 'sqlite::memory:';
-        }
-
-        [$port, $password] = self::mysqlCredentials($driver);
-        return "mysql://doctrine:$password@127.0.0.1:$port/doctrine_test?charset=utf8mb4";
-    }
-
     private static function mysqlCredentials(string $driver): array
     {
         if ($driver !== 'mysql') {

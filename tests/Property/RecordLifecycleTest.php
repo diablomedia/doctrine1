@@ -7,6 +7,42 @@ use Eris\Generators;
 #[\PHPUnit\Framework\Attributes\Group('database')]
 final class RecordLifecycleTest extends RecordPropertyTestBase
 {
+    public function testSaveHooksRunOncePerOperationAndOnlyDirtySavesFireUpdateHooks(): void
+    {
+        $this->forAll(Generators::seq(Generators::elements(0, 1, 2)))->withMaxSize(12)
+            ->then(function (array $values): void {
+                $this->withNewRecord(function (SerializeTest $record) use ($values): void {
+                    $calls = [];
+                    $listener = new PropertyRecordListener(
+                        static function (string $hook, Doctrine_Event $event) use (&$calls, $record): void {
+                            self::assertSame($record, $event->getInvoker());
+                            $calls[] = $hook;
+                        },
+                    );
+                    $this->table->setRecordListener($listener);
+                    $record->integertest = 0;
+                    $record->save();
+                    $expected = ['preSave', 'preInsert', 'postInsert', 'postSave'];
+                    $previous = 0;
+                    foreach ($values as $value) {
+                        $record->integertest = $value;
+                        $record->save();
+                        $expected[] = 'preSave';
+                        if ($previous !== $value) {
+                            $expected[] = 'preUpdate';
+                            $expected[] = 'postUpdate';
+                        }
+                        $expected[] = 'postSave';
+                        $previous = $value;
+                    }
+                    $record->delete();
+                    $expected[] = 'preDelete';
+                    $expected[] = 'postDelete';
+                    self::assertSame($expected, $calls, json_encode($values, JSON_THROW_ON_ERROR));
+                });
+            });
+    }
+
     public function testRecordLifecycleMatchesSavedAndPendingValues(): void
     {
         $this->forAll(DoctrineGenerators::recordOperations())->withMaxSize(28)

@@ -177,7 +177,7 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
      */
     public function random()
     {
-        return '((RANDOM() + 2147483648) / 4294967296)';
+        return 'MIN(0.9999999999999999, ((RANDOM() + 9223372036854775808.0) / 18446744073709551616.0))';
     }
 
     /**

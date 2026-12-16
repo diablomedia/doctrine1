@@ -226,6 +226,14 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($this->objTable->getProxy(123));
     }
 
+    public function testEquivalentNumericFieldNamesDoNotAddAnAliasOption(): void
+    {
+        $table = new Doctrine_Table('Test', $this->conn);
+        $table->setColumn('007 as 7', 'string', 20);
+
+        self::assertArrayNotHasKey('alias', $table->getColumns()['007']);
+    }
+
     public function testGetColumns(): void
     {
         $columns = $this->objTable->getColumns();

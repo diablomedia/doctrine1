@@ -786,7 +786,7 @@ class Doctrine_Manager extends Doctrine_Configurable implements Countable, Itera
             foreach ($files as $file) {
                 $e = explode('.', $file->getFileName());
 
-                if (end($e) == 'php') {
+                if (end($e) === 'php') {
                     $name = strtolower($e[0]);
 
                     $validators[] = $name;

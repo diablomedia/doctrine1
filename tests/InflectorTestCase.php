@@ -49,6 +49,15 @@ final class Doctrine_InflectorTestCase extends TestCase
         self::assertSame('Cafe E5 / 3 東京 🎵', Doctrine_Inflector::unaccent('Café €5 / £3 東京 🎵'));
     }
 
+    public function testUtf8DetectionRecognizesCompleteLegacyByteSequences(): void
+    {
+        // Characterize the legacy heuristic, which also recognizes five- and six-byte forms.
+        foreach (["\xf8\x88\x80\x80\x80", "\xfc\x84\x80\x80\x80\x80"] as $sequence) {
+            self::assertTrue(Doctrine_Inflector::seemsUtf8($sequence));
+            self::assertFalse(Doctrine_Inflector::seemsUtf8(substr($sequence, 0, -1)));
+        }
+    }
+
     public function testUtf8DetectionChecksEveryContinuationByte(): void
     {
         self::assertTrue(Doctrine_Inflector::seemsUtf8('ABC é 東京 🎵'));

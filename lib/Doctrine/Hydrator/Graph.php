@@ -468,7 +468,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                     --$needMatches;
                 }
             }
-            if ($needMatches == 0) {
+            if ($needMatches === 0) {
                 $matchedComponents[] = $table->getComponentName();
             }
         }

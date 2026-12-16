@@ -53,6 +53,14 @@ class Doctrine_ExportTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('ALTER TABLE sometable DROP CONSTRAINT relevancy', $this->adapter->pop());
     }
+    public function testIndexDeclarationRecognizesUniqueRegardlessOfCase(): void
+    {
+        $fields = ['fields' => ['code', 'name']];
+        self::assertSame('UNIQUE INDEX by_code (code, name)', $this->export->getIndexDeclaration('by_code', $fields + ['type' => 'UniQue']));
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->export->getIndexDeclaration('by_code', $fields + ['type' => 'unknown']);
+    }
+
     public function testCreateIndexExecutesSql(): void
     {
         $this->export->createIndex('sometable', 'relevancy', ['fields' => ['title' => [], 'content' => []]]);

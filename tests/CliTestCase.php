@@ -69,6 +69,17 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
 
     public function tearDown(): void {}
 
+    public function testColorFormatterDisablesColorsForNonTerminalStreams(): void
+    {
+        $stream = fopen('php://memory', 'w+');
+        self::assertIsResource($stream);
+        try {
+            self::assertFalse((new Doctrine_Cli_AnsiColorFormatter())->supportsColors($stream));
+        } finally {
+            fclose($stream);
+        }
+    }
+
     public function testTheNameOfTheTaskBaseClassNameIsStoredInAClassConstant(): void
     {
         $this->assertFalse(is_null(constant('Doctrine_Cli::TASK_BASE_CLASS')));
@@ -180,6 +191,18 @@ class Doctrine_CliTestCase extends Doctrine_UnitTestCase
         $registeredTask = ['Doctrine_Task_CreateDb' => 'anything'];
         $cli->setRegisteredTasks($registeredTask);
         $this->assertEquals($registeredTask, $cli->getRegisteredTasks());
+    }
+
+    public function testPrintTasksMatchesNumericNamesLikeTaskRegistration(): void
+    {
+        $cli            = new Doctrine_Cli_TestCase_PassiveCli([], new Doctrine_Cli_Formatter());
+        $task           = new Doctrine_Cli_TestCase_TestTask01();
+        $task->taskName = '007';
+        $cli->setRegisteredTasks([$task::class => $task]);
+
+        self::assertTrue($cli->taskNameIsRegistered('7'));
+        $this->expectOutputRegex('/\b007\b/');
+        $cli->printTasks('7');
     }
 
     public function testTaskclassisregisteredReturnsTrueIfTheSpecifiedClassIsRegistered(): void

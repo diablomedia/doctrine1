@@ -790,7 +790,7 @@ class Doctrine_Collection extends Doctrine_Access implements Countable, Iterator
                 }
 
                 // Stack is empty (we are inspecting the root)
-                if ($l == 0) {
+                if ($l === 0) {
                     // Assigning the root child
                     $i         = count($trees);
                     $trees[$i] = $item;

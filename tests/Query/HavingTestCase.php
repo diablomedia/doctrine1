@@ -41,6 +41,15 @@ class Doctrine_Query_HavingTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testHavingCompilesAnAggregateSubquery(): void
+    {
+        $query = $this->query->select('u.name')->from('User u')->groupBy('u.id, u.name')
+            ->having('COUNT(u.id) > (SELECT COUNT(p.id) FROM Phonenumber p)');
+        $sql = $query->getSqlQuery();
+        self::assertIsString($sql);
+        self::assertStringEndsWith('HAVING COUNT(e.id) > (SELECT COUNT(p.id) AS p__0 FROM phonenumber p)', $sql);
+    }
+
     public function testAggregateFunctionsInHavingReturnValidSql(): void
     {
         $q = new Doctrine_Query();

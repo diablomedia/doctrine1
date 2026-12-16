@@ -47,6 +47,13 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testCreditCardRejectsAnIncorrectCheckDigit(): void
+    {
+        $validator = new Doctrine_Validator_Creditcard();
+        self::assertTrue($validator->validate('4111111111111111'));
+        self::assertFalse($validator->validate('4111111111111112'));
+    }
+
     public function testHtmlColorRequiresSixHexDigitsWithAnOptionalHash(): void
     {
         $validator = new Doctrine_Validator_HtmlColor();
@@ -167,6 +174,14 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
             self::assertTrue(Doctrine_Validator::validateLength($value, $type, 1), $type);
             self::assertFalse(Doctrine_Validator::validateLength($value, 'string', 1), $type);
         }
+    }
+
+    public function testNumericTypesAcceptEquivalentStringRepresentations(): void
+    {
+        self::assertTrue(Doctrine_Validator::isValidType('00123', 'integer'));
+        self::assertTrue(Doctrine_Validator::isValidType('12.50', 'decimal'));
+        self::assertTrue(Doctrine_Validator::isValidType('1e3', 'float'));
+        self::assertFalse(Doctrine_Validator::isValidType('12.50', 'integer'));
     }
 
     public function testValidateLengthForDecimalValues(): void

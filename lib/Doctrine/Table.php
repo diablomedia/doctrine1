@@ -1643,7 +1643,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
             $params = ($num_args >= 2) ? $args[1] : [];
 
             // Hydration mode
-            $hydrationMode = ($num_args == 3) ? $args[2] : null;
+            $hydrationMode = ($num_args === 3) ? $args[2] : null;
 
             // Executing query
             $res = $q->execute($params, $hydrationMode);
@@ -1657,7 +1657,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
             $params = is_array($name) ? array_values($name) : [$name];
 
             // Hydration mode
-            $hydrationMode = ($num_args == 2) ? $args[1] : null;
+            $hydrationMode = ($num_args === 2) ? $args[1] : null;
 
             // Executing query
             $res = $q->fetchOne($params, $hydrationMode);
@@ -2766,7 +2766,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     private function isGreaterThan(string $a, string $b): int
     {
-        if (strlen($a) == strlen($b)) {
+        if (strlen($a) === strlen($b)) {
             return 0;
         }
         return (strlen($a) > strlen($b)) ? 1 : -1;
@@ -2865,10 +2865,10 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
     {
         $lcMethod = strtolower($method);
 
-        if (substr($lcMethod, 0, 6) == 'findby') {
+        if (substr($lcMethod, 0, 6) === 'findby') {
             $by     = substr($method, 6, strlen($method));
             $method = 'findBy';
-        } elseif (substr($lcMethod, 0, 9) == 'findoneby') {
+        } elseif (substr($lcMethod, 0, 9) === 'findoneby') {
             $by     = substr($method, 9, strlen($method));
             $method = 'findOneBy';
         }

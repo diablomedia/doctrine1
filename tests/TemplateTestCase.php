@@ -38,6 +38,14 @@ class Doctrine_TemplateTestCase extends Doctrine_UnitTestCase
     public function prepareTables(): void {}
     public function prepareData(): void {}
 
+    public function testTemplateOptionsUseTheDefaultForMissingAndNullValues(): void
+    {
+        $template = new UserTemplate(['enabled' => false, 'limit' => null]);
+        self::assertFalse($template->getOption('enabled', true));
+        self::assertSame(10, $template->getOption('limit', 10));
+        self::assertSame('name', $template->getOption('sort', 'name'));
+    }
+
     private function registerImplementations(): void
     {
         $this->manager->setImpl('UserTemplate', 'ConcreteUser')

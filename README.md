@@ -43,7 +43,7 @@ When a test writes files, use `$this->fixtureDirectory()` for a temporary direct
 
 ### Static analysis and formatting
 
-Run `composer static-analysis` for PHPStan and Psalm, and `composer style-check` for PHP CS Fixer. All three check the library and tests, including test helpers and fixtures. Coverage reports and temporary files under `tests/DoctrineTest/doctrine_tests` are excluded.
+Run `composer static-analysis` for PHPStan and Psalm. Run `composer style-check` to run Rector first, then PHP CS Fixer, without changing files. Extra arguments such as `--diff` go to PHP CS Fixer only. All four tools check the library and tests, including test helpers and fixtures. Coverage reports and temporary files under `tests/DoctrineTest/doctrine_tests` are excluded.
 
 Run `vendor/bin/php-cs-fixer fix` to apply the configured rules. The `@PER-CS` preset follows the latest PHP-FIG coding style supported by the installed fixer and uses short arrays (`[]`). Automatic class renaming is disabled because legacy classes and test models can have names that differ from their filenames.
 

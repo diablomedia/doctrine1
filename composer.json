@@ -99,7 +99,10 @@
             "@phpstan",
             "@psalm"
         ],
-        "style-check": "php-cs-fixer fix --dry-run -vv",
+        "style-check": [
+            "@rector-check @no_additional_args",
+            "php-cs-fixer fix --dry-run -vv"
+        ],
         "rector-check": "rector process --dry-run --no-progress-bar --memory-limit=1G",
         "rector-fix": "rector process --no-progress-bar --memory-limit=1G"
     }

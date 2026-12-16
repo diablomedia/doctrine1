@@ -24,6 +24,8 @@ trait ProfilerTests
     public function testQuery(): void
     {
         $event = $this->lastEvent();
+        self::assertSame($event, $this->profiler->get(0));
+        self::assertNull($this->profiler->get(1));
         $this->assertEquals('CREATE TEMPORARY TABLE test (id INT)', $event->getQuery());
         $this->assertTrue($event->hasEnded());
         $this->assertEquals(Doctrine_Event::CONN_EXEC, $event->getCode());

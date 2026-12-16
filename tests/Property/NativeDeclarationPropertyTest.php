@@ -34,7 +34,7 @@ final class NativeDeclarationPropertyTest extends Doctrine_UnitTestCase
         $this->forAll(Generators::choose(1, 255), Generators::bool())->then(function (int $length, bool $fixed): void {
             $expected = $fixed ? "CHAR($length)" : "VARCHAR($length)";
             foreach (['string', 'varchar'] as $type) {
-                self::assertSame($expected, $this->dictionary->getNativeDeclaration(compact('type', 'length', 'fixed')));
+                self::assertSame($expected, $this->dictionary->getNativeDeclaration(['type' => $type, 'length' => $length, 'fixed' => $fixed]));
             }
             self::assertSame("CHAR($length)", $this->dictionary->getNativeDeclaration(['type' => 'char', 'length' => $length]));
         });
@@ -46,7 +46,7 @@ final class NativeDeclarationPropertyTest extends Doctrine_UnitTestCase
             $mysql = [1 => 'TINYINT', 2 => 'SMALLINT', 3 => 'MEDIUMINT', 4 => 'INT'];
             $expected = $this->conn instanceof Doctrine_Connection_Mysql ? ($mysql[$length] ?? 'BIGINT') : 'INTEGER';
             foreach (['int', 'integer'] as $type) {
-                self::assertSame($expected, $this->dictionary->getNativeDeclaration(compact('type', 'length')));
+                self::assertSame($expected, $this->dictionary->getNativeDeclaration(['type' => $type, 'length' => $length]));
             }
         });
     }
@@ -61,7 +61,7 @@ final class NativeDeclarationPropertyTest extends Doctrine_UnitTestCase
             [$limit, $current, $next] = $boundary;
             foreach ([$limit - $delta => $current, $limit => $current, $limit + $delta => $next] as $length => $prefix) {
                 foreach (['clob' => 'TEXT', 'blob' => 'BLOB'] as $type => $family) {
-                    self::assertSame($prefix . $family, $this->dictionary->getNativeDeclaration(compact('type', 'length')));
+                    self::assertSame($prefix . $family, $this->dictionary->getNativeDeclaration(['type' => $type, 'length' => $length]));
                 }
             }
         });

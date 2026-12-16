@@ -921,7 +921,9 @@ class Doctrine_RecordTestCase extends Doctrine_UnitTestCase
         $user = $this->connection->getTable('User')->find(4);
         self::assertInstanceOf(User::class, $user);
 
+        self::assertNull($user->reference('Email'));
         $this->assertInstanceOf(Doctrine_Record::class, $user->Email);
+        self::assertSame($user->Email, $user->reference('Email'));
         $this->assertInstanceOf(Doctrine_Collection::class, $user->Phonenumber);
         $this->assertInstanceOf(Doctrine_Collection::class, $user->Group);
 

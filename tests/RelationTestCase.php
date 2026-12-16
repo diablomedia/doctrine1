@@ -241,6 +241,13 @@ class Doctrine_RelationTestCase extends Doctrine_UnitTestCase
         $this->assertSame(25, $account->amount);
     }
 
+    public function testRelationUsesGeneratedNameWhenForeignKeyNameIsMissing(): void
+    {
+        $relation = $this->conn->getTable('User')->getRelation('Phonenumber');
+        self::assertNull($relation['foreignKeyName']);
+        self::assertSame($this->conn->generateUniqueRelationForeignKeyName($relation), $relation->getForeignKeyName());
+    }
+
     public function testOneToManyForeignKeyRelation(): void
     {
         $user = $this->objTable->findOneByName('zYne');

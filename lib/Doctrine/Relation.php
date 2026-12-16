@@ -197,11 +197,7 @@ abstract class Doctrine_Relation implements ArrayAccess
     #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
-        if (isset($this->definition[$offset])) {
-            return $this->definition[$offset];
-        }
-
-        return null;
+        return $this->definition[$offset] ?? null;
     }
 
     /**
@@ -406,10 +402,7 @@ abstract class Doctrine_Relation implements ArrayAccess
      */
     public function getForeignKeyName()
     {
-        if (isset($this->definition['foreignKeyName'])) {
-            return $this->definition['foreignKeyName'];
-        }
-        return $this['localTable']->getConnection()->generateUniqueRelationForeignKeyName($this);
+        return $this->definition['foreignKeyName'] ?? $this['localTable']->getConnection()->generateUniqueRelationForeignKeyName($this);
     }
 
     /**

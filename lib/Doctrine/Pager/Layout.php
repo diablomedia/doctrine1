@@ -317,7 +317,7 @@ class Doctrine_Pager_Layout
      * @param array $options    Optional parameters to be applied in template and url mask
      * @param bool $return     Optional parameter if you want to capture the output of this method call
      *                    (Default value is false), instead of printing it
-     * @return void|string       If you would like to capture the output of Doctrine_Pager_Layout::display(),
+     * @return string|null       If you would like to capture the output of Doctrine_Pager_Layout::display(),
      *                    use the $return  parameter. If this parameter is set to TRUE, this method
      *                    will return its output, instead of printing it (which it does by default)
      */
@@ -345,6 +345,7 @@ class Doctrine_Pager_Layout
         }
 
         echo $str;
+        return null;
     }
 
     /**

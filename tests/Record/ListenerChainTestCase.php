@@ -7,6 +7,15 @@ use PHPUnit\Framework\TestCase;
 
 final class Doctrine_Record_ListenerChainTestCase extends TestCase
 {
+    public function testListenerOptionsDistinguishFalseFromMissing(): void
+    {
+        foreach ([new Doctrine_Record_Listener(), new Doctrine_Record_Listener_Chain()] as $listener) {
+            $listener->setOption('enabled', false);
+            self::assertFalse($listener->getOption('enabled'));
+            self::assertNull($listener->getOption('unknown'));
+        }
+    }
+
     public function testNamedListenersDoNotReplaceNumberedListeners(): void
     {
         $chain  = new Doctrine_Record_Listener_Chain();

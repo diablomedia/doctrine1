@@ -56,6 +56,17 @@ class Doctrine_SearchTestCase extends Doctrine_UnitTestCase
         $this->assertSame('id', $rel->getForeign());
     }
 
+    public function testGeneratedIndexDefinesItsCompositeKey(): void
+    {
+        $search = new Doctrine_Search([
+            'table' => $this->conn->getTable('SearchTest'),
+            'className' => 'GeneratedSearchIndex',
+        ]);
+        $search->buildTable();
+        self::assertNull($search->setTableDefinition());
+        self::assertSame(['keyword', 'field', 'position'], $search->getTable()->getIdentifier());
+    }
+
     public function prepareData(): void
     {
         $e = new SearchTest();

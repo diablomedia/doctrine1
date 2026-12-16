@@ -35,6 +35,14 @@
 #[\PHPUnit\Framework\Attributes\Group('cache')]
 class Doctrine_Cache_ArrayTestCase extends Doctrine_Cache_AbstractTestCase
 {
+    public function testFetchDistinguishesZeroFromACacheMiss(): void
+    {
+        $cache = new Doctrine_Cache_Array();
+        $cache->save('count', '0');
+        self::assertSame('0', $cache->fetch('count'));
+        self::assertFalse($cache->fetch('missing'));
+    }
+
     protected function _clearCache(): void
     {
         // do nothing

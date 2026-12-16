@@ -306,7 +306,7 @@ class Doctrine_Search extends Doctrine_Record_Generator
     /**
      * buildDefinition
      *
-     * @return void|false
+     * @return false|null
      */
     public function setTableDefinition()
     {
@@ -345,5 +345,6 @@ class Doctrine_Search extends Doctrine_Record_Generator
 
         $this->hasColumns($columns);
         $this->hasColumns($previousIdentifier);
+        return null;
     }
 }

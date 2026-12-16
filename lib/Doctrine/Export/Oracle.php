@@ -468,7 +468,7 @@ END;';
      * @param boolean $check     indicates whether the function should just check if the DBMS driver
      *                             can perform the requested table alterations if the value is true or
      *                             actually perform them otherwise.
-     * @return false|void
+     * @return false|null
      */
     public function alterTable($name, array $changes, $check = false)
     {
@@ -528,6 +528,7 @@ END;';
             $changeName = $this->conn->quoteIdentifier($changes['name'], true);
             $result     = $this->conn->exec('ALTER TABLE ' . $name . ' RENAME TO ' . $changeName);
         }
+        return null;
     }
 
     /**

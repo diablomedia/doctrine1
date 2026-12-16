@@ -41,6 +41,23 @@ class Doctrine_TableTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testTableOptionsDistinguishFalseFromMissing(): void
+    {
+        $table = $this->conn->getTable('User');
+        $table->setOption('enabled', false);
+        self::assertFalse($table->getOption('enabled'));
+        self::assertFalse($table->__get('enabled'));
+        self::assertNull($table->getOption('unknown'));
+        self::assertNull($table->__get('unknown'));
+    }
+
+    public function testUnmappedNamesOnlyLowercaseTheColumnName(): void
+    {
+        $table = $this->conn->getTable('User');
+        self::assertSame('extraid', $table->getColumnName('ExtraId'));
+        self::assertSame('ExtraId', $table->getFieldName('ExtraId'));
+    }
+
     public function testInitializingNewTableWorksWithoutConnection(): void
     {
         $table = new Doctrine_Table('Test', $this->conn);

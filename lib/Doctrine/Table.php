@@ -793,10 +793,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function __get($option)
     {
-        if (isset($this->_options[$option])) {
-            return $this->_options[$option];
-        }
-        return null;
+        return $this->_options[$option] ?? null;
     }
 
     /**
@@ -922,11 +919,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getIndex($index)
     {
-        if (isset($this->_options['indexes'][$index])) {
-            return $this->_options['indexes'][$index];
-        }
-
-        return false;
+        return $this->_options['indexes'][$index] ?? false;
     }
 
     /**
@@ -1113,10 +1106,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getOption($name)
     {
-        if (isset($this->_options[$name])) {
-            return $this->_options[$name];
-        }
-        return null;
+        return $this->_options[$name] ?? null;
     }
 
 
@@ -1190,11 +1180,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
         // For example in places where Doctrine should support composite foreign/primary keys
         $fieldName = is_array($fieldName) ? $fieldName[0] : $fieldName;
 
-        if (isset($this->_columnNames[$fieldName])) {
-            return $this->_columnNames[$fieldName];
-        }
-
-        return strtolower($fieldName);
+        return $this->_columnNames[$fieldName] ?? strtolower($fieldName);
     }
 
     /**
@@ -1221,10 +1207,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getFieldName($columnName)
     {
-        if (isset($this->_fieldNames[$columnName])) {
-            return $this->_fieldNames[$columnName];
-        }
-        return $columnName;
+        return $this->_fieldNames[$columnName] ?? $columnName;
     }
 
     /**
@@ -2766,10 +2749,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     private function isGreaterThan(string $a, string $b): int
     {
-        if (strlen($a) === strlen($b)) {
-            return 0;
-        }
-        return (strlen($a) > strlen($b)) ? 1 : -1;
+        return strlen($a) <=> strlen($b);
     }
 
     /**

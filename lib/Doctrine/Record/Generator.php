@@ -65,10 +65,7 @@ abstract class Doctrine_Record_Generator extends Doctrine_Record_Abstract
      */
     public function __get($option)
     {
-        if (isset($this->_options[$option])) {
-            return $this->_options[$option];
-        }
-        return null;
+        return $this->_options[$option] ?? null;
     }
 
     /**

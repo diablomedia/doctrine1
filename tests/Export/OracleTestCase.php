@@ -60,6 +60,15 @@ class Doctrine_Export_OracleTestCase extends Doctrine_UnitTestCase
         self::assertStringStartsWith('CREATE TRIGGER ', $sorted[3]);
     }
 
+    public function testAlterTableDistinguishesCheckingFromExecution(): void
+    {
+        $changes = ['remove' => ['code' => []]];
+        self::assertInstanceOf(Doctrine_Export_Oracle::class, $this->export);
+        self::assertFalse($this->export->alterTable('account', $changes, true));
+        self::assertNull($this->export->alterTable('account', $changes));
+        self::assertSame(['ALTER TABLE account DROP COLUMN code'], $this->adapter->getAll());
+    }
+
     public function testCreateSequenceExecutesSql(): void
     {
         $sequenceName = 'sequence';

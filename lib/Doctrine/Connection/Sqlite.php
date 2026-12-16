@@ -78,6 +78,7 @@ class Doctrine_Connection_Sqlite extends Doctrine_Connection_Common
             $this->registerFunction('concat', ['Doctrine_Expression_Sqlite', 'concatImpl']);
             $this->registerFunction('md5', 'md5', 1);
             $this->registerFunction('now', ['Doctrine_Expression_Sqlite', 'nowImpl'], 0);
+            $this->registerFunction('regexp', ['Doctrine_Expression_Sqlite', 'regexpImpl'], 2);
         }
     }
 
@@ -109,6 +110,7 @@ class Doctrine_Connection_Sqlite extends Doctrine_Connection_Common
         $this->registerFunction('concat', ['Doctrine_Expression_Sqlite', 'concatImpl']);
         $this->registerFunction('md5', 'md5', 1);
         $this->registerFunction('now', ['Doctrine_Expression_Sqlite', 'nowImpl'], 0);
+        $this->registerFunction('regexp', ['Doctrine_Expression_Sqlite', 'regexpImpl'], 2);
     }
 
     /**

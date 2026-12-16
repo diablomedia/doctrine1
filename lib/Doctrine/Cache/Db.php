@@ -99,12 +99,12 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
      */
     protected function _doContains($id)
     {
-        $sql = 'SELECT id, expire FROM ' . $this->_options['tableName']
-             . ' WHERE id = ?';
+        $sql = 'SELECT id FROM ' . $this->_options['tableName']
+             . " WHERE id = ? AND (expire IS NULL OR expire > '" . date('Y-m-d H:i:s') . "')";
 
         $result = $this->getConnection()->fetchOne($sql, [$id]);
 
-        if (isset($result[0])) {
+        if ($result !== false && $result !== null) {
             return time();
         }
         return false;
@@ -122,8 +122,13 @@ class Doctrine_Cache_Db extends Doctrine_Cache_Driver
      */
     protected function _doSave($id, $data, $lifeTime = false, $saveKey = true)
     {
-        if ($this->contains($id)) {
-            //record is in database, do update
+        $exists = $this->getConnection()->fetchOne(
+            'SELECT id FROM ' . $this->_options['tableName'] . ' WHERE id = ?',
+            [$id]
+        );
+
+        if ($exists !== false && $exists !== null) {
+            //record is in database (even if expired), do update
             $sql = 'UPDATE ' . $this->_options['tableName']
                 . ' SET data = ?, expire=? '
                 . ' WHERE id = ?';

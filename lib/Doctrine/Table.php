@@ -2468,7 +2468,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function isTree()
     {
-        return (! is_null($this->_options['treeImpl'])) ? true : false;
+        return ! is_null($this->_options['treeImpl']);
     }
 
     /**
@@ -2599,7 +2599,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function isGenerator()
     {
-        return isset($this->_generator) ? true : false;
+        return isset($this->_generator);
     }
 
     /**

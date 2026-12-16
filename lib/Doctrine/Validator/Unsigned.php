@@ -50,11 +50,6 @@ class Doctrine_Validator_Unsigned extends Doctrine_Validator_Driver
         if (!is_numeric($value)) {
             return false;
         }
-
-        if ((float) $value >= 0) {
-            return true;
-        }
-
-        return false;
+        return (float) $value >= 0;
     }
 }

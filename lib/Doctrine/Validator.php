@@ -128,10 +128,7 @@ class Doctrine_Validator extends Doctrine_Locator_Injectable
         } else {
             $length = self::getStringLength($value);
         }
-        if ($length > $maximumLength) {
-            return false;
-        }
-        return true;
+        return ! ($length > $maximumLength);
     }
 
     /**

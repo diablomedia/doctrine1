@@ -47,6 +47,54 @@ class Doctrine_ValidatorTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testHtmlColorRequiresSixHexDigitsWithAnOptionalHash(): void
+    {
+        $validator = new Doctrine_Validator_HtmlColor();
+        self::assertTrue($validator->validate('aB01fF'));
+        self::assertTrue($validator->validate('#123456'));
+        self::assertFalse($validator->validate('#fff'));
+        self::assertFalse($validator->validate('12345g'));
+    }
+
+    public function testMinlengthAcceptsTheExactMinimumAndRejectsShorterValues(): void
+    {
+        $table = $this->conn->getTable('User');
+        $table->setColumn('nickname', 'string', 20, ['minlength' => 3]);
+
+        self::assertCount(1, $table->validateField('nickname', 'ab'));
+        self::assertCount(0, $table->validateField('nickname', 'abc'));
+        self::assertCount(0, $table->validateField('nickname', 'abcd'));
+    }
+
+    public function testReadonlyRejectsAFieldChangedToNull(): void
+    {
+        $user = new User();
+        $user->name = 'original';
+        $user->save();
+        $validator = new Doctrine_Validator_Readonly();
+        $validator->invoker = $user;
+        $validator->field = 'name';
+
+        self::assertTrue($validator->validate($user->name));
+        $user->name = null;
+        self::assertFalse($validator->validate($user->name));
+    }
+
+    public function testTimestampRejectsAnInvalidTimeOnAValidDate(): void
+    {
+        $validator = new Doctrine_Validator_Timestamp();
+        self::assertTrue($validator->validate('2024-02-29 23:59:59'));
+        self::assertFalse($validator->validate('2024-02-29 23:60:00'));
+    }
+
+    public function testUnsignedAcceptsZeroAndRejectsNegativeFractions(): void
+    {
+        $validator = new Doctrine_Validator_Unsigned();
+        self::assertTrue($validator->validate('0'));
+        self::assertTrue($validator->validate('0.1'));
+        self::assertFalse($validator->validate('-0.1'));
+    }
+
     public function testIsValidType(): void
     {
         $var = '123';

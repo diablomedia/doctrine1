@@ -506,7 +506,7 @@ class Doctrine_Cli
         $requestedTaskName = $args[1] ?? null;
 
         if (! $requestedTaskName || $requestedTaskName == 'help') {
-            $this->printTasks(null, $requestedTaskName == 'help' ? true : false);
+            $this->printTasks(null, $requestedTaskName == 'help');
             return;
         }
 

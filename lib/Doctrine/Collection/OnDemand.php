@@ -140,9 +140,6 @@ class Doctrine_Collection_OnDemand implements Iterator
     #[\ReturnTypeWillChange]
     public function valid()
     {
-        if (! is_null($this->_current) && $this->_current !== false) {
-            return true;
-        }
-        return false;
+        return ! is_null($this->_current) && $this->_current !== false;
     }
 }

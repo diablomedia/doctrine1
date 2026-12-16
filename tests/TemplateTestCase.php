@@ -46,6 +46,11 @@ class Doctrine_TemplateTestCase extends Doctrine_UnitTestCase
                       ->setImpl('EmailTemplate', 'ConcreteEmail');
     }
 
+    public function testPlainTemplateHasNoPlugin(): void
+    {
+        self::assertFalse((new UserTemplate())->hasPlugin());
+    }
+
     public function testAccessingNonExistingImplementationThrowsException(): void
     {
         $this->expectException(Doctrine_Relation_Parser_Exception::class);

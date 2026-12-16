@@ -434,7 +434,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
      */
     public function contains($dql)
     {
-        return stripos($this->getDql(), $dql) === false ? false : true;
+        return stripos($this->getDql(), $dql) !== false;
     }
 
     /**

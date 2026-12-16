@@ -98,6 +98,14 @@ final class Doctrine_Query_CompositionTestCase extends Doctrine_UnitTestCase
         );
     }
 
+    public function testContainsFindsCaseInsensitiveMatchesAtTheStartOfDql(): void
+    {
+        $query = $this->query->select('a.amount')->from('Account a');
+        self::assertTrue($query->contains('select'));
+        self::assertTrue($query->contains('ACCOUNT'));
+        self::assertFalse($query->contains('WHERE'));
+    }
+
     public function testRemovingForUpdateResetsTheSqlFlagToFalse(): void
     {
         $query = $this->query->forUpdate();

@@ -371,10 +371,6 @@ class Doctrine_Lib
      */
     public static function isValidClassName($className)
     {
-        if (preg_match('~(^[a-z])|(_[a-z])|([\W])|(_{2})~', $className)) {
-            return false;
-        }
-
-        return true;
+        return ! preg_match('~(^[a-z])|(_[a-z])|([\W])|(_{2})~', $className);
     }
 }

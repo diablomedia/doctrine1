@@ -140,11 +140,11 @@ class Doctrine_Hook
         if (! is_array($params)) {
             return false;
         }
-        foreach ($params as $name => $value) {
+        foreach ($params as $field => $value) {
             if ($value === '' || $value === '-') {
                 continue;
             }
-            $e = explode('.', $name);
+            $e = explode('.', $field);
 
             if (count($e) == 2) {
                 [$alias, $column] = $e;
@@ -156,12 +156,12 @@ class Doctrine_Hook
                     throw new Doctrine_Exception('Unknown alias ' . $alias);
                 }
 
-                if ($def = $table->getDefinitionOf($column)) {
-                    $def[0] = gettype($value);
-                    if (isset($this->typeParsers[$def[0]])) {
-                        /** @phpstan-var class-string<Doctrine_Hook_Parser> $name */
-                        $name   = $this->typeParsers[$def[0]];
-                        $parser = new $name();
+                if ($table->getDefinitionOf($column)) {
+                    /** @phpstan-var class-string<Doctrine_Hook_Parser>|Doctrine_Hook_Parser|null $name */
+                    $name = $this->fieldParsers[$field] ?? $this->typeParsers[gettype($value)] ?? null;
+                    if ($name !== null) {
+                        // Keep field-specific configuration, but always start type parsers from scratch.
+                        $parser = isset($this->fieldParsers[$field]) && is_object($name) ? clone $name : new $name();
 
                         $parser->parse($alias, $column, $value);
 

@@ -245,6 +245,52 @@ class Doctrine_HookTestCase extends Doctrine_UnitTestCase
         $this->assertSame(['Jack Hill'], Doctrine_TestDatabase::resultColumn($query->fetchArray(), 'name'));
     }
 
+    public function testFieldParserOverridesTheStringParser(): void
+    {
+        $hook = new Doctrine_Hook('FROM User u');
+        $hook->setFieldParser('u.name', Doctrine_Hook_Equal::class);
+        $hook->hookWhere(['u.name' => 'zYne']);
+
+        $this->assertSame(['zYne'], $hook->getQuery()->getFlattenedParams());
+        $this->assertSame([6], Doctrine_TestDatabase::resultColumn($hook->getQuery()->fetchArray(), 'id'));
+    }
+
+    public function testFieldParserLeavesOtherStringFieldsUnchanged(): void
+    {
+        $hook = new Doctrine_Hook('FROM User u');
+        $hook->setFieldParser('u.name', new Doctrine_Hook_Equal());
+        $hook->hookWhere(['u.name' => 'Jack Daniels', 'u.loginname' => 'Man']);
+
+        $this->assertSame(['Jack Daniels', '%Man%'], $hook->getQuery()->getFlattenedParams());
+        $this->assertSame([2], Doctrine_TestDatabase::resultColumn($hook->getQuery()->fetchArray(), 'id'));
+    }
+
+    public function testSharedFieldParserDoesNotCarryParametersAcrossFields(): void
+    {
+        $hook   = new Doctrine_Hook('FROM User u');
+        $parser = new Doctrine_Hook_WordLike();
+        $hook->setTypeParser('string', Doctrine_Hook_Equal::class);
+        $hook->setFieldParser('u.name', $parser);
+        $hook->setFieldParser('u.loginname', $parser);
+        $hook->hookWhere(['u.name' => 'Jack', 'u.loginname' => 'Man']);
+
+        $this->assertSame(['%Jack%', '%Man%'], $hook->getQuery()->getFlattenedParams());
+        $this->assertSame([2], Doctrine_TestDatabase::resultColumn($hook->getQuery()->fetchArray(), 'id'));
+    }
+
+    public function testTypeParserStartsWithFreshParameters(): void
+    {
+        $parser = new Doctrine_Hook_WordLike();
+        $parser->parse('u', 'name', 'Ada');
+
+        $hook = new Doctrine_Hook('FROM User u');
+        $hook->setTypeParser('string', $parser);
+        $hook->hookWhere(['u.name' => 'Jack']);
+
+        $this->assertSame(['%Jack%'], $hook->getQuery()->getFlattenedParams());
+        $this->assertEqualsCanonicalizing([2, 4], Doctrine_TestDatabase::resultColumn($hook->getQuery()->fetchArray(), 'id'));
+    }
+
     public function testOverriddenStringParserUsesExactMatches(): void
     {
         $hook = new Doctrine_Hook('FROM User u');

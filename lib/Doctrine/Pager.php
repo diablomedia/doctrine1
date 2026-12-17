@@ -78,8 +78,6 @@ class Doctrine_Pager
      */
     protected $_countExecuted;
 
-    private mixed $lastCountParams = null;
-
     /**
      * __construct
      *
@@ -111,10 +109,9 @@ class Doctrine_Pager
     protected function _initialize($params = [])
     {
         // retrieve the number of items found
-        $countParams = $this->getCountQueryParams($params);
-        $count       = $this->getCountQuery()->count($countParams);
+        $countQuery = $this->getCountQuery();
+        $count      = $countQuery->count($this->getCountQueryParams($params));
 
-        $this->lastCountParams = $countParams;
         $this->_setNumResults($count);
         $this->_setCountExecuted(true);
 
@@ -561,11 +558,6 @@ class Doctrine_Pager
         $this->_setCountExecuted(false);
     }
 
-    private function needsCount(mixed $params): bool
-    {
-        return ! $this->getCountExecuted() || $this->getCountQueryParams($params) !== $this->lastCountParams;
-    }
-
     /**
      * execute
      *
@@ -577,7 +569,7 @@ class Doctrine_Pager
      */
     public function execute($params = [], $hydrationMode = null)
     {
-        if ($this->needsCount($params)) {
+        if (! $this->getCountExecuted()) {
             $this->_initialize($params);
         } else {
             $this->_adjustOffset();
@@ -594,7 +586,7 @@ class Doctrine_Pager
      */
     public function executeCount($params = [])
     {
-        if ($this->needsCount($params)) {
+        if (! $this->getCountExecuted()) {
             $this->_initialize($params);
         }
     }

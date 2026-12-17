@@ -431,7 +431,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 } elseif ($reference instanceof Doctrine_Collection) {
                     foreach ($reference as $record) {
                         if (! $valid = $record->isValid($deep)) {
-                            break 2;
+                            // In 4.x a later collection can still change the result (#521).
+                            break;
                         }
                     }
                 }
@@ -856,9 +857,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                         $vars['_data'][$k] = $value;
                         break;
                     case 'gzip':
-                        if (isset($vars['_data'][$k])) {
-                            $vars['_data'][$k] = gzcompress($vars['_data'][$k]);
-                        }
+                        // Preserve the 4.x round trip of a null gzip field as an empty string (#520).
+                        $vars['_data'][$k] = gzcompress($vars['_data'][$k] ?? '');
                         break;
                     case 'enum':
                         $vars['_data'][$k] = $this->_table->enumIndex($k, $vars['_data'][$k]);
@@ -2586,11 +2586,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $allIds = [];
         if (isset($this->_references[$alias])) {
             if ($this->_references[$alias] instanceof Doctrine_Record) {
-                $id = $this->_references[$alias]->getIncremented();
-                if ($id !== null) {
-                    $allIds[] = $id;
-                }
-                if (empty($ids) || in_array($id, $ids)) {
+                // Keep the 4.x identifier array here, including the no-ID unlink error (#517).
+                $allIds[] = $this->_references[$alias]->identifier();
+                if (in_array($this->_references[$alias]->identifier(), $ids) || empty($ids)) {
                     unset($this->_references[$alias]);
                 }
             } else {

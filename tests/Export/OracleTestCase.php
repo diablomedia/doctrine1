@@ -270,4 +270,37 @@ END;', $sql[3]);
 
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);
     }
+
+    #[\PHPUnit\Framework\Attributes\TestWith(['secret', 'secret'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['', 'example'])]
+    public function testEmulatedDatabaseUsesConfiguredPasswordOrDatabaseName(string $password, string $expected): void
+    {
+        $connection = $this->getMockBuilder(Doctrine_Connection_Oracle::class)
+            ->setConstructorArgs([$this->manager, $this->adapter])
+            ->onlyMethods(['__get'])
+            ->getMock();
+        $connection->method('__get')->with('dsn')->willReturn(['password' => $password]);
+        $connection->setAttribute(Doctrine_Core::ATTR_EMULATE_DATABASE, true);
+        $export = new Doctrine_Export_Oracle($connection);
+        self::assertTrue($export->createDatabase('example'));
+        self::assertSame("CREATE USER example IDENTIFIED BY $expected", $this->adapter->getAll()[0]);
+    }
+
+    public function testUnsupportedIndexTypeRaisesAnExportException(): void
+    {
+        $this->expectException(Doctrine_Export_Exception::class);
+        $this->expectExceptionMessage('Unknown type spatial for index place');
+        $this->export->getIndexDeclaration('place', ['type' => 'spatial', 'fields' => ['location']]);
+    }
+
+    public function testAddAndChangeUseSeparateFieldLists(): void
+    {
+        $field = ['type' => 'string', 'length' => 20];
+        self::assertInstanceOf(Doctrine_Export_Oracle::class, $this->export);
+        $this->export->alterTable('account', ['add' => ['code' => $field], 'change' => ['label' => ['definition' => $field]]]);
+        [$add, $change] = $this->adapter->getAll();
+        self::assertStringStartsWith('ALTER TABLE account ADD (code ', $add);
+        self::assertStringStartsWith('ALTER TABLE account MODIFY (label ', $change);
+        self::assertStringNotContainsString('code', $change);
+    }
 }

@@ -199,7 +199,7 @@ final class TransactionPropertyTest extends TestCase
             }));
     }
 
-    public function testOnlyTheOutermostCommitAdvancesCollectionSnapshots(): void
+    public function testOutermostCommitSnapshotsAllPendingCollections(): void
     {
         $this->forAll(Generators::choose(1, 5), Generators::bool())
             ->then($this->isolated(function (int $count, bool $commit): void {
@@ -222,12 +222,12 @@ final class TransactionPropertyTest extends TestCase
 
                 $this->finish(1, $commit);
                 self::assertCount($commit ? $count : 0, $collection->getSnapshot());
-                // A later commit must not snapshot a collection from a rolled-back transaction.
+                // In 4.x rollback leaves the collection pending until the next commit (#518).
                 $this->conn->beginTransaction();
                 $this->conn->commit();
                 self::assertSame($commit ? $expected : [], $this->addresses());
-                self::assertCount($commit ? $count : 0, $collection->getSnapshot());
-                self::assertCount($commit ? 0 : $count, $collection->getInsertDiff());
+                self::assertCount($count, $collection->getSnapshot());
+                self::assertSame([], $collection->getInsertDiff());
             }));
     }
 
@@ -252,6 +252,12 @@ final class TransactionPropertyTest extends TestCase
                             self::fail('Expected SQLite savepoint creation to fail.');
                         } catch (Doctrine_Transaction_Exception $error) {
                             self::assertStringContainsString('Savepoints not supported', $error->getMessage());
+                        }
+                        if (!$outer) {
+                            // SQLite leaves PDO in a transaction when the first savepoint fails (#519).
+                            self::assertSame(0, $this->conn->getTransactionLevel());
+                            self::assertTrue($this->pdo->inTransaction());
+                            $this->pdo->rollBack();
                         }
                         $this->assertDepth($depth);
                     } else {

@@ -73,6 +73,26 @@ class Doctrine_MigrationTestCase extends Doctrine_UnitTestCase
         $this->assertSame([5], $this->conn->fetchColumn('SELECT version FROM ' . $migration->getTableName()));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testVersionLookupFailureIsHandledInsideTheMigrationTransaction(): void
+    {
+        $migration = new class (null, $this->conn) extends Doctrine_Migration {
+            public function getLatestVersion(): int
+            {
+                throw new RuntimeException('Cannot resolve version');
+            }
+        };
+
+        self::assertFalse($migration->migrateDryRun());
+        self::assertSame(1, $migration->getNumErrors());
+        self::assertSame('Cannot resolve version', $migration->getErrors()[0]->getMessage());
+        self::assertSame(0, $this->conn->getTransactionLevel());
+
+        $this->expectException(Doctrine_Migration_Exception::class);
+        $this->expectExceptionMessage('Cannot resolve version');
+        $migration->migrate();
+    }
+
     public function testMigration(): void
     {
         $migration = new Doctrine_Migration('migration_classes');

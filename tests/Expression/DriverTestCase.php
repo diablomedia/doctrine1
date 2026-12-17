@@ -340,4 +340,9 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('age BETWEEN 12 AND 14', $this->expr->between('age', 12, 14));
         $this->assertMatchingIds([3, 4], $this->expr->between('created', 12, 14));
     }
+
+    public function testSingleOperandBehavesLikeAListOfOne(): void
+    {
+        $this->assertMatchingIds([2], $this->expr->in('created', '11'));
+    }
 }

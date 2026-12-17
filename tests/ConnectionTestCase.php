@@ -95,9 +95,13 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
             [':number' => 7, ':code' => '007', ':missing' => null],
         );
 
-        // PDO MySQL returns a numeric placeholder without a column type as text.
-        $number = $this->conn instanceof Doctrine_Connection_Mysql ? '7' : 7;
-        $this->assertSame(['number' => $number, 'code' => '007', 'missing' => null], $row);
+        $this->assertSame(['number' => '7', 'code' => '007', 'missing' => null], $row);
+    }
+
+    public function testSqliteBindsIntegersAsTextInExpressionsWithoutColumnAffinity(): void
+    {
+        self::assertSame(1, $this->conn->fetchOne("SELECT ? = '7'", [7]));
+        self::assertSame('text', $this->conn->fetchOne('SELECT typeof(?)', [7]));
     }
 
     #[Group('database')]
@@ -344,7 +348,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
     }
 
-    public function testFailedSavepointLeavesConnectionReadyForAnotherTransaction(): void
+    public function testFailedOutermostSavepointRequiresNativeRollbackOnSqlite(): void
     {
         try {
             $this->conn->beginTransaction('checkpoint');
@@ -355,14 +359,15 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 
         self::assertSame(0, $this->conn->getTransactionLevel());
         self::assertInstanceOf(PDO::class, $this->dbh);
-        self::assertFalse($this->dbh->inTransaction());
+        self::assertTrue($this->dbh->inTransaction());
+        $this->dbh->rollBack();
         $this->conn->beginTransaction();
         $this->conn->exec('DELETE FROM entity');
         $this->conn->rollback();
         self::assertSame(2, $this->conn->fetchOne('SELECT COUNT(*) FROM entity'));
     }
 
-    public function testFailedInternalSavepointPreservesTheOuterTransaction(): void
+    public function testFailedInternalSavepointLeavesTheInternalLevelIncremented(): void
     {
         $this->conn->beginTransaction();
         $this->conn->exec('DELETE FROM entity WHERE id = 1');
@@ -374,7 +379,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         }
 
         self::assertSame(1, $this->conn->getTransactionLevel());
-        self::assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertSame(1, $this->conn->transaction->getInternalTransactionLevel());
         self::assertInstanceOf(PDO::class, $this->dbh);
         self::assertTrue($this->dbh->inTransaction());
         $this->conn->commit();
@@ -409,5 +414,17 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertTrue($conn->getDbh() instanceof $expectedPdoClass);
         $conn->close();
         unlink('foo.sq3');
+    }
+
+    public function testFailedInternalSavepointStillPropagatesTheDriverException(): void
+    {
+        $this->conn->beginTransaction();
+        try {
+            $this->expectException(Doctrine_Transaction_Exception::class);
+            $this->expectExceptionMessage('Savepoints not supported');
+            $this->conn->beginInternalTransaction('checkpoint');
+        } finally {
+            $this->conn->rollback();
+        }
     }
 }

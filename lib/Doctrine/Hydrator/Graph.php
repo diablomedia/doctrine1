@@ -325,9 +325,6 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                     $cache[$key]['isIdentifier'] = false;
                 }
                 $type = $table->getTypeOfColumn($last);
-                // Binary and compressed columns also arrive as PHP strings.
-                $cache[$key]['rtrim'] = in_array($type, ['string', 'char', 'varchar', 'text', 'clob'], true)
-                    && ($table->getConnection()->getAttribute(Doctrine_Core::ATTR_PORTABILITY) & Doctrine_Core::PORTABILITY_RTRIM);
                 if ($type == 'integer' || $type == 'string') {
                     $cache[$key]['isSimpleType'] = true;
                 } else {
@@ -346,10 +343,7 @@ abstract class Doctrine_Hydrator_Graph extends Doctrine_Hydrator_Abstract
                 $agg       = true;
             }
 
-            if ($cache[$key]['rtrim'] === true && is_string($value)) {
-                $value = rtrim($value);
-            }
-
+            // Trimming here can merge distinct string identifiers and redirect saves (#513).
             if ($cache[$key]['isIdentifier']) {
                 $id[$dqlAlias] .= '|' . $value;
             }

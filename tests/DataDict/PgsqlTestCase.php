@@ -427,4 +427,12 @@ class Doctrine_DataDict_PgsqlTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
     }
+
+    public function testFallbackLengthForPortableEnums(): void
+    {
+        foreach ([0 => 255, 1 => 1, 32 => 32] as $width => $expected) {
+            $field = $this->dataDict->getPortableDeclaration(['type' => 'enum_status', 'length' => $width]);
+            self::assertSame($expected, $field['length']);
+        }
+    }
 }

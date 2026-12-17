@@ -311,4 +311,13 @@ class Doctrine_Query_WhereTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('SELECT e.id AS e__id FROM entity e WHERE (e.name IN (SELECT e2.name AS e2__name FROM entity e2 WHERE (e2.id = e.id AND (e2.type = 0))) AND (e.type = 0))', $q->getSqlQuery());
         $this->assertEqualsCanonicalizing([1, 2], Doctrine_TestDatabase::resultColumn($q->fetchArray(), 'id'));
     }
+
+    #[\PHPUnit\Framework\Attributes\TestWith(['IN'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['NOT IN'])]
+    public function testNamedParameterInPlaceOfAListIsRejected(string $operator): void
+    {
+        $this->expectException(Doctrine_Query_Exception::class);
+        $this->expectExceptionMessage("Cannot use $operator with a named parameter");
+        $this->query->from('User u')->where("u.id $operator :ids")->getSqlQuery();
+    }
 }

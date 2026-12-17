@@ -20,12 +20,13 @@ final class Doctrine_Hydrate_GraphTestCase extends Doctrine_UnitTestCase
 
     public static function rightTrimModes(): iterable
     {
-        yield 'disabled' => [Doctrine_Core::PORTABILITY_NONE, ' Ada   '];
-        yield 'enabled' => [Doctrine_Core::PORTABILITY_RTRIM, ' Ada'];
+        yield 'disabled' => [Doctrine_Core::PORTABILITY_NONE];
+        yield 'enabled' => [Doctrine_Core::PORTABILITY_RTRIM];
+        yield 'all' => [Doctrine_Core::PORTABILITY_ALL];
     }
 
     #[DataProvider('rightTrimModes')]
-    public function testPortableRightTrimPreservesLeadingSpacesAndNonStrings(int $mode, string $expectedName): void
+    public function testGraphHydrationPreservesWhitespaceAndNonStrings(int $mode): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, $mode);
         $driver = new Doctrine_Hydrator_ArrayDriver(
@@ -35,7 +36,7 @@ final class Doctrine_Hydrate_GraphTestCase extends Doctrine_UnitTestCase
         );
         $stmt = $this->statement(['u__id' => 1, 'u__name' => ' Ada   ', 'u__loginname' => null]);
 
-        self::assertSame([['id' => 1, 'name' => $expectedName, 'loginname' => null]], $driver->hydrateResultSet($stmt));
+        self::assertSame([['id' => 1, 'name' => ' Ada   ', 'loginname' => null]], $driver->hydrateResultSet($stmt));
     }
 
     public function testPortableRightTrimPreservesBlobBytesAlongsideText(): void
@@ -52,8 +53,8 @@ final class Doctrine_Hydrate_GraphTestCase extends Doctrine_UnitTestCase
         );
 
         self::assertSame([
-            ['id' => 1, 'clobtest' => ' first', 'blobtest' => "bytes \t\0"],
-            ['id' => 2, 'clobtest' => 'second', 'blobtest' => "more\0 "],
+            ['id' => 1, 'clobtest' => ' first  ', 'blobtest' => "bytes \t\0"],
+            ['id' => 2, 'clobtest' => 'second ', 'blobtest' => "more\0 "],
         ], $driver->hydrateResultSet($stmt));
     }
 

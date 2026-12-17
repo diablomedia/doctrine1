@@ -84,6 +84,33 @@ final class SqlBindingPropertyTest extends WritePropertyTestBase
             }));
     }
 
+    public function testNumericStringsRetainPaddingWhenIntegersAreBoundAlongsideThem(): void
+    {
+        $this->forAll(Generators::choose(0, 9999), Generators::choose(1, 6))
+            ->then(function (int $number, int $padding): void {
+                $code = str_repeat('0', $padding) . $number;
+                $row = $this->conn->fetchRow(
+                    'SELECT ? + 1 AS successor, ? AS code, ? AS missing, ? AS original',
+                    [$number, $code, null, $number],
+                );
+                self::assertSame((string) $number, $row['original']);
+                self::assertSame($number + 1, (int) $row['successor']);
+                self::assertSame($code, $row['code']);
+                self::assertNull($row['missing']);
+            });
+    }
+
+    public function testDefaultHydrationPreservesTrailingWhitespace(): void
+    {
+        $this->forAll(Generators::elements([' ', "\t", "\n", "\r\n"]), Generators::choose(1, 6))
+            ->then($this->isolated(function (string $suffix, int $count): void {
+                $value = ' padded' . str_repeat($suffix, $count);
+                $this->insertName($value);
+                $rows = $this->conn->query('FROM Entity e WHERE e.id = 1', [], Doctrine_Core::HYDRATE_ARRAY);
+                self::assertSame($value, $rows[0]['name']);
+            }));
+    }
+
     public function testRebindingNamedParametersKeepsTheCompiledQueryUnchanged(): void
     {
         $this->forAll(DoctrineGenerators::boundText())->withMaxSize(12)

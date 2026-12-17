@@ -331,6 +331,14 @@ class Doctrine_Import_BuilderTestCase extends Doctrine_UnitTestCase
         $class = $builder->buildTableClassDefinition('MyTestTable', ['className' => 'MyTest']);
         $this->assertStringContainsString('class MyTestTable extends MyBaseTable', $class);
     }
+
+    public function testReservedAccessorNamesAreRejectedWhenOverridesAreEnabled(): void
+    {
+        $this->manager->setAttribute(Doctrine_Core::ATTR_AUTO_ACCESSOR_OVERRIDE, true);
+        $this->expectException(Doctrine_Import_Exception::class);
+        $this->expectExceptionMessage('field name "table"');
+        (new Doctrine_Import_Builder())->buildColumns(['record_table' => ['alias' => 'table', 'type' => 'string', 'length' => 16]]);
+    }
 }
 
 final class ImportOptionsListener extends Doctrine_Record_Listener

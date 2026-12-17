@@ -36,6 +36,20 @@ class Doctrine_Connection_OracleTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Oracle';
 
+    public function testNullPaginationValuesAreTreatedAsZero(): void
+    {
+        // Legacy callers can supply null explicitly to either pagination method (#523).
+        $oracle = $this->conn;
+        self::assertInstanceOf(Doctrine_Connection_Oracle::class, $oracle);
+        $table = $oracle->getTable('User');
+        self::assertSame($oracle->modifyLimitQuery('SELECT 1', 3, false), $oracle->modifyLimitQuery('SELECT 1', 3, null));
+        self::assertSame('SELECT 1 FROM dual', $oracle->modifyLimitQuery('SELECT 1', null, null));
+        self::assertSame(
+            $oracle->modifyLimitSubquery($table, 'SELECT 1', 3, false),
+            $oracle->modifyLimitSubquery($table, 'SELECT 1', 3, null),
+        );
+    }
+
     public function testNoSuchTableErrorIsSupported(): void
     {
         $this->exc->processErrorInfo([0, 942, '']);

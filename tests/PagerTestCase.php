@@ -60,7 +60,7 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertFalse($range->isInRange(3));
     }
 
-    public function testChangedFilterRecountsAndClampsTheCurrentPage(): void
+    public function testChangingExecutionParametersReusesTheCountUntilExplicitlyReset(): void
     {
         $pager = $this->pager();
         $pager->execute([10]);
@@ -68,6 +68,13 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertSame(3, $pager->getLastPage());
 
         $pager->setPage(2);
+        // Only an explicit reset invalidates the cached count when the filter changes (#516).
+        self::assertSame([], $pager->execute([40], Doctrine_Core::HYDRATE_ARRAY));
+        self::assertSame(5, $pager->getNumResults());
+        self::assertSame(3, $pager->getLastPage());
+        self::assertSame(2, $pager->getPage());
+
+        $pager->setCountQueryParams([40]);
         $rows = $pager->execute([40], Doctrine_Core::HYDRATE_ARRAY);
         self::assertIsArray($rows);
         self::assertSame(2, $pager->getNumResults());
@@ -75,17 +82,24 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertSame(1, $pager->getPage());
         self::assertSame([40, 50], array_column($rows, 'amount'));
 
+        $pager->setCountQueryParams([60]);
         self::assertSame([], $pager->execute([60], Doctrine_Core::HYDRATE_ARRAY));
         self::assertSame(0, $pager->getNumResults());
         self::assertSame(1, $pager->getLastPage());
     }
 
-    public function testCountOnlyExecutionRecountsWhenParametersChange(): void
+    public function testCountOnlyExecutionCachesTheCountUntilExplicitlyReset(): void
     {
         $pager = $this->pager();
         $pager->executeCount([40]);
         self::assertSame(2, $pager->getNumResults());
+        $queries = $this->conn->count();
         $pager->executeCount([10]);
+        self::assertSame(2, $pager->getNumResults());
+        self::assertSame($queries, $this->conn->count());
+
+        $pager->setCountQueryParams([10]);
+        $pager->executeCount();
         self::assertSame(5, $pager->getNumResults());
     }
 
@@ -148,5 +162,24 @@ final class Doctrine_PagerTestCase extends Doctrine_UnitTestCase
         self::assertFalse($pager->getCountExecuted());
         $pager->executeCount([40]);
         self::assertSame(1, $pager->getNumResults());
+    }
+
+    public function testSlidingRangeShiftsBackAtTheLastPage(): void
+    {
+        $pager = $this->pager();
+        $pager->setMaxPerPage(1);
+        $pager->setPage(5);
+        $pager->execute([10]);
+        self::assertEquals([3, 4, 5], $pager->getRange('sliding', ['chunk' => 3])->rangeAroundPage());
+        self::assertSame(4, $pager->getPreviousPage());
+        self::assertSame(5, $pager->getNextPage());
+        self::assertTrue($pager->haveToPaginate());
+    }
+
+    public function testSlidingRangeRequiresAnExecutedPager(): void
+    {
+        $range = $this->pager()->getRange('sliding', ['chunk' => 3]);
+        $this->expectException(Doctrine_Pager_Exception::class);
+        $range->rangeAroundPage();
     }
 }

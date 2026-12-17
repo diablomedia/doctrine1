@@ -155,4 +155,60 @@ class Doctrine_NestedSet_MultiRootTestCase extends Doctrine_UnitTestCase
         $this->assertEquals('child2', $desc[0]['name']);
         $this->assertEquals(1, $desc[0]['level']);
     }
+
+    public function testMovingASubtreeBetweenRootsPreservesPreOrderAndLevels(): void
+    {
+        $tree = $this->conn->getTable(NestedSet_MultiRootNode::class)->getTree();
+        self::assertInstanceOf(Doctrine_Tree_NestedSet::class, $tree);
+        $source = new NestedSet_MultiRootNode();
+        $target = new NestedSet_MultiRootNode();
+        foreach (['source' => $source, 'target' => $target] as $name => $root) {
+            $root->name = $name;
+            $root->save();
+            $tree->createRoot($root);
+        }
+
+        $branch = new NestedSet_MultiRootNode();
+        $branch->name = 'branch';
+        $branchNode = $branch->getNode();
+        self::assertInstanceOf(Doctrine_Node_NestedSet::class, $branchNode);
+        $branchNode->insertAsFirstChildOf($source);
+        $leaf = new NestedSet_MultiRootNode();
+        $leaf->name = 'leaf';
+        $leafNode = $leaf->getNode();
+        self::assertInstanceOf(Doctrine_Node_NestedSet::class, $leafNode);
+        $leafNode->insertAsFirstChildOf($branch);
+        $branch->refresh();
+        $branchNode->moveAsLastChildOf($target);
+        $source->refresh();
+        $target->refresh();
+        $leaf->refresh();
+
+        self::assertSame(2, $source->rgt);
+        self::assertSame($target->id, $leaf->root_id);
+        self::assertSame(2, $leafNode->getLevel());
+
+        // A node with no stored level counts its ancestors within its own root.
+        $partial = new class ($leaf->getTable()) extends NestedSet_MultiRootNode {
+            public function contains($offset): bool
+            {
+                return $offset !== 'level' && parent::contains($offset);
+            }
+        };
+        $partial->hydrate(['lft' => $leaf->lft, 'rgt' => $leaf->rgt, 'root_id' => $leaf->root_id]);
+        self::assertSame(2, (new Doctrine_Node_NestedSet($partial, []))->getLevel());
+
+        // The legacy current() calls a missing setLevel(). Isolate traversal and depth filtering.
+        $iterator = new class ($target, ['depth' => 1]) extends Doctrine_Node_NestedSet_PreOrderIterator {
+            public function current(): Doctrine_Record
+            {
+                return $this->collection->get($this->key);
+            }
+        };
+        $first = $iterator->next();
+        self::assertInstanceOf(NestedSet_MultiRootNode::class, $first);
+        self::assertSame('branch', $first->name);
+        self::assertSame(1, $iterator->level);
+        self::assertFalse($iterator->next());
+    }
 }

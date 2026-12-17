@@ -363,21 +363,17 @@ class Doctrine_Migration
 
         $this->_createMigrationTable();
 
-        // If nothing specified then lets assume we are migrating from
-        // the current version to the latest version
-        if ($to === null) {
-            $to = $this->getLatestVersion();
-        }
-
         $this->_connection->beginTransaction();
 
         try {
+            // Failures in an overridden version lookup follow the migration rollback path (#522).
+            $to ??= $this->getLatestVersion();
             $this->_doMigrate($to);
         } catch (Exception $e) {
             $this->addError($e);
         }
 
-        if ($this->hasErrors()) {
+        if ($this->hasErrors() || $to === null) {
             $this->_connection->rollback();
 
             if ($dryRun) {

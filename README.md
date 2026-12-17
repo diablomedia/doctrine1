@@ -51,7 +51,7 @@ PHPStan tracks existing test findings in `phpstan-tests-baseline.neon`. Psalm tr
 
 ### Rector
 
-Run `composer rector-check` to preview refactorings in `lib/` and `tests/`. Each PHP build in CI runs this check and fails if Rector proposes changes. Use `composer rector-fix` to apply them locally. Both commands accept paths, for example `composer rector-check -- tests/Ticket`.
+Run `composer rector-check` to preview refactorings in `lib/` and `tests/`. CI runs this check once through `composer style-check` and fails if Rector proposes changes. Use `composer rector-fix` to apply them locally. Both commands accept paths, for example `composer rector-check -- tests/Ticket`.
 
 Rector uses the PHP requirement in `composer.json` and selects PHPUnit rules for the installed version. Use `vendor/bin/rector list-rules` to inspect the rules. When raising a level in `rector.php`, review the dry run and include the resulting changes in the same pull request.
 
@@ -75,7 +75,7 @@ MYSQL_VERSION=9 composer test-mysql
 
 `composer test-mysql` is an alias for `composer test-db -- mysql`. Enable `pdo_mysql` in PHP CLI and start Docker with Linux containers and Docker Compose v2. Each run starts MySQL (8.4 by default) on a random port on `127.0.0.1` with a fresh password and a RAM-backed `tmpfs` capped at 2 GiB. The runner waits for a successful query and removes the container and its data on exit. The Build workflow runs MySQL 8.0, 8.4 and 9 on PHP 8.5 using the same Compose file.
 
-In Codecov, filter by `mysql-8.0`, `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. On pull requests and pushes to `master`, the MySQL jobs use PCOV for line coverage. Every Sunday at 08:23 UTC, the Build workflow runs only the MySQL jobs with Xdebug to collect branch and path coverage. The GitHub Actions summary shows lines covered per MySQL driver file and adds branch counts on weekly runs.
+In Codecov, filter by `mysql-8.0`, `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. On pull requests and pushes to `master`, all three MySQL jobs use PCOV for line coverage. Every Sunday at 08:23 UTC, the MySQL jobs use Xdebug to collect branch and path coverage. The GitHub Actions summary shows lines covered per MySQL driver file and adds branch counts on weekly runs.
 
 To reproduce the regular MySQL coverage run locally with PCOV, choose `8.0`, `8.4` or `9` for `MYSQL_VERSION`.
 
@@ -105,6 +105,14 @@ Infection is optional and installed separately so the main project can still run
 composer install
 composer install --working-dir=tools/infection
 composer test-mutations-report -- lib/Doctrine/Validator/Range.php tests/Validator/RangeTestCase.php --with-uncovered
+```
+
+On pull requests, CI runs Infection only when the diff adds or modifies PHP lines in `lib/`. Infection runs the initial PHPUnit and PHPStan checks, then mutates covered code on the changed lines. The job has a 15-minute timeout. Escaped mutants produce GitHub annotations with no minimum score required.
+
+To check committed changes on a feature branch against an up-to-date `origin/master`, run the following command.
+
+```sh
+COMPOSER_PROCESS_TIMEOUT=0 composer test-mutations -- --git-diff-lines --git-diff-base=origin/master
 ```
 
 Run `composer test-mutations` for all covered code in `lib/`. This can take hours. Use a disposable checkout for a full run because mutated fixture generators can leave files or permissions changed under `tests/`.
@@ -139,6 +147,10 @@ The report command also replaces `tests/coverage/infection.html` and `tests/cove
 Timeouts count as escaped. If a score looks suspicious, rerun a single mutation with `--id=<hash> --noop --debug --log-verbosity=all`. This runs unchanged code, so a test failure can reveal a worker configuration problem. For example, warnings about `proc_nice()` in a restricted environment can fail tests that run in separate processes.
 
 ## Development checks
+
+Each pull request and push to `master` runs PHPUnit, PHPStan and Psalm on PHP 8.2 through 8.6 with both current and lowest dependencies. The PHP 8.5 job with current dependencies also runs `composer validate --strict` and `composer style-check` and uploads SQLite line coverage from PCOV. Composer caches package downloads across runs and resolves dependencies for each job.
+
+The Sunday build also resolves fresh dependencies on PHP 8.5 and runs the full SQLite suite in random order. To reproduce a failure, use the PHPUnit seed from the log with `composer test -- --order-by=random --random-order-seed=391`, replacing `391` with the reported seed. For a property failure, also set `ERIS_SEED` to the value printed by Eris.
 
 The PHP build matrix uses Psalm 7.40.0 for both current and lowest dependencies. Psalm requires 64-bit PHP 8.2.27+, 8.3.16+, 8.4.3+, 8.5 or 8.6. The library's runtime requirements are unchanged.
 

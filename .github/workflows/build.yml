@@ -10,11 +10,15 @@ on:
     - cron: '23 8 * * 0'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   zizmor:
     if: github.event_name != 'schedule'
     name: GitHub Actions Security
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +48,7 @@ jobs:
           php-version: "8.5"
           extensions: mbstring, apcu, pdo_mysql
           coverage: ${{ github.event_name == 'schedule' && 'xdebug' || 'pcov' }}
+      - uses: $/.github/actions/cache-composer
       - name: Install Dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
       - name: Test with MySQL on tmpfs and collect coverage
@@ -73,10 +78,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        operating-system: [ubuntu-latest]
         php-versions: ["8.2", "8.3", "8.4", "8.5", "8.6"]
         composer-args: ["", "--prefer-lowest"]
-    runs-on: ${{ matrix.operating-system }}
+        include:
+          - php-versions: "8.5"
+            composer-args: ""
+            primary: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,20 +97,31 @@ jobs:
           php-version: ${{ matrix.php-versions }}
           extensions: mbstring, apcu
           ini-values: apc.enable_cli=1
-          coverage: xdebug
+          coverage: ${{ matrix.primary && 'pcov' || 'none' }}
+      - name: Validate Composer manifest
+        if: matrix.primary
+        run: composer validate --strict
+      - uses: $/.github/actions/cache-composer
+        with:
+          variant: ${{ matrix.composer-args == '--prefer-lowest' && 'lowest' || 'current' }}
       - name: Install Dependencies
-        run: |
-          composer update --no-progress --no-suggest --prefer-stable --optimize-autoloader ${{ matrix.composer-args }}
+        run: composer update --no-interaction --no-progress --prefer-dist --prefer-stable --optimize-autoloader ${{ matrix.composer-args }}
       - name: Static Analysis
         run: |
           composer phpstan
           # Revolt 1.1.0's IoPollDriver can pass negative timeouts on PHP 8.6.
           REVOLT_DRIVER='Revolt\EventLoop\Driver\StreamSelectDriver' composer psalm -- --shepherd
       - name: Rector and PHP CS Fixer
+        if: matrix.primary
         run: composer style-check
       - name: Test
+        if: ${{ !matrix.primary }}
+        run: composer test-parallel
+      - name: Test with SQLite coverage
+        if: matrix.primary
         run: composer test-parallel-with-coverage
       - name: Upload Coverage
+        if: matrix.primary
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -109,4 +129,70 @@ jobs:
           files: ./tests/coverage/clover.xml
           disable_search: true
           flags: sqlite
-          verbose: true
+  mutations:
+    if: github.event_name == 'pull_request'
+    name: Infection on changed lines
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - name: Checkout PR merge and its parents
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check for added or modified PHP lines in lib
+        id: changes
+        run: |
+          stats=$(git diff --numstat --diff-filter=AM "$BASE_SHA" HEAD -- ':(glob)lib/**/*.php')
+          if grep -qE '^[1-9]' <<< "$stats"; then
+            echo "mutate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No added or modified PHP lines in lib/." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Setup PHP
+        if: steps.changes.outputs.mutate == 'true'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, apcu
+          coverage: pcov
+      - uses: $/.github/actions/cache-composer
+        if: steps.changes.outputs.mutate == 'true'
+        with:
+          variant: mutations
+      - name: Install dependencies and Infection
+        if: steps.changes.outputs.mutate == 'true'
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          composer install --working-dir=tools/infection --no-interaction --no-progress --prefer-dist
+      - name: Mutate changed lines
+        if: steps.changes.outputs.mutate == 'true'
+        env:
+          COMPOSER_PROCESS_TIMEOUT: 0
+        run: |
+          composer test-mutations -- --git-diff-lines --git-diff-base="$BASE_SHA" --logger-github=true
+          echo '### Infection results for changed lines' >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' tests/coverage/infection-summary.log >> "$GITHUB_STEP_SUMMARY"
+  weekly:
+    if: github.event_name == 'schedule'
+    name: Fresh dependencies and randomized tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, apcu
+          coverage: none
+      - uses: $/.github/actions/cache-composer
+      - name: Resolve current dependencies
+        run: composer update --no-interaction --no-progress --prefer-dist --prefer-stable --optimize-autoloader
+      - name: Test in random order
+        run: composer test -- --order-by=random

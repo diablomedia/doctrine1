@@ -79,6 +79,17 @@ class Doctrine_Cache_DbTestCase extends Doctrine_Cache_AbstractTestCase
         $this->assertCount(0, $this->cachedUsers()->execute());
     }
 
+    public function testContainsRejectsExpiredEntry(): void
+    {
+        $this->cache->save('item', 'old', -60);
+        $this->assertFalse($this->cache->contains('item'));
+        $this->assertSame('old', $this->cache->fetch('item', false));
+
+        $this->cache->save('item', 'new');
+        $this->assertNotFalse($this->cache->contains('item'));
+        $this->assertSame('new', $this->cache->fetch('item'));
+    }
+
     public function testExpiredEntryCanBeReadExplicitlyAndReplacedWithoutExpiry(): void
     {
         $this->cache->save('item', 'old', -60);

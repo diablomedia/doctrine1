@@ -76,6 +76,13 @@ class Doctrine_Export_Schema
             $remove              = ['ptype', 'ntype', 'alltypes'];
             // Fix explicit length in schema, concat it to type in this format: type(length)
             foreach ($data['columns'] as $name => $column) {
+                if (isset($column['alias']) && $column['alias'] !== '') {
+                    $alias = $column['alias'];
+                    unset($data['columns'][$name]['alias']);
+                    if ($alias !== $name) {
+                        $data['columns'][$name]['name'] = $name . ' as ' . $alias;
+                    }
+                }
                 if (isset($column['length']) && $column['length'] && isset($column['scale']) && $column['scale']) {
                     $data['columns'][$name]['type'] = $column['type'] . '(' . $column['length'] . ', ' . $column['scale'] . ')';
                     unset($data['columns'][$name]['length'], $data['columns'][$name]['scale']);

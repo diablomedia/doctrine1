@@ -197,6 +197,6 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
         if ($len !== null) {
             return 'SUBSTR(' . $value . ', ' . $from . ', ' . $len . ')';
         }
-        return 'SUBSTR(' . $value . ', ' . $from . ', LENGTH(' . $value . '))';
+        return 'SUBSTR(' . $value . ', ' . $from . ')';
     }
 }

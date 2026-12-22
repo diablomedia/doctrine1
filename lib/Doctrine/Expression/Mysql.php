@@ -89,16 +89,22 @@ class Doctrine_Expression_Mysql extends Doctrine_Expression_Driver
                     throw new Doctrine_Expression_Exception('not a supported operator type:' . $operator);
             }
         }
-        $match .= "'";
+        $parts = [];
         foreach ($pattern as $key => $value) {
             if ($key % 2) {
-                $match .= $value;
+                $parts[] = $this->conn->getDbh()->quote((string) $value);
             } else {
-                $match .= $this->conn->escapePattern($this->conn->escape($value));
+                $escaped = $this->conn->formatter->escapePattern((string) $value);
+                $parts[] = $this->conn->getDbh()->quote($escaped);
             }
         }
-        $match .= "'";
-        $match .= $this->patternEscapeString();
+        if ($parts === array()) {
+            $match .= $this->conn->getDbh()->quote('');
+        } elseif (count($parts) === 1) {
+            $match .= $parts[0];
+        } else {
+            $match .= 'CONCAT(' . implode(', ', $parts) . ')';
+        }
         return $match;
     }
 

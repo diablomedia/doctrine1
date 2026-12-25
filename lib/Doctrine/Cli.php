@@ -78,7 +78,7 @@ class Doctrine_Cli
     public function __construct(array $config = [], ?Doctrine_Cli_Formatter $formatter = null)
     {
         $this->setConfig($config);
-        $this->setFormatter($formatter ? $formatter : new Doctrine_Cli_AnsiColorFormatter());
+        $this->setFormatter($formatter ?: new Doctrine_Cli_AnsiColorFormatter());
         $this->includeAndRegisterTaskClasses();
     }
 
@@ -320,7 +320,7 @@ class Doctrine_Cli
              */
             $matched = (bool) preg_match('/^([A-Z].*?)\.php$/', $baseName, $matches);
 
-            if (! ($matched && (strpos($baseName, '.inc') === false))) {
+            if (! $matched || strpos($baseName, '.inc') !== false) {
                 continue;
             }
 
@@ -506,7 +506,7 @@ class Doctrine_Cli
         $requestedTaskName = $args[1] ?? null;
 
         if (! $requestedTaskName || $requestedTaskName == 'help') {
-            $this->printTasks(null, $requestedTaskName == 'help' ? true : false);
+            $this->printTasks(null, $requestedTaskName == 'help');
             return;
         }
 

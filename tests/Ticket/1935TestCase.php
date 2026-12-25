@@ -28,7 +28,11 @@ class Doctrine_Ticket_1935TestCase extends Doctrine_UnitTestCase
         $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
 
         $q->having('num_records > ?', 1);
-        $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        if ($this->conn instanceof Doctrine_Connection_Sqlite) {
+            self::assertSame([], $q->fetchArray());
+        } else {
+            $this->assertSame(2, (int) $q->fetchOne([], Doctrine_Core::HYDRATE_SINGLE_SCALAR));
+        }
         $q->having('num_records > ?', 2);
         $this->assertSame([], $q->fetchArray());
     }

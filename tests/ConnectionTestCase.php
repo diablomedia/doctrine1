@@ -47,6 +47,25 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->conn->exec("INSERT INTO entity (id, name) VALUES (1, 'zYne'), (2, 'John')");
     }
 
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_COLUMN, true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_FUNC, true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_CLASS, true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Core::FETCH_ASSOC, false])]
+    public function testSetFetchModeForwardsOnlyTheArgumentsSupportedByTheMode(int $mode, bool $withOptions): void
+    {
+        $expected = $withOptions ? [$mode, 'value', [42]] : [$mode];
+        $driver = $this->createMock(PDOStatement::class);
+        $driver->expects(self::once())->method('setFetchMode')->willReturnCallback(
+            static function (mixed ...$arguments) use ($expected): bool {
+                self::assertSame($expected, $arguments);
+                return true;
+            },
+        );
+
+        $statement = new Doctrine_Connection_Statement($this->conn, $driver);
+        self::assertTrue($statement->setFetchMode($mode, 'value', [42]));
+    }
+
     #[Group('database')]
     public function testPortableStatementsConvertEmptyParametersToNull(): void
     {
@@ -76,9 +95,37 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
             [':number' => 7, ':code' => '007', ':missing' => null],
         );
 
-        // PDO MySQL returns a numeric placeholder without a column type as text.
-        $number = $this->conn instanceof Doctrine_Connection_Mysql ? '7' : 7;
-        $this->assertSame(['number' => $number, 'code' => '007', 'missing' => null], $row);
+        $this->assertSame(['number' => '7', 'code' => '007', 'missing' => null], $row);
+    }
+
+    public function testSqliteBindsIntegersAsTextInExpressionsWithoutColumnAffinity(): void
+    {
+        self::assertSame(1, $this->conn->fetchOne("SELECT ? = '7'", [7]));
+        self::assertSame('text', $this->conn->fetchOne('SELECT typeof(?)', [7]));
+    }
+
+    #[Group('database')]
+    #[\PHPUnit\Framework\Attributes\TestWith([PDOException::class])]
+    #[\PHPUnit\Framework\Attributes\TestWith([Doctrine_Adapter_Exception::class])]
+    public function testSuppressedDriverErrorsStillNotifyListeners(string $exceptionClass): void
+    {
+        $statement = $this->conn->prepare('SELECT 1');
+        self::assertInstanceOf(Doctrine_Connection_Statement::class, $statement);
+        $this->conn->setAttribute(Doctrine_Core::ATTR_THROW_EXCEPTIONS, false);
+        $listener = $this->createMock(Doctrine_EventListener::class);
+        foreach (['prePrepare', 'preQuery', 'preExec', 'preStmtExecute'] as $hook) {
+            $error = $exceptionClass === PDOException::class ? new PDOException($hook) : new Doctrine_Adapter_Exception($hook);
+            $error->errorInfo = ['HY000', 1, $hook];
+            $listener->expects(self::once())->method($hook)->willThrowException($error);
+        }
+        $listener->expects(self::exactly(4))->method('preError');
+        $listener->expects(self::exactly(4))->method('postError');
+        $this->conn->setListener($listener);
+
+        self::assertNull($this->conn->prepare('SELECT 1'));
+        $this->conn->execute('SELECT 1');
+        $this->conn->exec('SELECT 1');
+        self::assertFalse($statement->execute());
     }
 
     #[Group('database')]
@@ -223,7 +270,10 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertFalse($user->exists());
     }
 
+    // Earlier tests can load UserTable before the connection first looks it up.
     #[Group('database')]
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testGetTable(): void
     {
         $table = $this->connection->getTable('Group');
@@ -298,7 +348,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         $this->assertEquals(0, $this->connection->transaction->getTransactionLevel());
     }
 
-    public function testFailedSavepointLeavesConnectionReadyForAnotherTransaction(): void
+    public function testFailedOutermostSavepointRequiresNativeRollbackOnSqlite(): void
     {
         try {
             $this->conn->beginTransaction('checkpoint');
@@ -309,14 +359,15 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 
         self::assertSame(0, $this->conn->getTransactionLevel());
         self::assertInstanceOf(PDO::class, $this->dbh);
-        self::assertFalse($this->dbh->inTransaction());
+        self::assertTrue($this->dbh->inTransaction());
+        $this->dbh->rollBack();
         $this->conn->beginTransaction();
         $this->conn->exec('DELETE FROM entity');
         $this->conn->rollback();
         self::assertSame(2, $this->conn->fetchOne('SELECT COUNT(*) FROM entity'));
     }
 
-    public function testFailedInternalSavepointPreservesTheOuterTransaction(): void
+    public function testFailedInternalSavepointLeavesTheInternalLevelIncremented(): void
     {
         $this->conn->beginTransaction();
         $this->conn->exec('DELETE FROM entity WHERE id = 1');
@@ -328,7 +379,7 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
         }
 
         self::assertSame(1, $this->conn->getTransactionLevel());
-        self::assertSame(0, $this->conn->transaction->getInternalTransactionLevel());
+        self::assertSame(1, $this->conn->transaction->getInternalTransactionLevel());
         self::assertInstanceOf(PDO::class, $this->dbh);
         self::assertTrue($this->dbh->inTransaction());
         $this->conn->commit();
@@ -359,9 +410,21 @@ class Doctrine_ConnectionTestCase extends Doctrine_UnitTestCase
 
         $conn->connect();
 
-        $expectedPdoClass = class_exists('Pdo\\Sqlite') ? 'Pdo\\Sqlite' : 'PDO';
+        $expectedPdoClass = class_exists(\Pdo\Sqlite::class) ? \Pdo\Sqlite::class : PDO::class;
         $this->assertTrue($conn->getDbh() instanceof $expectedPdoClass);
         $conn->close();
         unlink('foo.sq3');
+    }
+
+    public function testFailedInternalSavepointStillPropagatesTheDriverException(): void
+    {
+        $this->conn->beginTransaction();
+        try {
+            $this->expectException(Doctrine_Transaction_Exception::class);
+            $this->expectExceptionMessage('Savepoints not supported');
+            $this->conn->beginInternalTransaction('checkpoint');
+        } finally {
+            $this->conn->rollback();
+        }
     }
 }

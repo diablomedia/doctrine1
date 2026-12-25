@@ -5,14 +5,6 @@ declare(strict_types=1);
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-// Reuse the models from the SQL-generation regressions, including when run by file.
-require_once __DIR__ . '/../../Ticket/950TestCase.php';
-require_once __DIR__ . '/../../Ticket/963TestCase.php';
-require_once __DIR__ . '/../../Ticket/1123TestCase.php';
-require_once __DIR__ . '/../../Ticket/1160TestCase.php';
-require_once __DIR__ . '/../../Ticket/1604TestCase.php';
-require_once __DIR__ . '/../../Ticket/DC101TestCase.php';
-
 #[Group('database')]
 #[Group('tickets')]
 #[Group('export')]

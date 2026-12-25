@@ -48,7 +48,7 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
-    public function testLaterCommitDoesNotSnapshotRolledBackCollections(): void
+    public function testLaterCommitSnapshotsPreviouslyRolledBackCollections(): void
     {
         $rolledBack            = new Doctrine_Collection('Account');
         $rolledBack[0]->amount = 21;
@@ -68,8 +68,23 @@ class Doctrine_Collection_SnapshotTestCase extends Doctrine_UnitTestCase
 
         self::assertSame([42], $this->conn->fetchColumn('SELECT amount FROM account'));
         self::assertCount(0, $committed->getInsertDiff());
-        self::assertCount(0, $rolledBack->getSnapshot());
-        self::assertCount(1, $rolledBack->getInsertDiff());
+        self::assertSame([$rolledBack[0]], $rolledBack->getSnapshot());
+        self::assertSame([], $rolledBack->getInsertDiff());
+    }
+
+    public function testDiffDistinguishesUnsavedRecordsWithIdenticalValues(): void
+    {
+        $table = $this->conn->getTable('Account');
+        $original = $table->create(['amount' => 42]);
+        $replacement = $table->create(['amount' => 42]);
+
+        $collection = new Doctrine_Collection($table);
+        $collection->set(0, $original);
+        $collection->takeSnapshot();
+        $collection->set(0, $replacement);
+
+        self::assertSame([$original], $collection->getDeleteDiff());
+        self::assertSame([$replacement], $collection->getInsertDiff());
     }
 
     public function testDiffForSimpleCollection(): void

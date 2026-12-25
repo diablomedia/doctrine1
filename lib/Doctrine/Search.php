@@ -253,7 +253,7 @@ class Doctrine_Search extends Doctrine_Record_Generator
         if (count($ids) > 0) {
             $sql = 'DELETE FROM ' . $conn->quoteIdentifier($this->_table->getTableName());
 
-            if (count($id) == 1) {
+            if (count($id) === 1) {
                 $placeholders = str_repeat('?, ', count($ids));
                 $placeholders = substr($placeholders, 0, strlen($placeholders) - 2);
                 $sql .= ' WHERE ' . $conn->quoteIdentifier($table->getIdentifier()) . ' IN (' . substr($placeholders, 0) . ')';
@@ -306,7 +306,7 @@ class Doctrine_Search extends Doctrine_Record_Generator
     /**
      * buildDefinition
      *
-     * @return void|false
+     * @return false|null
      */
     public function setTableDefinition()
     {
@@ -345,5 +345,6 @@ class Doctrine_Search extends Doctrine_Record_Generator
 
         $this->hasColumns($columns);
         $this->hasColumns($previousIdentifier);
+        return null;
     }
 }

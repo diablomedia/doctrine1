@@ -390,6 +390,7 @@ class Doctrine_DataDict_PgsqlTestCase extends Doctrine_UnitTestCase
         $a = ['type' => 'char', 'length' => 10];
 
         $this->assertEquals('CHAR(10)', $this->dataDict->getNativeDeclaration($a));
+        self::assertSame('CHAR(10)', $this->dataDict->getNativeDeclaration(['type' => 'string', 'length' => 10, 'fixed' => true]));
     }
 
     public function testGetNativeDefinitionSupportsVarcharType(): void
@@ -425,5 +426,13 @@ class Doctrine_DataDict_PgsqlTestCase extends Doctrine_UnitTestCase
         $a = ['type' => 'object'];
 
         $this->assertEquals('TEXT', $this->dataDict->getNativeDeclaration($a));
+    }
+
+    public function testFallbackLengthForPortableEnums(): void
+    {
+        foreach ([0 => 255, 1 => 1, 32 => 32] as $width => $expected) {
+            $field = $this->dataDict->getPortableDeclaration(['type' => 'enum_status', 'length' => $width]);
+            self::assertSame($expected, $field['length']);
+        }
     }
 }

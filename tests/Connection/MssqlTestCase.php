@@ -36,6 +36,28 @@ class Doctrine_Connection_MssqlTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Mssql';
 
+    public function testEqualityUsesLikeOnlyForUnboundedStrings(): void
+    {
+        $query = $this->query->select('f.id')->from('ForeignKeyTest f')
+            ->where('f.name = ? AND f.content = ?');
+        $sql = $query->getSqlQuery();
+        self::assertIsString($sql);
+        self::assertStringEndsWith(' WHERE ([f].[name] LIKE ? AND [f].[content] = ?)', $sql);
+    }
+
+    public function testInsertLooksUpTheIdentityForTheInsertedTable(): void
+    {
+        $conn = $this->getMockBuilder(Doctrine_Connection_Mssql::class)
+            ->setConstructorArgs([$this->manager, $this->adapter])
+            ->onlyMethods(['getServerVersion', 'fetchOne'])
+            ->getMock();
+        $conn->method('getServerVersion')->willReturn(['major' => 16]);
+        $conn->expects(self::once())->method('fetchOne')->with("SELECT IDENT_CURRENT('[account]')")->willReturn(42);
+        $account = $conn->getTable('Account')->create(['amount' => 12]);
+        $conn->unitOfWork->insert($account);
+        self::assertSame(42, (int) $account->get('id'));
+    }
+
     public function testOrderByCastsOnlyUnboundedStrings(): void
     {
         $query = $this->query->select('f.id')->from('ForeignKeyTest f')

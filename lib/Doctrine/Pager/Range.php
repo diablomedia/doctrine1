@@ -145,7 +145,7 @@ abstract class Doctrine_Pager_Range
      */
     public function isInRange($page)
     {
-        return (array_search($page, $this->rangeAroundPage()) !== false);
+        return in_array($page, $this->rangeAroundPage());
     }
 
 

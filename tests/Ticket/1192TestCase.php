@@ -60,22 +60,22 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 
     public static function groupedCounts(): iterable
     {
-        yield 'no groups' => [3, 0];
-        yield 'one group with two rows' => [2, 1];
-        yield 'two groups' => [1, 2];
+        yield 'no groups' => [3, 0, 0];
+        yield 'one group with two rows' => [2, 2, 1];
+        yield 'two groups' => [1, 2, 2];
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
     #[\PHPUnit\Framework\Attributes\DataProvider('groupedCounts')]
-    public function testGroupedCountReturnsTheNumberOfGroups(int $minimumUserId, int $expected): void
+    public function testGroupedCountUsesTheAggregateForASingleGroup(int $minimumUserId, int $count, int $groups): void
     {
         $query = $this->query->select('t.user_id')->from('Ticket_1192_CPK t')
             ->setHydrationMode(Doctrine_Core::HYDRATE_NONE)
             ->where('t.user_id >= ?', $minimumUserId)
             ->groupBy('t.user_id');
 
-        self::assertSame($expected, $query->count());
-        self::assertCount($expected, $query->execute());
+        self::assertSame($count, $query->count());
+        self::assertCount($groups, $query->execute());
     }
 
     public function testGroupedCountWithHavingUsesTheOuterCount(): void
@@ -87,7 +87,7 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
         self::assertSame(2, $query->count());
     }
 
-    public function testSqliteHavingCountWithBoundIntegerMatchesLiteral(): void
+    public function testSqliteHavingCountComparesBoundIntegersAsText(): void
     {
         $groups = $this->query->from('Ticket_1192_CPK t')
             ->groupBy('t.user_id')
@@ -97,10 +97,9 @@ class Doctrine_Ticket_1192TestCase extends Doctrine_UnitTestCase
 
         $expectedIds = Doctrine_TestDatabase::resultColumn($literal->fetchArray(), 'user_id');
         self::assertSame([1, 2], $expectedIds);
-        self::assertSame(
-            ['count' => $literal->count(), 'user_ids' => $expectedIds],
-            ['count' => $bound->count(), 'user_ids' => Doctrine_TestDatabase::resultColumn($bound->fetchArray(), 'user_id')],
-        );
+        self::assertSame(2, $literal->count());
+        self::assertSame(0, $bound->count());
+        self::assertSame([], $bound->fetchArray());
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]

@@ -479,7 +479,7 @@ abstract class Doctrine_Query_Abstract
             throw new Doctrine_Query_Exception('Unknown query part ' . $name);
         }
 
-        if ($name == 'limit' || $name == 'offset' || $name == 'forUpdate') {
+        if (in_array($name, ['limit', 'offset', 'forUpdate'])) {
             $this->_sqlParts[$name] = false;
         } else {
             $this->_sqlParts[$name] = [];
@@ -731,7 +731,7 @@ abstract class Doctrine_Query_Abstract
                 $this->_tableAliasSeeds[$name] = 1;
             }
 
-            $newIndex = ($this->_tableAliasSeeds[$name] + (($i == 0) ? 1 : $i));
+            $newIndex = ($this->_tableAliasSeeds[$name] + (($i === 0) ? 1 : $i));
 
             return $name . $newIndex;
         }
@@ -1417,7 +1417,7 @@ abstract class Doctrine_Query_Abstract
     public function andWhereIn($expr, $params = [], $not = false)
     {
         // if there's no params, return (else we'll get a WHERE IN (), invalid SQL)
-        if (is_array($params) && (count($params) == 0)) {
+        if (is_array($params) && (count($params) === 0)) {
             return $this;
         }
 
@@ -1444,7 +1444,7 @@ abstract class Doctrine_Query_Abstract
     public function orWhereIn($expr, $params = [], $not = false)
     {
         // if there's no params, return (else we'll get a WHERE IN (), invalid SQL)
-        if (is_array($params) && (count($params) == 0)) {
+        if (is_array($params) && (count($params) === 0)) {
             return $this;
         }
 
@@ -1466,7 +1466,7 @@ abstract class Doctrine_Query_Abstract
         $params = (array) $params;
 
         // if there's no params, return (else we'll get a WHERE IN (), invalid SQL)
-        if (is_array($params) && count($params) == 0) {
+        if (is_array($params) && count($params) === 0) {
             throw new Doctrine_Query_Exception('You must pass at least one parameter when using an IN() condition.');
         }
 
@@ -1956,7 +1956,7 @@ abstract class Doctrine_Query_Abstract
      */
     public function useQueryCache($driver = true, $timeToLive = null)
     {
-        if ($driver !== null && $driver !== true && $driver !== false && ! ($driver instanceof Doctrine_Cache_Interface)) {
+        if (! in_array($driver, [null, true, false], true) && ! ($driver instanceof Doctrine_Cache_Interface)) {
             $msg = 'First argument should be instance of Doctrine_Cache_Interface or null.';
             throw new Doctrine_Query_Exception($msg);
         }

@@ -276,7 +276,7 @@ class Doctrine_Import_Schema
 
         $array = $this->buildSchema($schema, $format);
 
-        if (count($array) == 0) {
+        if (count($array) === 0) {
             throw new Doctrine_Import_Exception(
                 'No ' . $format . ' schema found in ' . implode(', ', $schema),
             );

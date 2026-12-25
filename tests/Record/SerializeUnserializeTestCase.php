@@ -101,7 +101,7 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $this->assertSame('java', $loaded->enumtest);
     }
 
-    public function testNullGzipFieldSurvivesRecordSerialization(): void
+    public function testNullGzipFieldRoundTripsAsAnEmptyString(): void
     {
         $record             = new SerializeTest();
         $record->stringtest = 'example';
@@ -115,7 +115,7 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $this->assertSame(null, $loaded->gziptest);
 
         $restored = unserialize(serialize($loaded));
-        $this->assertSame(null, $restored->gziptest);
+        $this->assertSame('', $restored->gziptest);
     }
 
     public function testSerializeUnserializeRecord(): void
@@ -134,6 +134,27 @@ class Doctrine_Record_SerializeUnserializeTestCase extends Doctrine_UnitTestCase
         $object_after = unserialize($serialized);
 
         $this->assertSame('TestRecord', get_class($object_after->objecttest));
+    }
+
+    public function testInvalidJsonCannotBeSerialized(): void
+    {
+        $this->conn->getTable(SerializeTest::class)->setColumn('payload', 'json');
+        $record = new SerializeTest();
+        $record->hydrate(['payload' => ["\xff"]]);
+        $this->expectException(Doctrine_Record_Exception::class);
+        $this->expectExceptionMessage('Error encountered encoding value');
+        $record->__serialize();
+    }
+
+    public function testInvalidJsonCannotBeRestored(): void
+    {
+        $this->conn->getTable(SerializeTest::class)->setColumn('payload', 'json');
+        $record = new SerializeTest();
+        $data = $record->__serialize();
+        $data['_data']['payload'] = '{';
+        $this->expectException(Doctrine_Record_Exception::class);
+        $this->expectExceptionMessage('Error encountered decoding Json');
+        $record->__unserialize($data);
     }
 }
 

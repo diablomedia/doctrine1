@@ -44,7 +44,7 @@ class Doctrine_Export_Oracle extends Doctrine_Export
     {
         if ($this->conn->getAttribute(Doctrine_Core::ATTR_EMULATE_DATABASE)) {
             $username = $database;
-            $password = $this->conn->dsn['password'] ? $this->conn->dsn['password'] : $database;
+            $password = $this->conn->dsn['password'] ?: $database;
 
             $tablespace = $this->conn->getOption('default_tablespace')
                         ? ' DEFAULT TABLESPACE ' . $this->conn->getOption('default_tablespace') : '';
@@ -216,7 +216,7 @@ END;';
     public function getAdvancedForeignKeyOptions(array $definition)
     {
         $query = '';
-        if (isset($definition['onDelete']) && strtoupper(trim($definition['onDelete'])) != 'NO ACTION') {
+        if (isset($definition['onDelete']) && strtoupper(trim($definition['onDelete'])) !== 'NO ACTION') {
             $query .= ' ON DELETE ' . $definition['onDelete'];
         }
         if (isset($definition['deferrable'])) {
@@ -332,7 +332,7 @@ END;';
             foreach ($options['indexes'] as $indexName => $definition) {
                 // create nonunique indexes, as they are a part od CREATE TABLE DDL
                 if (! isset($definition['type'])
-                    || (isset($definition['type']) && strtolower($definition['type']) != 'unique')) {
+                    || (isset($definition['type']) && strtolower($definition['type']) !== 'unique')) {
                     $sql[] = $this->createIndexSql($name, $indexName, $definition);
                 }
             }
@@ -468,7 +468,7 @@ END;';
      * @param boolean $check     indicates whether the function should just check if the DBMS driver
      *                             can perform the requested table alterations if the value is true or
      *                             actually perform them otherwise.
-     * @return false|void
+     * @return false|null
      */
     public function alterTable($name, array $changes, $check = false)
     {
@@ -528,6 +528,7 @@ END;';
             $changeName = $this->conn->quoteIdentifier($changes['name'], true);
             $result     = $this->conn->exec('ALTER TABLE ' . $name . ' RENAME TO ' . $changeName);
         }
+        return null;
     }
 
     /**
@@ -577,7 +578,7 @@ END;';
         $type = '';
 
         if (isset($definition['type'])) {
-            if (strtolower($definition['type']) == 'unique') {
+            if (strtolower($definition['type']) === 'unique') {
                 $type = strtoupper($definition['type']);
             } else {
                 throw new Doctrine_Export_Exception(

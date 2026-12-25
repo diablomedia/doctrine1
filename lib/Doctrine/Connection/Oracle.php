@@ -91,27 +91,25 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
      * Adds an driver-specific LIMIT clause to the query
      *
      * @param string $query         query to modify
-     * @param integer|false $limit        limit the number of rows
-     * @param integer|false $offset       start reading from given offset
+     * @param integer|false|null $limit        limit the number of rows
+     * @param integer|false|null $offset       start reading from given offset
      * @param bool $isManip
      * @return string               the modified query
      */
     public function modifyLimitQuery($query, $limit = false, $offset = false, $isManip = false)
     {
-        return $this->_createLimitSubquery($query, $limit, $offset);
+        return $this->_createLimitSubquery($query, (int) $limit, (int) $offset);
     }
 
     /**
      * @param  string $query
-     * @param  int|bool $limit
-     * @param  int|bool $offset
+     * @param  int $limit
+     * @param  int $offset
      * @param  string|null $column
      * @return string
      */
-    private function _createLimitSubquery(string $query, int|bool $limit, int|bool $offset, ?string $column = null): string
+    private function _createLimitSubquery(string $query, int $limit, int $offset, ?string $column = null): string
     {
-        $limit  = (int) $limit;
-        $offset = (int) $offset;
         if (preg_match('/^\s*SELECT/i', $query)) {
             if (! preg_match('/\sFROM\s/i', $query)) {
                 $query .= ' FROM dual';
@@ -138,8 +136,8 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
      * Creates the SQL for Oracle that can be used in the subquery for the limit-subquery
      * algorithm.
      * @param  string $query
-     * @param  bool $limit
-     * @param  bool $offset
+     * @param  int|false|null $limit
+     * @param  int|false|null $offset
      * @param  bool $isManip
      * @return string
      */
@@ -157,7 +155,7 @@ class Doctrine_Connection_Oracle extends Doctrine_Connection_Common
                     . 'currently not supported.');
         }
         $column = $columnNames[0];
-        return $this->_createLimitSubquery($query, $limit, $offset, $column);
+        return $this->_createLimitSubquery($query, (int) $limit, (int) $offset, $column);
     }
 
     /**

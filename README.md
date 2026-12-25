@@ -32,11 +32,18 @@ Use `composer test-parallel -- --processes=2` to change the worker count or `com
 
 PHPUnit discovers Doctrine tests in `tests/**/*TestCase.php` and properties in `tests/Property/*Test.php`. Use `Doctrine_UnitTestCase` for the shared Doctrine fixtures or `PHPUnit\Framework\TestCase` for standalone tests. Each database test gets a fresh connection. To reproduce a property failure, use the `ERIS_SEED` printed by Eris.
 
+The SQL binding properties check the SQL template before PDO prepares it, verify the parameters before execution, then check the stored or returned rows. Every seed runs the full set of delimiter cases and randomized combinations of quotes, backslashes, comment markers, and statement separators. Text after a separator is an inert marker. The alias property checks how each driver quotes identifier delimiters. To replay both with the same generated inputs, run the following commands.
+
+```sh
+ERIS_SEED=391 composer test-properties -- --filter 'SqlBindingPropertyTest|testQuotedAliasesPreserve'
+ERIS_SEED=391 composer test-mysql -- --filter 'SqlBindingPropertyTest|testQuotedAliasesPreserve'
+```
+
 When a test writes files, use `$this->fixtureDirectory()` for a temporary directory or `$this->writeYamlFixture($yaml)` for a YAML file. These helpers on `Doctrine_UnitTestCase` isolate files per test and clean them up automatically. Each worker has its own PHP state, so exercise cache reuse within a single test.
 
 ### Static analysis and formatting
 
-Run `composer static-analysis` for PHPStan and Psalm, and `composer style-check` for PHP CS Fixer. All three check the library and tests, including test helpers and fixtures. Coverage reports and temporary files under `tests/DoctrineTest/doctrine_tests` are excluded.
+Run `composer static-analysis` for PHPStan and Psalm. Run `composer style-check` to run Rector first, then PHP CS Fixer, without changing files. Extra arguments such as `--diff` go to PHP CS Fixer only. All four tools check the library and tests, including test helpers and fixtures. Coverage reports and temporary files under `tests/DoctrineTest/doctrine_tests` are excluded.
 
 Run `vendor/bin/php-cs-fixer fix` to apply the configured rules. The `@PER-CS` preset follows the latest PHP-FIG coding style supported by the installed fixer and uses short arrays (`[]`). Automatic class renaming is disabled because legacy classes and test models can have names that differ from their filenames.
 
@@ -44,7 +51,7 @@ PHPStan tracks existing test findings in `phpstan-tests-baseline.neon`. Psalm tr
 
 ### Rector
 
-Run `composer rector-check` to preview refactorings in `lib/` and `tests/`. Each PHP build in CI runs this check and fails if Rector proposes changes. Use `composer rector-fix` to apply them locally. Both commands accept paths, for example `composer rector-check -- tests/Ticket`.
+Run `composer rector-check` to preview refactorings in `lib/` and `tests/`. CI runs this check once through `composer style-check` and fails if Rector proposes changes. Use `composer rector-fix` to apply them locally. Both commands accept paths, for example `composer rector-check -- tests/Ticket`.
 
 Rector uses the PHP requirement in `composer.json` and selects PHPUnit rules for the installed version. Use `vendor/bin/rector list-rules` to inspect the rules. When raising a level in `rector.php`, review the dry run and include the resulting changes in the same pull request.
 
@@ -68,7 +75,7 @@ MYSQL_VERSION=9 composer test-mysql
 
 `composer test-mysql` is an alias for `composer test-db -- mysql`. Enable `pdo_mysql` in PHP CLI and start Docker with Linux containers and Docker Compose v2. Each run starts MySQL (8.4 by default) on a random port on `127.0.0.1` with a fresh password and a RAM-backed `tmpfs` capped at 2 GiB. The runner waits for a successful query and removes the container and its data on exit. The Build workflow runs MySQL 8.0, 8.4 and 9 on PHP 8.5 using the same Compose file.
 
-In Codecov, filter by `mysql-8.0`, `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. On pull requests and pushes to `master`, the MySQL jobs use PCOV for line coverage. Every Sunday at 08:23 UTC, the Build workflow runs only the MySQL jobs with Xdebug to collect branch and path coverage. The GitHub Actions summary shows lines covered per MySQL driver file and adds branch counts on weekly runs.
+In Codecov, filter by `mysql-8.0`, `mysql-8.4`, `mysql-9` or `sqlite` to see which lines each job covered. On pull requests and pushes to `master`, all three MySQL jobs use PCOV for line coverage. Every Sunday at 08:23 UTC, the MySQL jobs use Xdebug to collect branch and path coverage. The GitHub Actions summary shows lines covered per MySQL driver file and adds branch counts on weekly runs.
 
 To reproduce the regular MySQL coverage run locally with PCOV, choose `8.0`, `8.4` or `9` for `MYSQL_VERSION`.
 
@@ -98,6 +105,14 @@ Infection is optional and installed separately so the main project can still run
 composer install
 composer install --working-dir=tools/infection
 composer test-mutations-report -- lib/Doctrine/Validator/Range.php tests/Validator/RangeTestCase.php --with-uncovered
+```
+
+On pull requests, CI runs Infection only when the diff adds or modifies PHP lines in `lib/`. Infection runs the initial PHPUnit and PHPStan checks, then mutates covered code on the changed lines. The job has a 15-minute timeout. Escaped mutants produce GitHub annotations with no minimum score required.
+
+To check committed changes on a feature branch against an up-to-date `origin/master`, run the following command.
+
+```sh
+COMPOSER_PROCESS_TIMEOUT=0 composer test-mutations -- --git-diff-lines --git-diff-base=origin/master
 ```
 
 Run `composer test-mutations` for all covered code in `lib/`. This can take hours. Use a disposable checkout for a full run because mutated fixture generators can leave files or permissions changed under `tests/`.
@@ -133,6 +148,12 @@ Timeouts count as escaped. If a score looks suspicious, rerun a single mutation 
 
 ## Development checks
 
-Development checks use Psalm 6 or Psalm 7.0.5. PHP 8.6 requires Psalm 7; the 7.0 maintenance line is used because Psalm 7.11 crashes on PHP 8.6 when its analyzer reads the deprecated `SORT_LOCALE_STRING` constant.
+Each pull request and push to `master` runs PHPUnit, PHPStan and Psalm on PHP 8.2 through 8.6 with both current and lowest dependencies. The PHP 8.5 job with current dependencies also runs `composer validate --strict` and `composer style-check` and uploads SQLite line coverage from PCOV. Composer caches package downloads across runs and resolves dependencies for each job.
+
+The Sunday build also resolves fresh dependencies on PHP 8.5 and runs the full SQLite suite in random order. To reproduce a failure, use the PHPUnit seed from the log with `composer test -- --order-by=random --random-order-seed=391`, replacing `391` with the reported seed. For a property failure, also set `ERIS_SEED` to the value printed by Eris.
+
+The PHP build matrix uses Psalm 7.40.0 for both current and lowest dependencies. Psalm requires 64-bit PHP 8.2.27+, 8.3.16+, 8.4.3+, 8.5 or 8.6. The library's runtime requirements are unchanged.
+
+The shared Psalm baseline includes findings from both dependency sets, including security diagnostics. Run `composer psalm -- --ignore-baseline` to review all findings. When upgrading Psalm, compare both dependency sets before updating `psalm-baseline.xml`. Regenerating it with current dependencies alone can drop entries needed by `--prefer-lowest`.
 
 GitHub Actions security checks use Zizmor 1.32.0. Run them locally with `uvx zizmor==1.32.0 .` (or add `--offline` to skip audits that require a GitHub API token).

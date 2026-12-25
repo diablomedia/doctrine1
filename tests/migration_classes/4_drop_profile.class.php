@@ -7,7 +7,7 @@ class DropProfile extends Doctrine_Migration_Base
 {
     public function migrate(string $direction): void
     {
-        $direction = $direction == 'up' ? 'down' : 'up';
+        $direction = $direction === 'up' ? 'down' : 'up';
         $this->table($direction, 'migration_profile', ['id' => ['type' => 'integer', 'length' => 20, 'autoincrement' => true, 'primary' => true], 'name' => ['type' => 'string', 'length' => 255]], ['indexes' => [], 'primary' => [0 => 'id']]);
     }
 }

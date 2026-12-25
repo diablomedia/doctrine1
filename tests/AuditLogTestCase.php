@@ -51,6 +51,33 @@ class Doctrine_AuditLogTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testListenerWritesTheVersionAliasOnInsertUpdateAndDelete(): void
+    {
+        $log = $this->getMockBuilder(Doctrine_AuditLog::class)
+            ->setConstructorArgs([[
+                'version' => ['name' => 'row_version', 'alias' => 'version'],
+                'className' => 'VersioningTestVersion',
+                'deleteVersions' => false,
+            ]])
+            ->onlyMethods(['getMaxVersion'])
+            ->getMock();
+        $log->method('getMaxVersion')->willReturn(1);
+        $listener = new Doctrine_AuditLog_Listener($log);
+        $record = new VersioningTest();
+        $record->name = 'original';
+
+        $listener->preInsert(new Doctrine_Event($record, Doctrine_Event::RECORD_INSERT));
+        self::assertSame(1, $record->version);
+        $record->save();
+
+        $record->name = 'updated';
+        $listener->preUpdate(new Doctrine_Event($record, Doctrine_Event::RECORD_UPDATE));
+        self::assertSame(2, $record->version);
+
+        $listener->preDelete(new Doctrine_Event($record, Doctrine_Event::RECORD_DELETE));
+        self::assertNull($record->version);
+    }
+
     public function testVersioningListenerListensAllManipulationOperations(): void
     {
         $entity = new VersioningTest();

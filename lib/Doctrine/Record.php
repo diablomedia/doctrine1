@@ -418,7 +418,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $this->getTable()->getRecordListener()->postValidate($event);
         $this->postValidate($event);
 
-        $valid = $this->getErrorStack()->count() == 0 ? true : false;
+        $valid = $this->getErrorStack()->count() == 0;
         if ($valid && $deep) {
             $stateBeforeLock = $this->_state;
             $this->_state    = $this->exists() ? self::STATE_LOCKED : self::STATE_TLOCKED;
@@ -431,7 +431,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 } elseif ($reference instanceof Doctrine_Collection) {
                     foreach ($reference as $record) {
                         if (! $valid = $record->isValid($deep)) {
-                            break 2;
+                            // In 4.x a later collection can still change the result (#521).
+                            break;
                         }
                     }
                 }
@@ -856,9 +857,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                         $vars['_data'][$k] = $value;
                         break;
                     case 'gzip':
-                        if (isset($vars['_data'][$k])) {
-                            $vars['_data'][$k] = gzcompress($vars['_data'][$k]);
-                        }
+                        // Preserve the 4.x round trip of a null gzip field as an empty string (#520).
+                        $vars['_data'][$k] = gzcompress($vars['_data'][$k] ?? '');
                         break;
                     case 'enum':
                         $vars['_data'][$k] = $this->_table->enumIndex($k, $vars['_data'][$k]);
@@ -1244,10 +1244,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
                 $count++;
             }
         }
-        if ($count < $this->_table->getColumnCount()) {
-            return true;
-        }
-        return false;
+        return $count < $this->_table->getColumnCount();
     }
 
     /**
@@ -1763,11 +1760,8 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         if (isset($this->_values[$offset])) {
             return true;
         }
-        if (isset($this->_references[$offset])
-            && $this->_references[$offset] !== self::$_null) {
-            return true;
-        }
-        return false;
+        return isset($this->_references[$offset])
+            && $this->_references[$offset] !== self::$_null;
     }
 
     /**
@@ -2250,10 +2244,12 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function exists()
     {
-        return ($this->_state !== Doctrine_Record::STATE_TCLEAN
-                && $this->_state !== Doctrine_Record::STATE_TDIRTY
-                && $this->_state !== Doctrine_Record::STATE_TLOCKED
-                && $this->_state !== null);
+        return ! in_array($this->_state, [
+            Doctrine_Record::STATE_TCLEAN,
+            Doctrine_Record::STATE_TDIRTY,
+            Doctrine_Record::STATE_TLOCKED,
+            null,
+        ], true);
     }
 
     /**
@@ -2267,7 +2263,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $modified = ($this->_state === Doctrine_Record::STATE_DIRTY
                 || $this->_state      === Doctrine_Record::STATE_TDIRTY);
         if (! $modified && $deep) {
-            if ($this->_state == self::STATE_LOCKED || $this->_state == self::STATE_TLOCKED) {
+            if (in_array($this->_state, [self::STATE_LOCKED, self::STATE_TLOCKED])) {
                 return false;
             }
 
@@ -2460,11 +2456,7 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
      */
     public function reference($name)
     {
-        if (isset($this->_references[$name])) {
-            return $this->_references[$name];
-        }
-
-        return null;
+        return $this->_references[$name] ?? null;
     }
 
     /**
@@ -2594,11 +2586,9 @@ abstract class Doctrine_Record extends Doctrine_Record_Abstract implements Count
         $allIds = [];
         if (isset($this->_references[$alias])) {
             if ($this->_references[$alias] instanceof Doctrine_Record) {
-                $id = $this->_references[$alias]->getIncremented();
-                if ($id !== null) {
-                    $allIds[] = $id;
-                }
-                if (empty($ids) || in_array($id, $ids)) {
+                // Keep the 4.x identifier array here, including the no-ID unlink error (#517).
+                $allIds[] = $this->_references[$alias]->identifier();
+                if (in_array($this->_references[$alias]->identifier(), $ids) || empty($ids)) {
                     unset($this->_references[$alias]);
                 }
             } else {

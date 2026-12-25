@@ -300,7 +300,7 @@ class Doctrine_Lib
     {
         if (is_dir($folderPath)) {
             foreach (scandir($folderPath) as $value) {
-                if ($value != '.' && $value != '..') {
+                if ($value !== '.' && $value !== '..') {
                     $value = $folderPath . '/' . $value;
 
                     if (is_dir($value)) {
@@ -343,7 +343,7 @@ class Doctrine_Lib
         $dir = dir($source);
         while (false !== $entry = $dir->read()) {
             // Skip pointers
-            if ($entry == '.' || $entry == '..') {
+            if ($entry === '.' || $entry === '..') {
                 continue;
             }
 
@@ -371,10 +371,6 @@ class Doctrine_Lib
      */
     public static function isValidClassName($className)
     {
-        if (preg_match('~(^[a-z])|(_[a-z])|([\W])|(_{2})~', $className)) {
-            return false;
-        }
-
-        return true;
+        return ! preg_match('~(^[a-z])|(_[a-z])|([\W])|(_{2})~', $className);
     }
 }

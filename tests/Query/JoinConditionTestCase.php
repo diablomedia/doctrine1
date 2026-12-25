@@ -41,6 +41,16 @@ class Doctrine_Query_JoinConditionTestCase extends Doctrine_UnitTestCase
         parent::prepareTables();
     }
 
+    public function testJoinConditionKeepsInListsWhenExpressionPortabilityIsEnabled(): void
+    {
+        $this->conn->setAttribute(Doctrine_Core::ATTR_PORTABILITY, Doctrine_Core::PORTABILITY_EXPR);
+        $query = $this->query->select('u.id')->from('User u')
+            ->leftJoin('u.Phonenumber p WITH p.id IN (1, 2)');
+        $sql = $query->getSqlQuery();
+        self::assertIsString($sql);
+        self::assertStringContainsString('AND (p.id IN (1, 2))', $sql);
+    }
+
     public function testJoinConditionsAreSupportedForOneToManyLeftJoins(): void
     {
         $q = new Doctrine_Query();

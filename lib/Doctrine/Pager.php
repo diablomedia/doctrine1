@@ -39,12 +39,12 @@ class Doctrine_Pager
     protected $_query;
 
     /**
-     * @var Doctrine_Query $_countQuery Doctrine_Query object related to the counter of pager
+     * @var Doctrine_Query|null Custom count query, or null to use the main query.
      */
     protected $_countQuery;
 
     /**
-     * @var array $_countQueryParams    Hold the params to be used by Doctrine_Query counter object of pager
+     * @var array|null Custom count parameters, or null to use the execution parameters.
      */
     protected $_countQueryParams;
 
@@ -78,8 +78,6 @@ class Doctrine_Pager
      */
     protected $_countExecuted;
 
-    private mixed $lastCountParams = null;
-
     /**
      * __construct
      *
@@ -111,10 +109,9 @@ class Doctrine_Pager
     protected function _initialize($params = [])
     {
         // retrieve the number of items found
-        $countParams = $this->getCountQueryParams($params);
-        $count       = $this->getCountQuery()->count($countParams);
+        $countQuery = $this->getCountQuery();
+        $count      = $countQuery->count($this->getCountQueryParams($params));
 
-        $this->lastCountParams = $countParams;
         $this->_setNumResults($count);
         $this->_setCountExecuted(true);
 
@@ -494,7 +491,7 @@ class Doctrine_Pager
      */
     public function getCountQuery()
     {
-        return ($this->_countQuery !== null) ? $this->_countQuery : $this->_query;
+        return $this->_countQuery ?? $this->_query;
     }
 
     /**
@@ -504,7 +501,7 @@ class Doctrine_Pager
      *
      * @param Doctrine_Query|string $query  Accepts either a Doctrine_Query object or a string
      *                        (which does the Doctrine_Query class creation).
-     * @param array  $params         Optional params to be used by counter Doctrine_Query.
+     * @param array|null $params     Optional params to be used by counter Doctrine_Query.
      *                        If not defined, the params passed to execute method will be used.
      * @return void
      */
@@ -532,7 +529,7 @@ class Doctrine_Pager
      */
     public function getCountQueryParams($defaultParams = [])
     {
-        return ($this->_countQueryParams !== null) ? $this->_countQueryParams : $defaultParams;
+        return $this->_countQueryParams ?? $defaultParams;
     }
 
     /**
@@ -561,11 +558,6 @@ class Doctrine_Pager
         $this->_setCountExecuted(false);
     }
 
-    private function needsCount(mixed $params): bool
-    {
-        return ! $this->getCountExecuted() || $this->getCountQueryParams($params) !== $this->lastCountParams;
-    }
-
     /**
      * execute
      *
@@ -577,7 +569,7 @@ class Doctrine_Pager
      */
     public function execute($params = [], $hydrationMode = null)
     {
-        if ($this->needsCount($params)) {
+        if (! $this->getCountExecuted()) {
             $this->_initialize($params);
         } else {
             $this->_adjustOffset();
@@ -594,7 +586,7 @@ class Doctrine_Pager
      */
     public function executeCount($params = [])
     {
-        if ($this->needsCount($params)) {
+        if (! $this->getCountExecuted()) {
             $this->_initialize($params);
         }
     }

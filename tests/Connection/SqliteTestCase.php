@@ -36,6 +36,15 @@ class Doctrine_Connection_SqliteTestCase extends Doctrine_UnitTestCase
 {
     protected const MOCK_DRIVER = 'Sqlite';
 
+    public function testLazyConnectionRegistersFunctionsOnlyOnFirstConnect(): void
+    {
+        $conn = $this->manager->openConnection(['sqlite::memory:'], 'lazy_sqlite', false);
+        self::assertInstanceOf(Doctrine_Connection_Sqlite::class, $conn);
+        self::assertNull($conn->connect());
+        self::assertSame('ab', $conn->fetchOne("SELECT concat('a', 'b')"));
+        self::assertFalse($conn->connect());
+    }
+
     public function testNoSuchTableErrorIsSupported(): void
     {
         $this->exc->processErrorInfo([0,0, 'no such table: test1']);

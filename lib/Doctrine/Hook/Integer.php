@@ -57,7 +57,7 @@ class Doctrine_Hook_Integer extends Doctrine_Hook_Parser_Complex
 
             $name = $alias . '.' . $field;
 
-            if (count($e2) == 1) {
+            if (count($e2) === 1) {
                 // one '-' found
 
                 $a[] = $name . ' = ?';

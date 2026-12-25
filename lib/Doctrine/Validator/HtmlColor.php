@@ -44,9 +44,6 @@ class Doctrine_Validator_HtmlColor extends Doctrine_Validator_Driver
         if (is_null($value)) {
             return true;
         }
-        if (! preg_match('/^#{0,1}[0-9a-fA-F]{6}$/', $value)) {
-            return false;
-        }
-        return true;
+        return (bool) preg_match('/^#{0,1}[0-9a-fA-F]{6}$/', $value);
     }
 }

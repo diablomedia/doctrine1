@@ -57,6 +57,16 @@ class Doctrine_DataDict_SqliteTestCase extends Doctrine_UnitTestCase
         self::assertSame(['boolean', 'integer'], $flag['type']);
     }
 
+    public function testUnsignedMetadataDistinguishesAnOmittedFlagFromFalse(): void
+    {
+        $field = ['type' => 'DECIMAL'];
+        self::assertNull($this->dataDict->getPortableDeclaration($field)['unsigned']);
+        foreach ([true, false] as $unsigned) {
+            $column = $this->dataDict->getPortableDeclaration($field + ['unsigned' => $unsigned]);
+            self::assertSame($unsigned, $column['unsigned']);
+        }
+    }
+
     public function testTextAffinitiesPreserveLengthAndDistinguishFixedColumns(): void
     {
         foreach (['CLOB', 'VARCHAR', 'VARCHAR2', 'NVARCHAR', 'NCHAR', 'IMAGE'] as $native) {

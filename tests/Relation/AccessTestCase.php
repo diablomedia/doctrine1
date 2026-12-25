@@ -38,7 +38,7 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
     public function testOneToOneAggregateRelationFetching(): void
     {
         $coll = $this->connection->query("FROM File_Owner.Data_File WHERE File_Owner.name = 'owner1'");
-        $this->assertTrue(count($coll) == 1);
+        $this->assertTrue(count($coll) === 1);
         $this->assertInstanceOf(Doctrine_Record::class, $coll[0]);
 
         $this->assertEquals(1, $coll[0]->id);
@@ -48,9 +48,9 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
         $check  = $this->connection->query("FROM File_Owner WHERE File_Owner.name = 'owner1'");
         $owner1 = $this->connection->query("FROM File_Owner.Data_File WHERE File_Owner.name = 'owner1'");
         $owner2 = $this->connection->query("FROM File_Owner.Data_File WHERE File_Owner.name = 'owner2'");
-        $this->assertTrue(count($check) == 1);
+        $this->assertTrue(count($check) === 1);
 
-        $this->assertTrue(count($owner2) == 1);
+        $this->assertTrue(count($owner2) === 1);
 
         $check = $check[0];
         self::assertInstanceOf(File_Owner::class, $check);
@@ -156,9 +156,9 @@ class Doctrine_Relation_AccessTestCase extends Doctrine_UnitTestCase
         $check = $this->connection->query("FROM Data_File WHERE Data_File.filename = 'file4'");
         $file1 = $this->connection->query("FROM Data_File.File_Owner WHERE Data_File.filename = 'file4'");
         $file2 = $this->connection->query("FROM Data_File.File_Owner WHERE Data_File.filename = 'file1'");
-        $this->assertTrue(count($check) == 1);
-        $this->assertTrue(count($file1) == 1);
-        $this->assertTrue(count($file2) == 1);
+        $this->assertTrue(count($check) === 1);
+        $this->assertTrue(count($file1) === 1);
+        $this->assertTrue(count($file2) === 1);
 
         $check = $check[0];
         self::assertInstanceOf(Data_File::class, $check);

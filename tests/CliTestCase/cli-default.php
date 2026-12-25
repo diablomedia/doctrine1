@@ -9,7 +9,7 @@
 require_once(dirname(__FILE__, 3) . '/lib/Doctrine.php');
 spl_autoload_register(['Doctrine', 'autoload']);
 
-require_once(dirname(__FILE__) . '/TestTask02.php');
+require_once(__DIR__ . '/TestTask02.php');
 
 $cli = new Doctrine_Cli();
 $cli->run($_SERVER['argv'] ?? []);

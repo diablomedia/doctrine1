@@ -70,7 +70,7 @@ class Doctrine_Hydrator_ArrayHierarchyDriver extends Doctrine_Hydrator_ArrayDriv
                 }
 
                 // Stack is empty (we are inspecting the root)
-                if ($l == 0) {
+                if ($l === 0) {
                     // Assigning the root child
                     $i         = count($trees);
                     $trees[$i] = $item;

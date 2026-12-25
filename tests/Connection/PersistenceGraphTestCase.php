@@ -69,7 +69,7 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('accountUnlinkTargets')]
-    public function testDeferredOneToOneUnlinkOnlyDetachesTheRequestedAccount(?int $idOffset, bool $detach): void
+    public function testDeferredOneToOneUnlinkRetainsTheLoadedReferenceUntilSave(?int $idOffset, bool $detach): void
     {
         $user = new User();
         self::assertInstanceOf(User::class, $user);
@@ -81,26 +81,27 @@ final class Doctrine_Connection_PersistenceGraphTestCase extends Doctrine_UnitTe
         $sql       = 'SELECT entity_id FROM account WHERE id = ?';
 
         if ($idOffset === null) {
+            // 4.x attempts to use the whole identifier array as a pending unlink key.
+            $this->expectException(TypeError::class);
             $user->unlink('Account');
-        } else {
-            $user->unlink('Account', $accountId + $idOffset);
+
+            return;
         }
 
-        self::assertSame(!$detach, $user->hasReference('Account'));
+        $user->unlink('Account', $accountId + $idOffset);
+        self::assertTrue($user->hasReference('Account'));
         self::assertSame($userId, $this->conn->fetchOne($sql, [$accountId]));
         $user->save();
         self::assertSame([], $user->getPendingUnlinks());
         self::assertSame([$detach ? null : $userId], $this->conn->fetchColumn($sql, [$accountId]));
     }
 
-    public function testUnlinkingAnUnsavedAccountDoesNotQueueAnEmptyIdentifier(): void
+    public function testUnlinkingAnUnsavedAccountWithoutAnIdRaisesTypeError(): void
     {
         $user                  = new User();
         $user->Account->amount = 10;
+        $this->expectException(TypeError::class);
         $user->unlink('Account');
-
-        self::assertFalse($user->hasReference('Account'));
-        self::assertSame([], $user->getPendingUnlinks());
     }
 
     public function testLockedRecordsAreSkippedWithoutWriting(): void

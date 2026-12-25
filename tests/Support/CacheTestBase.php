@@ -68,7 +68,7 @@ abstract class Doctrine_Cache_AbstractTestCase extends Doctrine_UnitTestCase
             $this->assertEquals(1, count($u));
             $this->assertEquals('Hans', $u[0]->name);
 
-            if ($i == 0) {
+            if ($i === 0) {
                 // Store where we're at with query count
                 // as it should not increase after this initial
                 // run of the loop

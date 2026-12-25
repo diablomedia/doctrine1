@@ -83,7 +83,7 @@ class Doctrine_Parser_Xml extends Doctrine_Parser
                 // $key will never be an int, since preg_replace never returns an int
                 $xml->addChild($value, 'true');
             } else {
-                $charset = $charset ? $charset : 'utf-8';
+                $charset = $charset ?: 'utf-8';
                 if (strcasecmp($charset, 'utf-8') !== 0 && strcasecmp($charset, 'utf8') !== 0) {
                     $value = iconv($charset, 'UTF-8', $value);
                 }

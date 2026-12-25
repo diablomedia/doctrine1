@@ -190,30 +190,22 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
         $listener = $this->conn->getAttribute(Doctrine_Core::ATTR_LISTENER);
 
         if (! is_null($savepoint)) {
+            $this->savePoints[] = $savepoint;
             $event = new Doctrine_Event($this, Doctrine_Event::SAVEPOINT_CREATE);
 
             $listener->preSavepointCreate($event);
 
             if (! $event->skipOperation) {
-                $startedTransaction = $this->_nestingLevel === 0;
-                if ($startedTransaction) {
+                if ($this->_nestingLevel === 0) {
                     try {
                         $this->_doBeginTransaction();
                     } catch (Exception $e) {
                         throw new Doctrine_Transaction_Exception($e->getMessage());
                     }
                 }
-                try {
-                    $this->createSavePoint($savepoint);
-                } catch (Throwable $e) {
-                    if ($startedTransaction) {
-                        $this->_doRollback();
-                    }
-                    throw $e;
-                }
+                $this->createSavePoint($savepoint);
             }
 
-            $this->savePoints[] = $savepoint;
             $listener->postSavepointCreate($event);
         } else {
             if ($this->_nestingLevel == 0) {
@@ -375,7 +367,6 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
                 } catch (Exception $e) {
                     throw new Doctrine_Transaction_Exception($e->getMessage());
                 }
-                $this->_collections = [];
             }
 
             $listener->postTransactionRollback($event);
@@ -533,11 +524,6 @@ class Doctrine_Transaction extends Doctrine_Connection_Module
     public function beginInternalTransaction($savepoint = null)
     {
         $this->_internalNestingLevel++;
-        try {
-            return $this->beginTransaction($savepoint);
-        } catch (Throwable $e) {
-            $this->_internalNestingLevel--;
-            throw $e;
-        }
+        return $this->beginTransaction($savepoint);
     }
 }

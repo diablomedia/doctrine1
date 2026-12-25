@@ -170,7 +170,7 @@ class Doctrine_Import_Mysql extends Doctrine_Import
                 'fixed'         => (bool) $decl['fixed'],
                 'unsigned'      => (bool) $decl['unsigned'],
                 'values'        => $values,
-                'primary'       => (strtolower($val['key']) == 'pri'),
+                'primary'       => (strtolower($val['key']) === 'pri'),
                 'default'       => $val['default'],
                 'notnull'       => ($val['null'] != 'YES'),
                 'autoincrement' => (strpos($val['extra'], 'auto_increment') !== false),

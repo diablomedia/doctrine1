@@ -58,8 +58,8 @@ class Doctrine_Ticket_DC825TestCase extends Doctrine_UnitTestCase
 
         $this->assertFalse(in_array('id', $versionTableColumns));
         $this->assertTrue(in_array('model_id', $versionTableColumns));
-        $this->assertTrue(count($versionTableColumns) == count($recordTableColumns));
-        $this->assertTrue(count(array_diff($versionTableColumns, $recordTableColumns)) == 0);
+        $this->assertTrue(count($versionTableColumns) === count($recordTableColumns));
+        $this->assertTrue(count(array_diff($versionTableColumns, $recordTableColumns)) === 0);
 
         Doctrine_Manager::getInstance()->setAttribute(Doctrine_Core::ATTR_USE_DQL_CALLBACKS, false);
     }

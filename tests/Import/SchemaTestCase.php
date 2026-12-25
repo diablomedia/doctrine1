@@ -110,4 +110,12 @@ class Doctrine_Import_SchemaTestCase extends Doctrine_UnitTestCase
             return false;
         }
     }
+
+    public function testEmptyImportDirectoryIsRejected(): void
+    {
+        $path = $this->fixtureDirectory();
+        $this->expectException(Doctrine_Import_Exception::class);
+        $this->expectExceptionMessage('No yml schema found in ' . $path);
+        (new Doctrine_Import_Schema())->importSchema($path, 'yml', $path);
+    }
 }

@@ -135,7 +135,7 @@ class Doctrine_Connection_Pgsql extends Doctrine_Connection_Common
         if ($limit > 0) {
             $query = rtrim($query);
 
-            if (substr($query, -1) == ';') {
+            if (substr($query, -1) === ';') {
                 $query = substr($query, 0, -1);
             }
 
@@ -233,7 +233,7 @@ class Doctrine_Connection_Pgsql extends Doctrine_Connection_Common
             }
         }
 
-        if (count($fields) == 0) {
+        if (count($fields) === 0) {
             // Real fix #1786 and #2327 (default values when table is just 'id' as PK)
             return $this->exec('INSERT INTO ' . $this->quoteIdentifier($tableName)
                               . ' '

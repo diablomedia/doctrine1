@@ -50,6 +50,17 @@ class Doctrine_ConfigurableTestCase extends Doctrine_UnitTestCase
         $this->connection->getTable('Entity')->setAttribute(Doctrine_Core::ATTR_SEQNAME_FORMAT, '%s_seq');
     }
 
+    public function testFieldCaseAcceptsNumericStringsWithoutConvertingThem(): void
+    {
+        $original = $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE);
+        try {
+            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, '1');
+            self::assertSame('1', $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE));
+        } finally {
+            $this->connection->setAttribute(Doctrine_Core::ATTR_FIELD_CASE, $original);
+        }
+    }
+
     public function testSettingFieldCaseIsSuccesfulWithZero(): void
     {
         $original = $this->connection->getAttribute(Doctrine_Core::ATTR_FIELD_CASE);

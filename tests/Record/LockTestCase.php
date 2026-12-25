@@ -6,8 +6,8 @@ class Doctrine_Record_LockTestCase extends Doctrine_UnitTestCase
 {
     public function prepareTables(): void
     {
-        $this->tables[] = 'rec1';
-        $this->tables[] = 'rec2';
+        $this->tables[] = Rec1::class;
+        $this->tables[] = Rec2::class;
         parent::prepareTables();
     }
 

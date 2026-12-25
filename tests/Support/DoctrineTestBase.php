@@ -20,8 +20,6 @@
  * <http://www.doctrine-project.org>.
  */
 
-require_once __DIR__ . '/TestDatabase.php';
-
 /**
  * Doctrine_UnitTestCase
  *
@@ -153,6 +151,8 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
         parent::setUp();
         $this->manager = Doctrine_Manager::getInstance();
         $this->manager->setAttribute(Doctrine_Core::ATTR_EXPORT, Doctrine_Core::EXPORT_ALL);
+        // Let Composer resolve custom table classes before getTable() caches a fallback.
+        $this->manager->setAttribute(Doctrine_Core::ATTR_AUTOLOAD_TABLE_CLASSES, true);
 
         $this->tables = array_merge($this->tables, self::USER_TABLES);
 
@@ -181,7 +181,7 @@ abstract class Doctrine_UnitTestCase extends PHPUnit\Framework\TestCase
             $this->prepareTables();
             $this->prepareData();
             foreach ($this->tables as $name) {
-                $this->connection->getTable(ucwords($name))->clear();
+                $this->connection->getTable($name)->clear();
             }
             $this->objTable?->clear();
         }

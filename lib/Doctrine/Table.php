@@ -630,8 +630,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getMethodOwner($method)
     {
-        return (isset($this->_invokedMethods[$method]))
-                      ? $this->_invokedMethods[$method] : false;
+        return $this->_invokedMethods[$method] ?? false;
     }
 
     /**
@@ -794,10 +793,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function __get($option)
     {
-        if (isset($this->_options[$option])) {
-            return $this->_options[$option];
-        }
-        return null;
+        return $this->_options[$option] ?? null;
     }
 
     /**
@@ -923,11 +919,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getIndex($index)
     {
-        if (isset($this->_options['indexes'][$index])) {
-            return $this->_options['indexes'][$index];
-        }
-
-        return false;
+        return $this->_options['indexes'][$index] ?? false;
     }
 
     /**
@@ -1114,10 +1106,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getOption($name)
     {
-        if (isset($this->_options[$name])) {
-            return $this->_options[$name];
-        }
-        return null;
+        return $this->_options[$name] ?? null;
     }
 
 
@@ -1191,11 +1180,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
         // For example in places where Doctrine should support composite foreign/primary keys
         $fieldName = is_array($fieldName) ? $fieldName[0] : $fieldName;
 
-        if (isset($this->_columnNames[$fieldName])) {
-            return $this->_columnNames[$fieldName];
-        }
-
-        return strtolower($fieldName);
+        return $this->_columnNames[$fieldName] ?? strtolower($fieldName);
     }
 
     /**
@@ -1222,10 +1207,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function getFieldName($columnName)
     {
-        if (isset($this->_fieldNames[$columnName])) {
-            return $this->_fieldNames[$columnName];
-        }
-        return $columnName;
+        return $this->_fieldNames[$columnName] ?? $columnName;
     }
 
     /**
@@ -1644,7 +1626,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
             $params = ($num_args >= 2) ? $args[1] : [];
 
             // Hydration mode
-            $hydrationMode = ($num_args == 3) ? $args[2] : null;
+            $hydrationMode = ($num_args === 3) ? $args[2] : null;
 
             // Executing query
             $res = $q->execute($params, $hydrationMode);
@@ -1658,7 +1640,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
             $params = is_array($name) ? array_values($name) : [$name];
 
             // Hydration mode
-            $hydrationMode = ($num_args == 2) ? $args[1] : null;
+            $hydrationMode = ($num_args === 2) ? $args[1] : null;
 
             // Executing query
             $res = $q->fetchOne($params, $hydrationMode);
@@ -2359,7 +2341,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
         } elseif ($value === null) {
             return null;
         } else {
-            $type = is_null($typeHint) ? $this->getTypeOf($fieldName) : $typeHint;
+            $type = $typeHint ?? $this->getTypeOf($fieldName);
 
             switch ($type) {
                 case 'enum':
@@ -2468,7 +2450,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function isTree()
     {
-        return (! is_null($this->_options['treeImpl'])) ? true : false;
+        return ! is_null($this->_options['treeImpl']);
     }
 
     /**
@@ -2599,7 +2581,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     public function isGenerator()
     {
-        return isset($this->_generator) ? true : false;
+        return isset($this->_generator);
     }
 
     /**
@@ -2767,10 +2749,7 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
      */
     private function isGreaterThan(string $a, string $b): int
     {
-        if (strlen($a) == strlen($b)) {
-            return 0;
-        }
-        return (strlen($a) > strlen($b)) ? 1 : -1;
+        return strlen($a) <=> strlen($b);
     }
 
     /**
@@ -2866,10 +2845,10 @@ class Doctrine_Table extends Doctrine_Configurable implements Countable
     {
         $lcMethod = strtolower($method);
 
-        if (substr($lcMethod, 0, 6) == 'findby') {
+        if (substr($lcMethod, 0, 6) === 'findby') {
             $by     = substr($method, 6, strlen($method));
             $method = 'findBy';
-        } elseif (substr($lcMethod, 0, 9) == 'findoneby') {
+        } elseif (substr($lcMethod, 0, 9) === 'findoneby') {
             $by     = substr($method, 9, strlen($method));
             $method = 'findOneBy';
         }

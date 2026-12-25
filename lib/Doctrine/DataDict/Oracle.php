@@ -71,7 +71,7 @@ class Doctrine_DataDict_Oracle extends Doctrine_DataDict
             case 'varchar':
                 $length = !empty($field['length']) ? $field['length'] : false;
 
-                $fixed = ((isset($field['fixed']) && $field['fixed']) || $field['type'] == 'char') ? true : false;
+                $fixed = (isset($field['fixed']) && $field['fixed']) || $field['type'] == 'char';
 
                 $unit = $this->conn->getParam('char_unit');
                 $unit = ! is_null($unit) ? ' ' . $unit : '';

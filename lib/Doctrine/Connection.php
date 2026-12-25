@@ -516,7 +516,7 @@ abstract class Doctrine_Connection extends Doctrine_Configurable implements Coun
         if (extension_loaded('pdo')) {
             if (in_array($e[0], self::getAvailableDrivers())) {
                 try {
-                    if ($e[0] === 'sqlite' && class_exists('Pdo\\Sqlite')) {
+                    if ($e[0] === 'sqlite' && class_exists(\Pdo\Sqlite::class)) {
                         $this->dbh = new Pdo\Sqlite(
                             $this->options['dsn'],
                             $this->options['username'],
@@ -1019,11 +1019,11 @@ abstract class Doctrine_Connection extends Doctrine_Configurable implements Coun
             $this->getAttribute(Doctrine_Core::ATTR_LISTENER)->postPrepare($event);
 
             return new Doctrine_Connection_Statement($this, $stmt);
-        } catch (Doctrine_Adapter_Exception $e) {
-        } catch (PDOException $e) {
+        } catch (Doctrine_Adapter_Exception|PDOException $e) {
         }
 
         $this->rethrowException($e, $this, $statement);
+        return null;
     }
 
     /**
@@ -1116,8 +1116,7 @@ abstract class Doctrine_Connection extends Doctrine_Configurable implements Coun
 
                 return $stmt;
             }
-        } catch (Doctrine_Adapter_Exception $e) {
-        } catch (PDOException $e) {
+        } catch (Doctrine_Adapter_Exception|PDOException $e) {
         }
 
         $this->rethrowException($e, $this, $query);
@@ -1152,8 +1151,7 @@ abstract class Doctrine_Connection extends Doctrine_Configurable implements Coun
 
                 return $count;
             }
-        } catch (Doctrine_Adapter_Exception $e) {
-        } catch (PDOException $e) {
+        } catch (Doctrine_Adapter_Exception|PDOException $e) {
         }
 
         $this->rethrowException($e, $this, $query);

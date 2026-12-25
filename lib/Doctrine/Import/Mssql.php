@@ -120,8 +120,8 @@ class Doctrine_Import_Mssql extends Doctrine_Import
             $dataDict = $this->conn->dataDict;
             $decl     = $dataDict->getPortableDeclaration($val);
 
-            $isIdentity = (strtoupper(trim($identity)) == 'IDENTITY');
-            $isNullable = (strtoupper(trim($val['is_nullable'])) == 'NO');
+            $isIdentity = (strtoupper(trim($identity)) === 'IDENTITY');
+            $isNullable = (strtoupper(trim($val['is_nullable'])) === 'NO');
             $isPrimary  = in_array($val['column_name'], $primary);
 
             $description = [

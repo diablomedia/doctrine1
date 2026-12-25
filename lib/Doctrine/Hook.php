@@ -146,7 +146,7 @@ class Doctrine_Hook
             }
             $e = explode('.', $name);
 
-            if (count($e) == 2) {
+            if (count($e) === 2) {
                 [$alias, $column] = $e;
 
                 $map   = $this->query->getQueryComponent($alias);
@@ -198,7 +198,7 @@ class Doctrine_Hook
 
             $e = explode('.', $e[0]);
 
-            if (count($e) == 2) {
+            if (count($e) === 2) {
                 [$alias, $column] = $e;
 
                 $map   = $this->query->getQueryComponent($alias);

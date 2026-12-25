@@ -35,6 +35,13 @@
 #[\PHPUnit\Framework\Attributes\Group('database')]
 class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
 {
+    public function testGeneratorOptionAccessPreservesFalseAndDefaultsToNull(): void
+    {
+        $generator = new Doctrine_Search(['batchUpdates' => false]);
+        self::assertFalse($generator->__get('batchUpdates'));
+        self::assertNull($generator->__get('unknown'));
+    }
+
     public function testGeneratorComponentBinding(): void
     {
         $bound = $this->manager->openConnection(Doctrine_TestDatabase::connect(), 'test_tmp_conn', false);
@@ -49,6 +56,9 @@ class Doctrine_Record_GeneratorTestCase extends Doctrine_UnitTestCase
 
 
         $this->assertSame($bound, $i->getTable()->getConnection());
+        self::assertFalse($i->getTable()->isGenerator());
+        self::assertTrue($i->Translation->getTable()->isGenerator());
+        self::assertTrue($i->getTable()->getTemplate('I18n')->hasPlugin());
         $this->assertTrue($i->id > 0);
         $this->assertEquals('en test', $i->Translation['EN']->title);
         $this->assertEquals('fr test', $i->Translation['FR']->title);

@@ -170,7 +170,7 @@ class Doctrine_Migration
      */
     public function loadMigrationClassesFromDirectory($directory = null)
     {
-        $directory = $directory ? $directory : $this->_migrationClassesDirectory;
+        $directory = $directory ?: $this->_migrationClassesDirectory;
 
         $classesToLoad = [];
         $classes       = get_declared_classes();
@@ -302,7 +302,7 @@ class Doctrine_Migration
 
         $result = $this->_connection->fetchColumn('SELECT version FROM ' . $this->_migrationTableName);
 
-        return isset($result[0]) ? true : false;
+        return isset($result[0]);
     }
 
     /**
@@ -363,21 +363,17 @@ class Doctrine_Migration
 
         $this->_createMigrationTable();
 
-        // If nothing specified then lets assume we are migrating from
-        // the current version to the latest version
-        if ($to === null) {
-            $to = $this->getLatestVersion();
-        }
-
         $this->_connection->beginTransaction();
 
         try {
+            // Failures in an overridden version lookup follow the migration rollback path (#522).
+            $to ??= $this->getLatestVersion();
             $this->_doMigrate($to);
         } catch (Exception $e) {
             $this->addError($e);
         }
 
-        if ($this->hasErrors()) {
+        if ($this->hasErrors() || $to === null) {
             $this->_connection->rollback();
 
             if ($dryRun) {
@@ -462,7 +458,7 @@ class Doctrine_Migration
      */
     public function hasErrors()
     {
-        return $this->getNumErrors() > 0 ? true : false;
+        return $this->getNumErrors() > 0;
     }
 
     /**

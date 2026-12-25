@@ -98,7 +98,7 @@ class Doctrine_Validator extends Doctrine_Locator_Injectable
         if ($maximumLength === null) {
             return true;
         }
-        if ($type === 'timestamp' || $type === 'integer' || $type === 'enum' || $type === 'set') {
+        if (in_array($type, ['timestamp', 'integer', 'enum', 'set'], true)) {
             return true;
         } elseif ($type == 'array' || $type == 'object') {
             $length = strlen(serialize($value));
@@ -108,7 +108,7 @@ class Doctrine_Validator extends Doctrine_Locator_Injectable
             $value = abs($value ?? 0);
 
             $localeInfo   = localeconv();
-            $decimalPoint = $localeInfo['mon_decimal_point'] ? $localeInfo['mon_decimal_point'] : $localeInfo['decimal_point'];
+            $decimalPoint = $localeInfo['mon_decimal_point'] ?: $localeInfo['decimal_point'];
             $e            = explode($decimalPoint ?: '.', (string) $value);
             $length       = 0;
 
@@ -128,10 +128,7 @@ class Doctrine_Validator extends Doctrine_Locator_Injectable
         } else {
             $length = self::getStringLength($value);
         }
-        if ($length > $maximumLength) {
-            return false;
-        }
-        return true;
+        return ! ($length > $maximumLength);
     }
 
     /**

@@ -118,7 +118,9 @@ class Doctrine_Ticket_DC521TestCase extends Doctrine_UnitTestCase
         $m = new DC521IdOnlyTestModel();
         $m->save();
         $this->assertEquals(1, $m->id);
-        $this->assertStringContainsString('SELECT CURRVAL(', implode(' ', $this->adapter->getAll()));
+        $sql = implode(' ', $this->adapter->getAll());
+        self::assertMatchesRegularExpression('/INSERT INTO dc521_idonly_test_model\s+VALUES \(DEFAULT\)/', $sql);
+        self::assertStringContainsString("SELECT CURRVAL('dc521_idonly_test_model_id_seq')", $sql);
     }
 
     public function testIdOnlyPgsqlAutoIncrementFieldWithDefinedValue(): void

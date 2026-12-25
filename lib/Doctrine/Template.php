@@ -135,7 +135,7 @@ abstract class Doctrine_Template extends Doctrine_Record_Abstract
      */
     public function hasPlugin()
     {
-        return isset($this->_plugin) ? true : false;
+        return isset($this->_plugin);
     }
 
     /**
@@ -159,10 +159,7 @@ abstract class Doctrine_Template extends Doctrine_Record_Abstract
      */
     public function getOption($name, $default = null)
     {
-        if (isset($this->_options[$name])) {
-            return $this->_options[$name];
-        }
-        return $default;
+        return $this->_options[$name] ?? $default;
     }
 
     /**

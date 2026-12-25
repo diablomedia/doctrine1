@@ -66,12 +66,12 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 
     public static function collectionOrders(): iterable
     {
-        yield 'invalid collection first' => ['emails', 'otherEmails'];
-        yield 'invalid collection last' => ['otherEmails', 'emails'];
+        yield 'invalid collection first' => ['emails', 'otherEmails', true];
+        yield 'invalid collection last' => ['otherEmails', 'emails', false];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('collectionOrders')]
-    public function testDeepValidationRetainsChildErrorsAcrossCollections(string $first, string $second): void
+    public function testDeepValidationReturnsTheLastCollectionResult(string $first, string $second, bool $expected): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_VALIDATE, Doctrine_Core::VALIDATE_ALL);
         $table = $this->conn->getTable('Ticket_1653_User');
@@ -86,7 +86,7 @@ class Doctrine_Ticket_1653TestCase extends Doctrine_UnitTestCase
 
         $state = $user->state();
         self::assertTrue($user->isValid());
-        self::assertFalse($user->isValid(true));
+        self::assertSame($expected, $user->isValid(true));
         self::assertSame($state, $user->state());
         self::assertSame(['notnull'], $invalid->getErrorStack()->toArray()['address']);
 

@@ -37,6 +37,22 @@ class Doctrine_Query_DriverTestCase extends Doctrine_UnitTestCase
     public function prepareData(): void {}
     public function prepareTables(): void {}
 
+    #[\PHPUnit\Framework\Attributes\TestWith(['mysql', 'e2.id, e2.name'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['pgsql', 'e2.id, e2.name'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['oracle', 'e2.id, e2.name'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['oci', 'e2.id, e2.name'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['mssql', '[e].[id], [e].[name]'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['odbc', '[e].[id], [e].[name]'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['sqlite', 'e2.id'])]
+    public function testLimitSubquerySelectsOrderByColumnsRequiredByTheDriver(string $driver, string $columns): void
+    {
+        $conn = $this->manager->openConnection(new Doctrine_Adapter_Mock($driver));
+        $query = new Doctrine_Query($conn);
+        $query->select('u.id')->from('User u')->orderBy('u.id ASC, u.name ASC')->getSqlQuery();
+
+        self::assertStringStartsWith('SELECT DISTINCT ' . $columns . ' FROM ', $query->getLimitSubquery());
+    }
+
     public function testLimitQueriesForPgsql(): void
     {
         $this->dbh = new Doctrine_Adapter_Mock('pgsql');

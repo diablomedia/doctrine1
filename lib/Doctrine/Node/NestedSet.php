@@ -1206,7 +1206,7 @@ class Doctrine_Node_NestedSet extends Doctrine_Node implements Doctrine_Node_Int
 
             $coll = $q->execute();
 
-            $this->record['level'] = count($coll) ? count($coll) : 0;
+            $this->record['level'] = count($coll);
         }
         return $this->record['level'];
     }

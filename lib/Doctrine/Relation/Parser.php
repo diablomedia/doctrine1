@@ -114,11 +114,7 @@ class Doctrine_Relation_Parser
      */
     public function hasRelation($name)
     {
-        if (! isset($this->_pending[$name]) && ! isset($this->_relations[$name])) {
-            return false;
-        }
-
-        return true;
+        return isset($this->_pending[$name]) || isset($this->_relations[$name]);
     }
 
     /**
@@ -447,7 +443,7 @@ class Doctrine_Relation_Parser
             } else {
                 $def['foreign'] = $def['table']->getColumnName($def['foreign']);
 
-                if ($localIdentifierCount == 1) {
+                if ($localIdentifierCount === 1) {
                     if ($def['local'] == $localIdColumnName && isset($def['owningSide'])
                             && $def['owningSide'] === true) {
                         $def['localKey'] = true;

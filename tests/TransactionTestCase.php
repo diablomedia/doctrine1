@@ -182,7 +182,7 @@ class Doctrine_TransactionTestCase extends Doctrine_UnitTestCase
             $this->transaction->beginTransaction();
             $this->assertEquals(1, $this->transaction->getTransactionLevel());
             try {
-                if ($i == 0) {
+                if ($i === 0) {
                     throw new Exception();
                 }
                 $this->transaction->commit();

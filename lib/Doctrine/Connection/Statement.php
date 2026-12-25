@@ -260,8 +260,6 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
                         $param = is_numeric($key) ? $pos : $key;
                         if (is_resource($value)) {
                             $this->_stmt->bindParam($param, $params[$key], Doctrine_Core::PARAM_LOB);
-                        } elseif (is_int($value) && $this->_conn instanceof Doctrine_Connection_Sqlite) {
-                            $this->_stmt->bindParam($param, $params[$key], Doctrine_Core::PARAM_INT);
                         } else {
                             $this->_stmt->bindParam($param, $params[$key]);
                         }
@@ -276,8 +274,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
             $this->_conn->getListener()->postStmtExecute($event);
 
             return $result;
-        } catch (PDOException $e) {
-        } catch (Doctrine_Adapter_Exception $e) {
+        } catch (PDOException|Doctrine_Adapter_Exception $e) {
         }
 
         $this->_conn->rethrowException($e, $this);
@@ -503,7 +500,7 @@ class Doctrine_Connection_Statement implements Doctrine_Adapter_Statement_Interf
     public function setFetchMode($mode, $arg1 = null, $arg2 = null)
     {
         // In PHP 5.3 PDO throws an Exception if the number of arguments exceeds 1 except for these three modes
-        if ($mode === Doctrine_Core::FETCH_COLUMN || $mode === Doctrine_Core::FETCH_FUNC || $mode === Doctrine_Core::FETCH_CLASS) {
+        if (in_array($mode, [Doctrine_Core::FETCH_COLUMN, Doctrine_Core::FETCH_FUNC, Doctrine_Core::FETCH_CLASS], true)) {
             return $this->_stmt->setFetchMode($mode, $arg1, $arg2);
         } else {
             return $this->_stmt->setFetchMode($mode);

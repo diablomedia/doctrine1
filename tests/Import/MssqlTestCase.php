@@ -43,6 +43,29 @@ class Doctrine_Import_MssqlTestCase extends Doctrine_UnitTestCase
 
         $this->assertEquals("SELECT name FROM sysobjects WHERE xtype = 'U'", $this->adapter->pop());
     }
+    public function testImportedColumnsDistinguishIdentityAndNullability(): void
+    {
+        $conn = $this->getMockBuilder(Doctrine_Connection_Mssql::class)
+            ->setConstructorArgs([$this->manager, $this->adapter])
+            ->onlyMethods(['fetchAssoc'])
+            ->getMock();
+        $conn->method('fetchAssoc')->willReturn(
+            [['COLUMN_NAME' => 'id']],
+            [
+                ['COLUMN_NAME' => 'id', 'TYPE_NAME' => 'int Identity', 'IS_NULLABLE' => 'NO', 'COLUMN_DEF' => null],
+                ['COLUMN_NAME' => 'owner', 'TYPE_NAME' => 'int', 'IS_NULLABLE' => ' no ', 'COLUMN_DEF' => null],
+                ['COLUMN_NAME' => 'parent', 'TYPE_NAME' => 'int', 'IS_NULLABLE' => 'YES', 'COLUMN_DEF' => null],
+            ],
+        );
+
+        $columns = (new Doctrine_Import_Mssql($conn))->listTableColumns('items');
+        self::assertTrue($columns['id']['autoincrement']);
+        self::assertTrue($columns['id']['primary']);
+        self::assertFalse($columns['owner']['autoincrement']);
+        self::assertTrue($columns['owner']['notnull']);
+        self::assertFalse($columns['parent']['notnull']);
+    }
+
     public function testListTableColumnsExecutesSql(): void
     {
         $this->conn->setAttribute(Doctrine_Core::ATTR_QUOTE_IDENTIFIER, false);

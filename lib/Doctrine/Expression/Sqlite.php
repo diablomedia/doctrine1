@@ -45,15 +45,44 @@ class Doctrine_Expression_Sqlite extends Doctrine_Expression_Driver
     }
 
     /**
-     * Returns the modules of the data that SQLite's mod() function receives.
+     * Returns the remainder for SQLite's MOD() function.
      *
-     * @param integer $dividend
-     * @param integer $divisor
-     * @return int
+     * @param int|float|numeric-string|null $dividend
+     * @param int|float|numeric-string|null $divisor
+     * @return int|float|null
      */
     public static function modImpl($dividend, $divisor)
     {
-        return $dividend % $divisor;
+        if ($dividend === null || $divisor === null) {
+            return null;
+        }
+
+        $dividend = self::normalizeModOperand($dividend);
+        $divisor = self::normalizeModOperand($divisor);
+        if ($divisor === 0) {
+            return null;
+        }
+
+        if (is_int($dividend) && is_int($divisor)) {
+            return $dividend % $divisor;
+        }
+
+        return fmod($dividend, $divisor);
+    }
+
+    /**
+     * @param int|float|numeric-string $operand
+     */
+    private static function normalizeModOperand($operand): int|float
+    {
+        // PDO can bind numbers as strings. An integral divisor like '2.0' must not
+        // force a large integer dividend through double precision.
+        $number = +$operand;
+        if (is_float($number) && $number >= PHP_INT_MIN && $number < -PHP_INT_MIN && floor($number) === $number) {
+            return (int) $number;
+        }
+
+        return $number;
     }
 
     /**

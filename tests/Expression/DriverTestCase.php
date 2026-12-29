@@ -229,6 +229,35 @@ class Doctrine_Expression_DriverTestCase extends Doctrine_UnitTestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testModPreservesFractionalOperandsAndDividendSign(): void
+    {
+        $this->assertValue(1.5, $this->expr->mod('7.5', '3'));
+        $this->assertValue(-1.5, $this->expr->mod('-7.5', '3'));
+        $this->assertValue(0.25, $this->expr->mod('7', '-2.25'));
+        $this->assertValue(0.125, $this->expr->mod('?', '?'), ['0.375', '0.25']);
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
+    public function testModReturnsNullForZeroDivisorsOrNullOperands(): void
+    {
+        $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->mod('7', '0')));
+        $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->mod('7', '?'), ['0.0']));
+        $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->mod('7', '?'), ['-0.0']));
+        $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->mod('NULL', '3')));
+        $this->assertNull($this->conn->fetchOne('SELECT ' . $this->expr->mod('7', 'NULL')));
+    }
+
+    public function testModKeepsIntegerPrecisionInSqlite(): void
+    {
+        $this->assertSame(2, $this->conn->fetchOne('SELECT ' . $this->expr->mod('17', '5')));
+
+        $sql = 'SELECT ' . $this->expr->mod('?', '?');
+        $this->assertSame(1, $this->conn->fetchOne($sql, [(string) PHP_INT_MAX, '2']));
+        $this->assertSame(1, $this->conn->fetchOne($sql, [(string) PHP_INT_MAX, '2.0']));
+        $this->assertSame(-1, $this->conn->fetchOne($sql, [(string) -PHP_INT_MAX, '2e0']));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Group('database')]
     public function testSubReturnsValidSql(): void
     {
         $this->assertEquals('(2 - 3)', $this->expr->sub([2, 3]));
